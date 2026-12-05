@@ -4,7 +4,7 @@
     "id": "wind_generator",
     "name_zh": "风力发电机",
     "code": "WINDGEN-01",
-    "theme": "e2_electric",
+    "theme": "e1_industrial",
     "era_badge": "E1 // AERO",
     "serial": "UEG-WG1-33",
     "description": "风力发电机（发电效率随放置高度 Y 轴提升，无原料槽）",

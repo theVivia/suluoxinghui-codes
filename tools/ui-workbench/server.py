@@ -53,9 +53,9 @@ ARCHETYPES: List[Dict[str, str]] = [
     {"id": "e5_hepta", "label": "E5 七通道湮灭矩阵 (Mk.V 7进7出垂直流)", "theme": "e6_annihilation"},
     {"id": "e2_alloy", "label": "E1 三路合金炉 (3进1出汇流 + 能量柱)", "theme": "e1_industrial"},
     {"id": "e5_alloy", "label": "E5 七路终局合金炉 (7进1出蜂窝矩阵)", "theme": "e6_annihilation"},
-    {"id": "e2_generator", "label": "燃料发电机 (燃料槽 + 波形 + 能量柱)", "theme": "e2_electric"},
-    {"id": "e2_steam", "label": "蒸汽发电机 (流体槽 + 汽轮机 + 能量柱)", "theme": "e2_electric"},
-    {"id": "e2_aero", "label": "无槽遥测发电机 (风力/气动波形)", "theme": "e2_electric"},
+    {"id": "e2_generator", "label": "E1 燃料发电机 (燃料槽 + 波形 + 能量柱)", "theme": "e1_industrial"},
+    {"id": "e2_steam", "label": "E2 蒸汽发电机 (流体槽 + 汽轮机 + 能量柱)", "theme": "e2_electric"},
+    {"id": "e2_aero", "label": "E1 无槽遥测发电机 (风力/气动波形)", "theme": "e1_industrial"},
     {"id": "blank", "label": "空白终端画布 (仅底框 + 玩家背包)", "theme": "e2_electric"},
 ]
 

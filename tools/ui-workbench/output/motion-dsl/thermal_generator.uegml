@@ -1,5 +1,5 @@
 // UEG-ML v1.0 :: Wandering Earth Motion Specification
-machine "thermal_generator" theme "e2_electric" {
+machine "thermal_generator" theme "e1_industrial" {
   sequence boot {
     mode     = scan_reveal;
     duration = 280ms;

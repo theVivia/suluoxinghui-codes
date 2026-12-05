@@ -4,7 +4,7 @@
     "id": "thermal_generator",
     "name_zh": "火力发电机",
     "code": "THERMAL-01",
-    "theme": "e2_electric",
+    "theme": "e1_industrial",
     "era_badge": "E1 // THERM",
     "serial": "UEG-TG1-31",
     "description": "火力发电机（燃烧燃料产电 120 J/t，容量 30,000 E；对应现有 furnace_generator）",

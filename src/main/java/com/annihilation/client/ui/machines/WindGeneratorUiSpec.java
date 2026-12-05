@@ -17,7 +17,7 @@ public final class WindGeneratorUiSpec {
     public static final int WIDTH = 210;
     public static final int HEIGHT = 184;
     public static final Identifier TEXTURE = Identifier.of(Annihilation.MOD_ID, "textures/gui/machines/wind_generator.png");
-    public static final UegTheme THEME = UegTheme.E2_ELECTRIC;
+    public static final UegTheme THEME = UegTheme.E1_INDUSTRIAL;
 
     // 机器物品槽位坐标（已按 MC 16x16 物品居中偏移 +1px）
     // 无机器物品槽位（纯发电/遥测型设备）

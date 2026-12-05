@@ -1,5 +1,5 @@
 // UEG-ML v1.0 :: Wandering Earth Motion Specification
-machine "wind_generator" theme "e2_electric" {
+machine "wind_generator" theme "e1_industrial" {
   sequence boot {
     mode     = center_expand;
     duration = 280ms;

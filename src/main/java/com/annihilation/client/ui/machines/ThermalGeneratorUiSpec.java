@@ -17,7 +17,7 @@ public final class ThermalGeneratorUiSpec {
     public static final int WIDTH = 210;
     public static final int HEIGHT = 184;
     public static final Identifier TEXTURE = Identifier.of(Annihilation.MOD_ID, "textures/gui/machines/thermal_generator.png");
-    public static final UegTheme THEME = UegTheme.E2_ELECTRIC;
+    public static final UegTheme THEME = UegTheme.E1_INDUSTRIAL;
 
     // 机器物品槽位坐标（已按 MC 16x16 物品居中偏移 +1px）
     public static final int SLOT_FUEL_INDEX = 0;
