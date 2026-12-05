@@ -78,15 +78,10 @@ public final class ModBlocks {
 
     public static final Block STEEL_BLOCK = metalBlock(5.0f, 6.0f);
 
-    public static final Block ALUMINIUM_COPPER_BLOCK = metalBlock(3.5f, 6.0f);
 
-    public static final Block NICHROME_BLOCK = metalBlock(4.5f, 6.0f);
 
-    public static final Block TUNGSTEN_STEEL_BLOCK = metalBlock(6.0f, 9.0f);
 
-    public static final Block BASIC_ALLOY_BLOCK = metalBlock(5.0f, 6.0f);
 
-    public static final Block ADVANCED_ALLOY_BLOCK = metalBlock(5.5f, 7.0f);
 
     public static final Block ANNIHILATION_ALLOY_BLOCK = metalBlock(10.0f, 100.0f);
 
@@ -115,11 +110,6 @@ public final class ModBlocks {
         registerBlock("tungsten_block", TUNGSTEN_BLOCK);
         registerBlock("lithium_block", LITHIUM_BLOCK);
         registerBlock("steel_block", STEEL_BLOCK);
-        registerBlock("aluminium_copper_block", ALUMINIUM_COPPER_BLOCK);
-        registerBlock("nichrome_block", NICHROME_BLOCK);
-        registerBlock("tungsten_steel_block", TUNGSTEN_STEEL_BLOCK);
-        registerBlock("basic_alloy_block", BASIC_ALLOY_BLOCK);
-        registerBlock("advanced_alloy_block", ADVANCED_ALLOY_BLOCK);
         registerBlock("annihilation_alloy_block", ANNIHILATION_ALLOY_BLOCK);
     }
 

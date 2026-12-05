@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:crusher_mk1",
+  "ingredients": [
+    {
+      "item": "minecraft:diamond_ore"
+    }
+  ],
+  "output": {
+    "id": "annihilation:diamond_dust",
+    "count": 2
+  }
+}

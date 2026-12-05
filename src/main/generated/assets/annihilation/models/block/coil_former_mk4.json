@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "annihilation:block/coil_former_mk4"
+  }
+}

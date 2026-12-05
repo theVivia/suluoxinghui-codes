@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:coil_former_mk1",
+  "ingredients": [
+    {
+      "item": "annihilation:tin_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:tin_coil",
+    "count": 1
+  }
+}

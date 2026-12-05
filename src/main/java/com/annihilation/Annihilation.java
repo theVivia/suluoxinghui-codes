@@ -1,5 +1,6 @@
 package com.annihilation;
 
+import com.annihilation.recipe.ModRecipeType;
 import com.annihilation.registry.ModBlockEntities;
 import com.annihilation.registry.ModBlocks;
 import com.annihilation.registry.ModItemGroups;
@@ -36,6 +37,7 @@ public class Annihilation implements ModInitializer {
         ModScreenHandlers.register();
         ModItemGroups.register();
         ModOreFeatures.register();
+        ModRecipeType.registerRecipeTypes();
 
         LOGGER.info("Annihilation loaded: {} items, {} blocks",
                 ModItems.ITEMS.size(), ModBlocks.registeredCount());

@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:coil_former_mk1",
+  "ingredients": [
+    {
+      "item": "annihilation:lithium_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:lithium_coil",
+    "count": 1
+  }
+}

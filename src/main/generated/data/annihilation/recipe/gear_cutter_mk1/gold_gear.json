@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:gear_cutter_mk1",
+  "ingredients": [
+    {
+      "item": "minecraft:gold_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:gold_gear",
+    "count": 1
+  }
+}

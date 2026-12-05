@@ -21,13 +21,15 @@
     "annihilation:tungsten_block",
     "annihilation:lithium_block",
     "annihilation:steel_block",
-    "annihilation:aluminium_copper_block",
-    "annihilation:nichrome_block",
-    "annihilation:tungsten_steel_block",
-    "annihilation:basic_alloy_block",
-    "annihilation:advanced_alloy_block",
     "annihilation:annihilation_alloy_block",
     "annihilation:crusher_mk1",
-    "annihilation:furnace_generator"
+    "annihilation:furnace_generator",
+    "annihilation:plate_press_mk1",
+    "annihilation:gear_cutter_mk1",
+    "annihilation:coil_former_mk1",
+    "annihilation:electric_furnace_mk1",
+    "annihilation:crusher_mk2",
+    "annihilation:plate_press_mk2",
+    "annihilation:alloy_smelter_mk1"
   ]
 }

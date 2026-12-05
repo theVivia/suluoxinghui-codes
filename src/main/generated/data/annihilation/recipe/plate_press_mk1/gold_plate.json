@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:plate_press_mk1",
+  "ingredients": [
+    {
+      "item": "minecraft:gold_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:gold_plate",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:gear_cutter_mk1",
+  "ingredients": [
+    {
+      "item": "annihilation:thundervein_alloy_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:thundervein_alloy_gear",
+    "count": 1
+  }
+}

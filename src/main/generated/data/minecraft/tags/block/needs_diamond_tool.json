@@ -1,7 +1,6 @@
 {
   "values": [
     "annihilation:tungsten_ore",
-    "annihilation:tungsten_block",
-    "annihilation:tungsten_steel_block"
+    "annihilation:tungsten_block"
   ]
 }

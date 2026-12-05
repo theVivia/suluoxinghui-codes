@@ -1,0 +1,273 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "alloy_smelter_mk1",
+    "name_zh": "合金冶炼炉 Mk.I",
+    "code": "ALLOY-01",
+    "theme": "e2_electric",
+    "era_badge": "E2 // ALLOY",
+    "serial": "UEG-AS1-08",
+    "description": "E2 三元合金冶炼炉（3 输入汇流合成雷纹合金）",
+    "width": 210,
+    "height": 184
+  },
+  "motion": {
+    "boot": {
+      "mode": "telemetry_lock",
+      "duration_ms": 280,
+      "easing": "ease_out_expo",
+      "bracket_lock_flash": true
+    },
+    "ambient": {
+      "scanline_enabled": true,
+      "scanline_speed_px_s": 22.0,
+      "scanline_alpha": 0.13,
+      "grid_breathe_alpha": 0.05
+    },
+    "flow": {
+      "pulse_period_ms": 1100,
+      "chevron_step_ms": 170,
+      "energy_wave_speed": 1.6,
+      "fluid_wave_speed": 2.2
+    },
+    "beacon": {
+      "idle_period_ms": 2400,
+      "active_period_ms": 1100,
+      "alert_period_ms": 500
+    },
+    "hover": {
+      "reticle_enabled": true,
+      "reticle_expand_px": 2,
+      "tooltip_accent_bar": true
+    }
+  },
+  "simulation": {
+    "status": "active",
+    "progress": 0.64,
+    "progress_2": 0.38,
+    "energy": 0.72,
+    "energy_max": 30000,
+    "fluid": 0.68,
+    "fluid_max": 8000,
+    "burn": 0.55,
+    "power_rate": 120,
+    "altitude_y": 144
+  },
+  "widgets": [
+    {
+      "id": "chamber_panel",
+      "type": "panel",
+      "x": 14,
+      "y": 27,
+      "w": 146,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "ALLOY FUSION // 3-IN"
+    },
+    {
+      "id": "power_panel",
+      "type": "panel",
+      "x": 164,
+      "y": 27,
+      "w": 32,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "PWR"
+    },
+    {
+      "id": "conduit_top",
+      "type": "conduit",
+      "x": 42,
+      "y": 46,
+      "w": 36,
+      "h": 14,
+      "points": [
+        [
+          42,
+          46
+        ],
+        [
+          58,
+          46
+        ],
+        [
+          68,
+          58
+        ]
+      ]
+    },
+    {
+      "id": "conduit_mid",
+      "type": "conduit",
+      "x": 62,
+      "y": 58,
+      "w": 14,
+      "h": 2,
+      "points": [
+        [
+          62,
+          58
+        ],
+        [
+          76,
+          58
+        ]
+      ]
+    },
+    {
+      "id": "conduit_bot",
+      "type": "conduit",
+      "x": 42,
+      "y": 58,
+      "w": 36,
+      "h": 18,
+      "points": [
+        [
+          42,
+          74
+        ],
+        [
+          58,
+          74
+        ],
+        [
+          68,
+          58
+        ]
+      ]
+    },
+    {
+      "id": "conduit_out",
+      "type": "conduit",
+      "x": 120,
+      "y": 58,
+      "w": 12,
+      "h": 2,
+      "points": [
+        [
+          120,
+          58
+        ],
+        [
+          130,
+          58
+        ]
+      ]
+    },
+    {
+      "id": "slot_in_0",
+      "type": "slot",
+      "x": 24,
+      "y": 37,
+      "w": 18,
+      "h": 18,
+      "slot_index": 0,
+      "role": "ingot",
+      "label": "MAT-A"
+    },
+    {
+      "id": "slot_in_1",
+      "type": "slot",
+      "x": 44,
+      "y": 49,
+      "w": 18,
+      "h": 18,
+      "slot_index": 1,
+      "role": "catalyst",
+      "label": "CAT"
+    },
+    {
+      "id": "slot_in_2",
+      "type": "slot",
+      "x": 24,
+      "y": 65,
+      "w": 18,
+      "h": 18,
+      "slot_index": 2,
+      "role": "ingot",
+      "label": "MAT-B"
+    },
+    {
+      "id": "progress_alloy",
+      "type": "progress",
+      "x": 74,
+      "y": 50,
+      "w": 46,
+      "h": 16,
+      "style": "alloy_merge",
+      "bind": "progress"
+    },
+    {
+      "id": "slot_out_0",
+      "type": "slot",
+      "x": 130,
+      "y": 49,
+      "w": 18,
+      "h": 18,
+      "slot_index": 3,
+      "role": "output",
+      "label": "ALLOY"
+    },
+    {
+      "id": "prog_readout",
+      "type": "telemetry_text",
+      "x": 74,
+      "y": 72,
+      "w": 46,
+      "h": 8,
+      "align": "center",
+      "format": "SYNC {progress_pct}%",
+      "tone": "accent",
+      "bind": "progress"
+    },
+    {
+      "id": "energy_main",
+      "type": "energy_bar",
+      "x": 171,
+      "y": 38,
+      "w": 14,
+      "h": 38,
+      "bind": "energy"
+    },
+    {
+      "id": "energy_pct",
+      "type": "telemetry_text",
+      "x": 165,
+      "y": 79,
+      "w": 30,
+      "h": 7,
+      "align": "center",
+      "format": "{energy_pct}%",
+      "tone": "accent",
+      "bind": "energy"
+    },
+    {
+      "id": "status_beacon",
+      "type": "status_beacon",
+      "x": 176,
+      "y": 7,
+      "w": 22,
+      "h": 9,
+      "bind": "status"
+    },
+    {
+      "id": "logistics_divider",
+      "type": "divider_band",
+      "x": 12,
+      "y": 93,
+      "w": 186,
+      "h": 9,
+      "label": "LOGISTICS BAY // 36-SLOT"
+    },
+    {
+      "id": "player_inv",
+      "type": "player_inventory",
+      "x": 24,
+      "y": 104,
+      "w": 162,
+      "h": 76
+    }
+  ]
+}

@@ -46,4 +46,3 @@ replay_*.log
 
 __pycache__/
 *.py[cod]
-

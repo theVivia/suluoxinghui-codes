@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:plate_press_mk1",
+  "ingredients": [
+    {
+      "item": "annihilation:copper_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:copper_plate",
+    "count": 1
+  }
+}

@@ -1,34 +1,165 @@
 package com.annihilation.registry;
 
 import com.annihilation.Annihilation;
-import com.annihilation.Block.Machines.Entity.Crusher_mk1_BlockEntity;
-import com.annihilation.Block.Machines.Entity.Furnace_generator_BlockEntity;
+import com.annihilation.Block.Machines.Entity.FurnaceGeneratorBlockEntity;
+import com.annihilation.Block.Machines.Entity.SimpleMachineBlockEntity;
+import com.annihilation.Block.Machines.MachineKind;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import team.reborn.energy.api.EnergyStorage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+
+import java.util.EnumMap;
+import java.util.Map;
 
 public final class ModBlockEntities {
 
-    public static final BlockEntityType<Crusher_mk1_BlockEntity> CRUSHER_MK1_BLOCK_ENTITY =
-            Registry.register(Registries.BLOCK_ENTITY_TYPE, Annihilation.id("crusher_mk1"),
-                    FabricBlockEntityTypeBuilder.create(
-                            Crusher_mk1_BlockEntity::new,
-                            ModMachines.CRUSHER_MK1
-                    ).build());
+    private static final Map<MachineKind, BlockEntityType<SimpleMachineBlockEntity>> TYPES =
+            new EnumMap<>(MachineKind.class);
 
-    public static final BlockEntityType<Furnace_generator_BlockEntity> FURNACE_GENERATOR_BLOCK_ENTITY =
+    public static final BlockEntityType<SimpleMachineBlockEntity> CRUSHER_MK1_BLOCK_ENTITY =
+            simple(MachineKind.CRUSHER_MK1, ModMachines.CRUSHER_MK1);
+    public static final BlockEntityType<SimpleMachineBlockEntity> CRUSHER_MK2_BLOCK_ENTITY =
+            simple(MachineKind.CRUSHER_MK2, ModMachines.CRUSHER_MK2);
+    public static final BlockEntityType<SimpleMachineBlockEntity> CRUSHER_MK3_BLOCK_ENTITY =
+            simple(MachineKind.CRUSHER_MK3, ModMachines.CRUSHER_MK3);
+    public static final BlockEntityType<SimpleMachineBlockEntity> CRUSHER_MK4_BLOCK_ENTITY =
+            simple(MachineKind.CRUSHER_MK4, ModMachines.CRUSHER_MK4);
+    public static final BlockEntityType<SimpleMachineBlockEntity> CRUSHER_MK5_BLOCK_ENTITY =
+            simple(MachineKind.CRUSHER_MK5, ModMachines.CRUSHER_MK5);
+    public static final BlockEntityType<SimpleMachineBlockEntity> PLATE_PRESS_MK1_BLOCK_ENTITY =
+            simple(MachineKind.PLATE_PRESS_MK1, ModMachines.PLATE_PRESS_MK1);
+    public static final BlockEntityType<SimpleMachineBlockEntity> PLATE_PRESS_MK2_BLOCK_ENTITY =
+            simple(MachineKind.PLATE_PRESS_MK2, ModMachines.PLATE_PRESS_MK2);
+    public static final BlockEntityType<SimpleMachineBlockEntity> PLATE_PRESS_MK3_BLOCK_ENTITY =
+            simple(MachineKind.PLATE_PRESS_MK3, ModMachines.PLATE_PRESS_MK3);
+    public static final BlockEntityType<SimpleMachineBlockEntity> PLATE_PRESS_MK4_BLOCK_ENTITY =
+            simple(MachineKind.PLATE_PRESS_MK4, ModMachines.PLATE_PRESS_MK4);
+    public static final BlockEntityType<SimpleMachineBlockEntity> PLATE_PRESS_MK5_BLOCK_ENTITY =
+            simple(MachineKind.PLATE_PRESS_MK5, ModMachines.PLATE_PRESS_MK5);
+    public static final BlockEntityType<SimpleMachineBlockEntity> ALLOY_SMELTER_MK1_BLOCK_ENTITY =
+            simple(MachineKind.ALLOY_SMELTER_MK1, ModMachines.ALLOY_SMELTER_MK1);
+    public static final BlockEntityType<SimpleMachineBlockEntity> ALLOY_SMELTER_MK2_BLOCK_ENTITY =
+            simple(MachineKind.ALLOY_SMELTER_MK2, ModMachines.ALLOY_SMELTER_MK2);
+    public static final BlockEntityType<SimpleMachineBlockEntity> ALLOY_SMELTER_MK3_BLOCK_ENTITY =
+            simple(MachineKind.ALLOY_SMELTER_MK3, ModMachines.ALLOY_SMELTER_MK3);
+    public static final BlockEntityType<SimpleMachineBlockEntity> ALLOY_SMELTER_MK4_BLOCK_ENTITY =
+            simple(MachineKind.ALLOY_SMELTER_MK4, ModMachines.ALLOY_SMELTER_MK4);
+    public static final BlockEntityType<SimpleMachineBlockEntity> ALLOY_SMELTER_MK5_BLOCK_ENTITY =
+            simple(MachineKind.ALLOY_SMELTER_MK5, ModMachines.ALLOY_SMELTER_MK5);
+    public static final BlockEntityType<SimpleMachineBlockEntity> ELECTRIC_FURNACE_MK1_BLOCK_ENTITY =
+            simple(MachineKind.ELECTRIC_FURNACE_MK1, ModMachines.ELECTRIC_FURNACE_MK1);
+    public static final BlockEntityType<SimpleMachineBlockEntity> ELECTRIC_FURNACE_MK2_BLOCK_ENTITY =
+            simple(MachineKind.ELECTRIC_FURNACE_MK2, ModMachines.ELECTRIC_FURNACE_MK2);
+    public static final BlockEntityType<SimpleMachineBlockEntity> ELECTRIC_FURNACE_MK3_BLOCK_ENTITY =
+            simple(MachineKind.ELECTRIC_FURNACE_MK3, ModMachines.ELECTRIC_FURNACE_MK3);
+    public static final BlockEntityType<SimpleMachineBlockEntity> ELECTRIC_FURNACE_MK4_BLOCK_ENTITY =
+            simple(MachineKind.ELECTRIC_FURNACE_MK4, ModMachines.ELECTRIC_FURNACE_MK4);
+    public static final BlockEntityType<SimpleMachineBlockEntity> ELECTRIC_FURNACE_MK5_BLOCK_ENTITY =
+            simple(MachineKind.ELECTRIC_FURNACE_MK5, ModMachines.ELECTRIC_FURNACE_MK5);
+    public static final BlockEntityType<SimpleMachineBlockEntity> GEAR_CUTTER_MK1_BLOCK_ENTITY =
+            simple(MachineKind.GEAR_CUTTER_MK1, ModMachines.GEAR_CUTTER_MK1);
+    public static final BlockEntityType<SimpleMachineBlockEntity> GEAR_CUTTER_MK2_BLOCK_ENTITY =
+            simple(MachineKind.GEAR_CUTTER_MK2, ModMachines.GEAR_CUTTER_MK2);
+    public static final BlockEntityType<SimpleMachineBlockEntity> GEAR_CUTTER_MK3_BLOCK_ENTITY =
+            simple(MachineKind.GEAR_CUTTER_MK3, ModMachines.GEAR_CUTTER_MK3);
+    public static final BlockEntityType<SimpleMachineBlockEntity> GEAR_CUTTER_MK4_BLOCK_ENTITY =
+            simple(MachineKind.GEAR_CUTTER_MK4, ModMachines.GEAR_CUTTER_MK4);
+    public static final BlockEntityType<SimpleMachineBlockEntity> GEAR_CUTTER_MK5_BLOCK_ENTITY =
+            simple(MachineKind.GEAR_CUTTER_MK5, ModMachines.GEAR_CUTTER_MK5);
+    public static final BlockEntityType<SimpleMachineBlockEntity> COIL_FORMER_MK1_BLOCK_ENTITY =
+            simple(MachineKind.COIL_FORMER_MK1, ModMachines.COIL_FORMER_MK1);
+    public static final BlockEntityType<SimpleMachineBlockEntity> COIL_FORMER_MK2_BLOCK_ENTITY =
+            simple(MachineKind.COIL_FORMER_MK2, ModMachines.COIL_FORMER_MK2);
+    public static final BlockEntityType<SimpleMachineBlockEntity> COIL_FORMER_MK3_BLOCK_ENTITY =
+            simple(MachineKind.COIL_FORMER_MK3, ModMachines.COIL_FORMER_MK3);
+    public static final BlockEntityType<SimpleMachineBlockEntity> COIL_FORMER_MK4_BLOCK_ENTITY =
+            simple(MachineKind.COIL_FORMER_MK4, ModMachines.COIL_FORMER_MK4);
+    public static final BlockEntityType<SimpleMachineBlockEntity> COIL_FORMER_MK5_BLOCK_ENTITY =
+            simple(MachineKind.COIL_FORMER_MK5, ModMachines.COIL_FORMER_MK5);
+
+    public static final BlockEntityType<FurnaceGeneratorBlockEntity> FURNACE_GENERATOR_BLOCK_ENTITY =
             Registry.register(Registries.BLOCK_ENTITY_TYPE, Annihilation.id("furnace_generator"),
                     FabricBlockEntityTypeBuilder.create(
-                            Furnace_generator_BlockEntity::new,
+                            FurnaceGeneratorBlockEntity::new,
                             ModMachines.FURNACE_GENERATOR
                     ).build());
 
+    private static BlockEntityType<SimpleMachineBlockEntity> simple(MachineKind kind, net.minecraft.block.Block block) {
+        BlockEntityType<SimpleMachineBlockEntity> type = Registry.register(
+                Registries.BLOCK_ENTITY_TYPE,
+                Annihilation.id(kind.id()),
+                FabricBlockEntityTypeBuilder.create(
+                        (pos, state) -> new SimpleMachineBlockEntity(typeFor(kind), pos, state, kind),
+                        block
+                ).build());
+        TYPES.put(kind, type);
+        return type;
+    }
+
+    public static BlockEntityType<SimpleMachineBlockEntity> typeFor(MachineKind kind) {
+        return TYPES.get(kind);
+    }
+
     public static void register() {
+        // 发电机：六个面都只输出能量
         EnergyStorage.SIDED.registerForBlockEntity(
-                (blockEntity, direction) -> blockEntity,
+                (blockEntity, direction) -> new EnergyStorage() {
+                    @Override
+                    public long insert(long maxAmount, TransactionContext transaction) {
+                        return 0;
+                    }
+
+                    @Override
+                    public long extract(long maxAmount, TransactionContext transaction) {
+                        return blockEntity.extract(maxAmount, transaction);
+                    }
+
+                    @Override
+                    public long getAmount() {
+                        return blockEntity.getAmount();
+                    }
+
+                    @Override
+                    public long getCapacity() {
+                        return blockEntity.getCapacity();
+                    }
+                },
                 FURNACE_GENERATOR_BLOCK_ENTITY);
+
+        // 加工机器：六个面都只接收能量（extract 返回 0）
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, CRUSHER_MK1_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, CRUSHER_MK2_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, CRUSHER_MK3_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, CRUSHER_MK4_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, CRUSHER_MK5_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, PLATE_PRESS_MK1_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, PLATE_PRESS_MK2_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, PLATE_PRESS_MK3_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, PLATE_PRESS_MK4_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, PLATE_PRESS_MK5_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, GEAR_CUTTER_MK1_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, GEAR_CUTTER_MK2_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, GEAR_CUTTER_MK3_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, GEAR_CUTTER_MK4_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, GEAR_CUTTER_MK5_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, COIL_FORMER_MK1_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, COIL_FORMER_MK2_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, COIL_FORMER_MK3_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, COIL_FORMER_MK4_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, COIL_FORMER_MK5_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, ELECTRIC_FURNACE_MK1_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, ELECTRIC_FURNACE_MK2_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, ELECTRIC_FURNACE_MK3_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, ELECTRIC_FURNACE_MK4_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, ELECTRIC_FURNACE_MK5_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, ALLOY_SMELTER_MK1_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, ALLOY_SMELTER_MK2_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, ALLOY_SMELTER_MK3_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, ALLOY_SMELTER_MK4_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, ALLOY_SMELTER_MK5_BLOCK_ENTITY);
     }
 
     private ModBlockEntities() {

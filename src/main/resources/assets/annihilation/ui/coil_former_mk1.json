@@ -1,0 +1,210 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "coil_former_mk1",
+    "name_zh": "线圈成型器 Mk.I",
+    "code": "COILFRM-01",
+    "theme": "e1_industrial",
+    "era_badge": "E1 // MK.I",
+    "serial": "UEG-CF1-04",
+    "description": "E1 线圈成型器（拉丝绕制金属线圈，1 并行）",
+    "width": 210,
+    "height": 184
+  },
+  "motion": {
+    "boot": {
+      "mode": "scan_reveal",
+      "duration_ms": 280,
+      "easing": "ease_out_expo",
+      "bracket_lock_flash": true
+    },
+    "ambient": {
+      "scanline_enabled": true,
+      "scanline_speed_px_s": 22.0,
+      "scanline_alpha": 0.13,
+      "grid_breathe_alpha": 0.05
+    },
+    "flow": {
+      "pulse_period_ms": 1100,
+      "chevron_step_ms": 170,
+      "energy_wave_speed": 1.6,
+      "fluid_wave_speed": 2.2
+    },
+    "beacon": {
+      "idle_period_ms": 2400,
+      "active_period_ms": 1100,
+      "alert_period_ms": 500
+    },
+    "hover": {
+      "reticle_enabled": true,
+      "reticle_expand_px": 2,
+      "tooltip_accent_bar": true
+    }
+  },
+  "simulation": {
+    "status": "active",
+    "progress": 0.64,
+    "progress_2": 0.38,
+    "energy": 0.72,
+    "energy_max": 30000,
+    "fluid": 0.68,
+    "fluid_max": 8000,
+    "burn": 0.55,
+    "power_rate": 120,
+    "altitude_y": 144
+  },
+  "widgets": [
+    {
+      "id": "chamber_panel",
+      "type": "panel",
+      "x": 14,
+      "y": 27,
+      "w": 126,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "WINDING BAY // 1X"
+    },
+    {
+      "id": "telemetry_panel",
+      "type": "panel",
+      "x": 144,
+      "y": 27,
+      "w": 52,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "TELEMETRY"
+    },
+    {
+      "id": "conduit_main",
+      "type": "conduit",
+      "x": 46,
+      "y": 54,
+      "w": 64,
+      "h": 2,
+      "points": [
+        [
+          46,
+          55
+        ],
+        [
+          108,
+          55
+        ]
+      ]
+    },
+    {
+      "id": "slot_in_0",
+      "type": "slot",
+      "x": 28,
+      "y": 46,
+      "w": 18,
+      "h": 18,
+      "slot_index": 0,
+      "role": "ingot",
+      "label": "INPUT"
+    },
+    {
+      "id": "progress_main",
+      "type": "progress",
+      "x": 54,
+      "y": 47,
+      "w": 46,
+      "h": 16,
+      "style": "coil_wind",
+      "bind": "progress"
+    },
+    {
+      "id": "slot_out_0",
+      "type": "slot",
+      "x": 108,
+      "y": 46,
+      "w": 18,
+      "h": 18,
+      "slot_index": 1,
+      "role": "output",
+      "label": "OUTPUT"
+    },
+    {
+      "id": "hazard_bar",
+      "type": "hazard_strip",
+      "x": 20,
+      "y": 79,
+      "w": 114,
+      "h": 5,
+      "period": 6,
+      "stripe_w": 3
+    },
+    {
+      "id": "progress_pct",
+      "type": "telemetry_text",
+      "x": 54,
+      "y": 67,
+      "w": 46,
+      "h": 8,
+      "align": "center",
+      "format": "PROG {progress_pct}%",
+      "bind": "progress"
+    },
+    {
+      "id": "wave_load",
+      "type": "waveform",
+      "x": 148,
+      "y": 38,
+      "w": 44,
+      "h": 22,
+      "bind": "progress",
+      "mode": "mechanical"
+    },
+    {
+      "id": "lbl_metric",
+      "type": "telemetry_text",
+      "x": 148,
+      "y": 64,
+      "w": 44,
+      "h": 8,
+      "align": "left",
+      "format": "TENSION",
+      "tone": "muted"
+    },
+    {
+      "id": "val_metric",
+      "type": "telemetry_text",
+      "x": 148,
+      "y": 73,
+      "w": 44,
+      "h": 9,
+      "align": "left",
+      "format": "{power_rate} N",
+      "tone": "accent",
+      "bind": "power_rate"
+    },
+    {
+      "id": "status_beacon",
+      "type": "status_beacon",
+      "x": 176,
+      "y": 7,
+      "w": 22,
+      "h": 9,
+      "bind": "status"
+    },
+    {
+      "id": "logistics_divider",
+      "type": "divider_band",
+      "x": 12,
+      "y": 93,
+      "w": 186,
+      "h": 9,
+      "label": "LOGISTICS BAY // 36-SLOT"
+    },
+    {
+      "id": "player_inv",
+      "type": "player_inventory",
+      "x": 24,
+      "y": 104,
+      "w": 162,
+      "h": 76
+    }
+  ]
+}

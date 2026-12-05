@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:crusher_mk1",
+  "ingredients": [
+    {
+      "item": "minecraft:redstone_ore"
+    }
+  ],
+  "output": {
+    "id": "minecraft:redstone",
+    "count": 6
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:crusher_mk1",
+  "ingredients": [
+    {
+      "item": "minecraft:quartz_ore"
+    }
+  ],
+  "output": {
+    "id": "annihilation:quartz_dust",
+    "count": 2
+  }
+}

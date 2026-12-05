@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:electric_furnace_mk1",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ore"
+    }
+  ],
+  "output": {
+    "id": "minecraft:iron_ingot",
+    "count": 1
+  }
+}

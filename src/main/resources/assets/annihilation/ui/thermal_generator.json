@@ -1,0 +1,222 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "thermal_generator",
+    "name_zh": "火力发电机",
+    "code": "THERMAL-01",
+    "theme": "e2_electric",
+    "era_badge": "E2 // THERM",
+    "serial": "UEG-TG1-10",
+    "description": "E2 火力发电机（燃烧燃料产电 120 J/t，容量 30,000 E；对应现有 furnace_generator）",
+    "width": 210,
+    "height": 184,
+    "legacy_id": "furnace_generator"
+  },
+  "motion": {
+    "boot": {
+      "mode": "scan_reveal",
+      "duration_ms": 280,
+      "easing": "ease_out_expo",
+      "bracket_lock_flash": true
+    },
+    "ambient": {
+      "scanline_enabled": true,
+      "scanline_speed_px_s": 22.0,
+      "scanline_alpha": 0.13,
+      "grid_breathe_alpha": 0.05
+    },
+    "flow": {
+      "pulse_period_ms": 1100,
+      "chevron_step_ms": 170,
+      "energy_wave_speed": 1.6,
+      "fluid_wave_speed": 2.2
+    },
+    "beacon": {
+      "idle_period_ms": 2400,
+      "active_period_ms": 1100,
+      "alert_period_ms": 500
+    },
+    "hover": {
+      "reticle_enabled": true,
+      "reticle_expand_px": 2,
+      "tooltip_accent_bar": true
+    }
+  },
+  "simulation": {
+    "status": "active",
+    "progress": 0.58,
+    "progress_2": 0.0,
+    "energy": 0.62,
+    "energy_max": 30000,
+    "fluid": 0.0,
+    "fluid_max": 8000,
+    "burn": 0.68,
+    "power_rate": 120,
+    "altitude_y": 64
+  },
+  "widgets": [
+    {
+      "id": "chamber_panel",
+      "type": "panel",
+      "x": 14,
+      "y": 27,
+      "w": 146,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "COMBUSTION CHAMBER"
+    },
+    {
+      "id": "power_panel",
+      "type": "panel",
+      "x": 164,
+      "y": 27,
+      "w": 32,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "PWR"
+    },
+    {
+      "id": "conduit_burn",
+      "type": "conduit",
+      "x": 46,
+      "y": 51,
+      "w": 114,
+      "h": 2,
+      "points": [
+        [
+          46,
+          51
+        ],
+        [
+          160,
+          51
+        ]
+      ]
+    },
+    {
+      "id": "slot_fuel",
+      "type": "slot",
+      "x": 26,
+      "y": 42,
+      "w": 18,
+      "h": 18,
+      "slot_index": 0,
+      "role": "fuel",
+      "label": "FUEL"
+    },
+    {
+      "id": "progress_burn",
+      "type": "progress",
+      "x": 54,
+      "y": 43,
+      "w": 48,
+      "h": 16,
+      "style": "furnace_heat",
+      "bind": "burn"
+    },
+    {
+      "id": "wave_output",
+      "type": "waveform",
+      "x": 108,
+      "y": 41,
+      "w": 46,
+      "h": 20,
+      "bind": "burn",
+      "mode": "electric"
+    },
+    {
+      "id": "hazard_burn",
+      "type": "hazard_strip",
+      "x": 20,
+      "y": 79,
+      "w": 62,
+      "h": 5,
+      "period": 6,
+      "stripe_w": 3
+    },
+    {
+      "id": "burn_val",
+      "type": "telemetry_text",
+      "x": 26,
+      "y": 65,
+      "w": 56,
+      "h": 8,
+      "format": "BURN {burn_pct}%",
+      "tone": "warn",
+      "bind": "burn"
+    },
+    {
+      "id": "energy_val",
+      "type": "telemetry_text",
+      "x": 86,
+      "y": 66,
+      "w": 70,
+      "h": 8,
+      "align": "right",
+      "format": "{energy_now}/{energy_max} E",
+      "tone": "accent",
+      "bind": "energy"
+    },
+    {
+      "id": "rate_val",
+      "type": "telemetry_text",
+      "x": 86,
+      "y": 76,
+      "w": 70,
+      "h": 8,
+      "align": "right",
+      "format": "+{power_rate} J/T",
+      "tone": "muted",
+      "bind": "power_rate"
+    },
+    {
+      "id": "energy_main",
+      "type": "energy_bar",
+      "x": 171,
+      "y": 38,
+      "w": 14,
+      "h": 38,
+      "bind": "energy"
+    },
+    {
+      "id": "energy_pct",
+      "type": "telemetry_text",
+      "x": 165,
+      "y": 79,
+      "w": 30,
+      "h": 7,
+      "align": "center",
+      "format": "{energy_pct}%",
+      "tone": "accent",
+      "bind": "energy"
+    },
+    {
+      "id": "status_beacon",
+      "type": "status_beacon",
+      "x": 176,
+      "y": 7,
+      "w": 22,
+      "h": 9,
+      "bind": "status"
+    },
+    {
+      "id": "logistics_divider",
+      "type": "divider_band",
+      "x": 12,
+      "y": 93,
+      "w": 186,
+      "h": 9,
+      "label": "LOGISTICS BAY // 36-SLOT"
+    },
+    {
+      "id": "player_inv",
+      "type": "player_inventory",
+      "x": 24,
+      "y": 104,
+      "w": 162,
+      "h": 76
+    }
+  ]
+}

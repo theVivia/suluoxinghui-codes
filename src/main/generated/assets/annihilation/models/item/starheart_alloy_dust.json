@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "annihilation:item/starheart_alloy_dust"
+  }
+}

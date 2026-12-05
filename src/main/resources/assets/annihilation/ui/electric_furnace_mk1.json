@@ -1,0 +1,208 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "electric_furnace_mk1",
+    "name_zh": "电炉 Mk.I",
+    "code": "EFURN-01",
+    "theme": "e2_electric",
+    "era_badge": "E2 // ARC",
+    "serial": "UEG-EF1-07",
+    "description": "E2 电气化高级熔炉（速度 1.5x，纯电驱动）",
+    "width": 210,
+    "height": 184
+  },
+  "motion": {
+    "boot": {
+      "mode": "center_expand",
+      "duration_ms": 280,
+      "easing": "ease_out_expo",
+      "bracket_lock_flash": true
+    },
+    "ambient": {
+      "scanline_enabled": true,
+      "scanline_speed_px_s": 22.0,
+      "scanline_alpha": 0.13,
+      "grid_breathe_alpha": 0.05
+    },
+    "flow": {
+      "pulse_period_ms": 1100,
+      "chevron_step_ms": 170,
+      "energy_wave_speed": 1.6,
+      "fluid_wave_speed": 2.2
+    },
+    "beacon": {
+      "idle_period_ms": 2400,
+      "active_period_ms": 1100,
+      "alert_period_ms": 500
+    },
+    "hover": {
+      "reticle_enabled": true,
+      "reticle_expand_px": 2,
+      "tooltip_accent_bar": true
+    }
+  },
+  "simulation": {
+    "status": "active",
+    "progress": 0.64,
+    "progress_2": 0.38,
+    "energy": 0.72,
+    "energy_max": 30000,
+    "fluid": 0.68,
+    "fluid_max": 8000,
+    "burn": 0.55,
+    "power_rate": 120,
+    "altitude_y": 144
+  },
+  "widgets": [
+    {
+      "id": "chamber_panel",
+      "type": "panel",
+      "x": 14,
+      "y": 27,
+      "w": 146,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "ARC SMELT // 1.5X"
+    },
+    {
+      "id": "power_panel",
+      "type": "panel",
+      "x": 164,
+      "y": 27,
+      "w": 32,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "PWR"
+    },
+    {
+      "id": "conduit_1",
+      "type": "conduit",
+      "x": 46,
+      "y": 50,
+      "w": 84,
+      "h": 2,
+      "points": [
+        [
+          46,
+          51
+        ],
+        [
+          130,
+          51
+        ]
+      ]
+    },
+    {
+      "id": "slot_in_0",
+      "type": "slot",
+      "x": 28,
+      "y": 42,
+      "w": 18,
+      "h": 18,
+      "slot_index": 0,
+      "role": "ore",
+      "label": "INPUT"
+    },
+    {
+      "id": "progress_heat",
+      "type": "progress",
+      "x": 54,
+      "y": 43,
+      "w": 68,
+      "h": 16,
+      "style": "furnace_heat",
+      "bind": "progress"
+    },
+    {
+      "id": "slot_out_0",
+      "type": "slot",
+      "x": 130,
+      "y": 42,
+      "w": 18,
+      "h": 18,
+      "slot_index": 1,
+      "role": "output",
+      "label": "OUTPUT"
+    },
+    {
+      "id": "wave_arc",
+      "type": "waveform",
+      "x": 28,
+      "y": 65,
+      "w": 72,
+      "h": 18,
+      "bind": "progress",
+      "mode": "electric"
+    },
+    {
+      "id": "temp_readout",
+      "type": "telemetry_text",
+      "x": 106,
+      "y": 67,
+      "w": 46,
+      "h": 8,
+      "format": "ARC {progress_pct}%",
+      "tone": "accent",
+      "bind": "progress"
+    },
+    {
+      "id": "rate_readout",
+      "type": "telemetry_text",
+      "x": 106,
+      "y": 76,
+      "w": 46,
+      "h": 8,
+      "format": "-200 J/T",
+      "tone": "muted"
+    },
+    {
+      "id": "energy_main",
+      "type": "energy_bar",
+      "x": 171,
+      "y": 38,
+      "w": 14,
+      "h": 38,
+      "bind": "energy"
+    },
+    {
+      "id": "energy_pct",
+      "type": "telemetry_text",
+      "x": 165,
+      "y": 79,
+      "w": 30,
+      "h": 7,
+      "align": "center",
+      "format": "{energy_pct}%",
+      "tone": "accent",
+      "bind": "energy"
+    },
+    {
+      "id": "status_beacon",
+      "type": "status_beacon",
+      "x": 176,
+      "y": 7,
+      "w": 22,
+      "h": 9,
+      "bind": "status"
+    },
+    {
+      "id": "logistics_divider",
+      "type": "divider_band",
+      "x": 12,
+      "y": 93,
+      "w": 186,
+      "h": 9,
+      "label": "LOGISTICS BAY // 36-SLOT"
+    },
+    {
+      "id": "player_inv",
+      "type": "player_inventory",
+      "x": 24,
+      "y": 104,
+      "w": 162,
+      "h": 76
+    }
+  ]
+}

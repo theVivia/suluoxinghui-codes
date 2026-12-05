@@ -1,0 +1,235 @@
+package com.annihilation.client.ui;
+
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.util.Util;
+
+/**
+ * 流浪地球 / UEG 硬科幻工业 UI 绘制原语（Minecraft 1.21.1 Fabric DrawContext）。
+ * 全部像素级精确绘制，无需额外 OpenGL Shader 依赖。
+ */
+public final class UegPrimitives {
+
+    private UegPrimitives() {
+    }
+
+    /** 绘制四角 L 型定位准星括号 */
+    public static void drawCornerBrackets(DrawContext ctx, int x, int y, int w, int h, int len, int color) {
+        int x1 = x + w - 1;
+        int y1 = y + h - 1;
+        ctx.fill(x, y, x + len, y + 1, color);
+        ctx.fill(x, y, x + 1, y + len, color);
+        ctx.fill(x1 - len + 1, y, x1 + 1, y + 1, color);
+        ctx.fill(x1, y, x1 + 1, y + len, color);
+        ctx.fill(x, y1, x + len, y1 + 1, color);
+        ctx.fill(x, y1 - len + 1, x + 1, y1 + 1, color);
+        ctx.fill(x1 - len + 1, y1, x1 + 1, y1 + 1, color);
+        ctx.fill(x1, y1 - len + 1, x1 + 1, y1 + 1, color);
+    }
+
+    /** 分段式 LED 能量柱（带充能光波与顶部高亮游标） */
+    public static void drawSegmentedEnergyBar(
+            DrawContext ctx, int x, int y, int w, int h, float ratio01, UegTheme theme, UegMotion motion
+    ) {
+        float clamped = Math.max(0.0f, Math.min(1.0f, ratio01));
+        int segH = 3;
+        int gap = 1;
+        int innerTop = y + 2;
+        int innerBot = y + h - 2;
+        int innerH = Math.max(1, innerBot - innerTop);
+        int fillTop = innerBot - Math.round(innerH * clamped);
+
+        float wavePhase = (Util.getMeasuringTimeMs() / 1000.0f) * motion.spec().energyWaveSpeedHz();
+        int segIndex = 0;
+
+        for (int sy = innerBot - segH; sy >= innerTop; sy -= (segH + gap)) {
+            if (sy + segH <= fillTop) {
+                segIndex++;
+                continue;
+            }
+            float norm = 1.0f - ((sy - innerTop) / (float) innerH);
+            int baseColor = norm < 0.25f ? theme.energyLow()
+                    : (norm < 0.78f ? theme.energyMid() : theme.energyHigh());
+
+            // 流动光波微高亮
+            float wave = 0.5f + 0.5f * (float) Math.sin((wavePhase * 6.283f) - segIndex * 0.7f);
+            ctx.fill(x + 2, sy, x + w - 2, sy + segH, baseColor);
+            if (wave > 0.75f && clamped > 0.02f) {
+                ctx.fill(x + 2, sy, x + w - 2, sy + 1, UegTheme.withAlpha(0xFFFFFFFF, 0.45f));
+            }
+            segIndex++;
+        }
+
+        // 顶部液位游标线
+        if (clamped > 0.01f) {
+            int cursorY = Math.max(innerTop, Math.min(innerBot - 1, fillTop));
+            ctx.fill(x + 1, cursorY, x + w - 1, cursorY + 1, theme.accentSecondary());
+        }
+    }
+
+    /** 工程蒸汽/流体柱（带液面正弦波纹与上升气泡粒子） */
+    public static void drawFluidTank(
+            DrawContext ctx, int x, int y, int w, int h, float ratio01, UegTheme theme, UegMotion motion
+    ) {
+        float clamped = Math.max(0.0f, Math.min(1.0f, ratio01));
+        if (clamped <= 0.005f) {
+            return;
+        }
+        int innerW = Math.max(1, w - 4);
+        int innerH = Math.max(1, h - 4);
+        int fillH = Math.max(2, Math.round(innerH * clamped));
+        int baseBottom = y + h - 2;
+        int surfaceY = baseBottom - fillH;
+
+        ctx.fill(x + 2, surfaceY, x + w - 2, baseBottom, UegTheme.withAlpha(theme.fluidPrimary(), 0.78f));
+
+        // 液面波纹
+        float t = (Util.getMeasuringTimeMs() / 1000.0f) * motion.spec().fluidWaveSpeedHz() * 4.0f;
+        for (int dx = 0; dx < innerW; dx++) {
+            int dy = Math.round((float) Math.sin(t + dx * 0.65f));
+            int py = Math.max(y + 2, Math.min(baseBottom - 1, surfaceY + dy));
+            ctx.fill(x + 2 + dx, py, x + 3 + dx, py + 1, theme.fluidSecondary());
+        }
+    }
+
+    /** 差异化工业工艺进度指示器（7 种形态） */
+    public static void drawProgressIndicator(
+            DrawContext ctx, int x, int y, int w, int h, float progress01, String style, UegTheme theme, UegMotion motion
+    ) {
+        float p = Math.max(0.0f, Math.min(1.0f, progress01));
+        int fillW = Math.round((w - 4) * p);
+        int midY = y + h / 2;
+
+        // 通用进度底条
+        if (fillW > 0) {
+            ctx.fill(x + 2, y + h - 4, x + 2 + fillW, y + h - 2, theme.accentPrimary());
+        }
+
+        switch (style) {
+            case "crusher_jaws" -> {
+                // 上下粉碎齿随进度高速啮合冲击
+                float bite = p > 0 ? (0.5f + 0.5f * (float) Math.sin(motion.pulsePhase() * Math.PI * 4.0)) : 0.0f;
+                int offset = Math.round(bite * 3.0f);
+                for (int tx = x + 6; tx < x + w - 8; tx += 8) {
+                    ctx.fill(tx, y + 2 + offset, tx + 4, y + 5 + offset, theme.accentPrimary());
+                    ctx.fill(tx + 3, y + h - 6 - offset, tx + 7, y + h - 3 - offset, theme.accentSecondary());
+                }
+            }
+            case "press_piston" -> {
+                // 上下液压冲压板向中线合拢
+                int stroke = Math.round(p * Math.max(1, (h / 2) - 4));
+                ctx.fill(x + 4, y + 2, x + w - 4, y + 4 + stroke, theme.accentPrimary());
+                ctx.fill(x + 4, y + h - 4 - stroke, x + w - 4, y + h - 2, theme.accentSecondary());
+            }
+            case "gear_mesh" -> {
+                // 双相位旋转脉冲齿条
+                int phase = motion.chevronStepIndex(6);
+                for (int gx = x + 4 + (phase % 4); gx < x + w - 5; gx += 6) {
+                    ctx.fill(gx, midY - 3, gx + 3, midY, theme.accentPrimary());
+                    ctx.fill(gx + 2, midY + 1, gx + 5, midY + 3, theme.accentSecondary());
+                }
+            }
+            case "coil_wind" -> {
+                // 绕线线圈逐匝亮起
+                int turns = Math.max(3, (w - 8) / 4);
+                int activeTurns = Math.round(turns * p);
+                for (int i = 0; i < turns; i++) {
+                    int cx = x + 4 + i * 4;
+                    int col = i < activeTurns ? theme.accentPrimary() : theme.borderDim();
+                    ctx.fill(cx, y + 3, cx + 2, y + h - 4, col);
+                }
+            }
+            case "furnace_heat" -> {
+                // 电弧/热能分级辐射栏
+                int bars = Math.max(4, (w - 6) / 5);
+                int lit = Math.round(bars * p);
+                for (int i = 0; i < bars; i++) {
+                    int bx = x + 3 + i * 5;
+                    int col = i < lit ? (i > bars * 0.7f ? theme.energyHigh() : theme.accentPrimary()) : theme.borderDim();
+                    ctx.fill(bx, y + 3, bx + 3, y + h - 5, col);
+                }
+            }
+            case "alloy_merge" -> {
+                // 三路汇流能量束
+                int pulseX = x + 2 + Math.round(motion.pulsePhase() * Math.max(1, w - 8));
+                ctx.fill(x + 2, midY - 1, x + 2 + fillW, midY + 1, theme.accentPrimary());
+                if (p > 0.01f) {
+                    ctx.fill(pulseX, midY - 2, Math.min(x + w - 2, pulseX + 5), midY + 2, theme.accentSecondary());
+                }
+            }
+            default -> {
+                // chevron_arrow: 流浪地球斜切导流箭头逐段扫光
+                int count = Math.max(1, (w - 6) / 6);
+                int activeStep = motion.chevronStepIndex(count + 2);
+                for (int i = 0; i < count; i++) {
+                    int cx = x + 3 + i * 6;
+                    boolean filled = (i / (float) count) < p;
+                    boolean pulse = (p > 0.01f && i == activeStep);
+                    int col = pulse ? theme.accentSecondary()
+                            : (filled ? theme.accentPrimary() : theme.borderDim());
+                    ctx.fill(cx, midY - 3, cx + 2, midY - 1, col);
+                    ctx.fill(cx + 2, midY - 1, cx + 4, midY + 1, col);
+                    ctx.fill(cx, midY + 1, cx + 2, midY + 3, col);
+                }
+            }
+        }
+    }
+
+    /** 实时工程示波器微波形 */
+    public static void drawWaveform(
+            DrawContext ctx, int x, int y, int w, int h, float amplitude01, String mode, UegTheme theme
+    ) {
+        int midY = y + h / 2;
+        int maxAmp = Math.max(2, (h / 2) - 3);
+        float amp = Math.max(0.08f, Math.min(1.0f, amplitude01)) * maxAmp;
+        float t = Util.getMeasuringTimeMs() / 160.0f;
+
+        for (int dx = 2; dx < w - 2; dx++) {
+            double v = switch (mode) {
+                case "wind" -> Math.sin(dx * 0.22 + t) * 0.65 + Math.sin(dx * 0.55 - t * 1.4) * 0.35;
+                case "mechanical" -> Math.sin(dx * 0.45 + t * 1.2) > 0 ? 0.75 : -0.75;
+                default -> Math.sin(dx * 0.35 + t * 1.6) * Math.cos(dx * 0.12 - t * 0.5);
+            };
+            int py = midY + Math.round((float) (v * amp));
+            py = Math.max(y + 2, Math.min(y + h - 3, py));
+            ctx.fill(x + dx, py, x + dx + 1, py + 1, theme.accentPrimary());
+        }
+    }
+
+    /** MOSS / UEG 状态心跳灯 */
+    public static void drawStatusBeacon(
+            DrawContext ctx, int x, int y, int w, int h, UegMotion.MachineStatus status, UegTheme theme, UegMotion motion
+    ) {
+        int baseCol = switch (status) {
+            case ACTIVE -> theme.accentPrimary();
+            case FULL -> theme.statusOk();
+            case WARNING -> theme.statusWarn();
+            case ALERT -> theme.statusAlert();
+            case IDLE -> theme.statusIdle();
+        };
+        float intensity = motion.beaconIntensity(status);
+        ctx.fill(x + 2, y + 2, x + 7, y + h - 2, UegTheme.withAlpha(baseCol, intensity));
+        ctx.fill(x + 3, y + 3, x + 5, y + 5, UegTheme.withAlpha(0xFFFFFFFF, intensity * 0.85f));
+        // 右侧状态条
+        ctx.fill(x + 9, y + 3, x + w - 2, y + h - 3, UegTheme.withAlpha(baseCol, 0.35f + 0.5f * intensity));
+    }
+
+    /** 悬停槽位/仪表十字准星锁定框 */
+    public static void drawHoverReticle(DrawContext ctx, int x, int y, int w, int h, UegTheme theme) {
+        drawCornerBrackets(ctx, x - 1, y - 1, w + 2, h + 2, 4, theme.accentSecondary());
+        ctx.fill(x, y, x + w, y + h, UegTheme.withAlpha(theme.accentPrimary(), 0.14f));
+    }
+
+    /** 工业单行遥测读数（支持 0.75f 紧凑缩放在小面板内防溢出） */
+    public static void drawTelemetryText(
+            DrawContext ctx, TextRenderer tr, String text, int x, int y, int w, String align, int color
+    ) {
+        int tw = tr.getWidth(text);
+        int drawX = switch (align) {
+            case "center" -> x + (w - tw) / 2;
+            case "right" -> x + w - tw;
+            default -> x;
+        };
+        ctx.drawText(tr, text, drawX, y, color, false);
+    }
+}

@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "annihilation:item/advanced_alloy_gear"
-  }
-}

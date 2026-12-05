@@ -1,0 +1,268 @@
+package com.annihilation.Block.Machines.Entity;
+
+import com.annihilation.Block.Machines.MachineKind;
+import com.annihilation.Block.ScreenHandler.SimpleMachineScreenHandler;
+import com.annihilation.Block.data.SimpleMachineData;
+import com.annihilation.inventory.ImplementedInventory;
+import com.annihilation.recipe.MachineRecipeInput;
+import com.annihilation.recipe.MachineRecipeView;
+import com.annihilation.recipe.ModRecipeType;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
+import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.minecraft.util.math.Direction;
+import team.reborn.energy.api.EnergyStorage;
+import team.reborn.energy.api.EnergyStorageUtil;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.inventory.Inventories;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.recipe.RecipeEntry;
+import net.minecraft.recipe.RecipeType;
+import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.screen.ScreenHandler;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.collection.DefaultedList;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class SimpleMachineBlockEntity extends BlockEntity
+        implements ImplementedInventory, ExtendedScreenHandlerFactory<SimpleMachineData>, EnergyStorage {
+
+    private final MachineKind kind;
+    private final DefaultedList<ItemStack> items;
+    private final int[] progresses;
+    private long energy;
+
+    public SimpleMachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, MachineKind kind) {
+        super(type, pos, state);
+        this.kind = kind;
+        this.items = DefaultedList.ofSize(kind.slotCount(), ItemStack.EMPTY);
+        this.progresses = new int[kind.inputGroups().size()];
+    }
+
+    public MachineKind kind() {
+        return kind;
+    }
+
+    public long getEnergy() {
+        return energy;
+    }
+
+    public int getProgress() {
+        return getProgress(0);
+    }
+
+    public int getProgress(int lane) {
+        return lane >= 0 && lane < progresses.length ? progresses[lane] : 0;
+    }
+
+    public int getMaxProgress() {
+        return switch (kind) {
+            case CRUSHER_MK1, CRUSHER_MK2, CRUSHER_MK3, CRUSHER_MK4, CRUSHER_MK5 -> 80;
+            case ALLOY_SMELTER_MK1, ALLOY_SMELTER_MK2, ALLOY_SMELTER_MK3, ALLOY_SMELTER_MK4, ALLOY_SMELTER_MK5 -> 200;
+            case PLATE_PRESS_MK1, PLATE_PRESS_MK2, PLATE_PRESS_MK3, PLATE_PRESS_MK4, PLATE_PRESS_MK5 -> 40;
+            case COIL_FORMER_MK1, COIL_FORMER_MK2, COIL_FORMER_MK3, COIL_FORMER_MK4, COIL_FORMER_MK5 -> 60;
+            case ELECTRIC_FURNACE_MK1 -> 100;
+            case ELECTRIC_FURNACE_MK2 -> 50;
+            case ELECTRIC_FURNACE_MK3 -> 25;
+            case ELECTRIC_FURNACE_MK4 -> 10;
+            case ELECTRIC_FURNACE_MK5 -> 1;
+            case GEAR_CUTTER_MK1, GEAR_CUTTER_MK2, GEAR_CUTTER_MK3, GEAR_CUTTER_MK4, GEAR_CUTTER_MK5 -> 80;
+        };
+    }
+
+    @Override
+    public long getAmount() {
+        return energy;
+    }
+
+    @Override
+    public long getCapacity() {
+        return kind.capacity();
+    }
+
+    @Override
+    public long insert(long maxAmount, TransactionContext transaction) {
+        long inserted = Math.min(maxAmount, getCapacity() - energy);
+        if (inserted <= 0) {
+            return 0;
+        }
+        energy += inserted;
+        markDirty();
+        return inserted;
+    }
+
+    @Override
+    public long extract(long maxAmount, TransactionContext transaction) {
+        return 0;
+    }
+
+    @Override
+    public DefaultedList<ItemStack> getItems() {
+        return items;
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return Text.translatable("block.annihilation." + kind.id());
+    }
+
+    @Override
+    public ScreenHandler createMenu(int syncId, PlayerInventory playerInventory, PlayerEntity player) {
+        return new SimpleMachineScreenHandler(syncId, playerInventory, this);
+    }
+
+    @Override
+    public SimpleMachineData getScreenOpeningData(ServerPlayerEntity player) {
+        return new SimpleMachineData(kind.id(), pos);
+    }
+
+    public void tick(World world, BlockPos pos, BlockState state) {
+        if (world.isClient()) {
+            return;
+        }
+        pullEnergy(world, pos);
+        int cost = kind.energyPerTick();
+        boolean dirty = false;
+
+        for (int lane = 0; lane < kind.inputGroups().size(); lane++) {
+            List<Integer> group = kind.inputGroups().get(lane);
+            int outputSlot = kind.outputSlots().get(lane);
+            Job job = recipeJob(world, group, outputSlot);
+            if (job == null) {
+                if (progresses[lane] != 0) {
+                    progresses[lane] = 0;
+                    dirty = true;
+                }
+                continue;
+            }
+            if (energy < cost) {
+                continue;
+            }
+            energy -= cost;
+            progresses[lane]++;
+            if (progresses[lane] >= getMaxProgress()) {
+                process(job);
+                progresses[lane] = 0;
+            }
+            dirty = true;
+        }
+
+        if (dirty) {
+            markDirty();
+        }
+    }
+
+    private record Job(int outputSlot, ItemStack result, List<Integer> inputSlots, List<Integer> counts) {
+    }
+
+    private void pullEnergy(World world, BlockPos pos) {
+        long need = getCapacity() - energy;
+        if (need <= 0) {
+            return;
+        }
+        for (Direction direction : Direction.values()) {
+            EnergyStorage source = EnergyStorage.SIDED.find(world, pos.offset(direction), direction.getOpposite());
+            if (source == null || source == this || !source.supportsExtraction()) {
+                continue;
+            }
+            try (Transaction transaction = Transaction.openOuter()) {
+                long moved = EnergyStorageUtil.move(source, this, need, transaction);
+                if (moved > 0) {
+                    transaction.commit();
+                    need -= moved;
+                }
+            }
+            if (need <= 0) {
+                return;
+            }
+        }
+    }
+
+    private Job recipeJob(World world, List<Integer> inputSlots, int outputSlot) {
+        RecipeType<?> type = ModRecipeType.typeFor(kind);
+        if (type == null) {
+            return null;
+        }
+        List<ItemStack> stacks = new ArrayList<>(inputSlots.size());
+        for (int slot : inputSlots) {
+            stacks.add(getStack(slot));
+        }
+        Optional<RecipeEntry<?>> found = ((net.minecraft.recipe.RecipeManager) world.getRecipeManager())
+                .getFirstMatch((RecipeType) type, new MachineRecipeInput(stacks), world);
+        if (found.isEmpty()) {
+            return null;
+        }
+        MachineRecipeView recipe = (MachineRecipeView) found.get().value();
+        ItemStack result = recipe.output().copy();
+        if (result.isEmpty()) {
+            return null;
+        }
+        ItemStack output = getStack(outputSlot);
+        if (!output.isEmpty()
+                && (!output.isOf(result.getItem()) || output.getCount() + result.getCount() > output.getMaxCount())) {
+            return null;
+        }
+        return new Job(outputSlot, result, inputSlots, recipe.counts());
+    }
+
+    private void process(Job job) {
+        for (int i = 0; i < job.inputSlots().size(); i++) {
+            int slot = job.inputSlots().get(i);
+            int count = job.counts().get(i);
+            ItemStack stack = getStack(slot);
+            stack.decrement(count);
+            if (stack.isEmpty()) {
+                setStack(slot, ItemStack.EMPTY);
+            }
+        }
+        ItemStack output = getStack(job.outputSlot());
+        if (output.isEmpty()) {
+            setStack(job.outputSlot(), job.result().copy());
+        } else {
+            output.increment(job.result().getCount());
+        }
+        markDirty();
+    }
+
+    @Override
+    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.writeNbt(nbt, registries);
+        Inventories.writeNbt(nbt, items, registries);
+        nbt.putLong("Energy", energy);
+        nbt.putIntArray("Progress", progresses);
+    }
+
+    @Override
+    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.readNbt(nbt, registries);
+        items.clear();
+        Inventories.readNbt(nbt, items, registries);
+        energy = nbt.getLong("Energy");
+        int[] saved = nbt.getIntArray("Progress");
+        for (int i = 0; i < Math.min(saved.length, progresses.length); i++) {
+            progresses[i] = saved[i];
+        }
+    }
+
+    @Override
+    public void markDirty() {
+        super.markDirty();
+    }
+
+    @Override
+    public boolean canPlayerUse(PlayerEntity player) {
+        return player.getWorld().getBlockEntity(pos) == this
+                && player.squaredDistanceTo(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64.0;
+    }
+}

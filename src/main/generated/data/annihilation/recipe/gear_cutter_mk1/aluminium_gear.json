@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:gear_cutter_mk1",
+  "ingredients": [
+    {
+      "item": "annihilation:aluminium_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:aluminium_gear",
+    "count": 1
+  }
+}

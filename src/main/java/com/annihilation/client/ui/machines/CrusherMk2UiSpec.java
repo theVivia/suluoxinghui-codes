@@ -1,0 +1,62 @@
+package com.annihilation.client.ui.machines;
+
+import com.annihilation.Annihilation;
+import com.annihilation.client.ui.UegMotion;
+import com.annihilation.client.ui.UegTheme;
+import net.minecraft.util.Identifier;
+
+/**
+ * 自动生成自 tools/ui-workbench/blueprints/crusher_mk2.json。
+ * 粉碎机 Mk.II (CRUSHER-02) — 坐标与动效语言常量。
+ *
+ * ScreenHandler 中可直接引用 SLOT_*_X / SLOT_*_Y 与 PLAYER_INV_X / Y，确保与贴图零像素错位。
+ */
+public final class CrusherMk2UiSpec {
+
+    public static final String MACHINE_ID = "crusher_mk2";
+    public static final int WIDTH = 210;
+    public static final int HEIGHT = 184;
+    public static final Identifier TEXTURE = Identifier.of(Annihilation.MOD_ID, "textures/gui/machines/crusher_mk2.png");
+    public static final UegTheme THEME = UegTheme.E2_ELECTRIC;
+
+    // 机器物品槽位坐标（已按 MC 16x16 物品居中偏移 +1px）
+    public static final int SLOT_IN_0_INDEX = 0;
+    public static final int SLOT_IN_0_X = 31;
+    public static final int SLOT_IN_0_Y = 38;
+    public static final int SLOT_OUT_0_INDEX = 2;
+    public static final int SLOT_OUT_0_X = 125;
+    public static final int SLOT_OUT_0_Y = 38;
+    public static final int SLOT_IN_1_INDEX = 1;
+    public static final int SLOT_IN_1_X = 31;
+    public static final int SLOT_IN_1_Y = 62;
+    public static final int SLOT_OUT_1_INDEX = 3;
+    public static final int SLOT_OUT_1_X = 125;
+    public static final int SLOT_OUT_1_Y = 62;
+
+    // 玩家背包与快捷栏坐标
+    public static final int PLAYER_INV_X = 25;
+    public static final int PLAYER_INV_Y = 105;
+    public static final int PLAYER_HOTBAR_Y = 163;
+
+    // UEG Motion Language 动效规范
+    public static final UegMotion.Spec MOTION = new UegMotion.Spec(
+            UegMotion.BootMode.TELEMETRY_LOCK,
+            280,
+            "ease_out_expo",
+            true,
+            true,
+            22.0f,
+            0.13f,
+            1100,
+            170,
+            1.6f,
+            2.2f,
+            2400,
+            1100,
+            500,
+            true
+    );
+
+    private CrusherMk2UiSpec() {
+    }
+}

@@ -2,7 +2,6 @@ package com.annihilation.registry;
 
 import com.annihilation.Annihilation;
 import com.annihilation.item.CraftingToolItem;
-import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -17,7 +16,7 @@ import java.util.List;
  * - 创造模式标签页不再由 Item.Settings.group(...) 指定，改为在 ModItemGroups 里
  *   通过 ItemGroupEvents 把物品加进对应标签页；
  * - Registry.ITEM / Registry.BLOCK 改成 Registries.ITEM / Registries.BLOCK；
- * - 护甲材料 ArmorMaterial 是独立注册项，用 RegistryEntry 引用，见 ModArmorMaterials。
+ * - 护甲已移除。
  *
  * 约定：
  * - 字段名 = id 的大写形式（如 copper_ingot → COPPER_INGOT）。
@@ -41,6 +40,8 @@ public final class ModItems {
 
     public static final Item ANTIMATTER_CLUMP = new Item(new Item.Settings());
 
+    /* 金属锭 */
+
     public static final Item COPPER_INGOT = new Item(new Item.Settings());
 
     public static final Item TIN_INGOT = new Item(new Item.Settings());
@@ -61,17 +62,17 @@ public final class ModItems {
 
     public static final Item STEEL_INGOT = new Item(new Item.Settings());
 
-    public static final Item ALUMINIUM_COPPER = new Item(new Item.Settings());
+    public static final Item THUNDERVEIN_ALLOY_INGOT = new Item(new Item.Settings());
 
-    public static final Item NICHROME = new Item(new Item.Settings());
+    public static final Item DUSKSHADE_ALLOY_INGOT = new Item(new Item.Settings());
 
-    public static final Item TUNGSTEN_STEEL = new Item(new Item.Settings());
+    public static final Item STARHEART_ALLOY_INGOT = new Item(new Item.Settings());
 
-    public static final Item BASIC_ALLOY = new Item(new Item.Settings());
-
-    public static final Item ADVANCED_ALLOY = new Item(new Item.Settings());
+    public static final Item VOIDREACH_ALLOY_INGOT = new Item(new Item.Settings());
 
     public static final Item ANNIHILATION_ALLOY = new Item(new Item.Settings());
+
+    /* 金属粒 */
 
     public static final Item COPPER_NUGGET = new Item(new Item.Settings());
 
@@ -93,17 +94,17 @@ public final class ModItems {
 
     public static final Item STEEL_NUGGET = new Item(new Item.Settings());
 
-    public static final Item ALUMINIUM_COPPER_NUGGET = new Item(new Item.Settings());
+    public static final Item THUNDERVEIN_ALLOY_NUGGET = new Item(new Item.Settings());
 
-    public static final Item NICHROME_NUGGET = new Item(new Item.Settings());
+    public static final Item DUSKSHADE_ALLOY_NUGGET = new Item(new Item.Settings());
 
-    public static final Item TUNGSTEN_STEEL_NUGGET = new Item(new Item.Settings());
+    public static final Item STARHEART_ALLOY_NUGGET = new Item(new Item.Settings());
 
-    public static final Item BASIC_ALLOY_NUGGET = new Item(new Item.Settings());
-
-    public static final Item ADVANCED_ALLOY_NUGGET = new Item(new Item.Settings());
+    public static final Item VOIDREACH_ALLOY_NUGGET = new Item(new Item.Settings());
 
     public static final Item ANNIHILATION_ALLOY_NUGGET = new Item(new Item.Settings());
+
+    /* 矿物粉 */
 
     public static final Item COPPER_DUST = new Item(new Item.Settings());
 
@@ -127,15 +128,13 @@ public final class ModItems {
 
     public static final Item STEEL_DUST = new Item(new Item.Settings());
 
-    public static final Item ALUMINIUM_COPPER_DUST = new Item(new Item.Settings());
+    public static final Item THUNDERVEIN_ALLOY_DUST = new Item(new Item.Settings());
 
-    public static final Item NICHROME_DUST = new Item(new Item.Settings());
+    public static final Item DUSKSHADE_ALLOY_DUST = new Item(new Item.Settings());
 
-    public static final Item TUNGSTEN_STEEL_DUST = new Item(new Item.Settings());
+    public static final Item STARHEART_ALLOY_DUST = new Item(new Item.Settings());
 
-    public static final Item BASIC_ALLOY_DUST = new Item(new Item.Settings());
-
-    public static final Item ADVANCED_ALLOY_DUST = new Item(new Item.Settings());
+    public static final Item VOIDREACH_ALLOY_DUST = new Item(new Item.Settings());
 
     public static final Item ANNIHILATION_ALLOY_DUST = new Item(new Item.Settings());
 
@@ -153,11 +152,9 @@ public final class ModItems {
 
     public static final Item QUARTZ_DUST = new Item(new Item.Settings());
 
+    /* 金属板 */
+
     public static final Item COPPER_PLATE = new Item(new Item.Settings());
-
-    public static final Item IRON_PLATE = new Item(new Item.Settings());
-
-    public static final Item GOLD_PLATE = new Item(new Item.Settings());
 
     public static final Item TIN_PLATE = new Item(new Item.Settings());
 
@@ -167,27 +164,31 @@ public final class ModItems {
 
     public static final Item LEAD_PLATE = new Item(new Item.Settings());
 
-    public static final Item LITHIUM_PLATE = new Item(new Item.Settings());
-
-    public static final Item STEEL_PLATE = new Item(new Item.Settings());
-
     public static final Item NICKEL_PLATE = new Item(new Item.Settings());
 
     public static final Item CHROMIUM_PLATE = new Item(new Item.Settings());
 
     public static final Item TUNGSTEN_PLATE = new Item(new Item.Settings());
 
-    public static final Item ALUMINIUM_COPPER_PLATE = new Item(new Item.Settings());
+    public static final Item LITHIUM_PLATE = new Item(new Item.Settings());
 
-    public static final Item NICHROME_PLATE = new Item(new Item.Settings());
+    public static final Item STEEL_PLATE = new Item(new Item.Settings());
 
-    public static final Item TUNGSTEN_STEEL_PLATE = new Item(new Item.Settings());
+    public static final Item THUNDERVEIN_ALLOY_PLATE = new Item(new Item.Settings());
 
-    public static final Item BASIC_ALLOY_PLATE = new Item(new Item.Settings());
+    public static final Item DUSKSHADE_ALLOY_PLATE = new Item(new Item.Settings());
 
-    public static final Item ADVANCED_ALLOY_PLATE = new Item(new Item.Settings());
+    public static final Item STARHEART_ALLOY_PLATE = new Item(new Item.Settings());
+
+    public static final Item VOIDREACH_ALLOY_PLATE = new Item(new Item.Settings());
 
     public static final Item ANNIHILATION_ALLOY_PLATE = new Item(new Item.Settings());
+
+    public static final Item IRON_PLATE = new Item(new Item.Settings());
+
+    public static final Item GOLD_PLATE = new Item(new Item.Settings());
+
+    /* 齿轮 */
 
     public static final Item COPPER_GEAR = new Item(new Item.Settings());
 
@@ -209,37 +210,19 @@ public final class ModItems {
 
     public static final Item STEEL_GEAR = new Item(new Item.Settings());
 
-    public static final Item GOLD_GEAR = new Item(new Item.Settings());
+    public static final Item THUNDERVEIN_ALLOY_GEAR = new Item(new Item.Settings());
 
-    public static final Item ALUMINIUM_COPPER_GEAR = new Item(new Item.Settings());
+    public static final Item DUSKSHADE_ALLOY_GEAR = new Item(new Item.Settings());
 
-    public static final Item NICHROME_GEAR = new Item(new Item.Settings());
+    public static final Item STARHEART_ALLOY_GEAR = new Item(new Item.Settings());
 
-    public static final Item TUNGSTEN_STEEL_GEAR = new Item(new Item.Settings());
-
-    public static final Item BASIC_ALLOY_GEAR = new Item(new Item.Settings());
-
-    public static final Item ADVANCED_ALLOY_GEAR = new Item(new Item.Settings());
+    public static final Item VOIDREACH_ALLOY_GEAR = new Item(new Item.Settings());
 
     public static final Item ANNIHILATION_ALLOY_GEAR = new Item(new Item.Settings());
 
-    public static final Item ANNIHILATION_BOOTS = new ArmorItem(ModArmorMaterials.ANNIHILATION_INGOT, ArmorItem.Type.BOOTS,
-            new Item.Settings().maxDamage(ArmorItem.Type.BOOTS.getMaxDamage(0)));
+    public static final Item IRON_GEAR = new Item(new Item.Settings());
 
-    public static final Item ANNIHILATION_LEGGINGS = new ArmorItem(ModArmorMaterials.ANNIHILATION_INGOT, ArmorItem.Type.LEGGINGS,
-            new Item.Settings().maxDamage(ArmorItem.Type.LEGGINGS.getMaxDamage(0)));
-
-    public static final Item ANNIHILATION_CHESTPLATE = new ArmorItem(ModArmorMaterials.ANNIHILATION_INGOT, ArmorItem.Type.CHESTPLATE,
-            new Item.Settings().maxDamage(ArmorItem.Type.CHESTPLATE.getMaxDamage(0)));
-
-    public static final Item ANNIHILATION_HELMET = new ArmorItem(ModArmorMaterials.ANNIHILATION_INGOT, ArmorItem.Type.HELMET,
-            new Item.Settings().maxDamage(ArmorItem.Type.HELMET.getMaxDamage(0)));
-
-    public static final Item FORGING_HAMMER = new CraftingToolItem(1, new Item.Settings().maxDamage(1000));
-
-    public static final Item FILE = new CraftingToolItem(1, new Item.Settings().maxDamage(1000));
-
-    public static final Item PLIERS = new CraftingToolItem(1,new Item.Settings().maxDamage(1000));
+    public static final Item GOLD_GEAR = new Item(new Item.Settings());
 
     public static final Item COPPER_COIL = new Item(new Item.Settings());
 
@@ -261,21 +244,27 @@ public final class ModItems {
 
     public static final Item STEEL_COIL = new Item(new Item.Settings());
 
-    public static final Item GOLD_COIL = new Item(new Item.Settings());
+    public static final Item THUNDERVEIN_ALLOY_COIL = new Item(new Item.Settings());
 
-    public static final Item ALUMINIUM_COPPER_COIL = new Item(new Item.Settings());
+    public static final Item DUSKSHADE_ALLOY_COIL = new Item(new Item.Settings());
 
-    public static final Item NICHROME_COIL = new Item(new Item.Settings());
+    public static final Item STARHEART_ALLOY_COIL = new Item(new Item.Settings());
 
-    public static final Item TUNGSTEN_STEEL_COIL = new Item(new Item.Settings());
-
-    public static final Item BASIC_ALLOY_COIL = new Item(new Item.Settings());
-
-    public static final Item ADVANCED_ALLOY_COIL = new Item(new Item.Settings());
+    public static final Item VOIDREACH_ALLOY_COIL = new Item(new Item.Settings());
 
     public static final Item ANNIHILATION_ALLOY_COIL = new Item(new Item.Settings());
 
     public static final Item IRON_COIL = new Item(new Item.Settings());
+
+    public static final Item GOLD_COIL = new Item(new Item.Settings());
+
+    /* 工具（合成用） */
+
+    public static final Item FORGING_HAMMER = new CraftingToolItem(1, new Item.Settings().maxDamage(1000));
+
+    public static final Item FILE = new CraftingToolItem(1, new Item.Settings().maxDamage(1000));
+
+    public static final Item PLIERS = new CraftingToolItem(1,new Item.Settings().maxDamage(1000));
 
     /* ===== 注册 ===== */
 
@@ -295,11 +284,10 @@ public final class ModItems {
         register("tungsten_ingot", TUNGSTEN_INGOT, MATERIALS_ENTRIES);
         register("lithium_ingot", LITHIUM_INGOT, MATERIALS_ENTRIES);
         register("steel_ingot", STEEL_INGOT, MATERIALS_ENTRIES);
-        register("aluminium_copper_ingot", ALUMINIUM_COPPER, MATERIALS_ENTRIES);
-        register("nichrome_ingot", NICHROME, MATERIALS_ENTRIES);
-        register("tungsten_steel_ingot", TUNGSTEN_STEEL, MATERIALS_ENTRIES);
-        register("basic_alloy_ingot", BASIC_ALLOY, MATERIALS_ENTRIES);
-        register("advanced_alloy_ingot", ADVANCED_ALLOY, MATERIALS_ENTRIES);
+        register("thundervein_alloy_ingot", THUNDERVEIN_ALLOY_INGOT, MATERIALS_ENTRIES);
+        register("duskshade_alloy_ingot", DUSKSHADE_ALLOY_INGOT, MATERIALS_ENTRIES);
+        register("starheart_alloy_ingot", STARHEART_ALLOY_INGOT, MATERIALS_ENTRIES);
+        register("voidreach_alloy_ingot", VOIDREACH_ALLOY_INGOT, MATERIALS_ENTRIES);
         register("annihilation_alloy_ingot", ANNIHILATION_ALLOY, MATERIALS_ENTRIES);
         register("copper_nugget", COPPER_NUGGET, MATERIALS_ENTRIES);
         register("tin_nugget", TIN_NUGGET, MATERIALS_ENTRIES);
@@ -311,11 +299,10 @@ public final class ModItems {
         register("tungsten_nugget", TUNGSTEN_NUGGET, MATERIALS_ENTRIES);
         register("lithium_nugget", LITHIUM_NUGGET, MATERIALS_ENTRIES);
         register("steel_nugget", STEEL_NUGGET, MATERIALS_ENTRIES);
-        register("aluminium_copper_nugget", ALUMINIUM_COPPER_NUGGET, MATERIALS_ENTRIES);
-        register("nichrome_nugget", NICHROME_NUGGET, MATERIALS_ENTRIES);
-        register("tungsten_steel_nugget", TUNGSTEN_STEEL_NUGGET, MATERIALS_ENTRIES);
-        register("basic_alloy_nugget", BASIC_ALLOY_NUGGET, MATERIALS_ENTRIES);
-        register("advanced_alloy_nugget", ADVANCED_ALLOY_NUGGET, MATERIALS_ENTRIES);
+        register("thundervein_alloy_nugget", THUNDERVEIN_ALLOY_NUGGET, MATERIALS_ENTRIES);
+        register("duskshade_alloy_nugget", DUSKSHADE_ALLOY_NUGGET, MATERIALS_ENTRIES);
+        register("starheart_alloy_nugget", STARHEART_ALLOY_NUGGET, MATERIALS_ENTRIES);
+        register("voidreach_alloy_nugget", VOIDREACH_ALLOY_NUGGET, MATERIALS_ENTRIES);
         register("annihilation_alloy_nugget", ANNIHILATION_ALLOY_NUGGET, MATERIALS_ENTRIES);
         register("copper_dust", COPPER_DUST, MATERIALS_ENTRIES);
         register("tin_dust", TIN_DUST, MATERIALS_ENTRIES);
@@ -327,6 +314,12 @@ public final class ModItems {
         register("tungsten_dust", TUNGSTEN_DUST, MATERIALS_ENTRIES);
         register("uranium_dust", URANIUM_DUST, MATERIALS_ENTRIES);
         register("lithium_dust", LITHIUM_DUST, MATERIALS_ENTRIES);
+        register("steel_dust", STEEL_DUST, MATERIALS_ENTRIES);
+        register("thundervein_alloy_dust", THUNDERVEIN_ALLOY_DUST, MATERIALS_ENTRIES);
+        register("duskshade_alloy_dust", DUSKSHADE_ALLOY_DUST, MATERIALS_ENTRIES);
+        register("starheart_alloy_dust", STARHEART_ALLOY_DUST, MATERIALS_ENTRIES);
+        register("voidreach_alloy_dust", VOIDREACH_ALLOY_DUST, MATERIALS_ENTRIES);
+        register("annihilation_alloy_dust", ANNIHILATION_ALLOY_DUST, MATERIALS_ENTRIES);
         register("iron_dust", IRON_DUST, MATERIALS_ENTRIES);
         register("gold_dust", GOLD_DUST, MATERIALS_ENTRIES);
         register("coal_dust", COAL_DUST, MATERIALS_ENTRIES);
@@ -334,31 +327,23 @@ public final class ModItems {
         register("emerald_dust", EMERALD_DUST, MATERIALS_ENTRIES);
         register("lapis_dust", LAPIS_DUST, MATERIALS_ENTRIES);
         register("quartz_dust", QUARTZ_DUST, MATERIALS_ENTRIES);
-        register("steel_dust", STEEL_DUST, MATERIALS_ENTRIES);
-        register("aluminium_copper_dust", ALUMINIUM_COPPER_DUST, MATERIALS_ENTRIES);
-        register("nichrome_dust", NICHROME_DUST, MATERIALS_ENTRIES);
-        register("tungsten_steel_dust", TUNGSTEN_STEEL_DUST, MATERIALS_ENTRIES);
-        register("basic_alloy_dust", BASIC_ALLOY_DUST, MATERIALS_ENTRIES);
-        register("advanced_alloy_dust", ADVANCED_ALLOY_DUST, MATERIALS_ENTRIES);
-        register("annihilation_alloy_dust", ANNIHILATION_ALLOY_DUST, MATERIALS_ENTRIES);
         register("copper_plate", COPPER_PLATE, MATERIALS_ENTRIES);
-        register("iron_plate", IRON_PLATE, MATERIALS_ENTRIES);
-        register("gold_plate", GOLD_PLATE, MATERIALS_ENTRIES);
         register("tin_plate", TIN_PLATE, MATERIALS_ENTRIES);
         register("silver_plate", SILVER_PLATE, MATERIALS_ENTRIES);
         register("aluminium_plate", ALUMINIUM_PLATE, MATERIALS_ENTRIES);
         register("lead_plate", LEAD_PLATE, MATERIALS_ENTRIES);
-        register("lithium_plate", LITHIUM_PLATE, MATERIALS_ENTRIES);
-        register("steel_plate", STEEL_PLATE, MATERIALS_ENTRIES);
         register("nickel_plate", NICKEL_PLATE, MATERIALS_ENTRIES);
         register("chromium_plate", CHROMIUM_PLATE, MATERIALS_ENTRIES);
         register("tungsten_plate", TUNGSTEN_PLATE, MATERIALS_ENTRIES);
-        register("aluminium_copper_plate", ALUMINIUM_COPPER_PLATE, MATERIALS_ENTRIES);
-        register("nichrome_plate", NICHROME_PLATE, MATERIALS_ENTRIES);
-        register("tungsten_steel_plate", TUNGSTEN_STEEL_PLATE, MATERIALS_ENTRIES);
-        register("basic_alloy_plate", BASIC_ALLOY_PLATE, MATERIALS_ENTRIES);
-        register("advanced_alloy_plate", ADVANCED_ALLOY_PLATE, MATERIALS_ENTRIES);
+        register("lithium_plate", LITHIUM_PLATE, MATERIALS_ENTRIES);
+        register("steel_plate", STEEL_PLATE, MATERIALS_ENTRIES);
+        register("thundervein_alloy_plate", THUNDERVEIN_ALLOY_PLATE, MATERIALS_ENTRIES);
+        register("duskshade_alloy_plate", DUSKSHADE_ALLOY_PLATE, MATERIALS_ENTRIES);
+        register("starheart_alloy_plate", STARHEART_ALLOY_PLATE, MATERIALS_ENTRIES);
+        register("voidreach_alloy_plate", VOIDREACH_ALLOY_PLATE, MATERIALS_ENTRIES);
         register("annihilation_alloy_plate", ANNIHILATION_ALLOY_PLATE, MATERIALS_ENTRIES);
+        register("iron_plate", IRON_PLATE, MATERIALS_ENTRIES);
+        register("gold_plate", GOLD_PLATE, MATERIALS_ENTRIES);
         register("copper_gear", COPPER_GEAR, MATERIALS_ENTRIES);
         register("tin_gear", TIN_GEAR, MATERIALS_ENTRIES);
         register("silver_gear", SILVER_GEAR, MATERIALS_ENTRIES);
@@ -369,13 +354,13 @@ public final class ModItems {
         register("tungsten_gear", TUNGSTEN_GEAR, MATERIALS_ENTRIES);
         register("lithium_gear", LITHIUM_GEAR, MATERIALS_ENTRIES);
         register("steel_gear", STEEL_GEAR, MATERIALS_ENTRIES);
-        register("gold_gear", GOLD_GEAR, MATERIALS_ENTRIES);
-        register("aluminium_copper_gear", ALUMINIUM_COPPER_GEAR, MATERIALS_ENTRIES);
-        register("nichrome_gear", NICHROME_GEAR, MATERIALS_ENTRIES);
-        register("tungsten_steel_gear", TUNGSTEN_STEEL_GEAR, MATERIALS_ENTRIES);
-        register("basic_alloy_gear", BASIC_ALLOY_GEAR, MATERIALS_ENTRIES);
-        register("advanced_alloy_gear", ADVANCED_ALLOY_GEAR, MATERIALS_ENTRIES);
+        register("thundervein_alloy_gear", THUNDERVEIN_ALLOY_GEAR, MATERIALS_ENTRIES);
+        register("duskshade_alloy_gear", DUSKSHADE_ALLOY_GEAR, MATERIALS_ENTRIES);
+        register("starheart_alloy_gear", STARHEART_ALLOY_GEAR, MATERIALS_ENTRIES);
+        register("voidreach_alloy_gear", VOIDREACH_ALLOY_GEAR, MATERIALS_ENTRIES);
         register("annihilation_alloy_gear", ANNIHILATION_ALLOY_GEAR, MATERIALS_ENTRIES);
+        register("iron_gear", IRON_GEAR, MATERIALS_ENTRIES);
+        register("gold_gear", GOLD_GEAR, MATERIALS_ENTRIES);
         register("copper_coil", COPPER_COIL, MATERIALS_ENTRIES);
         register("tin_coil", TIN_COIL, MATERIALS_ENTRIES);
         register("silver_coil", SILVER_COIL, MATERIALS_ENTRIES);
@@ -386,21 +371,16 @@ public final class ModItems {
         register("tungsten_coil", TUNGSTEN_COIL, MATERIALS_ENTRIES);
         register("lithium_coil", LITHIUM_COIL, MATERIALS_ENTRIES);
         register("steel_coil", STEEL_COIL, MATERIALS_ENTRIES);
+        register("thundervein_alloy_coil", THUNDERVEIN_ALLOY_COIL, MATERIALS_ENTRIES);
+        register("duskshade_alloy_coil", DUSKSHADE_ALLOY_COIL, MATERIALS_ENTRIES);
+        register("starheart_alloy_coil", STARHEART_ALLOY_COIL, MATERIALS_ENTRIES);
+        register("voidreach_alloy_coil", VOIDREACH_ALLOY_COIL, MATERIALS_ENTRIES);
+        register("annihilation_alloy_coil", ANNIHILATION_ALLOY_COIL, MATERIALS_ENTRIES);
         register("iron_coil", IRON_COIL, MATERIALS_ENTRIES);
         register("gold_coil", GOLD_COIL, MATERIALS_ENTRIES);
-        register("aluminium_copper_coil", ALUMINIUM_COPPER_COIL, MATERIALS_ENTRIES);
-        register("nichrome_coil", NICHROME_COIL, MATERIALS_ENTRIES);
-        register("tungsten_steel_coil", TUNGSTEN_STEEL_COIL, MATERIALS_ENTRIES);
-        register("basic_alloy_coil", BASIC_ALLOY_COIL, MATERIALS_ENTRIES);
-        register("advanced_alloy_coil", ADVANCED_ALLOY_COIL, MATERIALS_ENTRIES);
-        register("annihilation_alloy_coil", ANNIHILATION_ALLOY_COIL, MATERIALS_ENTRIES);
         register("forging_hammer", FORGING_HAMMER, TOOLS_ENTRIES);
         register("file", FILE, TOOLS_ENTRIES);
         register("pliers",PLIERS,TOOLS_ENTRIES);
-        register("annihilation_boots", ANNIHILATION_BOOTS, COMBAT_ENTRIES);
-        register("annihilation_leggings", ANNIHILATION_LEGGINGS, COMBAT_ENTRIES);
-        register("annihilation_chestplate", ANNIHILATION_CHESTPLATE, COMBAT_ENTRIES);
-        register("annihilation_helmet", ANNIHILATION_HELMET, COMBAT_ENTRIES);
     }
 
     private static void register(String name, Item item, List<Item> creativeEntries) {
