@@ -702,7 +702,7 @@ def render_live_preview(blueprint: Dict[str, Any]) -> Image.Image:
     import math
 
     img = render_machine_texture(blueprint, canvas_256=False)
-    draw = ImageDraw.Draw(img)
+    draw = ImageDraw.Draw(img, "RGBA")
     meta = blueprint["meta"]
     theme = get_theme(meta.get("theme", "e1_industrial"))
     pal = theme["palette"]
@@ -801,19 +801,73 @@ def render_live_preview(blueprint: Dict[str, Any]) -> Image.Image:
                         draw.rectangle([cx, mid_y + 1, cx + 1, mid_y + 2], fill=col)
 
         elif wt == "waveform":
-            mid_y = y + h // 2
-            max_amp = max(2, (h // 2) - 3)
-            amp = max(0.15, ratio) * max_amp
-            mode = wg.get("mode", "electric")
-            for dx in range(2, w - 2):
-                if mode == "wind":
-                    v = math.sin(dx * 0.22 + 1.2) * 0.65 + math.sin(dx * 0.55 - 1.5) * 0.35
-                elif mode == "mechanical":
-                    v = 0.75 if math.sin(dx * 0.45 + 0.8) > 0 else -0.75
-                else:
-                    v = math.sin(dx * 0.35 + 1.4) * math.cos(dx * 0.12 - 0.5)
-                py = max(y + 2, min(y + h - 3, mid_y + round(v * amp)))
-                img.putpixel((x + dx, py), accent_p)
+            inner_w = w - 4
+            if inner_w > 4:
+                mid_y = y + h // 2
+                min_y, max_y = y + 2, y + h - 3
+                max_amp = max(2, (h // 2) - 3)
+                amp = max(0.15, ratio) * max_amp
+                mode = wg.get("mode", "electric")
+                head_dx = round(inner_w * 0.72)
+                gap_w = max(3, inner_w // 10)
+                trace_span = max(1, inner_w - gap_w)
+
+                def _sample_scope(col: int, cyc: int) -> float:
+                    if mode == "wind":
+                        ph = (cyc % 17) * 0.9
+                        return math.sin(col * 0.16 + ph) * 0.55 + math.sin(col * 0.37 - ph * 0.7) * 0.32 + math.cos(col * 0.08 + ph * 1.3) * 0.13
+                    if mode == "mechanical":
+                        u = ((col + (cyc * 2) % 16) % 16) / 16.0
+                        if u < 0.25:
+                            return 0.82
+                        if u < 0.42:
+                            return -0.38
+                        if u < 0.55:
+                            return 0.18
+                        return 0.0
+                    u = ((col + (cyc * 3) % 22) % 22) / 22.0
+                    gain = 0.86 + 0.14 * math.sin(cyc * 1.7)
+                    if u < 0.26 or u > 0.70:
+                        raw = 0.0
+                    elif u < 0.34:
+                        raw = -0.24 * math.sin(((u - 0.26) / 0.08) * math.pi)
+                    elif u < 0.45:
+                        raw = math.sin(((u - 0.34) / 0.11) * math.pi)
+                    elif u < 0.55:
+                        raw = -0.62 * math.sin(((u - 0.45) / 0.10) * math.pi)
+                    else:
+                        raw = 0.26 * math.sin(((u - 0.55) / 0.15) * math.pi)
+                    return raw * gain
+
+                scope_ov = Image.new("RGBA", img.size, (0, 0, 0, 0))
+                sdraw = ImageDraw.Draw(scope_ov)
+                has_prev = False
+                prev_y = mid_y
+                head_y = mid_y
+                for i in range(inner_w):
+                    age = (head_dx - i + inner_w) % inner_w
+                    if age >= trace_span:
+                        has_prev = False
+                        continue
+                    col_cyc = 3 if i <= head_dx else 2
+                    py = max(min_y, min(max_y, mid_y - round(_sample_scope(i, col_cyc) * amp)))
+                    if i == head_dx:
+                        head_y = py
+                    decay = 1.0 - (age / trace_span)
+                    alpha = int(round((0.22 + 0.78 * decay * decay) * 255))
+                    col_rgba = hex_to_rgba(pal["accent_primary"], alpha)
+                    seg_top = min(prev_y, py) if (has_prev and i != head_dx + 1) else py
+                    seg_bot = max(prev_y, py) if (has_prev and i != head_dx + 1) else py
+                    sdraw.line([(x + 2 + i, seg_top), (x + 2 + i, seg_bot)], fill=col_rgba)
+                    prev_y = py
+                    has_prev = True
+
+                hx = x + 2 + head_dx
+                sdraw.line([(hx, min_y), (hx, max_y)], fill=hex_to_rgba(pal["accent_secondary"], 42))
+                sdraw.rectangle([max(x + 2, hx - 1), max(min_y, head_y - 1), min(x + w - 3, hx + 1), min(max_y, head_y + 1)], fill=hex_to_rgba(pal["accent_secondary"], 140))
+                scope_ov.putpixel((hx, head_y), (255, 255, 255, 255))
+                img = Image.alpha_composite(img, scope_ov)
+                draw = ImageDraw.Draw(img)
 
         elif wt == "status_beacon":
             draw.rectangle([x + 2, y + 2, x + 6, y + h - 3], fill=accent_p)

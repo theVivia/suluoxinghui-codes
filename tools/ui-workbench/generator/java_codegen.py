@@ -505,25 +505,98 @@ public final class UegPrimitives {
         }
     }
 
-    /** 实时工程示波器微波形 */
+    private static double sampleOscilloscope(int col, long cycle, String mode) {
+        if ("wind".equals(mode)) {
+            double phase = (cycle % 17L) * 0.9;
+            return Math.sin(col * 0.16 + phase) * 0.55
+                    + Math.sin(col * 0.37 - phase * 0.7) * 0.32
+                    + Math.cos(col * 0.08 + phase * 1.3) * 0.13;
+        }
+        if ("mechanical".equals(mode)) {
+            int p = Math.floorMod(col + (int) ((cycle * 2L) % 16L), 16);
+            double u = p / 16.0;
+            if (u < 0.25) return 0.82;
+            if (u < 0.42) return -0.38;
+            if (u < 0.55) return 0.18;
+            return 0.0;
+        }
+        // electric: 真实 CRT / ECG 触发式电力谐波脉冲（基线 + 尖峰 + 负过冲 + 阻尼回稳）
+        int p = Math.floorMod(col + (int) ((cycle * 3L) % 22L), 22);
+        double u = p / 22.0;
+        double gain = 0.86 + 0.14 * Math.sin(cycle * 1.7);
+        double raw;
+        if (u < 0.26 || u > 0.70) {
+            raw = 0.0;
+        } else if (u < 0.34) {
+            raw = -0.24 * Math.sin(((u - 0.26) / 0.08) * Math.PI);
+        } else if (u < 0.45) {
+            raw = Math.sin(((u - 0.34) / 0.11) * Math.PI);
+        } else if (u < 0.55) {
+            raw = -0.62 * Math.sin(((u - 0.45) / 0.10) * Math.PI);
+        } else {
+            raw = 0.26 * Math.sin(((u - 0.55) / 0.15) * Math.PI);
+        }
+        return raw * gain;
+    }
+
+    /** 真实 CRT 示波器扫描波形（左→右荧光束扫描 + 静止余辉衰减 + 连续连线，绝非整条平动的"蛇"） */
     public static void drawWaveform(
             DrawContext ctx, int x, int y, int w, int h, float amplitude01, String mode, UegTheme theme
     ) {
+        int innerW = w - 4;
+        if (innerW <= 4) {
+            return;
+        }
         int midY = y + h / 2;
+        int minY = y + 2;
+        int maxY = y + h - 3;
         int maxAmp = Math.max(2, (h / 2) - 3);
         float amp = Math.max(0.08f, Math.min(1.0f, amplitude01)) * maxAmp;
-        float t = Util.getMeasuringTimeMs() / 160.0f;
 
-        for (int dx = 2; dx < w - 2; dx++) {
-            double v = switch (mode) {
-                case "wind" -> Math.sin(dx * 0.22 + t) * 0.65 + Math.sin(dx * 0.55 - t * 1.4) * 0.35;
-                case "mechanical" -> Math.sin(dx * 0.45 + t * 1.2) > 0 ? 0.75 : -0.75;
-                default -> Math.sin(dx * 0.35 + t * 1.6) * Math.cos(dx * 0.12 - t * 0.5);
-            };
-            int py = midY + Math.round((float) (v * amp));
-            py = Math.max(y + 2, Math.min(y + h - 3, py));
-            ctx.fill(x + dx, py, x + dx + 1, py + 1, theme.accentPrimary());
+        long nowMs = Util.getMeasuringTimeMs();
+        long sweepPeriodMs = 1500L;
+        long cycle = nowMs / sweepPeriodMs;
+        int headDx = (int) (((nowMs % sweepPeriodMs) / (double) sweepPeriodMs) * innerW);
+        headDx = Math.max(0, Math.min(innerW - 1, headDx));
+        int gapW = Math.max(3, innerW / 10);
+        int traceSpan = Math.max(1, innerW - gapW);
+
+        boolean hasPrev = false;
+        int prevY = midY;
+        int headY = midY;
+
+        for (int i = 0; i < innerW; i++) {
+            int age = (headDx - i + innerW) % innerW;
+            if (age >= traceSpan) {
+                hasPrev = false;
+                continue;
+            }
+            long colCycle = (i <= headDx) ? cycle : (cycle - 1L);
+            double sample = sampleOscilloscope(i, colCycle, mode);
+            int py = Math.max(minY, Math.min(maxY, midY - Math.round((float) (sample * amp))));
+            if (i == headDx) {
+                headY = py;
+            }
+
+            float decay = 1.0f - (age / (float) traceSpan);
+            float alpha = 0.20f + 0.80f * decay * decay;
+            int col = UegTheme.withAlpha(theme.accentPrimary(), alpha);
+
+            int segTop = (hasPrev && i != headDx + 1) ? Math.min(prevY, py) : py;
+            int segBot = (hasPrev && i != headDx + 1) ? Math.max(prevY, py) : py;
+            ctx.fill(x + 2 + i, segTop, x + 3 + i, segBot + 1, col);
+
+            prevY = py;
+            hasPrev = true;
         }
+
+        // 扫描荧光束前缘（微弱竖光幕 + 亮青/琥珀光晕 + 1px 白热磷光点）
+        int hx = x + 2 + headDx;
+        ctx.fill(hx, minY, hx + 1, maxY + 1, UegTheme.withAlpha(theme.accentSecondary(), 0.16f));
+        ctx.fill(Math.max(x + 2, hx - 1), Math.max(minY, headY - 1),
+                Math.min(x + w - 2, hx + 2), Math.min(maxY + 1, headY + 2),
+                UegTheme.withAlpha(theme.accentSecondary(), 0.55f));
+        ctx.fill(hx, headY, hx + 1, headY + 1, 0xFFFFFFFF);
     }
 
     /** MOSS / UEG 状态心跳灯 */
