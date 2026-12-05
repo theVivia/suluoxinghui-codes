@@ -1,12 +1,57 @@
 """
-E1~E2 全部 11 台机器的标准蓝图模板库（基于 docs/item-ids-e0-e2.md）。
-既用于首次初始化 blueprints/*.json，也供工作台“新建模板/重置默认”使用。
+Annihilation Mod E1~E5 全量 33 台机器蓝图模板库（基于 MachineKind.java 与 docs/annihilation-progression.md）：
+- 6 大加工机械族 × Mk.1~Mk.5 = 30 台（严格按 Mk.1~Mk.5 映射 E1~E5 时代色票）
+  - 4 类多通道并行机（粉碎机 / 板材压制机 / 齿轮加工机 / 线圈成型器）：1 / 2 / 3 / 5 / 7 并行
+  - 电炉族（electric_furnace_mk1~mk5）：单进单出高速迭代（1.5x ~ INSTANT）
+  - 合金冶炼炉族（alloy_smelter_mk1~mk5）：3 / 4 / 5 / 6 / 7 原料汇流 → 1 产出
+- 3 台发电设备（火力发电机 / 蒸汽发电机 / 风力发电机）
+
+所有 33 台机器均严丝合缝落在 210×184 标准 UEG 扩展终端画布内，玩家背包固定 (25, 105) / 快捷栏 163，零重叠、零越界。
 """
 
 from __future__ import annotations
 import json
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Tuple
+
+
+TIER_STYLES: Dict[int, Dict[str, Any]] = {
+    1: {
+        "theme": "e1_industrial",
+        "era_badge": "E1 // MK.I",
+        "roman": "Mk.I",
+        "boot_mode": "scan_reveal",
+        "energy_max": 10_000,
+    },
+    2: {
+        "theme": "e2_electric",
+        "era_badge": "E2 // MK.II",
+        "roman": "Mk.II",
+        "boot_mode": "telemetry_lock",
+        "energy_max": 100_000,
+    },
+    3: {
+        "theme": "e3_nuclear",
+        "era_badge": "E3 // MK.III",
+        "roman": "Mk.III",
+        "boot_mode": "center_expand",
+        "energy_max": 1_000_000,
+    },
+    4: {
+        "theme": "e4_fusion",
+        "era_badge": "E4 // MK.IV",
+        "roman": "Mk.IV",
+        "boot_mode": "telemetry_lock",
+        "energy_max": 10_000_000,
+    },
+    5: {
+        "theme": "e6_annihilation",
+        "era_badge": "E5 // MK.V",
+        "roman": "Mk.V",
+        "boot_mode": "center_expand",
+        "energy_max": 100_000_000,
+    },
+}
 
 
 def _base_blueprint(
@@ -82,15 +127,15 @@ def _base_blueprint(
                 "grid_breathe_alpha": 0.05,
             },
             "flow": {
-                "pulse_period_ms": 1100,
-                "chevron_step_ms": 170,
-                "energy_wave_speed": 1.6,
+                "pulse_period_ms": 1050,
+                "chevron_step_ms": 150,
+                "energy_wave_speed": 1.8,
                 "fluid_wave_speed": 2.2,
             },
             "beacon": {
-                "idle_period_ms": 2400,
-                "active_period_ms": 1100,
-                "alert_period_ms": 500,
+                "idle_period_ms": 2300,
+                "active_period_ms": 1050,
+                "alert_period_ms": 480,
             },
             "hover": {
                 "reticle_enabled": True,
@@ -100,186 +145,22 @@ def _base_blueprint(
         },
         "simulation": sim_defaults or {
             "status": "active",
-            "progress": 0.64,
-            "progress_2": 0.38,
-            "energy": 0.72,
-            "energy_max": 30000,
+            "progress": 0.68,
+            "progress_2": 0.42,
+            "energy": 0.76,
+            "energy_max": 10_000,
             "fluid": 0.68,
             "fluid_max": 8000,
             "burn": 0.55,
-            "power_rate": 120,
+            "power_rate": 80,
             "altitude_y": 144,
         },
         "widgets": widgets + common_widgets,
     }
 
 
-def _e1_single_lane_machine(
-    machine_id: str,
-    name_zh: str,
-    code: str,
-    serial: str,
-    desc: str,
-    progress_style: str,
-    chamber_label: str,
-    input_role: str = "input",
-    telemetry_label: str = "PRESSURE",
-    telemetry_unit: str = "BAR",
-) -> Dict[str, Any]:
-    widgets = [
-        {
-            "id": "chamber_panel",
-            "type": "panel",
-            "x": 14,
-            "y": 27,
-            "w": 126,
-            "h": 62,
-            "chamfer": 3,
-            "brackets": True,
-            "label": chamber_label,
-        },
-        {
-            "id": "telemetry_panel",
-            "type": "panel",
-            "x": 144,
-            "y": 27,
-            "w": 52,
-            "h": 62,
-            "chamfer": 3,
-            "brackets": True,
-            "label": "TELEMETRY",
-        },
-        {
-            "id": "conduit_main",
-            "type": "conduit",
-            "x": 46,
-            "y": 54,
-            "w": 64,
-            "h": 2,
-            "points": [[46, 55], [108, 55]],
-        },
-        {
-            "id": "slot_in_0",
-            "type": "slot",
-            "x": 28,
-            "y": 46,
-            "w": 18,
-            "h": 18,
-            "slot_index": 0,
-            "role": input_role,
-            "label": "INPUT",
-        },
-        {
-            "id": "progress_main",
-            "type": "progress",
-            "x": 54,
-            "y": 47,
-            "w": 46,
-            "h": 16,
-            "style": progress_style,
-            "bind": "progress",
-        },
-        {
-            "id": "slot_out_0",
-            "type": "slot",
-            "x": 108,
-            "y": 46,
-            "w": 18,
-            "h": 18,
-            "slot_index": 1,
-            "role": "output",
-            "label": "OUTPUT",
-        },
-        {
-            "id": "hazard_bar",
-            "type": "hazard_strip",
-            "x": 20,
-            "y": 79,
-            "w": 114,
-            "h": 5,
-            "period": 6,
-            "stripe_w": 3,
-        },
-        {
-            "id": "progress_pct",
-            "type": "telemetry_text",
-            "x": 54,
-            "y": 67,
-            "w": 46,
-            "h": 8,
-            "align": "center",
-            "format": "PROG {progress_pct}%",
-            "bind": "progress",
-        },
-        {
-            "id": "wave_load",
-            "type": "waveform",
-            "x": 148,
-            "y": 38,
-            "w": 44,
-            "h": 22,
-            "bind": "progress",
-            "mode": "mechanical",
-        },
-        {
-            "id": "lbl_metric",
-            "type": "telemetry_text",
-            "x": 148,
-            "y": 64,
-            "w": 44,
-            "h": 8,
-            "align": "left",
-            "format": telemetry_label,
-            "tone": "muted",
-        },
-        {
-            "id": "val_metric",
-            "type": "telemetry_text",
-            "x": 148,
-            "y": 73,
-            "w": 44,
-            "h": 9,
-            "align": "left",
-            "format": "{power_rate} " + telemetry_unit,
-            "tone": "accent",
-            "bind": "power_rate",
-        },
-    ]
-    return _base_blueprint(
-        machine_id=machine_id,
-        name_zh=name_zh,
-        code=code,
-        theme="e1_industrial",
-        era_badge="E1 // MK.I",
-        serial=serial,
-        description=desc,
-        widgets=widgets,
-        boot_mode="scan_reveal",
-    )
-
-
-def _e2_dual_lane_machine(
-    machine_id: str,
-    name_zh: str,
-    code: str,
-    serial: str,
-    desc: str,
-    progress_style: str,
-    chamber_label: str,
-    input_role: str = "input",
-) -> Dict[str, Any]:
-    widgets = [
-        {
-            "id": "chamber_panel",
-            "type": "panel",
-            "x": 14,
-            "y": 27,
-            "w": 146,
-            "h": 62,
-            "chamfer": 3,
-            "brackets": True,
-            "label": chamber_label,
-        },
+def _energy_bay_widgets() -> List[Dict[str, Any]]:
+    return [
         {
             "id": "power_panel",
             "type": "panel",
@@ -291,111 +172,6 @@ def _e2_dual_lane_machine(
             "brackets": True,
             "label": "PWR",
         },
-        # Lane A (Top)
-        {
-            "id": "conduit_a",
-            "type": "conduit",
-            "x": 48,
-            "y": 46,
-            "w": 76,
-            "h": 2,
-            "points": [[48, 46], [124, 46]],
-        },
-        {
-            "id": "slot_in_0",
-            "type": "slot",
-            "x": 30,
-            "y": 37,
-            "w": 18,
-            "h": 18,
-            "slot_index": 0,
-            "role": input_role,
-            "label": "CH-A IN",
-        },
-        {
-            "id": "progress_a",
-            "type": "progress",
-            "x": 58,
-            "y": 39,
-            "w": 56,
-            "h": 14,
-            "style": progress_style,
-            "bind": "progress",
-        },
-        {
-            "id": "slot_out_0",
-            "type": "slot",
-            "x": 124,
-            "y": 37,
-            "w": 18,
-            "h": 18,
-            "slot_index": 2,
-            "role": "output",
-            "label": "CH-A OUT",
-        },
-        # Lane B (Bottom)
-        {
-            "id": "conduit_b",
-            "type": "conduit",
-            "x": 48,
-            "y": 70,
-            "w": 76,
-            "h": 2,
-            "points": [[48, 70], [124, 70]],
-        },
-        {
-            "id": "slot_in_1",
-            "type": "slot",
-            "x": 30,
-            "y": 61,
-            "w": 18,
-            "h": 18,
-            "slot_index": 1,
-            "role": input_role,
-            "label": "CH-B IN",
-        },
-        {
-            "id": "progress_b",
-            "type": "progress",
-            "x": 58,
-            "y": 63,
-            "w": 56,
-            "h": 14,
-            "style": progress_style,
-            "bind": "progress_2",
-        },
-        {
-            "id": "slot_out_1",
-            "type": "slot",
-            "x": 124,
-            "y": 61,
-            "w": 18,
-            "h": 18,
-            "slot_index": 3,
-            "role": "output",
-            "label": "CH-B OUT",
-        },
-        {
-            "id": "lane_tag_a",
-            "type": "telemetry_text",
-            "x": 18,
-            "y": 44,
-            "w": 10,
-            "h": 7,
-            "format": "A",
-            "tone": "accent",
-        },
-        {
-            "id": "lane_tag_b",
-            "type": "telemetry_text",
-            "x": 18,
-            "y": 68,
-            "w": 10,
-            "h": 7,
-            "format": "B",
-            "tone": "accent",
-        },
-        # Right Segmented Energy Bar
         {
             "id": "energy_main",
             "type": "energy_bar",
@@ -418,238 +194,565 @@ def _e2_dual_lane_machine(
             "bind": "energy",
         },
     ]
+
+
+def _single_lane_electric_machine(
+    machine_id: str,
+    name_zh: str,
+    code: str,
+    serial: str,
+    tier: int,
+    progress_style: str,
+    bay_title: str,
+    metric_fmt: str,
+    power_rate: int,
+    description: str,
+    waveform_mode: str = "electric",
+) -> Dict[str, Any]:
+    ts = TIER_STYLES[tier]
+    widgets: List[Dict[str, Any]] = [
+        {
+            "id": "process_panel",
+            "type": "panel",
+            "x": 14,
+            "y": 27,
+            "w": 146,
+            "h": 62,
+            "chamfer": 3,
+            "brackets": True,
+            "label": bay_title,
+        },
+        {
+            "id": "conduit_main",
+            "type": "conduit",
+            "x": 44,
+            "y": 49,
+            "w": 78,
+            "h": 2,
+            "points": [[44, 49], [122, 49]],
+        },
+        {
+            "id": "slot_in_0",
+            "type": "slot",
+            "x": 26,
+            "y": 40,
+            "w": 18,
+            "h": 18,
+            "slot_index": 0,
+            "role": "input",
+            "label": "IN",
+        },
+        {
+            "id": "progress_main",
+            "type": "progress",
+            "x": 50,
+            "y": 41,
+            "w": 62,
+            "h": 16,
+            "style": progress_style,
+            "bind": "progress",
+        },
+        {
+            "id": "slot_out_0",
+            "type": "slot",
+            "x": 118,
+            "y": 40,
+            "w": 18,
+            "h": 18,
+            "slot_index": 1,
+            "role": "output",
+            "label": "OUT",
+        },
+        {
+            "id": "wave_core",
+            "type": "waveform",
+            "x": 20,
+            "y": 65,
+            "w": 66,
+            "h": 18,
+            "bind": "progress",
+            "mode": waveform_mode,
+        },
+        {
+            "id": "telemetry_metric",
+            "type": "telemetry_text",
+            "x": 92,
+            "y": 66,
+            "w": 62,
+            "h": 8,
+            "align": "right",
+            "format": metric_fmt,
+            "tone": "accent",
+            "bind": "progress",
+        },
+        {
+            "id": "telemetry_power",
+            "type": "telemetry_text",
+            "x": 92,
+            "y": 76,
+            "w": 62,
+            "h": 8,
+            "align": "right",
+            "format": "{power_rate} J/T",
+            "tone": "muted",
+            "bind": "power_rate",
+        },
+    ] + _energy_bay_widgets()
+
     return _base_blueprint(
         machine_id=machine_id,
         name_zh=name_zh,
         code=code,
-        theme="e2_electric",
-        era_badge="E2 // MK.II",
+        theme=ts["theme"],
+        era_badge=ts["era_badge"],
         serial=serial,
-        description=desc,
+        description=description,
+        boot_mode=ts["boot_mode"],
         widgets=widgets,
-        boot_mode="telemetry_lock",
         sim_defaults={
             "status": "active",
-            "progress": 0.72,
-            "progress_2": 0.41,
-            "energy": 0.84,
-            "energy_max": 60000,
+            "progress": 0.68,
+            "progress_2": 0.0,
+            "energy": 0.78,
+            "energy_max": ts["energy_max"],
             "fluid": 0.0,
             "fluid_max": 8000,
             "burn": 0.0,
-            "power_rate": 240,
+            "power_rate": power_rate,
+            "altitude_y": 64,
+        },
+    )
+
+
+def _dual_lane_machine(
+    machine_id: str,
+    name_zh: str,
+    code: str,
+    serial: str,
+    tier: int,
+    progress_style: str,
+    bay_title: str,
+    power_rate: int,
+    description: str,
+) -> Dict[str, Any]:
+    ts = TIER_STYLES[tier]
+    widgets: List[Dict[str, Any]] = [
+        {
+            "id": "process_panel",
+            "type": "panel",
+            "x": 14,
+            "y": 27,
+            "w": 146,
+            "h": 62,
+            "chamfer": 3,
+            "brackets": True,
+            "label": bay_title,
+        },
+        {"id": "conduit_lane_a", "type": "conduit", "x": 44, "y": 46, "w": 78, "h": 2, "points": [[44, 46], [122, 46]]},
+        {"id": "conduit_lane_b", "type": "conduit", "x": 44, "y": 68, "w": 78, "h": 2, "points": [[44, 68], [122, 68]]},
+        {"id": "slot_in_0", "type": "slot", "x": 24, "y": 37, "w": 18, "h": 18, "slot_index": 0, "role": "input", "label": "IN-A"},
+        {"id": "slot_in_1", "type": "slot", "x": 24, "y": 59, "w": 18, "h": 18, "slot_index": 1, "role": "input", "label": "IN-B"},
+        {"id": "progress_0", "type": "progress", "x": 48, "y": 39, "w": 66, "h": 14, "style": progress_style, "bind": "lane_0"},
+        {"id": "progress_1", "type": "progress", "x": 48, "y": 61, "w": 66, "h": 14, "style": progress_style, "bind": "lane_1"},
+        {"id": "slot_out_0", "type": "slot", "x": 120, "y": 37, "w": 18, "h": 18, "slot_index": 2, "role": "output", "label": "OUT-A"},
+        {"id": "slot_out_1", "type": "slot", "x": 120, "y": 59, "w": 18, "h": 18, "slot_index": 3, "role": "output", "label": "OUT-B"},
+        {
+            "id": "telemetry_lanes",
+            "type": "telemetry_text",
+            "x": 20,
+            "y": 79,
+            "w": 134,
+            "h": 7,
+            "align": "center",
+            "format": "2-LANE // {power_rate} J/T",
+            "tone": "muted",
+            "bind": "power_rate",
+        },
+    ] + _energy_bay_widgets()
+
+    return _base_blueprint(
+        machine_id=machine_id,
+        name_zh=name_zh,
+        code=code,
+        theme=ts["theme"],
+        era_badge=ts["era_badge"],
+        serial=serial,
+        description=description,
+        boot_mode=ts["boot_mode"],
+        widgets=widgets,
+        sim_defaults={
+            "status": "active",
+            "progress": 0.74,
+            "progress_2": 0.42,
+            "energy": 0.80,
+            "energy_max": ts["energy_max"],
+            "fluid": 0.0,
+            "fluid_max": 8000,
+            "burn": 0.0,
+            "power_rate": power_rate,
+            "altitude_y": 64,
+        },
+    )
+
+
+def _matrix_lane_machine(
+    machine_id: str,
+    name_zh: str,
+    code: str,
+    serial: str,
+    tier: int,
+    lanes: int,
+    bay_title: str,
+    power_rate: int,
+    description: str,
+) -> Dict[str, Any]:
+    """
+    3/5/7 并行通道垂直流矩阵布局（零槽位碰撞、完全兼容 210×184 扩展终端与标准背包位）：
+    - 顶行 (y=36): 输入槽位 0..(lanes-1)
+    - 中段 (y=56, h=10): 逐通道垂直脉冲进度条 vertical_flow (lane_0..lane_{n-1})
+    - 底行 (y=68): 输出槽位 lanes..(2*lanes-1)
+    """
+    ts = TIER_STYLES[tier]
+    # 精确水平居中列坐标（全部落在 process_panel x=14..160 内，左右留边 >= 4px）
+    lane_x_map: Dict[int, List[int]] = {
+        3: [38, 78, 118],
+        5: [26, 52, 78, 104, 130],
+        7: [18, 38, 58, 78, 98, 118, 138],
+    }
+    xs = lane_x_map[lanes]
+
+    widgets: List[Dict[str, Any]] = [
+        {
+            "id": "process_panel",
+            "type": "panel",
+            "x": 14,
+            "y": 27,
+            "w": 146,
+            "h": 62,
+            "chamfer": 3,
+            "brackets": True,
+            "label": bay_title,
+        }
+    ]
+    for i, lx in enumerate(xs):
+        widgets.append({
+            "id": f"slot_in_{i}",
+            "type": "slot",
+            "x": lx,
+            "y": 36,
+            "w": 18,
+            "h": 18,
+            "slot_index": i,
+            "role": "input",
+            "label": f"I{i + 1}",
+        })
+        widgets.append({
+            "id": f"progress_{i}",
+            "type": "progress",
+            "x": lx,
+            "y": 56,
+            "w": 18,
+            "h": 10,
+            "style": "vertical_flow",
+            "bind": f"lane_{i}",
+        })
+        widgets.append({
+            "id": f"slot_out_{i}",
+            "type": "slot",
+            "x": lx,
+            "y": 68,
+            "w": 18,
+            "h": 18,
+            "slot_index": lanes + i,
+            "role": "output",
+            "label": f"O{i + 1}",
+        })
+
+    widgets += _energy_bay_widgets()
+
+    return _base_blueprint(
+        machine_id=machine_id,
+        name_zh=name_zh,
+        code=code,
+        theme=ts["theme"],
+        era_badge=ts["era_badge"],
+        serial=serial,
+        description=description,
+        boot_mode=ts["boot_mode"],
+        widgets=widgets,
+        sim_defaults={
+            "status": "active",
+            "progress": 0.78,
+            "progress_2": 0.52,
+            "energy": 0.84,
+            "energy_max": ts["energy_max"],
+            "fluid": 0.0,
+            "fluid_max": 8000,
+            "burn": 0.0,
+            "power_rate": power_rate,
+            "altitude_y": 64,
+        },
+    )
+
+
+def _alloy_smelter_machine(tier: int, power_rate: int) -> Dict[str, Any]:
+    """合金冶炼炉 Mk.1~Mk.5：3 / 4 / 5 / 6 / 7 原料槽位汇流 → 1 产出槽位。"""
+    ts = TIER_STYLES[tier]
+    n_inputs = 2 + tier  # Mk.1=3, Mk.2=4, Mk.3=5, Mk.4=6, Mk.5=7
+
+    # 精确多原料矩阵坐标（零碰撞，完全落在 process_panel x=14..160 内）
+    layouts: Dict[int, Tuple[List[Tuple[int, int]], Tuple[int, int, int, int], Tuple[int, int], Tuple[int, int, int]]] = {
+        # (inputs[(x,y)], progress(x,y,w,h), output(x,y), telemetry(x,y,w))
+        1: (
+            [(20, 42), (40, 42), (60, 42)],
+            (84, 43, 42, 16),
+            (134, 42),
+            (20, 68, 134),
+        ),
+        2: (
+            [(24, 36), (44, 36), (24, 56), (44, 56)],
+            (70, 47, 52, 16),
+            (130, 46),
+            (70, 72, 82),
+        ),
+        3: (
+            [(18, 36), (38, 36), (58, 36), (28, 56), (48, 56)],
+            (82, 47, 42, 16),
+            (132, 46),
+            (82, 72, 72),
+        ),
+        4: (
+            [(18, 36), (38, 36), (58, 36), (18, 56), (38, 56), (58, 56)],
+            (82, 47, 42, 16),
+            (132, 46),
+            (82, 72, 72),
+        ),
+        5: (
+            [(17, 36), (36, 36), (55, 36), (74, 36), (26, 56), (45, 56), (64, 56)],
+            (96, 47, 32, 16),
+            (135, 46),
+            (92, 72, 64),
+        ),
+    }
+
+    in_coords, (px, py, pw, ph), (ox, oy), (tx, ty, tw) = layouts[tier]
+    widgets: List[Dict[str, Any]] = [
+        {
+            "id": "alloy_panel",
+            "type": "panel",
+            "x": 14,
+            "y": 27,
+            "w": 146,
+            "h": 62,
+            "chamfer": 3,
+            "brackets": True,
+            "label": f"ALLOY MATRIX // {n_inputs}-IN",
+        },
+        {
+            "id": "conduit_merge",
+            "type": "conduit",
+            "x": px,
+            "y": py + ph // 2,
+            "w": ox - px,
+            "h": 2,
+            "points": [[px, py + ph // 2], [ox, py + ph // 2]],
+        },
+    ]
+    for idx, (ix, iy) in enumerate(in_coords):
+        widgets.append({
+            "id": f"slot_in_{idx}",
+            "type": "slot",
+            "x": ix,
+            "y": iy,
+            "w": 18,
+            "h": 18,
+            "slot_index": idx,
+            "role": "input",
+            "label": f"M{idx + 1}",
+        })
+
+    widgets.append({
+        "id": "progress_alloy",
+        "type": "progress",
+        "x": px,
+        "y": py,
+        "w": pw,
+        "h": ph,
+        "style": "alloy_merge",
+        "bind": "progress",
+    })
+    widgets.append({
+        "id": "slot_out_0",
+        "type": "slot",
+        "x": ox,
+        "y": oy,
+        "w": 18,
+        "h": 18,
+        "slot_index": n_inputs,
+        "role": "output",
+        "label": "ALY",
+    })
+    widgets.append({
+        "id": "telemetry_alloy",
+        "type": "telemetry_text",
+        "x": tx,
+        "y": ty,
+        "w": tw,
+        "h": 8,
+        "align": "right" if tier >= 2 else "center",
+        "format": f"{n_inputs}-IN {{progress_pct}}%",
+        "tone": "accent",
+        "bind": "progress",
+    })
+    if tier == 1:
+        widgets.append({
+            "id": "telemetry_rate",
+            "type": "telemetry_text",
+            "x": 20,
+            "y": 78,
+            "w": 134,
+            "h": 7,
+            "align": "center",
+            "format": "{power_rate} J/T",
+            "tone": "muted",
+            "bind": "power_rate",
+        })
+
+    widgets += _energy_bay_widgets()
+
+    return _base_blueprint(
+        machine_id=f"alloy_smelter_mk{tier}",
+        name_zh=f"合金冶炼炉 {ts['roman']}",
+        code=f"ALLOY-MK{tier}",
+        theme=ts["theme"],
+        era_badge=ts["era_badge"],
+        serial=f"UEG-AS{tier}-{tier:02d}",
+        description=f"E{tier} 合金冶炼炉 {ts['roman']}（{n_inputs} 原料汇流合成，{power_rate:,} J/t）",
+        boot_mode=ts["boot_mode"],
+        widgets=widgets,
+        sim_defaults={
+            "status": "active",
+            "progress": 0.62,
+            "progress_2": 0.0,
+            "energy": 0.82,
+            "energy_max": ts["energy_max"],
+            "fluid": 0.0,
+            "fluid_max": 8000,
+            "burn": 0.0,
+            "power_rate": power_rate,
             "altitude_y": 64,
         },
     )
 
 
 def build_all_presets() -> List[Dict[str, Any]]:
+    """
+    返回全量 33 台机器蓝图：
+    按 6 大机械族（每族 Mk.1~Mk.5 共 5 台，方便 5 列总览图鉴按行成列展示）+ 3 台发电机排序。
+    """
     presets: List[Dict[str, Any]] = []
 
-    # ===== E1 · 蒸汽重工业 (4 台) =====
-    presets.append(_e1_single_lane_machine(
-        machine_id="crusher_mk1",
-        name_zh="粉碎机 Mk.I",
-        code="CRUSHER-01",
-        serial="UEG-CR1-01",
-        desc="E1 基础矿石粉碎机（1 原矿 → 2 矿粉，1 并行）",
-        progress_style="crusher_jaws",
-        chamber_label="CRUSHING BAY // 1X",
-        input_role="ore",
-        telemetry_label="TORQUE",
-        telemetry_unit="KN",
-    ))
+    lane_families = [
+        ("crusher", "粉碎机", "CRUSH", "CR", "crusher_jaws", "CRUSHING CHAMBER", "CRUSH {progress_pct}%", 80, "mechanical"),
+        ("plate_press", "板材压制机", "PRESS", "PP", "press_piston", "HYDRAULIC PRESS", "FORCE {progress_pct}%", 90, "mechanical"),
+        ("gear_cutter", "齿轮加工机", "GEARCUT", "GC", "gear_mesh", "CNC GEAR CUTTER", "CUT {progress_pct}%", 60, "mechanical"),
+        ("coil_former", "线圈成型器", "COILFRM", "CF", "coil_wind", "COIL WINDING RIG", "WIND {progress_pct}%", 60, "electric"),
+    ]
+    tier_lanes = {1: 1, 2: 2, 3: 3, 4: 5, 5: 7}
+    tier_power_mult = {1: 1, 2: 10, 3: 100, 4: 1000, 5: 10000}
 
-    presets.append(_e1_single_lane_machine(
-        machine_id="plate_press_mk1",
-        name_zh="板材压制机 Mk.I",
-        code="PRESS-01",
-        serial="UEG-PP1-02",
-        desc="E1 板材压制机（压制铜/铁/金/锡/铝/铅板，1 并行）",
-        progress_style="press_piston",
-        chamber_label="HYDRAULIC PRESS // 1X",
-        input_role="ingot",
-        telemetry_label="FORCE",
-        telemetry_unit="MP",
-    ))
+    for fam_id, fam_zh, code_prefix, ser_prefix, prog_style, bay_base, metric_fmt, base_pwr, wf_mode in lane_families:
+        for tier in range(1, 6):
+            lanes = tier_lanes[tier]
+            pwr = base_pwr * tier_power_mult[tier]
+            roman = TIER_STYLES[tier]["roman"]
+            mid = f"{fam_id}_mk{tier}"
+            code = f"{code_prefix}-MK{tier}"
+            serial = f"UEG-{ser_prefix}{tier}-{tier:02d}"
+            desc = f"E{tier} {fam_zh} {roman}（{lanes} 并行，{pwr:,} J/t）"
 
-    presets.append(_e1_single_lane_machine(
-        machine_id="gear_cutter_mk1",
-        name_zh="齿轮加工机 Mk.I",
-        code="GEARCUT-01",
-        serial="UEG-GC1-03",
-        desc="E1 齿轮加工机（精密切削金属齿轮，1 并行）",
-        progress_style="gear_mesh",
-        chamber_label="MILLING UNIT // 1X",
-        input_role="ingot",
-        telemetry_label="RPM",
-        telemetry_unit="HZ",
-    ))
+            if lanes == 1:
+                presets.append(_single_lane_electric_machine(
+                    machine_id=mid,
+                    name_zh=f"{fam_zh} {roman}",
+                    code=code,
+                    serial=serial,
+                    tier=tier,
+                    progress_style=prog_style,
+                    bay_title=bay_base,
+                    metric_fmt=metric_fmt,
+                    power_rate=pwr,
+                    description=desc,
+                    waveform_mode=wf_mode,
+                ))
+            elif lanes == 2:
+                presets.append(_dual_lane_machine(
+                    machine_id=mid,
+                    name_zh=f"{fam_zh} {roman}",
+                    code=code,
+                    serial=serial,
+                    tier=tier,
+                    progress_style=prog_style,
+                    bay_title=f"{bay_base} // 2-LANE",
+                    power_rate=pwr,
+                    description=desc,
+                ))
+            else:
+                presets.append(_matrix_lane_machine(
+                    machine_id=mid,
+                    name_zh=f"{fam_zh} {roman}",
+                    code=code,
+                    serial=serial,
+                    tier=tier,
+                    lanes=lanes,
+                    bay_title=f"{lanes}-LANE MATRIX // {code}",
+                    power_rate=pwr,
+                    description=desc,
+                ))
 
-    presets.append(_e1_single_lane_machine(
-        machine_id="coil_former_mk1",
-        name_zh="线圈成型器 Mk.I",
-        code="COILFRM-01",
-        serial="UEG-CF1-04",
-        desc="E1 线圈成型器（拉丝绕制金属线圈，1 并行）",
-        progress_style="coil_wind",
-        chamber_label="WINDING BAY // 1X",
-        input_role="ingot",
-        telemetry_label="TENSION",
-        telemetry_unit="N",
-    ))
+    # 5. 电炉族 Mk.1~Mk.5 (单通道高速电弧熔炼)
+    furnace_specs = [
+        (1, 70, "1.5X // {progress_pct}%"),
+        (2, 140, "3.0X // {progress_pct}%"),
+        (3, 280, "7.5X // {progress_pct}%"),
+        (4, 560, "22X // {progress_pct}%"),
+        (5, 1120, "MAX // {progress_pct}%"),
+    ]
+    for tier, pwr, fmt in furnace_specs:
+        roman = TIER_STYLES[tier]["roman"]
+        presets.append(_single_lane_electric_machine(
+            machine_id=f"electric_furnace_mk{tier}",
+            name_zh=f"电炉 {roman}",
+            code=f"EFURN-MK{tier}",
+            serial=f"UEG-EF{tier}-{tier:02d}",
+            tier=tier,
+            progress_style="furnace_heat",
+            bay_title=f"ARC SMELTING // MK.{tier}",
+            metric_fmt=fmt,
+            power_rate=pwr,
+            description=f"E{tier} 高速电炉 {roman}（{pwr:,} J/t）",
+            waveform_mode="electric",
+        ))
 
-    # ===== E2 · 电气化终端 (7 台) =====
-    presets.append(_e2_dual_lane_machine(
-        machine_id="crusher_mk2",
-        name_zh="粉碎机 Mk.II",
-        code="CRUSHER-02",
-        serial="UEG-CR2-05",
-        desc="E2 双通道电气粉碎机（1 原矿 → 3 矿粉，2 并行）",
-        progress_style="crusher_jaws",
-        chamber_label="DUAL CRUSHING // 2X",
-        input_role="ore",
-    ))
+    # 6. 合金冶炼炉族 Mk.1~Mk.5 (3/4/5/6/7 输入汇流)
+    alloy_powers = {1: 120, 2: 1_200, 3: 12_000, 4: 120_000, 5: 1_200_000}
+    for tier in range(1, 6):
+        presets.append(_alloy_smelter_machine(tier, alloy_powers[tier]))
 
-    presets.append(_e2_dual_lane_machine(
-        machine_id="plate_press_mk2",
-        name_zh="板材压制机 Mk.II",
-        code="PRESS-02",
-        serial="UEG-PP2-06",
-        desc="E2 双通道液压压板机（2 并行高速压板）",
-        progress_style="press_piston",
-        chamber_label="DUAL HYDRAULIC // 2X",
-        input_role="ingot",
-    ))
-
-    presets.append(_e2_dual_lane_machine(
-        machine_id="gear_cutter_mk2",
-        name_zh="齿轮加工机 Mk.II",
-        code="GEARCUT-02",
-        serial="UEG-GC2-12",
-        desc="E2 双通道数控齿轮加工机（2 并行精密切削）",
-        progress_style="gear_mesh",
-        chamber_label="DUAL MILLING // 2X",
-        input_role="ingot",
-    ))
-
-    presets.append(_e2_dual_lane_machine(
-        machine_id="coil_former_mk2",
-        name_zh="线圈成型器 Mk.II",
-        code="COILFRM-02",
-        serial="UEG-CF2-13",
-        desc="E2 双通道高速线圈成型器（2 并行电磁绕制）",
-        progress_style="coil_wind",
-        chamber_label="DUAL WINDING // 2X",
-        input_role="ingot",
-    ))
-
-    # 7. 电炉 Mk.I
-    presets.append(_base_blueprint(
-        machine_id="electric_furnace_mk1",
-        name_zh="电炉 Mk.I",
-        code="EFURN-01",
-        serial="UEG-EF1-07",
-        theme="e2_electric",
-        era_badge="E2 // ARC",
-        description="E2 电气化高级熔炉（速度 1.5x，纯电驱动）",
-        boot_mode="center_expand",
-        widgets=[
-            {"id": "chamber_panel", "type": "panel", "x": 14, "y": 27, "w": 146, "h": 62, "chamfer": 3, "brackets": True, "label": "ARC SMELT // 1.5X"},
-            {"id": "power_panel", "type": "panel", "x": 164, "y": 27, "w": 32, "h": 62, "chamfer": 3, "brackets": True, "label": "PWR"},
-            {"id": "conduit_1", "type": "conduit", "x": 46, "y": 50, "w": 84, "h": 2, "points": [[46, 51], [130, 51]]},
-            {"id": "slot_in_0", "type": "slot", "x": 28, "y": 42, "w": 18, "h": 18, "slot_index": 0, "role": "ore", "label": "INPUT"},
-            {"id": "progress_heat", "type": "progress", "x": 54, "y": 43, "w": 68, "h": 16, "style": "furnace_heat", "bind": "progress"},
-            {"id": "slot_out_0", "type": "slot", "x": 130, "y": 42, "w": 18, "h": 18, "slot_index": 1, "role": "output", "label": "OUTPUT"},
-            {"id": "wave_arc", "type": "waveform", "x": 28, "y": 65, "w": 72, "h": 18, "bind": "progress", "mode": "electric"},
-            {"id": "temp_readout", "type": "telemetry_text", "x": 106, "y": 67, "w": 46, "h": 8, "format": "ARC {progress_pct}%", "tone": "accent", "bind": "progress"},
-            {"id": "rate_readout", "type": "telemetry_text", "x": 106, "y": 76, "w": 46, "h": 8, "format": "-200 J/T", "tone": "muted"},
-            {"id": "energy_main", "type": "energy_bar", "x": 171, "y": 38, "w": 14, "h": 38, "bind": "energy"},
-            {"id": "energy_pct", "type": "telemetry_text", "x": 165, "y": 79, "w": 30, "h": 7, "align": "center", "format": "{energy_pct}%", "tone": "accent", "bind": "energy"},
-        ],
-    ))
-
-    # 8. 合金冶炼炉 Mk.I（3 输入汇流 → 雷纹合金）
-    presets.append(_base_blueprint(
-        machine_id="alloy_smelter_mk1",
-        name_zh="合金冶炼炉 Mk.I",
-        code="ALLOY-01",
-        serial="UEG-AS1-08",
-        theme="e2_electric",
-        era_badge="E2 // ALLOY",
-        description="E2 三元合金冶炼炉（3 输入汇流合成雷纹合金）",
-        boot_mode="telemetry_lock",
-        widgets=[
-            {"id": "chamber_panel", "type": "panel", "x": 14, "y": 27, "w": 146, "h": 62, "chamfer": 3, "brackets": True, "label": "ALLOY FUSION // 3-IN"},
-            {"id": "power_panel", "type": "panel", "x": 164, "y": 27, "w": 32, "h": 62, "chamfer": 3, "brackets": True, "label": "PWR"},
-            # 3-to-1 convergence conduits
-            {"id": "conduit_top", "type": "conduit", "x": 42, "y": 46, "w": 36, "h": 14, "points": [[42, 46], [58, 46], [68, 58]]},
-            {"id": "conduit_mid", "type": "conduit", "x": 62, "y": 58, "w": 14, "h": 2, "points": [[62, 58], [76, 58]]},
-            {"id": "conduit_bot", "type": "conduit", "x": 42, "y": 58, "w": 36, "h": 18, "points": [[42, 74], [58, 74], [68, 58]]},
-            {"id": "conduit_out", "type": "conduit", "x": 120, "y": 58, "w": 12, "h": 2, "points": [[120, 58], [130, 58]]},
-            # 3 Input slots arranged cleanly below panel title
-            {"id": "slot_in_0", "type": "slot", "x": 24, "y": 37, "w": 18, "h": 18, "slot_index": 0, "role": "ingot", "label": "MAT-A"},
-            {"id": "slot_in_1", "type": "slot", "x": 44, "y": 49, "w": 18, "h": 18, "slot_index": 1, "role": "catalyst", "label": "CAT"},
-            {"id": "slot_in_2", "type": "slot", "x": 24, "y": 65, "w": 18, "h": 18, "slot_index": 2, "role": "ingot", "label": "MAT-B"},
-            {"id": "progress_alloy", "type": "progress", "x": 74, "y": 50, "w": 46, "h": 16, "style": "alloy_merge", "bind": "progress"},
-            {"id": "slot_out_0", "type": "slot", "x": 130, "y": 49, "w": 18, "h": 18, "slot_index": 3, "role": "output", "label": "ALLOY"},
-            {"id": "prog_readout", "type": "telemetry_text", "x": 74, "y": 72, "w": 46, "h": 8, "align": "center", "format": "SYNC {progress_pct}%", "tone": "accent", "bind": "progress"},
-            {"id": "energy_main", "type": "energy_bar", "x": 171, "y": 38, "w": 14, "h": 38, "bind": "energy"},
-            {"id": "energy_pct", "type": "telemetry_text", "x": 165, "y": 79, "w": 30, "h": 7, "align": "center", "format": "{energy_pct}%", "tone": "accent", "bind": "energy"},
-        ],
-    ))
-
-    # 9. 蒸汽发电机（蒸汽流体柱 + 汽轮机发电）
-    presets.append(_base_blueprint(
-        machine_id="steam_generator",
-        name_zh="蒸汽发电机",
-        code="STEAMGEN-01",
-        serial="UEG-SG1-09",
-        theme="e2_electric",
-        era_badge="E2 // TURBINE",
-        description="E2 蒸汽汽轮发电机（输入蒸汽驱动涡轮输出电力）",
-        boot_mode="scan_reveal",
-        widgets=[
-            {"id": "fluid_panel", "type": "panel", "x": 14, "y": 27, "w": 52, "h": 62, "chamfer": 3, "brackets": True, "label": "STEAM"},
-            {"id": "turbine_panel", "type": "panel", "x": 70, "y": 27, "w": 90, "h": 62, "chamfer": 3, "brackets": True, "label": "TURBINE CORE"},
-            {"id": "power_panel", "type": "panel", "x": 164, "y": 27, "w": 32, "h": 62, "chamfer": 3, "brackets": True, "label": "PWR"},
-            {"id": "steam_tank", "type": "fluid_tank", "x": 20, "y": 38, "w": 16, "h": 38, "bind": "fluid"},
-            {"id": "slot_fluid_in", "type": "slot", "x": 42, "y": 48, "w": 18, "h": 18, "slot_index": 0, "role": "fluid", "label": "CELL"},
-            {"id": "steam_val", "type": "telemetry_text", "x": 18, "y": 80, "w": 44, "h": 7, "format": "{fluid_mb} MB", "tone": "accent", "bind": "fluid"},
-            {"id": "progress_turbine", "type": "progress", "x": 78, "y": 39, "w": 74, "h": 14, "style": "chevron_arrow", "bind": "fluid"},
-            {"id": "wave_turbine", "type": "waveform", "x": 78, "y": 56, "w": 74, "h": 18, "bind": "fluid", "mode": "electric"},
-            {"id": "out_rate", "type": "telemetry_text", "x": 78, "y": 77, "w": 74, "h": 8, "align": "center", "format": "OUT +{power_rate} J/T", "tone": "accent", "bind": "power_rate"},
-            {"id": "energy_main", "type": "energy_bar", "x": 171, "y": 38, "w": 14, "h": 38, "bind": "energy"},
-            {"id": "energy_pct", "type": "telemetry_text", "x": 165, "y": 79, "w": 30, "h": 7, "align": "center", "format": "{energy_pct}%", "tone": "accent", "bind": "energy"},
-        ],
-        sim_defaults={
-            "status": "active",
-            "progress": 0.80,
-            "progress_2": 0.0,
-            "energy": 0.66,
-            "energy_max": 40000,
-            "fluid": 0.74,
-            "fluid_max": 8000,
-            "burn": 0.0,
-            "power_rate": 320,
-            "altitude_y": 64,
-        },
-    ))
-
-    # 10. 火力发电机（兼容现有 furnace_generator）
+    # 7. 发电设备（3 台）
+    # 7a. 火力发电机（兼容现有 furnace_generator）
     presets.append(_base_blueprint(
         machine_id="thermal_generator",
         legacy_id="furnace_generator",
         name_zh="火力发电机",
         code="THERMAL-01",
-        serial="UEG-TG1-10",
+        serial="UEG-TG1-31",
         theme="e2_electric",
-        era_badge="E2 // THERM",
-        description="E2 火力发电机（燃烧燃料产电 120 J/t，容量 30,000 E；对应现有 furnace_generator）",
+        era_badge="E1 // THERM",
+        description="火力发电机（燃烧燃料产电 120 J/t，容量 30,000 E；对应现有 furnace_generator）",
         boot_mode="scan_reveal",
         widgets=[
             {"id": "chamber_panel", "type": "panel", "x": 14, "y": 27, "w": 146, "h": 62, "chamfer": 3, "brackets": True, "label": "COMBUSTION CHAMBER"},
-            {"id": "power_panel", "type": "panel", "x": 164, "y": 27, "w": 32, "h": 62, "chamfer": 3, "brackets": True, "label": "PWR"},
             {"id": "conduit_burn", "type": "conduit", "x": 46, "y": 51, "w": 114, "h": 2, "points": [[46, 51], [160, 51]]},
             {"id": "slot_fuel", "type": "slot", "x": 26, "y": 42, "w": 18, "h": 18, "slot_index": 0, "role": "fuel", "label": "FUEL"},
             {"id": "progress_burn", "type": "progress", "x": 54, "y": 43, "w": 48, "h": 16, "style": "furnace_heat", "bind": "burn"},
@@ -658,15 +761,13 @@ def build_all_presets() -> List[Dict[str, Any]]:
             {"id": "burn_val", "type": "telemetry_text", "x": 26, "y": 65, "w": 56, "h": 8, "format": "BURN {burn_pct}%", "tone": "warn", "bind": "burn"},
             {"id": "energy_val", "type": "telemetry_text", "x": 86, "y": 66, "w": 70, "h": 8, "align": "right", "format": "{energy_now}/{energy_max} E", "tone": "accent", "bind": "energy"},
             {"id": "rate_val", "type": "telemetry_text", "x": 86, "y": 76, "w": 70, "h": 8, "align": "right", "format": "+{power_rate} J/T", "tone": "muted", "bind": "power_rate"},
-            {"id": "energy_main", "type": "energy_bar", "x": 171, "y": 38, "w": 14, "h": 38, "bind": "energy"},
-            {"id": "energy_pct", "type": "telemetry_text", "x": 165, "y": 79, "w": 30, "h": 7, "align": "center", "format": "{energy_pct}%", "tone": "accent", "bind": "energy"},
-        ],
+        ] + _energy_bay_widgets(),
         sim_defaults={
             "status": "active",
             "progress": 0.58,
             "progress_2": 0.0,
             "energy": 0.62,
-            "energy_max": 30000,
+            "energy_max": 30_000,
             "fluid": 0.0,
             "fluid_max": 8000,
             "burn": 0.68,
@@ -675,34 +776,65 @@ def build_all_presets() -> List[Dict[str, Any]]:
         },
     ))
 
-    # 11. 风力发电机（Y 轴高度遥测 + 气动示波器）
+    # 7b. 蒸汽发电机
+    presets.append(_base_blueprint(
+        machine_id="steam_generator",
+        name_zh="蒸汽发电机",
+        code="STEAMGEN-01",
+        serial="UEG-SG1-32",
+        theme="e2_electric",
+        era_badge="E2 // TURBINE",
+        description="蒸汽汽轮发电机（输入蒸汽驱动涡轮输出电力）",
+        boot_mode="scan_reveal",
+        widgets=[
+            {"id": "fluid_panel", "type": "panel", "x": 14, "y": 27, "w": 52, "h": 62, "chamfer": 3, "brackets": True, "label": "STEAM"},
+            {"id": "turbine_panel", "type": "panel", "x": 70, "y": 27, "w": 90, "h": 62, "chamfer": 3, "brackets": True, "label": "TURBINE CORE"},
+            {"id": "steam_tank", "type": "fluid_tank", "x": 20, "y": 38, "w": 16, "h": 38, "bind": "fluid"},
+            {"id": "slot_fluid_in", "type": "slot", "x": 42, "y": 48, "w": 18, "h": 18, "slot_index": 0, "role": "fluid", "label": "CELL"},
+            {"id": "steam_val", "type": "telemetry_text", "x": 18, "y": 80, "w": 44, "h": 7, "format": "{fluid_mb} MB", "tone": "accent", "bind": "fluid"},
+            {"id": "progress_turbine", "type": "progress", "x": 78, "y": 39, "w": 74, "h": 14, "style": "chevron_arrow", "bind": "fluid"},
+            {"id": "wave_turbine", "type": "waveform", "x": 78, "y": 56, "w": 74, "h": 18, "bind": "fluid", "mode": "electric"},
+            {"id": "out_rate", "type": "telemetry_text", "x": 78, "y": 77, "w": 74, "h": 8, "align": "center", "format": "OUT +{power_rate} J/T", "tone": "accent", "bind": "power_rate"},
+        ] + _energy_bay_widgets(),
+        sim_defaults={
+            "status": "active",
+            "progress": 0.80,
+            "progress_2": 0.0,
+            "energy": 0.66,
+            "energy_max": 40_000,
+            "fluid": 0.74,
+            "fluid_max": 8000,
+            "burn": 0.0,
+            "power_rate": 320,
+            "altitude_y": 64,
+        },
+    ))
+
+    # 7c. 风力发电机
     presets.append(_base_blueprint(
         machine_id="wind_generator",
         name_zh="风力发电机",
         code="WINDGEN-01",
-        serial="UEG-WG1-11",
+        serial="UEG-WG1-33",
         theme="e2_electric",
-        era_badge="E2 // AERO",
-        description="E2 风力发电机（发电效率随放置高度 Y 轴提升，无原料槽）",
+        era_badge="E1 // AERO",
+        description="风力发电机（发电效率随放置高度 Y 轴提升，无原料槽）",
         boot_mode="center_expand",
         widgets=[
             {"id": "aero_panel", "type": "panel", "x": 14, "y": 27, "w": 146, "h": 62, "chamfer": 3, "brackets": True, "label": "AERO TELEMETRY // Y-AXIS"},
-            {"id": "power_panel", "type": "panel", "x": 164, "y": 27, "w": 32, "h": 62, "chamfer": 3, "brackets": True, "label": "PWR"},
             {"id": "wave_wind", "type": "waveform", "x": 20, "y": 38, "w": 84, "h": 28, "bind": "altitude_y", "mode": "wind"},
             {"id": "progress_rotor", "type": "progress", "x": 20, "y": 70, "w": 84, "h": 12, "style": "chevron_arrow", "bind": "progress"},
             {"id": "alt_lbl", "type": "telemetry_text", "x": 110, "y": 39, "w": 46, "h": 7, "format": "ALTITUDE", "tone": "muted"},
             {"id": "alt_val", "type": "telemetry_text", "x": 110, "y": 48, "w": 46, "h": 8, "format": "Y = {altitude_y}", "tone": "accent", "bind": "altitude_y"},
             {"id": "eff_lbl", "type": "telemetry_text", "x": 110, "y": 60, "w": 46, "h": 7, "format": "OUTPUT", "tone": "muted"},
             {"id": "eff_val", "type": "telemetry_text", "x": 110, "y": 69, "w": 46, "h": 8, "format": "+{power_rate} J/T", "tone": "accent", "bind": "power_rate"},
-            {"id": "energy_main", "type": "energy_bar", "x": 171, "y": 38, "w": 14, "h": 38, "bind": "energy"},
-            {"id": "energy_pct", "type": "telemetry_text", "x": 165, "y": 79, "w": 30, "h": 7, "align": "center", "format": "{energy_pct}%", "tone": "accent", "bind": "energy"},
-        ],
+        ] + _energy_bay_widgets(),
         sim_defaults={
             "status": "active",
             "progress": 0.78,
             "progress_2": 0.0,
             "energy": 0.88,
-            "energy_max": 30000,
+            "energy_max": 30_000,
             "fluid": 0.0,
             "fluid_max": 8000,
             "burn": 0.0,
@@ -754,7 +886,11 @@ def create_from_archetype(
         source_map = {
             "e1_single": "crusher_mk1",
             "e2_dual": "crusher_mk2",
+            "e3_triple": "crusher_mk3",
+            "e4_penta": "crusher_mk4",
+            "e5_hepta": "crusher_mk5",
             "e2_alloy": "alloy_smelter_mk1",
+            "e5_alloy": "alloy_smelter_mk5",
             "e2_generator": "thermal_generator",
             "e2_steam": "steam_generator",
             "e2_aero": "wind_generator",

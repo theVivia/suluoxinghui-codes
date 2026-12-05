@@ -272,9 +272,12 @@
     const q = state.searchQuery.trim().toLowerCase();
     const filtered = state.blueprints.filter((bp) => {
       const th = bp.meta.theme || "e1_industrial";
-      if (state.eraFilter === "e1" && !th.startsWith("e1")) return false;
-      if (state.eraFilter === "e2" && !th.startsWith("e2")) return false;
-      if (state.eraFilter === "other" && (th.startsWith("e1") || th.startsWith("e2"))) return false;
+      const badge = (bp.meta.era_badge || "").toUpperCase();
+      if (state.eraFilter === "e1" && !(th.startsWith("e1") || badge.startsWith("E1"))) return false;
+      if (state.eraFilter === "e2" && !(th.startsWith("e2") || badge.startsWith("E2"))) return false;
+      if (state.eraFilter === "e3" && !th.startsWith("e3")) return false;
+      if (state.eraFilter === "e4" && !th.startsWith("e4")) return false;
+      if (state.eraFilter === "e5" && !(th.startsWith("e6") || badge.startsWith("E5"))) return false;
       if (q) {
         const hay = `${bp.meta.id} ${bp.meta.name_zh || ""} ${bp.meta.code || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -404,9 +407,9 @@
         label: "工艺动效形态",
         type: "select",
         full: true,
-        options: ["chevron_arrow", "crusher_jaws", "press_piston", "gear_mesh", "coil_wind", "furnace_heat", "alloy_merge"],
+        options: ["chevron_arrow", "crusher_jaws", "press_piston", "gear_mesh", "coil_wind", "furnace_heat", "alloy_merge", "vertical_flow"],
       });
-      fields.push({ key: "bind", label: "绑定字段", type: "select", options: ["progress", "progress_2", "burn", "fluid"] });
+      fields.push({ key: "bind", label: "绑定字段", type: "select", options: ["progress", "progress_2", "lane_0", "lane_1", "lane_2", "lane_3", "lane_4", "lane_5", "lane_6", "burn", "fluid"] });
     }
     if (wg.type === "waveform") {
       fields.push({ key: "mode", label: "波形形态", type: "select", options: ["electric", "mechanical", "wind"] });

@@ -2,7 +2,10 @@ package com.annihilation.client.ui;
 
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.text.Text;
 import net.minecraft.util.Util;
+
+import java.util.List;
 
 /**
  * 流浪地球 / UEG 硬科幻工业 UI 绘制原语（Minecraft 1.21.1 Fabric DrawContext）。
@@ -92,11 +95,22 @@ public final class UegPrimitives {
         }
     }
 
-    /** 差异化工业工艺进度指示器（7 种形态） */
+    /** 差异化工业工艺进度指示器（8 种形态，含多通道垂直流 vertical_flow） */
     public static void drawProgressIndicator(
             DrawContext ctx, int x, int y, int w, int h, float progress01, String style, UegTheme theme, UegMotion motion
     ) {
         float p = Math.max(0.0f, Math.min(1.0f, progress01));
+        if ("vertical_flow".equals(style)) {
+            int midX = x + w / 2;
+            int innerH = Math.max(1, h - 2);
+            int fillH = Math.round(innerH * p);
+            if (fillH > 0) {
+                ctx.fill(midX - 2, y + 1, midX + 2, y + 1 + fillH, theme.accentPrimary());
+                int pulseY = y + 1 + Math.round(motion.pulsePhase() * Math.max(1, fillH - 1));
+                ctx.fill(midX - 3, pulseY, midX + 3, Math.min(y + h - 1, pulseY + 1), theme.accentSecondary());
+            }
+            return;
+        }
         int fillW = Math.round((w - 4) * p);
         int midY = y + h / 2;
 
@@ -130,21 +144,25 @@ public final class UegPrimitives {
                 }
             }
             case "coil_wind" -> {
-                // 绕线线圈逐匝亮起
+                // 绕线线圈逐匝亮起（水平居中）
                 int turns = Math.max(3, (w - 8) / 4);
                 int activeTurns = Math.round(turns * p);
+                int totalW = turns * 4 - 2;
+                int startX = x + Math.max(3, (w - totalW) / 2);
                 for (int i = 0; i < turns; i++) {
-                    int cx = x + 4 + i * 4;
+                    int cx = startX + i * 4;
                     int col = i < activeTurns ? theme.accentPrimary() : theme.borderDim();
                     ctx.fill(cx, y + 3, cx + 2, y + h - 4, col);
                 }
             }
             case "furnace_heat" -> {
-                // 电弧/热能分级辐射栏
+                // 电弧/热能分级辐射栏（水平居中）
                 int bars = Math.max(4, (w - 6) / 5);
                 int lit = Math.round(bars * p);
+                int totalW = bars * 5 - 2;
+                int startX = x + Math.max(3, (w - totalW) / 2);
                 for (int i = 0; i < bars; i++) {
-                    int bx = x + 3 + i * 5;
+                    int bx = startX + i * 5;
                     int col = i < lit ? (i > bars * 0.7f ? theme.energyHigh() : theme.accentPrimary()) : theme.borderDim();
                     ctx.fill(bx, y + 3, bx + 3, y + h - 5, col);
                 }
@@ -158,11 +176,13 @@ public final class UegPrimitives {
                 }
             }
             default -> {
-                // chevron_arrow: 流浪地球斜切导流箭头逐段扫光
+                // chevron_arrow: 流浪地球斜切导流箭头逐段扫光（水平居中）
                 int count = Math.max(1, (w - 6) / 6);
                 int activeStep = motion.chevronStepIndex(count + 2);
+                int totalW = count * 6 - 2;
+                int startX = x + Math.max(3, (w - totalW) / 2);
                 for (int i = 0; i < count; i++) {
-                    int cx = x + 3 + i * 6;
+                    int cx = startX + i * 6;
                     boolean filled = (i / (float) count) < p;
                     boolean pulse = (p > 0.01f && i == activeStep);
                     int col = pulse ? theme.accentSecondary()
@@ -220,16 +240,88 @@ public final class UegPrimitives {
         ctx.fill(x, y, x + w, y + h, UegTheme.withAlpha(theme.accentPrimary(), 0.14f));
     }
 
-    /** 工业单行遥测读数（支持 0.75f 紧凑缩放在小面板内防溢出） */
+    /** 仅绘制槽位四角锁定括号（不覆盖 16x16 物品图标像素） */
+    public static void drawSlotBrackets(DrawContext ctx, int x, int y, int w, int h, UegTheme theme) {
+        drawCornerBrackets(ctx, x, y, w, h, 4, theme.accentSecondary());
+    }
+
+    /** 工业单行遥测读数（默认 0.75f 紧凑缩放并在超宽时自动适配，避免遮挡邻近组件） */
     public static void drawTelemetryText(
             DrawContext ctx, TextRenderer tr, String text, int x, int y, int w, String align, int color
     ) {
-        int tw = tr.getWidth(text);
-        int drawX = switch (align) {
-            case "center" -> x + (w - tw) / 2;
-            case "right" -> x + w - tw;
-            default -> x;
+        if (text == null || text.isEmpty()) {
+            return;
+        }
+        int rawW = tr.getWidth(text);
+        float scale = 0.75f;
+        if (w > 0 && rawW * scale > w) {
+            scale = Math.max(0.5f, w / (float) rawW);
+        }
+        float scaledW = rawW * scale;
+        float drawX = switch (align) {
+            case "center" -> x + (w - scaledW) * 0.5f;
+            case "right" -> x + w - scaledW;
+            default -> (float) x;
         };
-        ctx.drawText(tr, text, drawX, y, color, false);
+        ctx.getMatrices().push();
+        ctx.getMatrices().translate(drawX, y + 0.5f, 0.0f);
+        ctx.getMatrices().scale(scale, scale, 1.0f);
+        ctx.drawText(tr, text, 0, 0, color, false);
+        ctx.getMatrices().pop();
+    }
+
+    /** 鼠标命中区域检测（供能量柱、流体槽、进度器悬停提示卡片使用） */
+    public static boolean isInside(int mouseX, int mouseY, int x, int y, int w, int h) {
+        return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+    }
+
+    /** 流浪地球 / UEG 风格悬停遥测数据卡片（自动防越界翻转，位于 z = 400f） */
+    public static void drawUegTooltip(
+            DrawContext ctx, TextRenderer tr, int mouseX, int mouseY,
+            int screenW, int screenH, UegTheme theme, List<Text> lines
+    ) {
+        if (lines == null || lines.isEmpty()) {
+            return;
+        }
+        int maxTextW = 0;
+        for (Text line : lines) {
+            maxTextW = Math.max(maxTextW, tr.getWidth(line));
+        }
+        int padX = 7;
+        int padY = 5;
+        int lineH = 10;
+        int boxW = maxTextW + padX * 2 + 3;
+        int boxH = lines.size() * lineH + padY * 2 - 2;
+
+        int bx = mouseX + 10;
+        int by = mouseY - 12;
+        if (bx + boxW > screenW - 4) {
+            bx = Math.max(4, mouseX - boxW - 10);
+        }
+        if (by + boxH > screenH - 4) {
+            by = Math.max(4, screenH - boxH - 4);
+        }
+        if (by < 4) {
+            by = 4;
+        }
+
+        ctx.getMatrices().push();
+        try {
+            ctx.getMatrices().translate(0.0f, 0.0f, 400.0f);
+            // 深钢半透明底板 + 边框 + 左侧主色竖条
+            ctx.fill(bx, by, bx + boxW, by + boxH, UegTheme.withAlpha(theme.bgOuter(), 0.94f));
+            ctx.fill(bx, by, bx + 2, by + boxH, theme.accentPrimary());
+            ctx.fill(bx, by, bx + boxW, by + 1, theme.borderMid());
+            ctx.fill(bx, by + boxH - 1, bx + boxW, by + boxH, theme.borderMid());
+            ctx.fill(bx + boxW - 1, by, bx + boxW, by + boxH, theme.borderMid());
+            drawCornerBrackets(ctx, bx, by, boxW, boxH, 3, theme.accentSecondary());
+
+            for (int i = 0; i < lines.size(); i++) {
+                int col = (i == 0) ? theme.accentSecondary() : theme.textPrimary();
+                ctx.drawText(tr, lines.get(i), bx + padX + 2, by + padY + i * lineH, col, false);
+            }
+        } finally {
+            ctx.getMatrices().pop();
+        }
     }
 }

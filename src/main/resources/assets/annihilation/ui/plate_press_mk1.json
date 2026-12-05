@@ -3,11 +3,11 @@
   "meta": {
     "id": "plate_press_mk1",
     "name_zh": "板材压制机 Mk.I",
-    "code": "PRESS-01",
+    "code": "PRESS-MK1",
     "theme": "e1_industrial",
     "era_badge": "E1 // MK.I",
-    "serial": "UEG-PP1-02",
-    "description": "E1 板材压制机（压制铜/铁/金/锡/铝/铅板，1 并行）",
+    "serial": "UEG-PP1-01",
+    "description": "E1 板材压制机 Mk.I（1 并行，90 J/t）",
     "width": 210,
     "height": 184
   },
@@ -25,15 +25,15 @@
       "grid_breathe_alpha": 0.05
     },
     "flow": {
-      "pulse_period_ms": 1100,
-      "chevron_step_ms": 170,
-      "energy_wave_speed": 1.6,
+      "pulse_period_ms": 1050,
+      "chevron_step_ms": 150,
+      "energy_wave_speed": 1.8,
       "fluid_wave_speed": 2.2
     },
     "beacon": {
-      "idle_period_ms": 2400,
-      "active_period_ms": 1100,
-      "alert_period_ms": 500
+      "idle_period_ms": 2300,
+      "active_period_ms": 1050,
+      "alert_period_ms": 480
     },
     "hover": {
       "reticle_enabled": true,
@@ -43,74 +43,63 @@
   },
   "simulation": {
     "status": "active",
-    "progress": 0.64,
-    "progress_2": 0.38,
-    "energy": 0.72,
-    "energy_max": 30000,
-    "fluid": 0.68,
+    "progress": 0.68,
+    "progress_2": 0.0,
+    "energy": 0.78,
+    "energy_max": 10000,
+    "fluid": 0.0,
     "fluid_max": 8000,
-    "burn": 0.55,
-    "power_rate": 120,
-    "altitude_y": 144
+    "burn": 0.0,
+    "power_rate": 90,
+    "altitude_y": 64
   },
   "widgets": [
     {
-      "id": "chamber_panel",
+      "id": "process_panel",
       "type": "panel",
       "x": 14,
       "y": 27,
-      "w": 126,
+      "w": 146,
       "h": 62,
       "chamfer": 3,
       "brackets": true,
-      "label": "HYDRAULIC PRESS // 1X"
-    },
-    {
-      "id": "telemetry_panel",
-      "type": "panel",
-      "x": 144,
-      "y": 27,
-      "w": 52,
-      "h": 62,
-      "chamfer": 3,
-      "brackets": true,
-      "label": "TELEMETRY"
+      "label": "HYDRAULIC PRESS"
     },
     {
       "id": "conduit_main",
       "type": "conduit",
-      "x": 46,
-      "y": 54,
-      "w": 64,
+      "x": 44,
+      "y": 49,
+      "w": 78,
       "h": 2,
       "points": [
         [
-          46,
-          55
+          44,
+          49
         ],
         [
-          108,
-          55
+          122,
+          49
         ]
       ]
     },
     {
       "id": "slot_in_0",
       "type": "slot",
-      "x": 28,
-      "y": 46,
+      "x": 26,
+      "y": 40,
       "w": 18,
       "h": 18,
       "slot_index": 0,
-      "role": "ingot",
-      "label": "INPUT"
+      "role": "input",
+      "label": "IN"
     },
     {
       "id": "progress_main",
       "type": "progress",
-      "x": 54,
-      "y": 47,
-      "w": 46,
+      "x": 50,
+      "y": 41,
+      "w": 62,
       "h": 16,
       "style": "press_piston",
       "bind": "progress"
@@ -118,67 +107,79 @@
     {
       "id": "slot_out_0",
       "type": "slot",
-      "x": 108,
-      "y": 46,
+      "x": 118,
+      "y": 40,
       "w": 18,
       "h": 18,
       "slot_index": 1,
       "role": "output",
-      "label": "OUTPUT"
+      "label": "OUT"
     },
     {
-      "id": "hazard_bar",
-      "type": "hazard_strip",
-      "x": 20,
-      "y": 79,
-      "w": 114,
-      "h": 5,
-      "period": 6,
-      "stripe_w": 3
-    },
-    {
-      "id": "progress_pct",
-      "type": "telemetry_text",
-      "x": 54,
-      "y": 67,
-      "w": 46,
-      "h": 8,
-      "align": "center",
-      "format": "PROG {progress_pct}%",
-      "bind": "progress"
-    },
-    {
-      "id": "wave_load",
+      "id": "wave_core",
       "type": "waveform",
-      "x": 148,
-      "y": 38,
-      "w": 44,
-      "h": 22,
+      "x": 20,
+      "y": 65,
+      "w": 66,
+      "h": 18,
       "bind": "progress",
       "mode": "mechanical"
     },
     {
-      "id": "lbl_metric",
+      "id": "telemetry_metric",
       "type": "telemetry_text",
-      "x": 148,
-      "y": 64,
-      "w": 44,
+      "x": 92,
+      "y": 66,
+      "w": 62,
       "h": 8,
-      "align": "left",
-      "format": "FORCE",
-      "tone": "muted"
+      "align": "right",
+      "format": "FORCE {progress_pct}%",
+      "tone": "accent",
+      "bind": "progress"
     },
     {
-      "id": "val_metric",
+      "id": "telemetry_power",
       "type": "telemetry_text",
-      "x": 148,
-      "y": 73,
-      "w": 44,
-      "h": 9,
-      "align": "left",
-      "format": "{power_rate} MP",
-      "tone": "accent",
+      "x": 92,
+      "y": 76,
+      "w": 62,
+      "h": 8,
+      "align": "right",
+      "format": "{power_rate} J/T",
+      "tone": "muted",
       "bind": "power_rate"
+    },
+    {
+      "id": "power_panel",
+      "type": "panel",
+      "x": 164,
+      "y": 27,
+      "w": 32,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "PWR"
+    },
+    {
+      "id": "energy_main",
+      "type": "energy_bar",
+      "x": 171,
+      "y": 38,
+      "w": 14,
+      "h": 38,
+      "bind": "energy"
+    },
+    {
+      "id": "energy_pct",
+      "type": "telemetry_text",
+      "x": 165,
+      "y": 79,
+      "w": 30,
+      "h": 7,
+      "align": "center",
+      "format": "{energy_pct}%",
+      "tone": "accent",
+      "bind": "energy"
     },
     {
       "id": "status_beacon",

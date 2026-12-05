@@ -1,0 +1,287 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "crusher_mk4",
+    "name_zh": "粉碎机 Mk.IV",
+    "code": "CRUSH-MK4",
+    "theme": "e4_fusion",
+    "era_badge": "E4 // MK.IV",
+    "serial": "UEG-CR4-04",
+    "description": "E4 粉碎机 Mk.IV（5 并行，80,000 J/t）",
+    "width": 210,
+    "height": 184
+  },
+  "motion": {
+    "boot": {
+      "mode": "telemetry_lock",
+      "duration_ms": 280,
+      "easing": "ease_out_expo",
+      "bracket_lock_flash": true
+    },
+    "ambient": {
+      "scanline_enabled": true,
+      "scanline_speed_px_s": 22.0,
+      "scanline_alpha": 0.13,
+      "grid_breathe_alpha": 0.05
+    },
+    "flow": {
+      "pulse_period_ms": 1050,
+      "chevron_step_ms": 150,
+      "energy_wave_speed": 1.8,
+      "fluid_wave_speed": 2.2
+    },
+    "beacon": {
+      "idle_period_ms": 2300,
+      "active_period_ms": 1050,
+      "alert_period_ms": 480
+    },
+    "hover": {
+      "reticle_enabled": true,
+      "reticle_expand_px": 2,
+      "tooltip_accent_bar": true
+    }
+  },
+  "simulation": {
+    "status": "active",
+    "progress": 0.78,
+    "progress_2": 0.52,
+    "energy": 0.84,
+    "energy_max": 10000000,
+    "fluid": 0.0,
+    "fluid_max": 8000,
+    "burn": 0.0,
+    "power_rate": 80000,
+    "altitude_y": 64
+  },
+  "widgets": [
+    {
+      "id": "process_panel",
+      "type": "panel",
+      "x": 14,
+      "y": 27,
+      "w": 146,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "5-LANE MATRIX // CRUSH-MK4"
+    },
+    {
+      "id": "slot_in_0",
+      "type": "slot",
+      "x": 26,
+      "y": 36,
+      "w": 18,
+      "h": 18,
+      "slot_index": 0,
+      "role": "input",
+      "label": "I1"
+    },
+    {
+      "id": "progress_0",
+      "type": "progress",
+      "x": 26,
+      "y": 56,
+      "w": 18,
+      "h": 10,
+      "style": "vertical_flow",
+      "bind": "lane_0"
+    },
+    {
+      "id": "slot_out_0",
+      "type": "slot",
+      "x": 26,
+      "y": 68,
+      "w": 18,
+      "h": 18,
+      "slot_index": 5,
+      "role": "output",
+      "label": "O1"
+    },
+    {
+      "id": "slot_in_1",
+      "type": "slot",
+      "x": 52,
+      "y": 36,
+      "w": 18,
+      "h": 18,
+      "slot_index": 1,
+      "role": "input",
+      "label": "I2"
+    },
+    {
+      "id": "progress_1",
+      "type": "progress",
+      "x": 52,
+      "y": 56,
+      "w": 18,
+      "h": 10,
+      "style": "vertical_flow",
+      "bind": "lane_1"
+    },
+    {
+      "id": "slot_out_1",
+      "type": "slot",
+      "x": 52,
+      "y": 68,
+      "w": 18,
+      "h": 18,
+      "slot_index": 6,
+      "role": "output",
+      "label": "O2"
+    },
+    {
+      "id": "slot_in_2",
+      "type": "slot",
+      "x": 78,
+      "y": 36,
+      "w": 18,
+      "h": 18,
+      "slot_index": 2,
+      "role": "input",
+      "label": "I3"
+    },
+    {
+      "id": "progress_2",
+      "type": "progress",
+      "x": 78,
+      "y": 56,
+      "w": 18,
+      "h": 10,
+      "style": "vertical_flow",
+      "bind": "lane_2"
+    },
+    {
+      "id": "slot_out_2",
+      "type": "slot",
+      "x": 78,
+      "y": 68,
+      "w": 18,
+      "h": 18,
+      "slot_index": 7,
+      "role": "output",
+      "label": "O3"
+    },
+    {
+      "id": "slot_in_3",
+      "type": "slot",
+      "x": 104,
+      "y": 36,
+      "w": 18,
+      "h": 18,
+      "slot_index": 3,
+      "role": "input",
+      "label": "I4"
+    },
+    {
+      "id": "progress_3",
+      "type": "progress",
+      "x": 104,
+      "y": 56,
+      "w": 18,
+      "h": 10,
+      "style": "vertical_flow",
+      "bind": "lane_3"
+    },
+    {
+      "id": "slot_out_3",
+      "type": "slot",
+      "x": 104,
+      "y": 68,
+      "w": 18,
+      "h": 18,
+      "slot_index": 8,
+      "role": "output",
+      "label": "O4"
+    },
+    {
+      "id": "slot_in_4",
+      "type": "slot",
+      "x": 130,
+      "y": 36,
+      "w": 18,
+      "h": 18,
+      "slot_index": 4,
+      "role": "input",
+      "label": "I5"
+    },
+    {
+      "id": "progress_4",
+      "type": "progress",
+      "x": 130,
+      "y": 56,
+      "w": 18,
+      "h": 10,
+      "style": "vertical_flow",
+      "bind": "lane_4"
+    },
+    {
+      "id": "slot_out_4",
+      "type": "slot",
+      "x": 130,
+      "y": 68,
+      "w": 18,
+      "h": 18,
+      "slot_index": 9,
+      "role": "output",
+      "label": "O5"
+    },
+    {
+      "id": "power_panel",
+      "type": "panel",
+      "x": 164,
+      "y": 27,
+      "w": 32,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "PWR"
+    },
+    {
+      "id": "energy_main",
+      "type": "energy_bar",
+      "x": 171,
+      "y": 38,
+      "w": 14,
+      "h": 38,
+      "bind": "energy"
+    },
+    {
+      "id": "energy_pct",
+      "type": "telemetry_text",
+      "x": 165,
+      "y": 79,
+      "w": 30,
+      "h": 7,
+      "align": "center",
+      "format": "{energy_pct}%",
+      "tone": "accent",
+      "bind": "energy"
+    },
+    {
+      "id": "status_beacon",
+      "type": "status_beacon",
+      "x": 176,
+      "y": 7,
+      "w": 22,
+      "h": 9,
+      "bind": "status"
+    },
+    {
+      "id": "logistics_divider",
+      "type": "divider_band",
+      "x": 12,
+      "y": 93,
+      "w": 186,
+      "h": 9,
+      "label": "LOGISTICS BAY // 36-SLOT"
+    },
+    {
+      "id": "player_inv",
+      "type": "player_inventory",
+      "x": 24,
+      "y": 104,
+      "w": 162,
+      "h": 76
+    }
+  ]
+}

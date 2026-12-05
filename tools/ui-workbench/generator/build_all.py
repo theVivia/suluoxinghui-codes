@@ -33,22 +33,43 @@ from generator.presets import write_all_presets
 from generator.linter import lint_blueprint
 
 
+def _gallery_sort_key(bp: Dict[str, Any]) -> tuple[int, int, str]:
+    mid = bp.get("meta", {}).get("id", "")
+    families = [
+        "crusher_mk",
+        "plate_press_mk",
+        "gear_cutter_mk",
+        "coil_former_mk",
+        "electric_furnace_mk",
+        "alloy_smelter_mk",
+    ]
+    for f_idx, prefix in enumerate(families):
+        if mid.startswith(prefix):
+            try:
+                tier = int(mid[len(prefix):])
+            except ValueError:
+                tier = 99
+            return (f_idx, tier, mid)
+    return (99, 0, mid)
+
+
 def build_contact_sheet(blueprints: List[Dict[str, Any]], out_path: Path) -> Path:
-    """将全部机器底图拼成一张 3 列高清总览图，方便一眼对比全部风格与布局。"""
-    cols = 3
+    """将全部机器底图按家族 × Mk.1~Mk.5 拼成 5 列高清动态总览图，方便一眼对比跨时代视觉体系。"""
+    ordered = sorted(blueprints, key=_gallery_sort_key)
+    cols = 5 if len(ordered) >= 15 else 3
     scale = 2
     cell_w = 210 * scale + 24
     cell_h = 184 * scale + 36
-    rows = (len(blueprints) + cols - 1) // cols
+    rows = (len(ordered) + cols - 1) // cols
     sheet = Image.new("RGBA", (cols * cell_w + 24, rows * cell_h + 64), (7, 10, 15, 255))
     draw = ImageDraw.Draw(sheet)
 
     # Top banner
     draw.rectangle([0, 0, sheet.width, 44], fill=(14, 20, 29, 255))
     draw.line([(0, 44), (sheet.width, 44)], fill=(41, 211, 255, 255))
-    draw_pixel_text(sheet, 20, 16, f"UEG // ANNIHILATION MOD E1-E2 LIVE UI GALLERY ({len(blueprints)} MACHINES)", (230, 244, 255, 255))
+    draw_pixel_text(sheet, 20, 16, f"UEG // ANNIHILATION MOD E1-E5 LIVE UI GALLERY ({len(ordered)} MACHINES)", (230, 244, 255, 255))
 
-    for idx, bp in enumerate(blueprints):
+    for idx, bp in enumerate(ordered):
         r = idx // cols
         c = idx % cols
         ox = 12 + c * cell_w + 12
@@ -141,10 +162,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="UEG Wandering Earth UI Workbench Batch Generator")
     parser.add_argument("--blueprints", type=Path, default=ROOT / "blueprints")
     parser.add_argument("--out", type=Path, default=ROOT / "output")
+    parser.add_argument("--reset-presets", action="store_true", help="重置并重写全部内置预设蓝图")
     args = parser.parse_args()
+
+    if args.reset_presets:
+        write_all_presets(args.blueprints, overwrite=True)
 
     summary = build_all(args.blueprints, args.out)
     print(f"[UEG-UI] Generated {summary['count']} machine UIs -> {args.out}")
+    print(f"[UEG-UI] Lint issues  : {summary['lint_issues']}")
     print(f"[UEG-UI] Shared atlas : {summary['atlas']}")
     print(f"[UEG-UI] Contact sheet: {summary['contact_sheet']}")
     print(f"[UEG-UI] Java runtime : {len(summary['runtime_java'])} files")

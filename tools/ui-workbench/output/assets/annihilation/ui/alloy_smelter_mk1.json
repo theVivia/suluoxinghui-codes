@@ -3,17 +3,17 @@
   "meta": {
     "id": "alloy_smelter_mk1",
     "name_zh": "合金冶炼炉 Mk.I",
-    "code": "ALLOY-01",
-    "theme": "e2_electric",
-    "era_badge": "E2 // ALLOY",
-    "serial": "UEG-AS1-08",
-    "description": "E2 三元合金冶炼炉（3 输入汇流合成雷纹合金）",
+    "code": "ALLOY-MK1",
+    "theme": "e1_industrial",
+    "era_badge": "E1 // MK.I",
+    "serial": "UEG-AS1-01",
+    "description": "E1 合金冶炼炉 Mk.I（3 原料汇流合成，120 J/t）",
     "width": 210,
     "height": 184
   },
   "motion": {
     "boot": {
-      "mode": "telemetry_lock",
+      "mode": "scan_reveal",
       "duration_ms": 280,
       "easing": "ease_out_expo",
       "bracket_lock_flash": true
@@ -25,15 +25,15 @@
       "grid_breathe_alpha": 0.05
     },
     "flow": {
-      "pulse_period_ms": 1100,
-      "chevron_step_ms": 170,
-      "energy_wave_speed": 1.6,
+      "pulse_period_ms": 1050,
+      "chevron_step_ms": 150,
+      "energy_wave_speed": 1.8,
       "fluid_wave_speed": 2.2
     },
     "beacon": {
-      "idle_period_ms": 2400,
-      "active_period_ms": 1100,
-      "alert_period_ms": 500
+      "idle_period_ms": 2300,
+      "active_period_ms": 1050,
+      "alert_period_ms": 480
     },
     "hover": {
       "reticle_enabled": true,
@@ -43,19 +43,19 @@
   },
   "simulation": {
     "status": "active",
-    "progress": 0.64,
-    "progress_2": 0.38,
-    "energy": 0.72,
-    "energy_max": 30000,
-    "fluid": 0.68,
+    "progress": 0.62,
+    "progress_2": 0.0,
+    "energy": 0.82,
+    "energy_max": 10000,
+    "fluid": 0.0,
     "fluid_max": 8000,
-    "burn": 0.55,
+    "burn": 0.0,
     "power_rate": 120,
-    "altitude_y": 144
+    "altitude_y": 64
   },
   "widgets": [
     {
-      "id": "chamber_panel",
+      "id": "alloy_panel",
       "type": "panel",
       "x": 14,
       "y": 27,
@@ -63,7 +63,103 @@
       "h": 62,
       "chamfer": 3,
       "brackets": true,
-      "label": "ALLOY FUSION // 3-IN"
+      "label": "ALLOY MATRIX // 3-IN"
+    },
+    {
+      "id": "conduit_merge",
+      "type": "conduit",
+      "x": 84,
+      "y": 51,
+      "w": 50,
+      "h": 2,
+      "points": [
+        [
+          84,
+          51
+        ],
+        [
+          134,
+          51
+        ]
+      ]
+    },
+    {
+      "id": "slot_in_0",
+      "type": "slot",
+      "x": 20,
+      "y": 42,
+      "w": 18,
+      "h": 18,
+      "slot_index": 0,
+      "role": "input",
+      "label": "M1"
+    },
+    {
+      "id": "slot_in_1",
+      "type": "slot",
+      "x": 40,
+      "y": 42,
+      "w": 18,
+      "h": 18,
+      "slot_index": 1,
+      "role": "input",
+      "label": "M2"
+    },
+    {
+      "id": "slot_in_2",
+      "type": "slot",
+      "x": 60,
+      "y": 42,
+      "w": 18,
+      "h": 18,
+      "slot_index": 2,
+      "role": "input",
+      "label": "M3"
+    },
+    {
+      "id": "progress_alloy",
+      "type": "progress",
+      "x": 84,
+      "y": 43,
+      "w": 42,
+      "h": 16,
+      "style": "alloy_merge",
+      "bind": "progress"
+    },
+    {
+      "id": "slot_out_0",
+      "type": "slot",
+      "x": 134,
+      "y": 42,
+      "w": 18,
+      "h": 18,
+      "slot_index": 3,
+      "role": "output",
+      "label": "ALY"
+    },
+    {
+      "id": "telemetry_alloy",
+      "type": "telemetry_text",
+      "x": 20,
+      "y": 68,
+      "w": 134,
+      "h": 8,
+      "align": "center",
+      "format": "3-IN {progress_pct}%",
+      "tone": "accent",
+      "bind": "progress"
+    },
+    {
+      "id": "telemetry_rate",
+      "type": "telemetry_text",
+      "x": 20,
+      "y": 78,
+      "w": 134,
+      "h": 7,
+      "align": "center",
+      "format": "{power_rate} J/T",
+      "tone": "muted",
+      "bind": "power_rate"
     },
     {
       "id": "power_panel",
@@ -75,152 +171,6 @@
       "chamfer": 3,
       "brackets": true,
       "label": "PWR"
-    },
-    {
-      "id": "conduit_top",
-      "type": "conduit",
-      "x": 42,
-      "y": 46,
-      "w": 36,
-      "h": 14,
-      "points": [
-        [
-          42,
-          46
-        ],
-        [
-          58,
-          46
-        ],
-        [
-          68,
-          58
-        ]
-      ]
-    },
-    {
-      "id": "conduit_mid",
-      "type": "conduit",
-      "x": 62,
-      "y": 58,
-      "w": 14,
-      "h": 2,
-      "points": [
-        [
-          62,
-          58
-        ],
-        [
-          76,
-          58
-        ]
-      ]
-    },
-    {
-      "id": "conduit_bot",
-      "type": "conduit",
-      "x": 42,
-      "y": 58,
-      "w": 36,
-      "h": 18,
-      "points": [
-        [
-          42,
-          74
-        ],
-        [
-          58,
-          74
-        ],
-        [
-          68,
-          58
-        ]
-      ]
-    },
-    {
-      "id": "conduit_out",
-      "type": "conduit",
-      "x": 120,
-      "y": 58,
-      "w": 12,
-      "h": 2,
-      "points": [
-        [
-          120,
-          58
-        ],
-        [
-          130,
-          58
-        ]
-      ]
-    },
-    {
-      "id": "slot_in_0",
-      "type": "slot",
-      "x": 24,
-      "y": 37,
-      "w": 18,
-      "h": 18,
-      "slot_index": 0,
-      "role": "ingot",
-      "label": "MAT-A"
-    },
-    {
-      "id": "slot_in_1",
-      "type": "slot",
-      "x": 44,
-      "y": 49,
-      "w": 18,
-      "h": 18,
-      "slot_index": 1,
-      "role": "catalyst",
-      "label": "CAT"
-    },
-    {
-      "id": "slot_in_2",
-      "type": "slot",
-      "x": 24,
-      "y": 65,
-      "w": 18,
-      "h": 18,
-      "slot_index": 2,
-      "role": "ingot",
-      "label": "MAT-B"
-    },
-    {
-      "id": "progress_alloy",
-      "type": "progress",
-      "x": 74,
-      "y": 50,
-      "w": 46,
-      "h": 16,
-      "style": "alloy_merge",
-      "bind": "progress"
-    },
-    {
-      "id": "slot_out_0",
-      "type": "slot",
-      "x": 130,
-      "y": 49,
-      "w": 18,
-      "h": 18,
-      "slot_index": 3,
-      "role": "output",
-      "label": "ALLOY"
-    },
-    {
-      "id": "prog_readout",
-      "type": "telemetry_text",
-      "x": 74,
-      "y": 72,
-      "w": 46,
-      "h": 8,
-      "align": "center",
-      "format": "SYNC {progress_pct}%",
-      "tone": "accent",
-      "bind": "progress"
     },
     {
       "id": "energy_main",

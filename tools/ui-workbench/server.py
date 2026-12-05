@@ -46,12 +46,16 @@ OUTPUT_DIR = ROOT / "output"
 VALID_ID_RE = re.compile(r"^[a-z0-9_]{2,48}$")
 
 ARCHETYPES: List[Dict[str, str]] = [
-    {"id": "e1_single", "label": "E1 单路加工机 (1进1出 + 波形)", "theme": "e1_industrial"},
-    {"id": "e2_dual", "label": "E2 双路并行机 (2进2出 + 能量柱)", "theme": "e2_electric"},
-    {"id": "e2_alloy", "label": "E2 三路合金炉 (3进1出汇流 + 能量柱)", "theme": "e2_electric"},
-    {"id": "e2_generator", "label": "E2 燃料发电机 (燃料槽 + 波形 + 能量柱)", "theme": "e2_electric"},
-    {"id": "e2_steam", "label": "E2 蒸汽发电机 (流体槽 + 汽轮机 + 能量柱)", "theme": "e2_electric"},
-    {"id": "e2_aero", "label": "E2 无槽遥测发电机 (风力/气动波形)", "theme": "e2_electric"},
+    {"id": "e1_single", "label": "E1 单路加工机 (Mk.I 1进1出 + 能量柱)", "theme": "e1_industrial"},
+    {"id": "e2_dual", "label": "E2 双路并行机 (Mk.II 2进2出 + 能量柱)", "theme": "e2_electric"},
+    {"id": "e3_triple", "label": "E3 三通道矩阵机 (Mk.III 3进3出垂直流)", "theme": "e3_nuclear"},
+    {"id": "e4_penta", "label": "E4 五通道聚变阵列 (Mk.IV 5进5出垂直流)", "theme": "e4_fusion"},
+    {"id": "e5_hepta", "label": "E5 七通道湮灭矩阵 (Mk.V 7进7出垂直流)", "theme": "e6_annihilation"},
+    {"id": "e2_alloy", "label": "E1 三路合金炉 (3进1出汇流 + 能量柱)", "theme": "e1_industrial"},
+    {"id": "e5_alloy", "label": "E5 七路终局合金炉 (7进1出蜂窝矩阵)", "theme": "e6_annihilation"},
+    {"id": "e2_generator", "label": "燃料发电机 (燃料槽 + 波形 + 能量柱)", "theme": "e2_electric"},
+    {"id": "e2_steam", "label": "蒸汽发电机 (流体槽 + 汽轮机 + 能量柱)", "theme": "e2_electric"},
+    {"id": "e2_aero", "label": "无槽遥测发电机 (风力/气动波形)", "theme": "e2_electric"},
     {"id": "blank", "label": "空白终端画布 (仅底框 + 玩家背包)", "theme": "e2_electric"},
 ]
 

@@ -1,0 +1,211 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "electric_furnace_mk2",
+    "name_zh": "电炉 Mk.II",
+    "code": "EFURN-MK2",
+    "theme": "e2_electric",
+    "era_badge": "E2 // MK.II",
+    "serial": "UEG-EF2-02",
+    "description": "E2 高速电炉 Mk.II（140 J/t）",
+    "width": 210,
+    "height": 184
+  },
+  "motion": {
+    "boot": {
+      "mode": "telemetry_lock",
+      "duration_ms": 280,
+      "easing": "ease_out_expo",
+      "bracket_lock_flash": true
+    },
+    "ambient": {
+      "scanline_enabled": true,
+      "scanline_speed_px_s": 22.0,
+      "scanline_alpha": 0.13,
+      "grid_breathe_alpha": 0.05
+    },
+    "flow": {
+      "pulse_period_ms": 1050,
+      "chevron_step_ms": 150,
+      "energy_wave_speed": 1.8,
+      "fluid_wave_speed": 2.2
+    },
+    "beacon": {
+      "idle_period_ms": 2300,
+      "active_period_ms": 1050,
+      "alert_period_ms": 480
+    },
+    "hover": {
+      "reticle_enabled": true,
+      "reticle_expand_px": 2,
+      "tooltip_accent_bar": true
+    }
+  },
+  "simulation": {
+    "status": "active",
+    "progress": 0.68,
+    "progress_2": 0.0,
+    "energy": 0.78,
+    "energy_max": 100000,
+    "fluid": 0.0,
+    "fluid_max": 8000,
+    "burn": 0.0,
+    "power_rate": 140,
+    "altitude_y": 64
+  },
+  "widgets": [
+    {
+      "id": "process_panel",
+      "type": "panel",
+      "x": 14,
+      "y": 27,
+      "w": 146,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "ARC SMELTING // MK.2"
+    },
+    {
+      "id": "conduit_main",
+      "type": "conduit",
+      "x": 44,
+      "y": 49,
+      "w": 78,
+      "h": 2,
+      "points": [
+        [
+          44,
+          49
+        ],
+        [
+          122,
+          49
+        ]
+      ]
+    },
+    {
+      "id": "slot_in_0",
+      "type": "slot",
+      "x": 26,
+      "y": 40,
+      "w": 18,
+      "h": 18,
+      "slot_index": 0,
+      "role": "input",
+      "label": "IN"
+    },
+    {
+      "id": "progress_main",
+      "type": "progress",
+      "x": 50,
+      "y": 41,
+      "w": 62,
+      "h": 16,
+      "style": "furnace_heat",
+      "bind": "progress"
+    },
+    {
+      "id": "slot_out_0",
+      "type": "slot",
+      "x": 118,
+      "y": 40,
+      "w": 18,
+      "h": 18,
+      "slot_index": 1,
+      "role": "output",
+      "label": "OUT"
+    },
+    {
+      "id": "wave_core",
+      "type": "waveform",
+      "x": 20,
+      "y": 65,
+      "w": 66,
+      "h": 18,
+      "bind": "progress",
+      "mode": "electric"
+    },
+    {
+      "id": "telemetry_metric",
+      "type": "telemetry_text",
+      "x": 92,
+      "y": 66,
+      "w": 62,
+      "h": 8,
+      "align": "right",
+      "format": "3.0X // {progress_pct}%",
+      "tone": "accent",
+      "bind": "progress"
+    },
+    {
+      "id": "telemetry_power",
+      "type": "telemetry_text",
+      "x": 92,
+      "y": 76,
+      "w": 62,
+      "h": 8,
+      "align": "right",
+      "format": "{power_rate} J/T",
+      "tone": "muted",
+      "bind": "power_rate"
+    },
+    {
+      "id": "power_panel",
+      "type": "panel",
+      "x": 164,
+      "y": 27,
+      "w": 32,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "PWR"
+    },
+    {
+      "id": "energy_main",
+      "type": "energy_bar",
+      "x": 171,
+      "y": 38,
+      "w": 14,
+      "h": 38,
+      "bind": "energy"
+    },
+    {
+      "id": "energy_pct",
+      "type": "telemetry_text",
+      "x": 165,
+      "y": 79,
+      "w": 30,
+      "h": 7,
+      "align": "center",
+      "format": "{energy_pct}%",
+      "tone": "accent",
+      "bind": "energy"
+    },
+    {
+      "id": "status_beacon",
+      "type": "status_beacon",
+      "x": 176,
+      "y": 7,
+      "w": 22,
+      "h": 9,
+      "bind": "status"
+    },
+    {
+      "id": "logistics_divider",
+      "type": "divider_band",
+      "x": 12,
+      "y": 93,
+      "w": 186,
+      "h": 9,
+      "label": "LOGISTICS BAY // 36-SLOT"
+    },
+    {
+      "id": "player_inv",
+      "type": "player_inventory",
+      "x": 24,
+      "y": 104,
+      "w": 162,
+      "h": 76
+    }
+  ]
+}

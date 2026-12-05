@@ -3,17 +3,17 @@
   "meta": {
     "id": "electric_furnace_mk1",
     "name_zh": "电炉 Mk.I",
-    "code": "EFURN-01",
-    "theme": "e2_electric",
-    "era_badge": "E2 // ARC",
-    "serial": "UEG-EF1-07",
-    "description": "E2 电气化高级熔炉（速度 1.5x，纯电驱动）",
+    "code": "EFURN-MK1",
+    "theme": "e1_industrial",
+    "era_badge": "E1 // MK.I",
+    "serial": "UEG-EF1-01",
+    "description": "E1 高速电炉 Mk.I（70 J/t）",
     "width": 210,
     "height": 184
   },
   "motion": {
     "boot": {
-      "mode": "center_expand",
+      "mode": "scan_reveal",
       "duration_ms": 280,
       "easing": "ease_out_expo",
       "bracket_lock_flash": true
@@ -25,15 +25,15 @@
       "grid_breathe_alpha": 0.05
     },
     "flow": {
-      "pulse_period_ms": 1100,
-      "chevron_step_ms": 170,
-      "energy_wave_speed": 1.6,
+      "pulse_period_ms": 1050,
+      "chevron_step_ms": 150,
+      "energy_wave_speed": 1.8,
       "fluid_wave_speed": 2.2
     },
     "beacon": {
-      "idle_period_ms": 2400,
-      "active_period_ms": 1100,
-      "alert_period_ms": 500
+      "idle_period_ms": 2300,
+      "active_period_ms": 1050,
+      "alert_period_ms": 480
     },
     "hover": {
       "reticle_enabled": true,
@@ -43,19 +43,19 @@
   },
   "simulation": {
     "status": "active",
-    "progress": 0.64,
-    "progress_2": 0.38,
-    "energy": 0.72,
-    "energy_max": 30000,
-    "fluid": 0.68,
+    "progress": 0.68,
+    "progress_2": 0.0,
+    "energy": 0.78,
+    "energy_max": 10000,
+    "fluid": 0.0,
     "fluid_max": 8000,
-    "burn": 0.55,
-    "power_rate": 120,
-    "altitude_y": 144
+    "burn": 0.0,
+    "power_rate": 70,
+    "altitude_y": 64
   },
   "widgets": [
     {
-      "id": "chamber_panel",
+      "id": "process_panel",
       "type": "panel",
       "x": 14,
       "y": 27,
@@ -63,7 +63,91 @@
       "h": 62,
       "chamfer": 3,
       "brackets": true,
-      "label": "ARC SMELT // 1.5X"
+      "label": "ARC SMELTING // MK.1"
+    },
+    {
+      "id": "conduit_main",
+      "type": "conduit",
+      "x": 44,
+      "y": 49,
+      "w": 78,
+      "h": 2,
+      "points": [
+        [
+          44,
+          49
+        ],
+        [
+          122,
+          49
+        ]
+      ]
+    },
+    {
+      "id": "slot_in_0",
+      "type": "slot",
+      "x": 26,
+      "y": 40,
+      "w": 18,
+      "h": 18,
+      "slot_index": 0,
+      "role": "input",
+      "label": "IN"
+    },
+    {
+      "id": "progress_main",
+      "type": "progress",
+      "x": 50,
+      "y": 41,
+      "w": 62,
+      "h": 16,
+      "style": "furnace_heat",
+      "bind": "progress"
+    },
+    {
+      "id": "slot_out_0",
+      "type": "slot",
+      "x": 118,
+      "y": 40,
+      "w": 18,
+      "h": 18,
+      "slot_index": 1,
+      "role": "output",
+      "label": "OUT"
+    },
+    {
+      "id": "wave_core",
+      "type": "waveform",
+      "x": 20,
+      "y": 65,
+      "w": 66,
+      "h": 18,
+      "bind": "progress",
+      "mode": "electric"
+    },
+    {
+      "id": "telemetry_metric",
+      "type": "telemetry_text",
+      "x": 92,
+      "y": 66,
+      "w": 62,
+      "h": 8,
+      "align": "right",
+      "format": "1.5X // {progress_pct}%",
+      "tone": "accent",
+      "bind": "progress"
+    },
+    {
+      "id": "telemetry_power",
+      "type": "telemetry_text",
+      "x": 92,
+      "y": 76,
+      "w": 62,
+      "h": 8,
+      "align": "right",
+      "format": "{power_rate} J/T",
+      "tone": "muted",
+      "bind": "power_rate"
     },
     {
       "id": "power_panel",
@@ -75,87 +159,6 @@
       "chamfer": 3,
       "brackets": true,
       "label": "PWR"
-    },
-    {
-      "id": "conduit_1",
-      "type": "conduit",
-      "x": 46,
-      "y": 50,
-      "w": 84,
-      "h": 2,
-      "points": [
-        [
-          46,
-          51
-        ],
-        [
-          130,
-          51
-        ]
-      ]
-    },
-    {
-      "id": "slot_in_0",
-      "type": "slot",
-      "x": 28,
-      "y": 42,
-      "w": 18,
-      "h": 18,
-      "slot_index": 0,
-      "role": "ore",
-      "label": "INPUT"
-    },
-    {
-      "id": "progress_heat",
-      "type": "progress",
-      "x": 54,
-      "y": 43,
-      "w": 68,
-      "h": 16,
-      "style": "furnace_heat",
-      "bind": "progress"
-    },
-    {
-      "id": "slot_out_0",
-      "type": "slot",
-      "x": 130,
-      "y": 42,
-      "w": 18,
-      "h": 18,
-      "slot_index": 1,
-      "role": "output",
-      "label": "OUTPUT"
-    },
-    {
-      "id": "wave_arc",
-      "type": "waveform",
-      "x": 28,
-      "y": 65,
-      "w": 72,
-      "h": 18,
-      "bind": "progress",
-      "mode": "electric"
-    },
-    {
-      "id": "temp_readout",
-      "type": "telemetry_text",
-      "x": 106,
-      "y": 67,
-      "w": 46,
-      "h": 8,
-      "format": "ARC {progress_pct}%",
-      "tone": "accent",
-      "bind": "progress"
-    },
-    {
-      "id": "rate_readout",
-      "type": "telemetry_text",
-      "x": 106,
-      "y": 76,
-      "w": 46,
-      "h": 8,
-      "format": "-200 J/T",
-      "tone": "muted"
     },
     {
       "id": "energy_main",

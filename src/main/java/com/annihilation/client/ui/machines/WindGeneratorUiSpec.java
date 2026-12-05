@@ -36,13 +36,13 @@ public final class WindGeneratorUiSpec {
             true,
             22.0f,
             0.13f,
-            1100,
-            170,
-            1.6f,
+            1050,
+            150,
+            1.8f,
             2.2f,
-            2400,
-            1100,
-            500,
+            2300,
+            1050,
+            480,
             true
     );
 

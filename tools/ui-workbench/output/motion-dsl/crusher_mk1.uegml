@@ -13,16 +13,16 @@ machine "crusher_mk1" theme "e1_industrial" {
   }
 
   signal flow {
-    pulsePeriod  = 1100ms;
-    chevronStep  = 170ms;
-    energyWave   = 1.6Hz;
+    pulsePeriod  = 1050ms;
+    chevronStep  = 150ms;
+    energyWave   = 1.8Hz;
     fluidWave    = 2.2Hz;
   }
 
   beacon status {
-    idle   = 2400ms;
-    active = 1100ms;
-    alert  = 500ms;
+    idle   = 2300ms;
+    active = 1050ms;
+    alert  = 480ms;
   }
 
   interact hover {

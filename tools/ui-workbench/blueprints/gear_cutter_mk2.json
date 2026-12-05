@@ -3,11 +3,11 @@
   "meta": {
     "id": "gear_cutter_mk2",
     "name_zh": "齿轮加工机 Mk.II",
-    "code": "GEARCUT-02",
+    "code": "GEARCUT-MK2",
     "theme": "e2_electric",
     "era_badge": "E2 // MK.II",
-    "serial": "UEG-GC2-12",
-    "description": "E2 双通道数控齿轮加工机（2 并行精密切削）",
+    "serial": "UEG-GC2-02",
+    "description": "E2 齿轮加工机 Mk.II（2 并行，600 J/t）",
     "width": 210,
     "height": 184
   },
@@ -25,15 +25,15 @@
       "grid_breathe_alpha": 0.05
     },
     "flow": {
-      "pulse_period_ms": 1100,
-      "chevron_step_ms": 170,
-      "energy_wave_speed": 1.6,
+      "pulse_period_ms": 1050,
+      "chevron_step_ms": 150,
+      "energy_wave_speed": 1.8,
       "fluid_wave_speed": 2.2
     },
     "beacon": {
-      "idle_period_ms": 2400,
-      "active_period_ms": 1100,
-      "alert_period_ms": 500
+      "idle_period_ms": 2300,
+      "active_period_ms": 1050,
+      "alert_period_ms": 480
     },
     "hover": {
       "reticle_enabled": true,
@@ -43,19 +43,19 @@
   },
   "simulation": {
     "status": "active",
-    "progress": 0.72,
-    "progress_2": 0.41,
-    "energy": 0.84,
-    "energy_max": 60000,
+    "progress": 0.74,
+    "progress_2": 0.42,
+    "energy": 0.8,
+    "energy_max": 100000,
     "fluid": 0.0,
     "fluid_max": 8000,
     "burn": 0.0,
-    "power_rate": 240,
+    "power_rate": 600,
     "altitude_y": 64
   },
   "widgets": [
     {
-      "id": "chamber_panel",
+      "id": "process_panel",
       "type": "panel",
       "x": 14,
       "y": 27,
@@ -63,7 +63,119 @@
       "h": 62,
       "chamfer": 3,
       "brackets": true,
-      "label": "DUAL MILLING // 2X"
+      "label": "CNC GEAR CUTTER // 2-LANE"
+    },
+    {
+      "id": "conduit_lane_a",
+      "type": "conduit",
+      "x": 44,
+      "y": 46,
+      "w": 78,
+      "h": 2,
+      "points": [
+        [
+          44,
+          46
+        ],
+        [
+          122,
+          46
+        ]
+      ]
+    },
+    {
+      "id": "conduit_lane_b",
+      "type": "conduit",
+      "x": 44,
+      "y": 68,
+      "w": 78,
+      "h": 2,
+      "points": [
+        [
+          44,
+          68
+        ],
+        [
+          122,
+          68
+        ]
+      ]
+    },
+    {
+      "id": "slot_in_0",
+      "type": "slot",
+      "x": 24,
+      "y": 37,
+      "w": 18,
+      "h": 18,
+      "slot_index": 0,
+      "role": "input",
+      "label": "IN-A"
+    },
+    {
+      "id": "slot_in_1",
+      "type": "slot",
+      "x": 24,
+      "y": 59,
+      "w": 18,
+      "h": 18,
+      "slot_index": 1,
+      "role": "input",
+      "label": "IN-B"
+    },
+    {
+      "id": "progress_0",
+      "type": "progress",
+      "x": 48,
+      "y": 39,
+      "w": 66,
+      "h": 14,
+      "style": "gear_mesh",
+      "bind": "lane_0"
+    },
+    {
+      "id": "progress_1",
+      "type": "progress",
+      "x": 48,
+      "y": 61,
+      "w": 66,
+      "h": 14,
+      "style": "gear_mesh",
+      "bind": "lane_1"
+    },
+    {
+      "id": "slot_out_0",
+      "type": "slot",
+      "x": 120,
+      "y": 37,
+      "w": 18,
+      "h": 18,
+      "slot_index": 2,
+      "role": "output",
+      "label": "OUT-A"
+    },
+    {
+      "id": "slot_out_1",
+      "type": "slot",
+      "x": 120,
+      "y": 59,
+      "w": 18,
+      "h": 18,
+      "slot_index": 3,
+      "role": "output",
+      "label": "OUT-B"
+    },
+    {
+      "id": "telemetry_lanes",
+      "type": "telemetry_text",
+      "x": 20,
+      "y": 79,
+      "w": 134,
+      "h": 7,
+      "align": "center",
+      "format": "2-LANE // {power_rate} J/T",
+      "tone": "muted",
+      "bind": "power_rate"
     },
     {
       "id": "power_panel",
@@ -75,126 +187,6 @@
       "chamfer": 3,
       "brackets": true,
       "label": "PWR"
-    },
-    {
-      "id": "conduit_a",
-      "type": "conduit",
-      "x": 48,
-      "y": 46,
-      "w": 76,
-      "h": 2,
-      "points": [
-        [
-          48,
-          46
-        ],
-        [
-          124,
-          46
-        ]
-      ]
-    },
-    {
-      "id": "slot_in_0",
-      "type": "slot",
-      "x": 30,
-      "y": 37,
-      "w": 18,
-      "h": 18,
-      "slot_index": 0,
-      "role": "ingot",
-      "label": "CH-A IN"
-    },
-    {
-      "id": "progress_a",
-      "type": "progress",
-      "x": 58,
-      "y": 39,
-      "w": 56,
-      "h": 14,
-      "style": "gear_mesh",
-      "bind": "progress"
-    },
-    {
-      "id": "slot_out_0",
-      "type": "slot",
-      "x": 124,
-      "y": 37,
-      "w": 18,
-      "h": 18,
-      "slot_index": 2,
-      "role": "output",
-      "label": "CH-A OUT"
-    },
-    {
-      "id": "conduit_b",
-      "type": "conduit",
-      "x": 48,
-      "y": 70,
-      "w": 76,
-      "h": 2,
-      "points": [
-        [
-          48,
-          70
-        ],
-        [
-          124,
-          70
-        ]
-      ]
-    },
-    {
-      "id": "slot_in_1",
-      "type": "slot",
-      "x": 30,
-      "y": 61,
-      "w": 18,
-      "h": 18,
-      "slot_index": 1,
-      "role": "ingot",
-      "label": "CH-B IN"
-    },
-    {
-      "id": "progress_b",
-      "type": "progress",
-      "x": 58,
-      "y": 63,
-      "w": 56,
-      "h": 14,
-      "style": "gear_mesh",
-      "bind": "progress_2"
-    },
-    {
-      "id": "slot_out_1",
-      "type": "slot",
-      "x": 124,
-      "y": 61,
-      "w": 18,
-      "h": 18,
-      "slot_index": 3,
-      "role": "output",
-      "label": "CH-B OUT"
-    },
-    {
-      "id": "lane_tag_a",
-      "type": "telemetry_text",
-      "x": 18,
-      "y": 44,
-      "w": 10,
-      "h": 7,
-      "format": "A",
-      "tone": "accent"
-    },
-    {
-      "id": "lane_tag_b",
-      "type": "telemetry_text",
-      "x": 18,
-      "y": 68,
-      "w": 10,
-      "h": 7,
-      "format": "B",
-      "tone": "accent"
     },
     {
       "id": "energy_main",

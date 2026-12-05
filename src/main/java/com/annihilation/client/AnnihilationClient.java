@@ -4,15 +4,7 @@ import com.annihilation.Block.ScreenHandler.FurnaceGeneratorScreenHandler;
 import com.annihilation.Block.ScreenHandler.SimpleMachineScreenHandler;
 import com.annihilation.client.ui.UegMachineScreen;
 import com.annihilation.client.ui.UegMotion;
-import com.annihilation.client.ui.machines.AlloySmelterMk1UegScreen;
-import com.annihilation.client.ui.machines.CoilFormerMk1UegScreen;
-import com.annihilation.client.ui.machines.CrusherMk1UegScreen;
-import com.annihilation.client.ui.machines.CrusherMk2UegScreen;
-import com.annihilation.client.ui.machines.ElectricFurnaceMk1UegScreen;
-import com.annihilation.client.ui.machines.GearCutterMk1UegScreen;
-import com.annihilation.client.ui.machines.PlatePressMk1UegScreen;
-import com.annihilation.client.ui.machines.PlatePressMk2UegScreen;
-import com.annihilation.client.ui.machines.ThermalGeneratorUegScreen;
+import com.annihilation.client.ui.machines.*;
 import com.annihilation.registry.ModScreenHandlers;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
@@ -23,8 +15,6 @@ public class AnnihilationClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        registerSimple(ModScreenHandlers.CRUSHER_MK1_SCREEN_HANDLER);
-
         HandledScreens.<FurnaceGeneratorScreenHandler, ThermalGeneratorUegScreen<FurnaceGeneratorScreenHandler>>register(
                 ModScreenHandlers.FURNACE_GENERATOR_SCREEN_HANDLER,
                 (handler, inventory, title) -> new ThermalGeneratorUegScreen<>(handler, inventory, title,
@@ -42,6 +32,21 @@ public class AnnihilationClient implements ClientModInitializer {
                             @Override
                             public float energyRatio() {
                                 return handler.getEnergyScaled(100) / 100.0f;
+                            }
+
+                            @Override
+                            public long energyNow() {
+                                return handler.getEnergy();
+                            }
+
+                            @Override
+                            public long energyMax() {
+                                return handler.getCapacity();
+                            }
+
+                            @Override
+                            public int powerRate() {
+                                return 120;
                             }
 
                             @Override
@@ -69,32 +74,37 @@ public class AnnihilationClient implements ClientModInitializer {
                             }
                         }));
 
-        registerSimple(ModScreenHandlers.PLATE_PRESS_MK1_SCREEN_HANDLER);
-        registerSimple(ModScreenHandlers.GEAR_CUTTER_MK1_SCREEN_HANDLER);
-        registerSimple(ModScreenHandlers.COIL_FORMER_MK1_SCREEN_HANDLER);
-        registerSimple(ModScreenHandlers.ELECTRIC_FURNACE_MK1_SCREEN_HANDLER);
+        registerSimple(ModScreenHandlers.CRUSHER_MK1_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.CRUSHER_MK2_SCREEN_HANDLER);
-        registerSimple(ModScreenHandlers.PLATE_PRESS_MK2_SCREEN_HANDLER);
-        registerSimple(ModScreenHandlers.ALLOY_SMELTER_MK1_SCREEN_HANDLER);
-
         registerSimple(ModScreenHandlers.CRUSHER_MK3_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.CRUSHER_MK4_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.CRUSHER_MK5_SCREEN_HANDLER);
+
+        registerSimple(ModScreenHandlers.PLATE_PRESS_MK1_SCREEN_HANDLER);
+        registerSimple(ModScreenHandlers.PLATE_PRESS_MK2_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.PLATE_PRESS_MK3_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.PLATE_PRESS_MK4_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.PLATE_PRESS_MK5_SCREEN_HANDLER);
+
+        registerSimple(ModScreenHandlers.GEAR_CUTTER_MK1_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.GEAR_CUTTER_MK2_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.GEAR_CUTTER_MK3_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.GEAR_CUTTER_MK4_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.GEAR_CUTTER_MK5_SCREEN_HANDLER);
+
+        registerSimple(ModScreenHandlers.COIL_FORMER_MK1_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.COIL_FORMER_MK2_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.COIL_FORMER_MK3_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.COIL_FORMER_MK4_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.COIL_FORMER_MK5_SCREEN_HANDLER);
+
+        registerSimple(ModScreenHandlers.ELECTRIC_FURNACE_MK1_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.ELECTRIC_FURNACE_MK2_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.ELECTRIC_FURNACE_MK3_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.ELECTRIC_FURNACE_MK4_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.ELECTRIC_FURNACE_MK5_SCREEN_HANDLER);
+
+        registerSimple(ModScreenHandlers.ALLOY_SMELTER_MK1_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.ALLOY_SMELTER_MK2_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.ALLOY_SMELTER_MK3_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.ALLOY_SMELTER_MK4_SCREEN_HANDLER);
@@ -103,86 +113,97 @@ public class AnnihilationClient implements ClientModInitializer {
 
     private static void registerSimple(net.minecraft.screen.ScreenHandlerType<SimpleMachineScreenHandler> type) {
         HandledScreens.<SimpleMachineScreenHandler, UegMachineScreen<SimpleMachineScreenHandler>>register(
-                type, (handler, inventory, title) -> createScreen(handler, inventory, title));
+                type, AnnihilationClient::createScreen);
+    }
+
+    private static UegMachineScreen.TelemetrySource telemetryOf(SimpleMachineScreenHandler handler) {
+        return new UegMachineScreen.TelemetrySource() {
+            @Override
+            public float progress() {
+                return handler.progress();
+            }
+
+            @Override
+            public float secondaryProgress() {
+                return handler.secondaryProgress();
+            }
+
+            @Override
+            public float laneProgress(int lane) {
+                return handler.laneProgress(lane);
+            }
+
+            @Override
+            public float energyRatio() {
+                return handler.energyRatio();
+            }
+
+            @Override
+            public long energyNow() {
+                return handler.getEnergy();
+            }
+
+            @Override
+            public long energyMax() {
+                return handler.energyMax();
+            }
+
+            @Override
+            public int powerRate() {
+                return handler.powerRate();
+            }
+
+            @Override
+            public UegMotion.MachineStatus status() {
+                return handler.status();
+            }
+
+            @Override
+            public String format(String template) {
+                return handler.format(template);
+            }
+        };
     }
 
     private static UegMachineScreen<SimpleMachineScreenHandler> createScreen(
             SimpleMachineScreenHandler handler, PlayerInventory inventory, Text title) {
+        UegMachineScreen.TelemetrySource data = telemetryOf(handler);
         return switch (handler.kind()) {
-            case CRUSHER_MK1 -> new CrusherMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case PLATE_PRESS_MK1 -> new PlatePressMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case GEAR_CUTTER_MK1 -> new GearCutterMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case COIL_FORMER_MK1 -> new CoilFormerMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case ELECTRIC_FURNACE_MK1 -> new ElectricFurnaceMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case CRUSHER_MK2 -> new CrusherMk2UegScreen<>(handler, inventory, title,
-                    new CrusherMk2UegScreen.TelemetrySource() {
-                        @Override
-                        public float progress() {
-                            return handler.progress();
-                        }
+            case CRUSHER_MK1 -> new CrusherMk1UegScreen<>(handler, inventory, title, data);
+            case CRUSHER_MK2 -> new CrusherMk2UegScreen<>(handler, inventory, title, data);
+            case CRUSHER_MK3 -> new CrusherMk3UegScreen<>(handler, inventory, title, data);
+            case CRUSHER_MK4 -> new CrusherMk4UegScreen<>(handler, inventory, title, data);
+            case CRUSHER_MK5 -> new CrusherMk5UegScreen<>(handler, inventory, title, data);
 
-                        @Override
-                        public float secondaryProgress() {
-                            return handler.secondaryProgress();
-                        }
+            case PLATE_PRESS_MK1 -> new PlatePressMk1UegScreen<>(handler, inventory, title, data);
+            case PLATE_PRESS_MK2 -> new PlatePressMk2UegScreen<>(handler, inventory, title, data);
+            case PLATE_PRESS_MK3 -> new PlatePressMk3UegScreen<>(handler, inventory, title, data);
+            case PLATE_PRESS_MK4 -> new PlatePressMk4UegScreen<>(handler, inventory, title, data);
+            case PLATE_PRESS_MK5 -> new PlatePressMk5UegScreen<>(handler, inventory, title, data);
 
-                        @Override
-                        public float energyRatio() {
-                            return handler.energyRatio();
-                        }
+            case GEAR_CUTTER_MK1 -> new GearCutterMk1UegScreen<>(handler, inventory, title, data);
+            case GEAR_CUTTER_MK2 -> new GearCutterMk2UegScreen<>(handler, inventory, title, data);
+            case GEAR_CUTTER_MK3 -> new GearCutterMk3UegScreen<>(handler, inventory, title, data);
+            case GEAR_CUTTER_MK4 -> new GearCutterMk4UegScreen<>(handler, inventory, title, data);
+            case GEAR_CUTTER_MK5 -> new GearCutterMk5UegScreen<>(handler, inventory, title, data);
 
-                        @Override
-                        public String format(String template) {
-                            return handler.format(template);
-                        }
-                    });
-            case PLATE_PRESS_MK2 -> new PlatePressMk2UegScreen<>(handler, inventory, title,
-                    new PlatePressMk2UegScreen.TelemetrySource() {
-                        @Override
-                        public float progress() {
-                            return handler.progress();
-                        }
+            case COIL_FORMER_MK1 -> new CoilFormerMk1UegScreen<>(handler, inventory, title, data);
+            case COIL_FORMER_MK2 -> new CoilFormerMk2UegScreen<>(handler, inventory, title, data);
+            case COIL_FORMER_MK3 -> new CoilFormerMk3UegScreen<>(handler, inventory, title, data);
+            case COIL_FORMER_MK4 -> new CoilFormerMk4UegScreen<>(handler, inventory, title, data);
+            case COIL_FORMER_MK5 -> new CoilFormerMk5UegScreen<>(handler, inventory, title, data);
 
-                        @Override
-                        public float secondaryProgress() {
-                            return handler.secondaryProgress();
-                        }
+            case ELECTRIC_FURNACE_MK1 -> new ElectricFurnaceMk1UegScreen<>(handler, inventory, title, data);
+            case ELECTRIC_FURNACE_MK2 -> new ElectricFurnaceMk2UegScreen<>(handler, inventory, title, data);
+            case ELECTRIC_FURNACE_MK3 -> new ElectricFurnaceMk3UegScreen<>(handler, inventory, title, data);
+            case ELECTRIC_FURNACE_MK4 -> new ElectricFurnaceMk4UegScreen<>(handler, inventory, title, data);
+            case ELECTRIC_FURNACE_MK5 -> new ElectricFurnaceMk5UegScreen<>(handler, inventory, title, data);
 
-                        @Override
-                        public float energyRatio() {
-                            return handler.energyRatio();
-                        }
-
-                        @Override
-                        public String format(String template) {
-                            return handler.format(template);
-                        }
-                    });
-            case ALLOY_SMELTER_MK1 -> new AlloySmelterMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-
-            case CRUSHER_MK3 -> new CrusherMk2UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case CRUSHER_MK4 -> new CrusherMk2UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case CRUSHER_MK5 -> new CrusherMk2UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case PLATE_PRESS_MK3 -> new PlatePressMk2UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case PLATE_PRESS_MK4 -> new PlatePressMk2UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case PLATE_PRESS_MK5 -> new PlatePressMk2UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case GEAR_CUTTER_MK2 -> new GearCutterMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case GEAR_CUTTER_MK3 -> new GearCutterMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case GEAR_CUTTER_MK4 -> new GearCutterMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case GEAR_CUTTER_MK5 -> new GearCutterMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case COIL_FORMER_MK2 -> new CoilFormerMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case COIL_FORMER_MK3 -> new CoilFormerMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case COIL_FORMER_MK4 -> new CoilFormerMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case COIL_FORMER_MK5 -> new CoilFormerMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case ELECTRIC_FURNACE_MK2 -> new ElectricFurnaceMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case ELECTRIC_FURNACE_MK3 -> new ElectricFurnaceMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case ELECTRIC_FURNACE_MK4 -> new ElectricFurnaceMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case ELECTRIC_FURNACE_MK5 -> new ElectricFurnaceMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case ALLOY_SMELTER_MK2 -> new AlloySmelterMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case ALLOY_SMELTER_MK3 -> new AlloySmelterMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case ALLOY_SMELTER_MK4 -> new AlloySmelterMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            case ALLOY_SMELTER_MK5 -> new AlloySmelterMk1UegScreen<>(handler, inventory, title, () -> handler.progress());
-            default -> null;
+            case ALLOY_SMELTER_MK1 -> new AlloySmelterMk1UegScreen<>(handler, inventory, title, data);
+            case ALLOY_SMELTER_MK2 -> new AlloySmelterMk2UegScreen<>(handler, inventory, title, data);
+            case ALLOY_SMELTER_MK3 -> new AlloySmelterMk3UegScreen<>(handler, inventory, title, data);
+            case ALLOY_SMELTER_MK4 -> new AlloySmelterMk4UegScreen<>(handler, inventory, title, data);
+            case ALLOY_SMELTER_MK5 -> new AlloySmelterMk5UegScreen<>(handler, inventory, title, data);
         };
     }
 }

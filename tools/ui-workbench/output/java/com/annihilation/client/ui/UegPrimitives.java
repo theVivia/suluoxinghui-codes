@@ -95,11 +95,22 @@ public final class UegPrimitives {
         }
     }
 
-    /** 差异化工业工艺进度指示器（7 种形态） */
+    /** 差异化工业工艺进度指示器（8 种形态，含多通道垂直流 vertical_flow） */
     public static void drawProgressIndicator(
             DrawContext ctx, int x, int y, int w, int h, float progress01, String style, UegTheme theme, UegMotion motion
     ) {
         float p = Math.max(0.0f, Math.min(1.0f, progress01));
+        if ("vertical_flow".equals(style)) {
+            int midX = x + w / 2;
+            int innerH = Math.max(1, h - 2);
+            int fillH = Math.round(innerH * p);
+            if (fillH > 0) {
+                ctx.fill(midX - 2, y + 1, midX + 2, y + 1 + fillH, theme.accentPrimary());
+                int pulseY = y + 1 + Math.round(motion.pulsePhase() * Math.max(1, fillH - 1));
+                ctx.fill(midX - 3, pulseY, midX + 3, Math.min(y + h - 1, pulseY + 1), theme.accentSecondary());
+            }
+            return;
+        }
         int fillW = Math.round((w - 4) * p);
         int midY = y + h / 2;
 

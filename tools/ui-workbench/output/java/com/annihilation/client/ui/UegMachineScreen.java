@@ -19,6 +19,51 @@ import net.minecraft.util.Util;
  */
 public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledScreen<T> {
 
+    /** 统一 UEG 遥测数据源接口（所有机器 Screen 共享，支持单路、7 路并行、能量、流体与燃烧遥测） */
+    public interface TelemetrySource {
+        float progress();
+        default float secondaryProgress() { return 0.0f; }
+        default float laneProgress(int lane) {
+            if (lane == 0) return progress();
+            if (lane == 1) return secondaryProgress();
+            return 0.0f;
+        }
+        default float energyRatio() { return 0.0f; }
+        default float fluidRatio() { return 0.0f; }
+        default float burnRatio() { return 0.0f; }
+        default long energyNow() { return 0L; }
+        default long energyMax() { return 0L; }
+        default int fluidMb() { return 0; }
+        default int powerRate() { return 0; }
+        default int altitudeY() { return 64; }
+        default UegMotion.MachineStatus status() {
+            if (progress() > 0.0f || secondaryProgress() > 0.0f || burnRatio() > 0.0f || powerRate() > 0) {
+                return UegMotion.MachineStatus.ACTIVE;
+            }
+            for (int i = 2; i < 7; i++) {
+                if (laneProgress(i) > 0.0f) {
+                    return UegMotion.MachineStatus.ACTIVE;
+                }
+            }
+            return UegMotion.MachineStatus.IDLE;
+        }
+        default String format(String template) {
+            if (template == null) {
+                return "";
+            }
+            return template
+                    .replace("{progress_pct}", String.valueOf(Math.round(progress() * 100)))
+                    .replace("{progress_2_pct}", String.valueOf(Math.round(secondaryProgress() * 100)))
+                    .replace("{energy_pct}", String.valueOf(Math.round(energyRatio() * 100)))
+                    .replace("{energy_now}", String.valueOf(energyNow()))
+                    .replace("{energy_max}", String.valueOf(energyMax()))
+                    .replace("{fluid_mb}", String.valueOf(fluidMb()))
+                    .replace("{burn_pct}", String.valueOf(Math.round(burnRatio() * 100)))
+                    .replace("{power_rate}", String.valueOf(powerRate()))
+                    .replace("{altitude_y}", String.valueOf(altitudeY()));
+        }
+    }
+
     protected final Identifier backgroundTexture;
     protected final UegTheme theme;
     protected final UegMotion motion;

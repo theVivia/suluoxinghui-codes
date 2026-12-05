@@ -7,7 +7,7 @@ import net.minecraft.util.Identifier;
 
 /**
  * 自动生成自 tools/ui-workbench/blueprints/alloy_smelter_mk1.json。
- * 合金冶炼炉 Mk.I (ALLOY-01) — 坐标与动效语言常量。
+ * 合金冶炼炉 Mk.I (ALLOY-MK1) — 坐标与动效语言常量。
  *
  * ScreenHandler 中可直接引用 SLOT_*_X / SLOT_*_Y 与 PLAYER_INV_X / Y，确保与贴图零像素错位。
  */
@@ -17,21 +17,21 @@ public final class AlloySmelterMk1UiSpec {
     public static final int WIDTH = 210;
     public static final int HEIGHT = 184;
     public static final Identifier TEXTURE = Identifier.of(Annihilation.MOD_ID, "textures/gui/machines/alloy_smelter_mk1.png");
-    public static final UegTheme THEME = UegTheme.E2_ELECTRIC;
+    public static final UegTheme THEME = UegTheme.E1_INDUSTRIAL;
 
     // 机器物品槽位坐标（已按 MC 16x16 物品居中偏移 +1px）
     public static final int SLOT_IN_0_INDEX = 0;
-    public static final int SLOT_IN_0_X = 25;
-    public static final int SLOT_IN_0_Y = 38;
+    public static final int SLOT_IN_0_X = 21;
+    public static final int SLOT_IN_0_Y = 43;
     public static final int SLOT_IN_1_INDEX = 1;
-    public static final int SLOT_IN_1_X = 45;
-    public static final int SLOT_IN_1_Y = 50;
+    public static final int SLOT_IN_1_X = 41;
+    public static final int SLOT_IN_1_Y = 43;
     public static final int SLOT_IN_2_INDEX = 2;
-    public static final int SLOT_IN_2_X = 25;
-    public static final int SLOT_IN_2_Y = 66;
+    public static final int SLOT_IN_2_X = 61;
+    public static final int SLOT_IN_2_Y = 43;
     public static final int SLOT_OUT_0_INDEX = 3;
-    public static final int SLOT_OUT_0_X = 131;
-    public static final int SLOT_OUT_0_Y = 50;
+    public static final int SLOT_OUT_0_X = 135;
+    public static final int SLOT_OUT_0_Y = 43;
 
     // 玩家背包与快捷栏坐标
     public static final int PLAYER_INV_X = 25;
@@ -40,20 +40,20 @@ public final class AlloySmelterMk1UiSpec {
 
     // UEG Motion Language 动效规范
     public static final UegMotion.Spec MOTION = new UegMotion.Spec(
-            UegMotion.BootMode.TELEMETRY_LOCK,
+            UegMotion.BootMode.SCAN_REVEAL,
             280,
             "ease_out_expo",
             true,
             true,
             22.0f,
             0.13f,
-            1100,
-            170,
-            1.6f,
+            1050,
+            150,
+            1.8f,
             2.2f,
-            2400,
-            1100,
-            500,
+            2300,
+            1050,
+            480,
             true
     );
 

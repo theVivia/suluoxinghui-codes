@@ -80,30 +80,46 @@ public final class UegMotion {
     }
 
     public long elapsedMs() {
-        return Math.max(0L, Util.getMeasuringTimeMs() - openedAtMs);
+        return elapsedMs(Util.getMeasuringTimeMs());
+    }
+
+    public long elapsedMs(long nowMs) {
+        return Math.max(0L, nowMs - openedAtMs);
     }
 
     /** 归一化开机自检进度 [0..1]（已应用缓动曲线） */
     public float bootProgress() {
+        return bootProgress(Util.getMeasuringTimeMs());
+    }
+
+    public float bootProgress(long nowMs) {
         if (spec.bootMode() == BootMode.NONE || spec.bootDurationMs() <= 0) {
             return 1.0f;
         }
-        float raw = Math.min(1.0f, elapsedMs() / (float) spec.bootDurationMs());
+        float raw = Math.min(1.0f, elapsedMs(nowMs) / (float) spec.bootDurationMs());
         return ease(spec.bootEasing(), raw);
     }
 
     public boolean isBooting() {
+        return isBooting(Util.getMeasuringTimeMs());
+    }
+
+    public boolean isBooting(long nowMs) {
         return spec.bootMode() != BootMode.NONE
                 && spec.bootDurationMs() > 0
-                && elapsedMs() < spec.bootDurationMs();
+                && elapsedMs(nowMs) < spec.bootDurationMs();
     }
 
     /** 开机锁定瞬间的角标高光强度 [0..1] */
     public float lockFlashAlpha() {
+        return lockFlashAlpha(Util.getMeasuringTimeMs());
+    }
+
+    public float lockFlashAlpha(long nowMs) {
         if (!spec.bracketLockFlash() || spec.bootMode() == BootMode.NONE) {
             return 0.0f;
         }
-        long after = elapsedMs() - spec.bootDurationMs();
+        long after = elapsedMs(nowMs) - spec.bootDurationMs();
         if (after < 0 || after > 180) {
             return 0.0f;
         }
@@ -112,10 +128,14 @@ public final class UegMotion {
 
     /** 当前环境扫描线相对高度偏移（像素） */
     public int scanlineOffsetY(int panelHeight) {
+        return scanlineOffsetY(panelHeight, Util.getMeasuringTimeMs());
+    }
+
+    public int scanlineOffsetY(int panelHeight, long nowMs) {
         if (!spec.scanlineEnabled() || panelHeight <= 0) {
             return -1;
         }
-        float sec = Util.getMeasuringTimeMs() / 1000.0f;
+        float sec = nowMs / 1000.0f;
         return Math.floorMod(Math.round(sec * spec.scanlineSpeedPxPerSec()), panelHeight);
     }
 

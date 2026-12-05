@@ -133,22 +133,37 @@ window.UegMotionRuntime = (() => {
     }
   }
 
+  function compactNum(val) {
+    const n = Math.round(Number(val) || 0);
+    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
+    if (n >= 10_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, "")}K`;
+    return String(n);
+  }
+
   function formatTelemetry(template, sim) {
-    const energyNow = Math.round((sim.energy || 0) * (sim.energy_max || 30000));
+    const energyMax = sim.energy_max || 30000;
+    const energyNow = Math.round((sim.energy || 0) * energyMax);
     const fluidMb = Math.round((sim.fluid || 0) * (sim.fluid_max || 8000));
     return String(template || "")
       .replace(/\{progress_pct\}/g, String(Math.round((sim.progress || 0) * 100)))
       .replace(/\{progress_2_pct\}/g, String(Math.round((sim.progress_2 || 0) * 100)))
       .replace(/\{energy_pct\}/g, String(Math.round((sim.energy || 0) * 100)))
-      .replace(/\{energy_now\}/g, String(energyNow))
-      .replace(/\{energy_max\}/g, String(sim.energy_max || 30000))
+      .replace(/\{energy_now\}/g, compactNum(energyNow))
+      .replace(/\{energy_max\}/g, compactNum(energyMax))
       .replace(/\{fluid_mb\}/g, String(fluidMb))
       .replace(/\{burn_pct\}/g, String(Math.round((sim.burn || 0) * 100)))
-      .replace(/\{power_rate\}/g, String(Math.round(sim.power_rate || 0)))
+      .replace(/\{power_rate\}/g, compactNum(sim.power_rate || 0))
       .replace(/\{altitude_y\}/g, String(Math.round(sim.altitude_y || 64)));
   }
 
   function getBoundRatio(bind, sim) {
+    if (typeof bind === "string" && bind.startsWith("lane_")) {
+      const idx = parseInt(bind.slice(5), 10) || 0;
+      if (idx === 0) return clamp01(sim.progress || 0);
+      if (idx === 1) return clamp01(sim.progress_2 || sim.progress || 0);
+      const stagger = [0, 0.25, 0.5, 0.72, 0.16, 0.42, 0.65];
+      return clamp01(((sim.progress || 0) + stagger[idx % stagger.length]) % 1);
+    }
     switch (bind) {
       case "progress_2":
         return clamp01(sim.progress_2 || 0);
@@ -228,11 +243,26 @@ window.UegMotionRuntime = (() => {
   function drawProgressIndicator(ctx, wg, ratio, pal, motion, nowMs) {
     const { x, y, w, h } = wg;
     const style = wg.style || "chevron_arrow";
-    const fillW = Math.round((w - 4) * ratio);
-    const midY = y + Math.floor(h / 2);
     const pulsePeriod = Math.max(100, motion.flow?.pulse_period_ms ?? 1100);
     const pulsePhase = (nowMs % pulsePeriod) / pulsePeriod;
     const stepMs = Math.max(40, motion.flow?.chevron_step_ms ?? 170);
+
+    if (style === "vertical_flow") {
+      const midX = x + Math.floor(w / 2);
+      const innerH = Math.max(1, h - 2);
+      const fillH = Math.round(innerH * ratio);
+      if (fillH > 0) {
+        ctx.fillStyle = pal.accent_primary;
+        ctx.fillRect(midX - 2, y + 1, 4, fillH);
+        const pulseY = y + 1 + Math.round(pulsePhase * Math.max(1, fillH - 1));
+        ctx.fillStyle = pal.accent_secondary;
+        ctx.fillRect(midX - 3, pulseY, 6, 1);
+      }
+      return;
+    }
+
+    const fillW = Math.round((w - 4) * ratio);
+    const midY = y + Math.floor(h / 2);
 
     if (fillW > 0) {
       ctx.fillStyle = pal.accent_primary;

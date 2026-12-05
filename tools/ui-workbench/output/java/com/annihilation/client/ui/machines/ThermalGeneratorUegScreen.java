@@ -18,42 +18,12 @@ import java.util.List;
  */
 public class ThermalGeneratorUegScreen<T extends ScreenHandler> extends UegMachineScreen<T> {
 
-    public interface TelemetrySource {
-        float progress();
-        default float secondaryProgress() { return 0.0f; }
-        default float energyRatio() { return 0.0f; }
-        default float fluidRatio() { return 0.0f; }
-        default float burnRatio() { return 0.0f; }
-        default long energyNow() { return 0L; }
-        default long energyMax() { return 0L; }
-        default int fluidMb() { return 0; }
-        default int powerRate() { return 0; }
-        default int altitudeY() { return 64; }
-        default UegMotion.MachineStatus status() {
-            return (progress() > 0.0f || secondaryProgress() > 0.0f || burnRatio() > 0.0f || powerRate() > 0)
-                    ? UegMotion.MachineStatus.ACTIVE
-                    : UegMotion.MachineStatus.IDLE;
-        }
-        default String format(String template) {
-            if (template == null) {
-                return "";
-            }
-            return template
-                    .replace("{progress_pct}", String.valueOf(Math.round(progress() * 100)))
-                    .replace("{progress_2_pct}", String.valueOf(Math.round(secondaryProgress() * 100)))
-                    .replace("{energy_pct}", String.valueOf(Math.round(energyRatio() * 100)))
-                    .replace("{energy_now}", String.valueOf(energyNow()))
-                    .replace("{energy_max}", String.valueOf(energyMax()))
-                    .replace("{fluid_mb}", String.valueOf(fluidMb()))
-                    .replace("{burn_pct}", String.valueOf(Math.round(burnRatio() * 100)))
-                    .replace("{power_rate}", String.valueOf(powerRate()))
-                    .replace("{altitude_y}", String.valueOf(altitudeY()));
-        }
+    public interface TelemetrySource extends UegMachineScreen.TelemetrySource {
     }
 
-    private final TelemetrySource data;
+    private final UegMachineScreen.TelemetrySource data;
 
-    public ThermalGeneratorUegScreen(T handler, PlayerInventory inventory, Text title, TelemetrySource data) {
+    public ThermalGeneratorUegScreen(T handler, PlayerInventory inventory, Text title, UegMachineScreen.TelemetrySource data) {
         super(
                 handler,
                 inventory,

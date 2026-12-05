@@ -1,8 +1,8 @@
 # Codex 工程交付说明 · UEG /《流浪地球》风格 UI 系统与工作台
 
 > **交付对象**：Codex（后续主要负责 Minecraft 1.21.1 Fabric 模组机器逻辑、ScreenHandler、服务端同步与接入开发）
-> **交付范围**：`tools/ui-workbench/` 完整可视化 UI 制作工作台 + Python 程序化像素素材引擎 + UEG-ML 动效语言规范 + MC 1.21.1 Java 运行时代码生成器 + E1~E2 全部 13 台机器蓝图与成品产出
-> **当前仓库状态**：现有 `src/` 模组代码**保持原样未改动**；所有生成产物位于 `tools/ui-workbench/output/`，按标准结构镜像 `src/main/resources` 与 `src/main/java`，可随时按单台或批量接入。
+> **交付范围**：`tools/ui-workbench/` 完整可视化 UI 制作工作台 + Python 程序化像素素材引擎 + UEG-ML 动效语言规范 + MC 1.21.1 Java 运行时代码生成器 + **E1~E5 全量 33 台机器蓝图与成品产出（6 大机械族 Mk.1~Mk.5 共 30 台 + 3 台发电机）**
+> **当前仓库状态**：已将修复版 UEG 运行时与全量 33 台机器资产同步接入 `src/main/`（含 `SimpleMachineScreenHandler` 7 通道同步与精确槽位对齐、`AnnihilationClient` 30 台独立 Screen 绑定），并同步保留 `tools/ui-workbench/output/` 完整镜像。
 
 ---
 
@@ -32,13 +32,13 @@
 - **原版紧凑规格（可选）**：`176 × 166` px（工作台顶部下拉框一键切换，MC `Slot` 坐标对齐原版 `(8, 84)` / `hotbar = 142`）。
 
 ### 2.2 时代色票体系（`generator/themes.py` → `UegTheme.java`）
-| 主题 ID | 适用时代 | 主强调色 | 视觉定位 |
+| 主题 ID | 适用时代 / 等级 | 主强调色 | 视觉定位 |
 | --- | --- | --- | --- |
-| `e1_industrial` | E1（4 台 Mk.I） | `#FF7A1A` 工业琥珀橙 | 2044 重工业试车台 / 行星发动机控制台 |
-| `e2_electric` | E2（9 台 Mk.II + 电炉/合金炉 + 发电机） | `#29D3FF` UEG 冰蓝青 | 550A / 550W 数字化电力终端 |
-| `e3_nuclear` | E3 核电（预留） | `#E5D429` 辐射警示黄 | 核裂变反应堆监控 |
-| `e4_fusion` | E4 聚变（预留） | `#66E0FF` 等离子青白 | 托卡马克磁约束终端 |
-| `e6_annihilation` | E6 湮灭（预留） | `#FF2E43` MOSS 告警红 | 终局反物质 / 湮灭反应腔 |
+| `e1_industrial` | E1 / **Mk.I**（6 台） | `#FF7A1A` 工业琥珀橙 | 2044 重工业试车台 / 行星发动机控制台 |
+| `e2_electric` | E2 / **Mk.II**（6 台 + 发电机） | `#29D3FF` UEG 冰蓝青 | 550A / 550W 数字化电力终端 |
+| `e3_nuclear` | E3 / **Mk.III**（6 台） | `#E5D429` 辐射警示黄 | 核电裂变 3 通道高能监控 |
+| `e4_fusion` | E4 / **Mk.IV**（6 台） | `#66E0FF` 等离子青白 | 聚变磁约束 5 通道超导阵列 |
+| `e6_annihilation` | E5 / **Mk.V**（6 台） | `#FF2E43` MOSS 湮灭红 | 终局 7 通道反物质/湮灭矩阵 |
 
 ### 2.3 UEG-ML 动效语言与渲染规范（`generator/motion_lang.py` ↔ `UegMotion.java` ↔ `motion_runtime.js`）
 前端预览引擎与 MC 1.21.1 Java 运行时共享 **1:1 一致的数学公式**：
@@ -48,14 +48,15 @@
   - `UegPrimitives.drawTelemetryText` 默认以 `0.75f` 紧凑缩放并在超宽时自动适配至 `0.5f`，避免游戏内文字压槽或溢出边框；
   - `UegMachineScreen.render` 自动在非开机期为 `focusedSlot` 绘制 `drawSlotBrackets`（`z = 300f`），并在悬停能量柱/蒸汽罐/进度器/状态灯时通过 `renderUegTooltips` 绘制 `drawUegTooltip` 流浪地球科技卡片（`z = 400f`）。
 - **环境微动态**：低透明度水平扫描线限定在 `top + 22 .. top + height - 8` 与 `left + 6 .. left + width - 6` 内循环下移，不越过顶栏与 45° 切角。
-- **差异化工艺进度器（7 种 `style`）**：
+- **差异化工艺进度器（8 种 `style`）**：
   - `chevron_arrow`（斜切 `>>>` 逐段扫光）
   - `crusher_jaws`（上下双齿高速啮合）
   - `press_piston`（上下液压板冲压合拢）
   - `gear_mesh`（双相位齿条推进）
   - `coil_wind`（线圈逐匝亮起）
   - `furnace_heat`（热能/电弧分级辐射柱）
-  - `alloy_merge`（三路汇流光束脉冲）
+  - `alloy_merge`（三~七路汇流光束脉冲）
+  - `vertical_flow`（Mk.III/IV/V 3/5/7 通道垂直能量流脉冲，绑定 `lane_0`..`lane_6`）
 - **状态指示灯（`MachineStatus`）**：`IDLE` / `ACTIVE` / `FULL` / `WARNING` / `ALERT`（其中 `ALERT` 采用 MOSS 双脉冲心跳曲线）。
 
 ---
@@ -68,43 +69,39 @@ tools/ui-workbench/
 ├── HANDOFF_CODEX.md                    # 本文档：Codex 工程交付说明与标准
 ├── start-workbench.bat                 # Windows 一键启动工作台（端口 8765）
 ├── server.py                           # 本地轻量 HTTP API 与静态服务（Python stdlib）
-├── blueprints/                         # E1~E2 全部 13 台机器声明式蓝图 JSON（主编辑源）
-│   ├── crusher_mk1.json                # E1 粉碎机 Mk.I (1 并行, crusher_jaws)
-│   ├── plate_press_mk1.json            # E1 板材压制机 Mk.I (1 并行, press_piston)
-│   ├── gear_cutter_mk1.json            # E1 齿轮加工机 Mk.I (1 并行, gear_mesh)
-│   ├── coil_former_mk1.json            # E1 线圈成型器 Mk.I (1 并行, coil_wind)
-│   ├── crusher_mk2.json                # E2 粉碎机 Mk.II (2 并行 + 能量柱)
-│   ├── plate_press_mk2.json            # E2 板材压制机 Mk.II (2 并行 + 能量柱)
-│   ├── gear_cutter_mk2.json            # E2 齿轮加工机 Mk.II (2 并行 + 能量柱)
-│   ├── coil_former_mk2.json            # E2 线圈成型器 Mk.II (2 并行 + 能量柱)
-│   ├── electric_furnace_mk1.json       # E2 电炉 Mk.I (电弧热辐射 + 波形 + 能量柱)
-│   ├── alloy_smelter_mk1.json          # E2 合金冶炼炉 Mk.I (3 输入汇流 + 能量柱)
-│   ├── steam_generator.json            # E2 蒸汽发电机 (蒸汽流体柱 + 涡轮波形 + 能量柱)
-│   ├── thermal_generator.json          # E2 火力发电机 (兼容现有 furnace_generator)
-│   └── wind_generator.json             # E2 风力发电机 (Y 轴高度遥测 + 气动波形 + 能量柱)
+├── blueprints/                         # E1~E5 全量 33 台机器声明式蓝图 JSON（主编辑源）
+│   ├── crusher_mk1..mk5.json           # 粉碎机 Mk.I~V（1/2/3/5/7 并行）
+│   ├── plate_press_mk1..mk5.json       # 板材压制机 Mk.I~V（1/2/3/5/7 并行）
+│   ├── gear_cutter_mk1..mk5.json       # 齿轮加工机 Mk.I~V（1/2/3/5/7 并行）
+│   ├── coil_former_mk1..mk5.json       # 线圈成型器 Mk.I~V（1/2/3/5/7 并行）
+│   ├── electric_furnace_mk1..mk5.json  # 电炉 Mk.I~V（1.5x ~ INSTANT）
+│   ├── alloy_smelter_mk1..mk5.json     # 合金冶炼炉 Mk.I~V（3/4/5/6/7 原料汇流）
+│   ├── thermal_generator.json          # 火力发电机 (兼容现有 furnace_generator)
+│   ├── steam_generator.json            # 蒸汽发电机 (蒸汽流体柱 + 涡轮波形 + 能量柱)
+│   └── wind_generator.json             # 风力发电机 (Y 轴高度遥测 + 气动波形 + 能量柱)
 ├── generator/
 │   ├── themes.py                       # E1~E6 主题色票与几何规范
 │   ├── motion_lang.py                  # UEG-ML 动效语言规范与 DSL 格式化
-│   ├── presets.py                      # 13 台预设模板与 7 套新建原型工厂
+│   ├── presets.py                      # 33 台预设模板与 11 套新建原型工厂
 │   ├── linter.py                       # 蓝图碰撞/槽位索引/越界体检器
 │   ├── texture_gen.py                  # Pillow 像素级 256×256 底图 + 动态预览图 + 图集生成引擎
 │   ├── java_codegen.py                 # MC 1.21.1 Fabric Java 运行时库与机器 Screen 生成器
-│   └── build_all.py                    # 批量构建 CLI（生成全部素材、代码与总览图）
+│   └── build_all.py                    # 批量构建 CLI（生成全部素材、代码与 5 列总览图）
 ├── tests/test_workbench.py             # 单元测试与 HTTP API 端到端集成测试
 ├── web/                                # 可视化工作台前端（HTML/CSS/JS）
-└── output/                             # 已生成的全套成品（不触碰 src/）
+└── output/                             # 已生成的全套成品镜像（已同步接入 src/main/）
     ├── assets/annihilation/textures/gui/
     │   ├── ueg_atlas.png               # 公共组件精灵图集 (256×256)
-    │   └── machines/*.png              # 13 台机器 256×256 MC 标准贴图
-    ├── assets/annihilation/ui/*.json   # 13 份客户端运行时布局 JSON
-    ├── motion-dsl/*.uegml              # 13 份可读动效语言声明
-    ├── previews/                       # 13 张 3× 动态高清预览图 + contact_sheet.png 总览图
+    │   └── machines/*.png              # 33 台机器 256×256 MC 标准贴图
+    ├── assets/annihilation/ui/*.json   # 33 份客户端运行时布局 JSON
+    ├── motion-dsl/*.uegml              # 33 份可读动效语言声明
+    ├── previews/                       # 33 张 3× 动态高清预览图 + 5 列 contact_sheet.png 总览图
     └── java/com/annihilation/client/ui/
         ├── UegTheme.java               # 通用色票 record
         ├── UegMotion.java              # UEG-ML 动效运行时
-        ├── UegPrimitives.java          # DrawContext 像素绘制原语
-        ├── UegMachineScreen.java       # HandledScreen<T> 通用基类
-        └── machines/                   # 13 组 <Machine>UiSpec.java + <Machine>UegScreen.java
+        ├── UegPrimitives.java          # DrawContext 像素绘制原语（含 vertical_flow / drawUegTooltip）
+        ├── UegMachineScreen.java       # HandledScreen<T> 通用基类（含统一 TelemetrySource 7 通道接口）
+        └── machines/                   # 33 组 <Machine>UiSpec.java + <Machine>UegScreen.java
 ```
 
 ---

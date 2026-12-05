@@ -6,8 +6,8 @@
     "code": "STEAMGEN-01",
     "theme": "e2_electric",
     "era_badge": "E2 // TURBINE",
-    "serial": "UEG-SG1-09",
-    "description": "E2 蒸汽汽轮发电机（输入蒸汽驱动涡轮输出电力）",
+    "serial": "UEG-SG1-32",
+    "description": "蒸汽汽轮发电机（输入蒸汽驱动涡轮输出电力）",
     "width": 210,
     "height": 184
   },
@@ -25,15 +25,15 @@
       "grid_breathe_alpha": 0.05
     },
     "flow": {
-      "pulse_period_ms": 1100,
-      "chevron_step_ms": 170,
-      "energy_wave_speed": 1.6,
+      "pulse_period_ms": 1050,
+      "chevron_step_ms": 150,
+      "energy_wave_speed": 1.8,
       "fluid_wave_speed": 2.2
     },
     "beacon": {
-      "idle_period_ms": 2400,
-      "active_period_ms": 1100,
-      "alert_period_ms": 500
+      "idle_period_ms": 2300,
+      "active_period_ms": 1050,
+      "alert_period_ms": 480
     },
     "hover": {
       "reticle_enabled": true,
@@ -75,17 +75,6 @@
       "chamfer": 3,
       "brackets": true,
       "label": "TURBINE CORE"
-    },
-    {
-      "id": "power_panel",
-      "type": "panel",
-      "x": 164,
-      "y": 27,
-      "w": 32,
-      "h": 62,
-      "chamfer": 3,
-      "brackets": true,
-      "label": "PWR"
     },
     {
       "id": "steam_tank",
@@ -149,6 +138,17 @@
       "format": "OUT +{power_rate} J/T",
       "tone": "accent",
       "bind": "power_rate"
+    },
+    {
+      "id": "power_panel",
+      "type": "panel",
+      "x": 164,
+      "y": 27,
+      "w": 32,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "PWR"
     },
     {
       "id": "energy_main",

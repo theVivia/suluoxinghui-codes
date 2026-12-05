@@ -5,9 +5,9 @@
     "name_zh": "风力发电机",
     "code": "WINDGEN-01",
     "theme": "e2_electric",
-    "era_badge": "E2 // AERO",
-    "serial": "UEG-WG1-11",
-    "description": "E2 风力发电机（发电效率随放置高度 Y 轴提升，无原料槽）",
+    "era_badge": "E1 // AERO",
+    "serial": "UEG-WG1-33",
+    "description": "风力发电机（发电效率随放置高度 Y 轴提升，无原料槽）",
     "width": 210,
     "height": 184
   },
@@ -25,15 +25,15 @@
       "grid_breathe_alpha": 0.05
     },
     "flow": {
-      "pulse_period_ms": 1100,
-      "chevron_step_ms": 170,
-      "energy_wave_speed": 1.6,
+      "pulse_period_ms": 1050,
+      "chevron_step_ms": 150,
+      "energy_wave_speed": 1.8,
       "fluid_wave_speed": 2.2
     },
     "beacon": {
-      "idle_period_ms": 2400,
-      "active_period_ms": 1100,
-      "alert_period_ms": 500
+      "idle_period_ms": 2300,
+      "active_period_ms": 1050,
+      "alert_period_ms": 480
     },
     "hover": {
       "reticle_enabled": true,
@@ -64,17 +64,6 @@
       "chamfer": 3,
       "brackets": true,
       "label": "AERO TELEMETRY // Y-AXIS"
-    },
-    {
-      "id": "power_panel",
-      "type": "panel",
-      "x": 164,
-      "y": 27,
-      "w": 32,
-      "h": 62,
-      "chamfer": 3,
-      "brackets": true,
-      "label": "PWR"
     },
     {
       "id": "wave_wind",
@@ -137,6 +126,17 @@
       "format": "+{power_rate} J/T",
       "tone": "accent",
       "bind": "power_rate"
+    },
+    {
+      "id": "power_panel",
+      "type": "panel",
+      "x": 164,
+      "y": 27,
+      "w": 32,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "PWR"
     },
     {
       "id": "energy_main",

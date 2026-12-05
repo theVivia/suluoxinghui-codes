@@ -1,0 +1,201 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "steam_generator",
+    "name_zh": "蒸汽发电机",
+    "code": "STEAMGEN-01",
+    "theme": "e2_electric",
+    "era_badge": "E2 // TURBINE",
+    "serial": "UEG-SG1-32",
+    "description": "蒸汽汽轮发电机（输入蒸汽驱动涡轮输出电力）",
+    "width": 210,
+    "height": 184
+  },
+  "motion": {
+    "boot": {
+      "mode": "scan_reveal",
+      "duration_ms": 280,
+      "easing": "ease_out_expo",
+      "bracket_lock_flash": true
+    },
+    "ambient": {
+      "scanline_enabled": true,
+      "scanline_speed_px_s": 22.0,
+      "scanline_alpha": 0.13,
+      "grid_breathe_alpha": 0.05
+    },
+    "flow": {
+      "pulse_period_ms": 1050,
+      "chevron_step_ms": 150,
+      "energy_wave_speed": 1.8,
+      "fluid_wave_speed": 2.2
+    },
+    "beacon": {
+      "idle_period_ms": 2300,
+      "active_period_ms": 1050,
+      "alert_period_ms": 480
+    },
+    "hover": {
+      "reticle_enabled": true,
+      "reticle_expand_px": 2,
+      "tooltip_accent_bar": true
+    }
+  },
+  "simulation": {
+    "status": "active",
+    "progress": 0.8,
+    "progress_2": 0.0,
+    "energy": 0.66,
+    "energy_max": 40000,
+    "fluid": 0.74,
+    "fluid_max": 8000,
+    "burn": 0.0,
+    "power_rate": 320,
+    "altitude_y": 64
+  },
+  "widgets": [
+    {
+      "id": "fluid_panel",
+      "type": "panel",
+      "x": 14,
+      "y": 27,
+      "w": 52,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "STEAM"
+    },
+    {
+      "id": "turbine_panel",
+      "type": "panel",
+      "x": 70,
+      "y": 27,
+      "w": 90,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "TURBINE CORE"
+    },
+    {
+      "id": "steam_tank",
+      "type": "fluid_tank",
+      "x": 20,
+      "y": 38,
+      "w": 16,
+      "h": 38,
+      "bind": "fluid"
+    },
+    {
+      "id": "slot_fluid_in",
+      "type": "slot",
+      "x": 42,
+      "y": 48,
+      "w": 18,
+      "h": 18,
+      "slot_index": 0,
+      "role": "fluid",
+      "label": "CELL"
+    },
+    {
+      "id": "steam_val",
+      "type": "telemetry_text",
+      "x": 18,
+      "y": 80,
+      "w": 44,
+      "h": 7,
+      "format": "{fluid_mb} MB",
+      "tone": "accent",
+      "bind": "fluid"
+    },
+    {
+      "id": "progress_turbine",
+      "type": "progress",
+      "x": 78,
+      "y": 39,
+      "w": 74,
+      "h": 14,
+      "style": "chevron_arrow",
+      "bind": "fluid"
+    },
+    {
+      "id": "wave_turbine",
+      "type": "waveform",
+      "x": 78,
+      "y": 56,
+      "w": 74,
+      "h": 18,
+      "bind": "fluid",
+      "mode": "electric"
+    },
+    {
+      "id": "out_rate",
+      "type": "telemetry_text",
+      "x": 78,
+      "y": 77,
+      "w": 74,
+      "h": 8,
+      "align": "center",
+      "format": "OUT +{power_rate} J/T",
+      "tone": "accent",
+      "bind": "power_rate"
+    },
+    {
+      "id": "power_panel",
+      "type": "panel",
+      "x": 164,
+      "y": 27,
+      "w": 32,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "PWR"
+    },
+    {
+      "id": "energy_main",
+      "type": "energy_bar",
+      "x": 171,
+      "y": 38,
+      "w": 14,
+      "h": 38,
+      "bind": "energy"
+    },
+    {
+      "id": "energy_pct",
+      "type": "telemetry_text",
+      "x": 165,
+      "y": 79,
+      "w": 30,
+      "h": 7,
+      "align": "center",
+      "format": "{energy_pct}%",
+      "tone": "accent",
+      "bind": "energy"
+    },
+    {
+      "id": "status_beacon",
+      "type": "status_beacon",
+      "x": 176,
+      "y": 7,
+      "w": 22,
+      "h": 9,
+      "bind": "status"
+    },
+    {
+      "id": "logistics_divider",
+      "type": "divider_band",
+      "x": 12,
+      "y": 93,
+      "w": 186,
+      "h": 9,
+      "label": "LOGISTICS BAY // 36-SLOT"
+    },
+    {
+      "id": "player_inv",
+      "type": "player_inventory",
+      "x": 24,
+      "y": 104,
+      "w": 162,
+      "h": 76
+    }
+  ]
+}

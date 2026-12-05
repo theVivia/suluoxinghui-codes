@@ -28,10 +28,10 @@ from generator.java_codegen import (
 
 
 class BlueprintAndLinterTests(unittest.TestCase):
-    def test_all_13_e1_e2_presets_have_zero_lint_errors(self) -> None:
+    def test_all_33_mk1_mk5_presets_have_zero_lint_errors(self) -> None:
         bp_dir = ROOT / "blueprints"
         files = sorted(bp_dir.glob("*.json"))
-        self.assertGreaterEqual(len(files), 13, f"Expected >= 13 blueprints, got {len(files)}")
+        self.assertGreaterEqual(len(files), 33, f"Expected >= 33 blueprints, got {len(files)}")
         for f in files:
             bp = json.loads(f.read_text(encoding="utf-8"))
             issues = lint_blueprint(bp)
@@ -72,22 +72,27 @@ class TextureAndJavaCodegenTests(unittest.TestCase):
             self.assertEqual(src.count("{"), src.count("}"), f"Unbalanced braces in {name}")
 
         self.assertIn("drawUegTooltip", runtime_sources["UegPrimitives.java"])
+        self.assertIn("vertical_flow", runtime_sources["UegPrimitives.java"])
         self.assertIn("drawSlotBrackets", runtime_sources["UegPrimitives.java"])
         self.assertIn("renderUegTooltips", runtime_sources["UegMachineScreen.java"])
         self.assertIn("getCursorStack().isEmpty()", runtime_sources["UegMachineScreen.java"])
         self.assertIn("renderBootOverlay", runtime_sources["UegMachineScreen.java"])
+        self.assertIn("laneProgress(int lane)", runtime_sources["UegMachineScreen.java"])
+        self.assertIn("burnRatio() > 0.0f || powerRate() > 0", runtime_sources["UegMachineScreen.java"])
+        for token in ("{progress_pct}", "{progress_2_pct}", "{energy_pct}", "{energy_now}", "{energy_max}", "{fluid_mb}", "{burn_pct}", "{power_rate}", "{altitude_y}"):
+            self.assertIn(token, runtime_sources["UegMachineScreen.java"])
 
         for bp in build_all_presets():
             spec = generate_machine_ui_spec_java(bp)
             screen = generate_machine_screen_java(bp)
             self.assertEqual(spec.count("{"), spec.count("}"))
             self.assertEqual(screen.count("{"), screen.count("}"))
-            for token in ("{progress_pct}", "{progress_2_pct}", "{energy_pct}", "{energy_now}", "{energy_max}", "{fluid_mb}", "{burn_pct}", "{power_rate}", "{altitude_y}"):
-                self.assertIn(token, screen)
+            self.assertIn("extends UegMachineScreen.TelemetrySource", screen)
             self.assertIn("renderUegTooltips", screen)
-            self.assertIn("burnRatio() > 0.0f || powerRate() > 0", screen)
             if bp["meta"]["id"] == "wind_generator":
                 self.assertIn("AERO TURBINE", screen)
+            if bp["meta"]["id"] == "crusher_mk5":
+                self.assertIn("data.laneProgress(6)", screen)
 
 
 class WorkbenchHttpApiTests(unittest.TestCase):
@@ -133,8 +138,8 @@ class WorkbenchHttpApiTests(unittest.TestCase):
 
         with urllib.request.urlopen(f"{self.base}/api/config") as r:
             cfg = json.loads(r.read().decode("utf-8"))
-        self.assertGreaterEqual(len(cfg["blueprints"]), 13)
-        self.assertGreaterEqual(len(cfg["archetypes"]), 6)
+        self.assertGreaterEqual(len(cfg["blueprints"]), 33)
+        self.assertGreaterEqual(len(cfg["archetypes"]), 10)
 
         bp = cfg["blueprints"][0]
         # Preview texture & 256x256 download

@@ -446,6 +446,11 @@ def draw_widget_static(img: Image.Image, widget: Dict[str, Any], palette: Dict[s
                 draw.line([(cx, cy - 3), (cx + 3, cy)], fill=border_dim)
                 draw.line([(cx + 3, cy), (cx, cy + 3)], fill=border_dim)
                 cx += 6
+        elif style == "vertical_flow":
+            mid_x = x + w // 2
+            draw.line([(mid_x - 4, y + 1), (mid_x - 4, y + h - 2)], fill=border_dim)
+            draw.line([(mid_x + 3, y + 1), (mid_x + 3, y + h - 2)], fill=border_dim)
+            draw.line([(mid_x, y + 2), (mid_x, y + h - 3)], fill=hex_to_rgba(palette["grid_dot"]))
         else:
             # Horizontal track line for machine-specific indicators
             draw.line([(x + 3, cy), (x + w - 4, cy)], fill=border_dim)
@@ -633,21 +638,32 @@ def generate_shared_atlas() -> Image.Image:
     return img
 
 
+def _compact_num(val: int) -> str:
+    if val >= 1_000_000:
+        s = f"{val / 1_000_000:.1f}".rstrip("0").rstrip(".")
+        return f"{s}M"
+    if val >= 10_000:
+        s = f"{val / 1_000:.1f}".rstrip("0").rstrip(".")
+        return f"{s}K"
+    return str(val)
+
+
 def _format_sim_telemetry(template: str, sim: Dict[str, Any]) -> str:
     energy_max = int(sim.get("energy_max", 30000))
     energy_now = round(float(sim.get("energy", 0.0)) * energy_max)
     fluid_max = int(sim.get("fluid_max", 8000))
     fluid_mb = round(float(sim.get("fluid", 0.0)) * fluid_max)
+    power_rate = round(float(sim.get("power_rate", 0)))
     return (
         str(template or "")
         .replace("{progress_pct}", str(round(float(sim.get("progress", 0.0)) * 100)))
         .replace("{progress_2_pct}", str(round(float(sim.get("progress_2", 0.0)) * 100)))
         .replace("{energy_pct}", str(round(float(sim.get("energy", 0.0)) * 100)))
-        .replace("{energy_now}", str(energy_now))
-        .replace("{energy_max}", str(energy_max))
+        .replace("{energy_now}", _compact_num(energy_now))
+        .replace("{energy_max}", _compact_num(energy_max))
         .replace("{fluid_mb}", str(fluid_mb))
         .replace("{burn_pct}", str(round(float(sim.get("burn", 0.0)) * 100)))
-        .replace("{power_rate}", str(round(float(sim.get("power_rate", 0)))))
+        .replace("{power_rate}", _compact_num(power_rate))
         .replace("{altitude_y}", str(round(float(sim.get("altitude_y", 64)))))
     )
 
@@ -655,6 +671,18 @@ def _format_sim_telemetry(template: str, sim: Dict[str, Any]) -> str:
 def _sim_ratio(bind: str, sim: Dict[str, Any]) -> float:
     if bind == "progress_2":
         return max(0.0, min(1.0, float(sim.get("progress_2", 0.0))))
+    if bind.startswith("lane_"):
+        try:
+            lane_idx = int(bind.split("_", 1)[1])
+        except ValueError:
+            lane_idx = 0
+        base = float(sim.get("progress", 0.68))
+        if lane_idx == 1 and float(sim.get("progress_2", 0.0)) > 0.0:
+            return max(0.0, min(1.0, float(sim.get("progress_2", 0.0))))
+        # Stagger multi-lane demo ratios so matrix previews look vividly alive
+        stagger = [0.0, -0.22, 0.14, -0.34, 0.08, -0.15, 0.20]
+        delta = stagger[lane_idx % len(stagger)]
+        return max(0.15, min(0.96, base + delta))
     if bind == "energy":
         return max(0.0, min(1.0, float(sim.get("energy", 0.0))))
     if bind == "fluid":
@@ -719,50 +747,58 @@ def render_live_preview(blueprint: Dict[str, Any]) -> Image.Image:
 
         elif wt == "progress":
             style = wg.get("style", "chevron_arrow")
-            fill_w = round((w - 4) * ratio)
-            mid_y = y + h // 2
-            if fill_w > 0:
-                draw.rectangle([x + 2, y + h - 4, x + 1 + fill_w, y + h - 3], fill=accent_p)
-            if style == "crusher_jaws":
-                for tx in range(x + 6, x + w - 8, 8):
-                    draw.rectangle([tx, y + 4, tx + 3, y + 6], fill=accent_p)
-                    draw.rectangle([tx + 3, y + h - 8, tx + 6, y + h - 6], fill=accent_s)
-            elif style == "press_piston":
-                stroke = round(ratio * max(1, (h // 2) - 4))
-                draw.rectangle([x + 4, y + 2, x + w - 5, y + 3 + stroke], fill=accent_p)
-                draw.rectangle([x + 4, y + h - 4 - stroke, x + w - 5, y + h - 3], fill=accent_s)
-            elif style == "gear_mesh":
-                for gx in range(x + 5, x + w - 5, 6):
-                    draw.rectangle([gx, mid_y - 3, gx + 2, mid_y - 1], fill=accent_p)
-                    draw.rectangle([gx + 2, mid_y + 1, gx + 4, mid_y + 2], fill=accent_s)
-            elif style == "coil_wind":
-                turns = max(3, (w - 8) // 4)
-                active = round(turns * ratio)
-                start_x = x + max(3, (w - (turns * 4 - 2)) // 2)
-                for i in range(turns):
-                    col = accent_p if i < active else border_dim
-                    draw.rectangle([start_x + i * 4, y + 3, start_x + i * 4 + 1, y + h - 5], fill=col)
-            elif style == "furnace_heat":
-                bars = max(4, (w - 6) // 5)
-                lit = round(bars * ratio)
-                start_x = x + max(3, (w - (bars * 5 - 2)) // 2)
-                for i in range(bars):
-                    col = (hex_to_rgba(pal["energy_high"]) if i > bars * 0.7 else accent_p) if i < lit else border_dim
-                    draw.rectangle([start_x + i * 5, y + 3, start_x + i * 5 + 2, y + h - 6], fill=col)
-            elif style == "alloy_merge":
-                if fill_w > 0:
-                    draw.rectangle([x + 2, mid_y - 1, x + 1 + fill_w, mid_y], fill=accent_p)
-                px = x + 2 + round(0.6 * max(1, w - 8))
-                draw.rectangle([px, mid_y - 2, min(x + w - 3, px + 4), mid_y + 1], fill=accent_s)
+            if style == "vertical_flow":
+                mid_x = x + w // 2
+                fill_h = round(max(1, h - 2) * ratio)
+                if fill_h > 0:
+                    draw.rectangle([mid_x - 2, y + 1, mid_x + 1, y + fill_h], fill=accent_p)
+                    tip_y = min(y + h - 2, y + 1 + fill_h - 1)
+                    draw.rectangle([mid_x - 3, tip_y, mid_x + 2, tip_y], fill=accent_s)
             else:
-                count = max(1, (w - 6) // 6)
-                start_x = x + max(3, (w - (count * 6 - 2)) // 2)
-                for i in range(count):
-                    cx = start_x + i * 6
-                    col = accent_s if i == round(count * ratio) else (accent_p if (i / count) < ratio else border_dim)
-                    draw.rectangle([cx, mid_y - 3, cx + 1, mid_y - 2], fill=col)
-                    draw.rectangle([cx + 2, mid_y - 1, cx + 3, mid_y], fill=col)
-                    draw.rectangle([cx, mid_y + 1, cx + 1, mid_y + 2], fill=col)
+                fill_w = round((w - 4) * ratio)
+                mid_y = y + h // 2
+                if fill_w > 0:
+                    draw.rectangle([x + 2, y + h - 4, x + 1 + fill_w, y + h - 3], fill=accent_p)
+                if style == "crusher_jaws":
+                    for tx in range(x + 6, x + w - 8, 8):
+                        draw.rectangle([tx, y + 4, tx + 3, y + 6], fill=accent_p)
+                        draw.rectangle([tx + 3, y + h - 8, tx + 6, y + h - 6], fill=accent_s)
+                elif style == "press_piston":
+                    stroke = round(ratio * max(1, (h // 2) - 4))
+                    draw.rectangle([x + 4, y + 2, x + w - 5, y + 3 + stroke], fill=accent_p)
+                    draw.rectangle([x + 4, y + h - 4 - stroke, x + w - 5, y + h - 3], fill=accent_s)
+                elif style == "gear_mesh":
+                    for gx in range(x + 5, x + w - 5, 6):
+                        draw.rectangle([gx, mid_y - 3, gx + 2, mid_y - 1], fill=accent_p)
+                        draw.rectangle([gx + 2, mid_y + 1, gx + 4, mid_y + 2], fill=accent_s)
+                elif style == "coil_wind":
+                    turns = max(3, (w - 8) // 4)
+                    active = round(turns * ratio)
+                    start_x = x + max(3, (w - (turns * 4 - 2)) // 2)
+                    for i in range(turns):
+                        col = accent_p if i < active else border_dim
+                        draw.rectangle([start_x + i * 4, y + 3, start_x + i * 4 + 1, y + h - 5], fill=col)
+                elif style == "furnace_heat":
+                    bars = max(4, (w - 6) // 5)
+                    lit = round(bars * ratio)
+                    start_x = x + max(3, (w - (bars * 5 - 2)) // 2)
+                    for i in range(bars):
+                        col = (hex_to_rgba(pal["energy_high"]) if i > bars * 0.7 else accent_p) if i < lit else border_dim
+                        draw.rectangle([start_x + i * 5, y + 3, start_x + i * 5 + 2, y + h - 6], fill=col)
+                elif style == "alloy_merge":
+                    if fill_w > 0:
+                        draw.rectangle([x + 2, mid_y - 1, x + 1 + fill_w, mid_y], fill=accent_p)
+                    px = x + 2 + round(0.6 * max(1, w - 8))
+                    draw.rectangle([px, mid_y - 2, min(x + w - 3, px + 4), mid_y + 1], fill=accent_s)
+                else:
+                    count = max(1, (w - 6) // 6)
+                    start_x = x + max(3, (w - (count * 6 - 2)) // 2)
+                    for i in range(count):
+                        cx = start_x + i * 6
+                        col = accent_s if i == round(count * ratio) else (accent_p if (i / count) < ratio else border_dim)
+                        draw.rectangle([cx, mid_y - 3, cx + 1, mid_y - 2], fill=col)
+                        draw.rectangle([cx + 2, mid_y - 1, cx + 3, mid_y], fill=col)
+                        draw.rectangle([cx, mid_y + 1, cx + 1, mid_y + 2], fill=col)
 
         elif wt == "waveform":
             mid_y = y + h // 2

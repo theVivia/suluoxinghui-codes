@@ -12,48 +12,18 @@ import java.util.List;
 
 /**
  * 自动生成自 tools/ui-workbench/blueprints/coil_former_mk2.json。
- * 线圈成型器 Mk.II (COILFRM-02) — 流浪地球风格 Screen 实现模板。
+ * 线圈成型器 Mk.II (COILFRM-MK2) — 流浪地球风格 Screen 实现模板。
  *
  * 接入方式：让目标 ScreenHandler 实现 TelemetrySource，或构造时传入 lambda 适配器。
  */
 public class CoilFormerMk2UegScreen<T extends ScreenHandler> extends UegMachineScreen<T> {
 
-    public interface TelemetrySource {
-        float progress();
-        default float secondaryProgress() { return 0.0f; }
-        default float energyRatio() { return 0.0f; }
-        default float fluidRatio() { return 0.0f; }
-        default float burnRatio() { return 0.0f; }
-        default long energyNow() { return 0L; }
-        default long energyMax() { return 0L; }
-        default int fluidMb() { return 0; }
-        default int powerRate() { return 0; }
-        default int altitudeY() { return 64; }
-        default UegMotion.MachineStatus status() {
-            return (progress() > 0.0f || secondaryProgress() > 0.0f || burnRatio() > 0.0f || powerRate() > 0)
-                    ? UegMotion.MachineStatus.ACTIVE
-                    : UegMotion.MachineStatus.IDLE;
-        }
-        default String format(String template) {
-            if (template == null) {
-                return "";
-            }
-            return template
-                    .replace("{progress_pct}", String.valueOf(Math.round(progress() * 100)))
-                    .replace("{progress_2_pct}", String.valueOf(Math.round(secondaryProgress() * 100)))
-                    .replace("{energy_pct}", String.valueOf(Math.round(energyRatio() * 100)))
-                    .replace("{energy_now}", String.valueOf(energyNow()))
-                    .replace("{energy_max}", String.valueOf(energyMax()))
-                    .replace("{fluid_mb}", String.valueOf(fluidMb()))
-                    .replace("{burn_pct}", String.valueOf(Math.round(burnRatio() * 100)))
-                    .replace("{power_rate}", String.valueOf(powerRate()))
-                    .replace("{altitude_y}", String.valueOf(altitudeY()));
-        }
+    public interface TelemetrySource extends UegMachineScreen.TelemetrySource {
     }
 
-    private final TelemetrySource data;
+    private final UegMachineScreen.TelemetrySource data;
 
-    public CoilFormerMk2UegScreen(T handler, PlayerInventory inventory, Text title, TelemetrySource data) {
+    public CoilFormerMk2UegScreen(T handler, PlayerInventory inventory, Text title, UegMachineScreen.TelemetrySource data) {
         super(
                 handler,
                 inventory,
@@ -69,10 +39,9 @@ public class CoilFormerMk2UegScreen<T extends ScreenHandler> extends UegMachineS
 
     @Override
     protected void renderUegWidgets(DrawContext context, int left, int top, int mouseX, int mouseY, float delta) {
-        UegPrimitives.drawProgressIndicator(context, left + 58, top + 39, 56, 14, data.progress(), "coil_wind", this.theme, this.motion);
-        UegPrimitives.drawProgressIndicator(context, left + 58, top + 63, 56, 14, data.secondaryProgress(), "coil_wind", this.theme, this.motion);
-        UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("A"), left + 18, top + 44, 10, "left", this.theme.accentPrimary());
-        UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("B"), left + 18, top + 68, 10, "left", this.theme.accentPrimary());
+        UegPrimitives.drawProgressIndicator(context, left + 48, top + 39, 66, 14, data.laneProgress(0), "coil_wind", this.theme, this.motion);
+        UegPrimitives.drawProgressIndicator(context, left + 48, top + 61, 66, 14, data.laneProgress(1), "coil_wind", this.theme, this.motion);
+        UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("2-LANE // {power_rate} J/T"), left + 20, top + 79, 134, "center", this.theme.textSecondary());
         UegPrimitives.drawSegmentedEnergyBar(context, left + 171, top + 38, 14, 38, data.energyRatio(), this.theme, this.motion);
         UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("{energy_pct}%"), left + 165, top + 79, 30, "center", this.theme.accentPrimary());
         UegPrimitives.drawStatusBeacon(context, left + 176, top + 7, 22, 9, data.status(), this.theme, this.motion);
@@ -80,17 +49,17 @@ public class CoilFormerMk2UegScreen<T extends ScreenHandler> extends UegMachineS
 
     @Override
     protected void renderUegTooltips(DrawContext context, int left, int top, int mouseX, int mouseY) {
-        if (UegPrimitives.isInside(mouseX, mouseY, left + 58, top + 39, 56, 14)) {
+        if (UegPrimitives.isInside(mouseX, mouseY, left + 48, top + 39, 66, 14)) {
             UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY, this.width, this.height, this.theme, List.of(
-                    Text.literal("PROCESS // 工艺进度"),
-                    Text.literal(data.format("PROGRESS: {progress_pct}%"))
+                    Text.literal("LANE #1 // 通道 1"),
+                    Text.literal("PROGRESS: " + Math.round(data.laneProgress(0) * 100) + "%")
             ));
             return;
         }
-        if (UegPrimitives.isInside(mouseX, mouseY, left + 58, top + 63, 56, 14)) {
+        if (UegPrimitives.isInside(mouseX, mouseY, left + 48, top + 61, 66, 14)) {
             UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY, this.width, this.height, this.theme, List.of(
-                    Text.literal("CHANNEL B // 通道 B"),
-                    Text.literal(data.format("PROGRESS: {progress_2_pct}%"))
+                    Text.literal("LANE #2 // 通道 2"),
+                    Text.literal("PROGRESS: " + Math.round(data.laneProgress(1) * 100) + "%")
             ));
             return;
         }

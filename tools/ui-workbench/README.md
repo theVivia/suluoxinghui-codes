@@ -17,8 +17,8 @@ python server.py --port 8765
 ```
 
 浏览器自动打开 `http://127.0.0.1:8765`：
-- **E1~E2 全覆盖 13 台预设蓝图**（E1 4 台 + E2 9 台，含双通道 Mk.II 粉碎/压板/齿轮/线圈机），支持关键词搜索、时代筛选、克隆、删除与恢复预设；
-- **UEG 新建机器向导**：内置 7 套原型模板（单路加工、双路并行、三路合金、燃料发电、蒸汽发电、风力遥测、空白画布），实时校验 ID；
+- **E1~E5 全覆盖 33 台预设蓝图**（6 大加工机械族 × Mk.1~Mk.5 共 30 台 + 3 台发电设备；含 1/2/3/5/7 多通道并行矩阵与 3~7 原料汇流合金炉），支持关键词搜索、E1~E5 时代筛选、克隆、删除与恢复预设；
+- **UEG 新建机器向导**：内置 11 套原型模板（含 Mk.1~Mk.5 1/2/3/5/7 通道机、3/7 路合金炉、燃料/蒸汽/风力发电与空白画布），实时校验 ID；
 - **人性化可视化画布**：
   - 鼠标拖拽移动 + **智能对齐吸附引导线** + 选中组件**右下角黄色手柄直接调宽高**；
   - 完整 **撤销 / 重做（`Ctrl+Z` / `Ctrl+Y`，60 步历史）**、未保存红点提示与 `Ctrl+S` 快捷保存；
@@ -29,7 +29,7 @@ python server.py --port 8765
 
 ### 方式 2：命令行批量构建与自动化测试
 ```powershell
-# 批量重生成全部 13 台机器素材、动态预览图、总览拼图与 MC 1.21.1 Java 代码
+# 批量重生成全部 33 台机器素材、动态预览图、5 列总览拼图与 MC 1.21.1 Java 代码
 python E:\SLXHUI\suluoxinghui-codes\tools\ui-workbench\generator\build_all.py
 
 # 运行全套单元测试与 HTTP API 端到端集成测试
@@ -40,15 +40,15 @@ python -m unittest discover -s E:\SLXHUI\suluoxinghui-codes\tools\ui-workbench\t
 
 ## 目录说明
 
-- `blueprints/`：E1~E2 全部 13 台机器的声明式 JSON 蓝图（唯一事实源）。
+- `blueprints/`：E1~E5 全部 33 台机器的声明式 JSON 蓝图（唯一事实源）。
 - `generator/`：
-  - `themes.py`：E1~E6 全时代色票与切角几何 Token。
+  - `themes.py`：E1~E6 全时代色票与切角几何 Token（Mk.1 琥珀橙 / Mk.2 冰蓝青 / Mk.3 核电黄 / Mk.4 聚变青白 / Mk.5 湮灭红）。
   - `motion_lang.py`：UEG-ML 动效语言规范与 DSL 格式化。
-  - `presets.py`：13 台预设蓝图与 7 套新建原型工厂。
+  - `presets.py`：33 台预设蓝图与 11 套新建原型工厂。
   - `linter.py`：布局碰撞、索引重复与越界体检器。
-  - `texture_gen.py`：Pillow 像素级 256×256 静态底图 + 公共图集 + 动态点亮预览图生成引擎。
-  - `java_codegen.py`：MC 1.21.1 Fabric 动效与绘制库（无 GL Scissor 泄漏的全息扫描遮罩、`0.75f` 自动适配遥测字体、`drawUegTooltip` 科技卡片、`drawSlotBrackets` 槽位锁定框）与每台机器 `UiSpec` / `UegScreen` 生成器。
-  - `build_all.py`：批量构建 CLI 与 13 台机器动态总览拼图 `contact_sheet.png`。
+  - `texture_gen.py`：Pillow 像素级 256×256 静态底图 + 公共图集 + 动态点亮预览图生成引擎（含 `vertical_flow` 多通道垂直流）。
+  - `java_codegen.py`：MC 1.21.1 Fabric 动效与绘制库（无 GL Scissor 泄漏的全息扫描遮罩、`0.75f` 自动适配遥测字体、`drawUegTooltip` 科技卡片、`drawSlotBrackets` 槽位锁定框、统一 `UegMachineScreen.TelemetrySource` 7 通道接口）与每台机器 `UiSpec` / `UegScreen` 生成器。
+  - `build_all.py`：批量构建 CLI 与 33 台机器 5 列家族动态总览拼图 `contact_sheet.png`。
 - `web/`：可视化工作台前端（含 1:1 复现 Java 动效与 3×5 点阵字库的 `motion_runtime.js`）。
 - `tests/`：`test_workbench.py` 自动化测试套件。
 - `output/`：构建产物目录（贴图、图集、动态预览图、总览拼图、`.uegml` 与 MC 1.21.1 Java 代码）。

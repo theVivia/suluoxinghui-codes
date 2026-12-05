@@ -1,0 +1,32 @@
+// UEG-ML v1.0 :: Wandering Earth Motion Specification
+machine "alloy_smelter_mk5" theme "e6_annihilation" {
+  sequence boot {
+    mode     = center_expand;
+    duration = 280ms;
+    easing   = ease_out_expo;
+    lockFlash = true;
+  }
+
+  field ambient {
+    scanline = true @ 22.0px/s (alpha=0.13);
+    gridBreathe = 0.05;
+  }
+
+  signal flow {
+    pulsePeriod  = 1050ms;
+    chevronStep  = 150ms;
+    energyWave   = 1.8Hz;
+    fluidWave    = 2.2Hz;
+  }
+
+  beacon status {
+    idle   = 2300ms;
+    active = 1050ms;
+    alert  = 480ms;
+  }
+
+  interact hover {
+    reticle = true (+2px);
+    tooltipAccentBar = true;
+  }
+}
