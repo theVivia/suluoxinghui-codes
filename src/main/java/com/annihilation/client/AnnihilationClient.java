@@ -7,10 +7,10 @@ import com.annihilation.Block.ScreenHandler.ReactorEnergyPortScreenHandler;
 import com.annihilation.Block.ScreenHandler.ReactorCoolantPortScreenHandler;
 import com.annihilation.Block.ScreenHandler.SimpleMachineScreenHandler;
 import com.annihilation.client.ui.FissionReactorControllerScreen;
-import com.annihilation.client.ui.ReactorPortScreen;
-import com.annihilation.client.ui.ReactorEnergyPortScreen;
-import com.annihilation.client.ui.ReactorCoolantPortScreen;
 import com.annihilation.client.ui.UegMachineScreen;
+import com.annihilation.client.ui.machines.ReactorItemPortUegScreen;
+import com.annihilation.client.ui.machines.ReactorEnergyPortUegScreen;
+import com.annihilation.client.ui.machines.ReactorCoolantPortUegScreen;
 import com.annihilation.client.ui.UegMotion;
 import com.annihilation.client.ui.machines.*;
 import com.annihilation.registry.ModScreenHandlers;
@@ -86,15 +86,89 @@ public class AnnihilationClient implements ClientModInitializer {
                 ModScreenHandlers.FISSION_REACTOR_CONTROLLER_SCREEN_HANDLER,
                 FissionReactorControllerScreen::new);
 
-        HandledScreens.<ReactorPortScreenHandler, ReactorPortScreen>register(
+        HandledScreens.<ReactorPortScreenHandler, ReactorItemPortUegScreen<ReactorPortScreenHandler>>register(
                 ModScreenHandlers.REACTOR_ITEM_PORT_SCREEN_HANDLER,
-                ReactorPortScreen::new);
-        HandledScreens.<ReactorEnergyPortScreenHandler, ReactorEnergyPortScreen>register(
+                (handler, inventory, title) -> new ReactorItemPortUegScreen<>(handler, inventory, title,
+                        new UegMachineScreen.TelemetrySource() {
+                            @Override
+                            public float progress() {
+                                return 0.0f;
+                            }
+
+                            @Override
+                            public UegMotion.MachineStatus status() {
+                                return handler.blockEntity().isOutput()
+                                        ? UegMotion.MachineStatus.IDLE
+                                        : UegMotion.MachineStatus.ACTIVE;
+                            }
+
+                            @Override
+                            public String format(String template) {
+                                return template;
+                            }
+                        }));
+
+        HandledScreens.<ReactorEnergyPortScreenHandler, ReactorEnergyPortUegScreen<ReactorEnergyPortScreenHandler>>register(
                 ModScreenHandlers.REACTOR_ENERGY_PORT_SCREEN_HANDLER,
-                ReactorEnergyPortScreen::new);
-        HandledScreens.<ReactorCoolantPortScreenHandler, ReactorCoolantPortScreen>register(
+                (handler, inventory, title) -> new ReactorEnergyPortUegScreen<>(handler, inventory, title,
+                        new UegMachineScreen.TelemetrySource() {
+                            @Override
+                            public float progress() {
+                                return handler.energyRatio();
+                            }
+
+                            @Override
+                            public float energyRatio() {
+                                return handler.energyRatio();
+                            }
+
+                            @Override
+                            public long energyNow() {
+                                return handler.getEnergy();
+                            }
+
+                            @Override
+                            public long energyMax() {
+                                return handler.getCapacity();
+                            }
+
+                            @Override
+                            public String format(String template) {
+                                return template
+                                        .replace("{energy_pct}", String.valueOf(Math.round(handler.energyRatio() * 100)))
+                                        .replace("{energy_now}", String.valueOf(handler.getEnergy()))
+                                        .replace("{energy_max}", String.valueOf(handler.getCapacity()))
+                                        .replace("{power_rate}", "0");
+                            }
+                        }));
+
+        HandledScreens.<ReactorCoolantPortScreenHandler, ReactorCoolantPortUegScreen<ReactorCoolantPortScreenHandler>>register(
                 ModScreenHandlers.REACTOR_COOLANT_PORT_SCREEN_HANDLER,
-                ReactorCoolantPortScreen::new);
+                (handler, inventory, title) -> new ReactorCoolantPortUegScreen<>(handler, inventory, title,
+                        new UegMachineScreen.TelemetrySource() {
+                            @Override
+                            public float progress() {
+                                return handler.fluidRatio();
+                            }
+
+                            @Override
+                            public float fluidRatio() {
+                                return handler.fluidRatio();
+                            }
+
+                            @Override
+                            public int fluidMb() {
+                                return (int) handler.getAmountMb();
+                            }
+
+                            @Override
+                            public String format(String template) {
+                                return template
+                                        .replace("{fluid_pct}", String.valueOf(Math.round(handler.fluidRatio() * 100)))
+                                        .replace("{fluid_mb}", String.valueOf(handler.getAmountMb()))
+                                        .replace("{fluid_max}", String.valueOf(handler.getCapacityMb()));
+                            }
+                        }));
 
         registerSimple(ModScreenHandlers.CRUSHER_MK1_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.CENTRIFUGE_SCREEN_HANDLER);

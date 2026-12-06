@@ -27,9 +27,9 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
         implements ExtendedScreenHandlerFactory<FissionReactorData> {
 
     public static final int FUEL_TICKS = 30_000;
-    public static final int ENERGY_PER_TICK = 2_000;
+    public static final int ENERGY_PER_TICK = 12_000;
     public static final int HEAT_PER_TICK = 4;
-    public static final int MAX_HEAT = 10_000;
+    public static final int MAX_HEAT = 1_000;
     public static final int COOLANT_INTERVAL = 375;
     public static final int COOLANT_HEAT = 1_500;
     public static final int SCAN_INTERVAL = 100;
@@ -134,15 +134,57 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
         }
 
         if (heat >= MAX_HEAT) {
-            heat = MAX_HEAT;
-            markDirty();
+            float fuelPercent = Math.max(0.0f, Math.min(1.0f, (float) burnTicks / FUEL_TICKS)) * 100.0f;
+            float explosionRadius = 100.0f;
+            float poisonRadius = fuelPercent * 10.0f;
+            Direction facing = state.get(com.annihilation.Block.Machines.FissionReactorControllerBlock.FACING);
+            BlockPos center = pos;
+            net.minecraft.entity.damage.DamageSource explosionSource =
+                    world.getDamageSources().explosion((net.minecraft.entity.Entity) null, null);
+            world.createExplosion(null, explosionSource,
+                    new net.minecraft.world.explosion.ExplosionBehavior() {
+                        @Override
+                        public boolean canDestroyBlock(net.minecraft.world.explosion.Explosion explosion,
+                                                       net.minecraft.world.BlockView world,
+                                                       BlockPos pos, BlockState state, float power) {
+                            return false;
+                        }
+
+                        @Override
+                        public java.util.Optional<Float> getBlastResistance(
+                                net.minecraft.world.explosion.Explosion explosion,
+                                net.minecraft.world.BlockView world,
+                                BlockPos pos, BlockState state,
+                                net.minecraft.fluid.FluidState fluidState) {
+                            return java.util.Optional.of(0.0f);
+                        }
+
+                        @Override
+                        public float calculateDamage(net.minecraft.world.explosion.Explosion explosion,
+                                                     net.minecraft.entity.Entity entity) {
+                            return 100.0f;
+                        }
+                    },
+                    center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5,
+                    explosionRadius, false, World.ExplosionSourceType.BLOCK);
+
+            if (world instanceof net.minecraft.server.world.ServerWorld serverWorld) {
+                com.annihilation.Block.Machines.ReactorSphereClearScheduler.schedule(
+                        serverWorld, center, (int) explosionRadius);
+            }
+
+            net.minecraft.util.math.Box area = new net.minecraft.util.math.Box(center).expand(poisonRadius);
+            if (world instanceof net.minecraft.server.world.ServerWorld serverWorld) {
+                com.annihilation.Block.Machines.ReactorPoisonScheduler.schedule(serverWorld, center, poisonRadius);
+            }
             return;
         }
 
         burnTicks--;
         heat += HEAT_PER_TICK;
         if (energyPort != null) {
-            energyPort.addEnergy(ENERGY_PER_TICK);
+            double factor = 0.5 + Math.min(1.0, (double) heat / MAX_HEAT);
+            energyPort.addEnergy(Math.round(ENERGY_PER_TICK * factor));
         }
 
         if (burnTicks == 0) {
@@ -182,15 +224,11 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
         CoolantPortBlockEntity foundCoolant = null;
         String problem = null;
 
-        for (int y = 0; y <= 11 && problem == null; y++) {
-            int inset = y <= 1 ? 0 : (y <= 7 ? 1 : 2);
-            int min = inset;
-            int max = 15 - inset;
-            for (int x = min; x <= max && problem == null; x++) {
-                for (int z = min; z <= max; z++) {
-                    boolean cap = y == 0 || y == 11;
-                    boolean ring = x == min || x == max || z == min || z == max;
-                    if (!cap && !ring) {
+        for (int y = 0; y <= 2 && problem == null; y++) {
+            for (int x = 0; x <= 2 && problem == null; x++) {
+                for (int z = 0; z <= 2; z++) {
+                    boolean shell = x == 0 || x == 2 || y == 0 || y == 2 || z == 0 || z == 2;
+                    if (!shell) {
                         continue;
                     }
                     BlockPos p = com.annihilation.Block.Machines.FissionReactorBuilder.toWorld(pos, facing, x, y, z);

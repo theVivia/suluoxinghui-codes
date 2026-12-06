@@ -36,29 +36,25 @@ public final class FissionReactorBuilder {
         List<Placement> placements = new ArrayList<>();
         String obstacle = null;
 
-        for (int y = 0; y <= 11; y++) {
-            int inset = y <= 1 ? 0 : (y <= 7 ? 1 : 2);
-            int min = inset;
-            int max = 15 - inset;
-            for (int x = min; x <= max; x++) {
-                for (int z = min; z <= max; z++) {
-                    boolean cap = y == 0 || y == 11;
-                    boolean ring = x == min || x == max || z == min || z == max;
-                    if (!cap && !ring) {
+        for (int y = 0; y <= 2; y++) {
+            for (int x = 0; x <= 2; x++) {
+                for (int z = 0; z <= 2; z++) {
+                    boolean shell = x == 0 || x == 2 || y == 0 || y == 2 || z == 0 || z == 2;
+                    if (!shell) {
                         continue;
                     }
-                    if (x == 8 && y == 0 && z == 15) {
+                    if (x == 1 && y == 0 && z == 2) {
                         continue;
                     }
 
                     Block block = ModBlocks.REACTOR_CASING;
-                    if (x == 5 && y == 2 && z == 14) {
+                    if (x == 0 && y == 0 && z == 2) {
                         block = ModBlocks.REACTOR_FUEL_PORT;
-                    } else if (x == 5 && y == 2 && z == 1) {
+                    } else if (x == 1 && y == 0 && z == 0) {
                         block = ModBlocks.REACTOR_WASTE_PORT;
-                    } else if (x == 8 && y == 6 && z == 1) {
+                    } else if (x == 2 && y == 0 && z == 0) {
                         block = ModBlocks.REACTOR_ENERGY_PORT;
-                    } else if (x == 10 && y == 2 && z == 1) {
+                    } else if (x == 0 && y == 0 && z == 0) {
                         block = ModBlocks.COOLANT_PORT;
                     }
 
@@ -118,9 +114,9 @@ public final class FissionReactorBuilder {
     }
 
     public static BlockPos toWorld(BlockPos controller, Direction facing, int x, int y, int z) {
-        int dx = x - 8;
+        int dx = x - 1;
         int dy = y;
-        int dz = z - 15;
+        int dz = z - 2;
         Vec3i forward = facing.getVector();
         Vec3i right = forward.crossProduct(new Vec3i(0, 1, 0));
         return controller

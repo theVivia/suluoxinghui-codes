@@ -85,6 +85,13 @@ public final class ModBlockEntities {
                             com.annihilation.registry.ModBlocks.COOLANT_PORT
                     ).build());
 
+    public static final BlockEntityType<com.annihilation.Block.Machines.Entity.InfiniteWaterBlockEntity> INFINITE_WATER_BLOCK_ENTITY =
+            Registry.register(Registries.BLOCK_ENTITY_TYPE, Annihilation.id("infinite_water"),
+                    FabricBlockEntityTypeBuilder.create(
+                            com.annihilation.Block.Machines.Entity.InfiniteWaterBlockEntity::new,
+                            com.annihilation.registry.ModBlocks.INFINITE_WATER
+                    ).build());
+
     public static final BlockEntityType<SimpleMachineBlockEntity> ELECTRIC_FURNACE_MK1_BLOCK_ENTITY =
             simple(MachineKind.ELECTRIC_FURNACE_MK1, ModMachines.ELECTRIC_FURNACE_MK1);
     public static final BlockEntityType<SimpleMachineBlockEntity> ELECTRIC_FURNACE_MK2_BLOCK_ENTITY =

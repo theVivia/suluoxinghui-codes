@@ -68,6 +68,11 @@ public class FissionReactorControllerScreen extends UegMachineScreen<FissionReac
         return handler.isFormed() && !handler.isEmergencyStopped() && handler.getBurnTicks() > 0;
     }
 
+    private int energyRate() {
+        double factor = 0.5 + heatRatio();
+        return (int) Math.round(FissionReactorControllerBlockEntity.ENERGY_PER_TICK * factor);
+    }
+
     private UegMotion.MachineStatus reactorStatus() {
         float h = heatRatio();
         if (handler.isEmergencyStopped() || h >= 0.72f) {
@@ -114,7 +119,7 @@ public class FissionReactorControllerScreen extends UegMachineScreen<FissionReac
         );
 
         String rateText = running
-                ? "+" + FissionReactorControllerBlockEntity.ENERGY_PER_TICK + " E/t"
+                ? "+" + energyRate() + " E/t"
                 : "0 E/t";
         UegPrimitives.drawTelemetryText(
                 context, this.textRenderer, rateText,
@@ -178,7 +183,7 @@ public class FissionReactorControllerScreen extends UegMachineScreen<FissionReac
             UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY, this.width, this.height, this.theme, List.of(
                     Text.literal("NEUTRON FLUX // 中子通量"),
                     Text.literal("结构: " + (handler.isFormed() ? "已成形" : "未成形")),
-                    Text.literal("输出: " + (isRunning() ? FissionReactorControllerBlockEntity.ENERGY_PER_TICK : 0) + " E/t")
+                    Text.literal("输出: " + (isRunning() ? energyRate() : 0) + " E/t")
             ));
             return;
         }

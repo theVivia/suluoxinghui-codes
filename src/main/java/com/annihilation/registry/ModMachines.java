@@ -109,6 +109,7 @@ public final class ModMachines {
         register("fuel_assembler", FUEL_ASSEMBLER);
         register("fission_reactor_controller", FISSION_REACTOR_CONTROLLER);
         register("infinite_energy", INFINITE_ENERGY);
+        MACHINE_ITEMS.add(ModBlocks.INFINITE_WATER.asItem());
     }
 
     private static void register(String name, Block block) {

@@ -97,6 +97,9 @@ public final class ModBlocks {
     public static final Block COOLANT_PORT = new com.annihilation.Block.Machines.CoolantPortBlock(
             AbstractBlock.Settings.create().strength(5.0f, 100.0f).requiresTool());
 
+    public static final Block INFINITE_WATER = new com.annihilation.Block.Machines.InfiniteWaterBlock(
+            AbstractBlock.Settings.create().strength(2.0f, 6.0f));
+
 
 
 
@@ -135,6 +138,7 @@ public final class ModBlocks {
         registerBlock("reactor_waste_port", REACTOR_WASTE_PORT);
         registerBlock("reactor_energy_port", REACTOR_ENERGY_PORT);
         registerBlock("coolant_port", COOLANT_PORT);
+        registerBlock("infinite_water", INFINITE_WATER);
         registerBlock("annihilation_alloy_block", ANNIHILATION_ALLOY_BLOCK);
     }
 

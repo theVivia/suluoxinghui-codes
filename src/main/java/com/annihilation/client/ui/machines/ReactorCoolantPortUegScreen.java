@@ -40,7 +40,7 @@ public class ReactorCoolantPortUegScreen<T extends ScreenHandler> extends UegMac
     @Override
     protected void renderUegWidgets(DrawContext context, int left, int top, int mouseX, int mouseY, float delta) {
         UegPrimitives.drawFluidTank(context, left + 27, top + 38, 20, 38, data.fluidRatio(), this.theme, this.motion);
-        UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("74%"), left + 18, top + 79, 38, "center", this.theme.accentPrimary());
+        UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("{fluid_pct}%"), left + 18, top + 79, 38, "center", this.theme.accentPrimary());
         UegPrimitives.drawWaveform(context, left + 70, top + 38, 120, 20, data.fluidRatio(), "wind", this.theme);
         UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("WATER // COOLANT"), left + 70, top + 63, 120, "left", this.theme.accentPrimary());
         UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("{fluid_mb} / 100K MB"), left + 70, top + 74, 120, "left", this.theme.textSecondary());
