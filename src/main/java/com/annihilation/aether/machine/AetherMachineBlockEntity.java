@@ -455,6 +455,12 @@ public class AetherMachineBlockEntity extends BlockEntity
                     yield canOutput(SLOT_OUT_0, new ItemStack(AetherItems.SULFUR_DUST, 2))
                             && canOutput(SLOT_OUT_1, new ItemStack(ModItems.LITHIUM_DUST, 1));
                 }
+                // 9) PUREX 核乏燃料棒湿法酸解：乏燃料棒 + 浓硫酸/AHF -> 2×贫铀 + 回收空燃料棒外壳！
+                if (s0.isOf(ModItems.SPENT_FUEL_ROD)
+                        && (s1.isOf(AetherItems.SULFURIC_ACID_CELL) || s1.isOf(AetherItems.AHF_ACID_CELL))) {
+                    yield canOutput(SLOT_OUT_0, new ItemStack(ModItems.DEPLETED_URANIUM, 2))
+                            && canOutput(SLOT_OUT_1, new ItemStack(ModItems.EMPTY_FUEL_ROD, 1));
+                }
                 yield false;
             }
             case ELEMENT_PURIFIER -> {
@@ -476,6 +482,14 @@ public class AetherMachineBlockEntity extends BlockEntity
                     boolean hasP507 = s1.isOf(AetherItems.P507_EXTRACTANT_CELL)
                             || hasTankMb(inputTank, AetherFluids.P507_EXTRACTANT, 100);
                     yield hasP507 && canOutput(SLOT_OUT_0, new ItemStack(AetherItems.refined(em.element()), 2));
+                }
+                // PUREX 后段 P507 萃取：2×贫铀 + P507 -> 再生浓缩铀 + 核衰变产物『凋』相精炼晶粉！
+                if (s0.isOf(ModItems.DEPLETED_URANIUM) && s0.getCount() >= 2) {
+                    boolean hasP507 = s1.isOf(AetherItems.P507_EXTRACTANT_CELL)
+                            || hasTankMb(inputTank, AetherFluids.P507_EXTRACTANT, 100);
+                    yield hasP507
+                            && canOutput(SLOT_OUT_0, new ItemStack(ModItems.ENRICHED_URANIUM, 1))
+                            && canOutput(SLOT_OUT_1, new ItemStack(AetherItems.refined(ElementType.DEATHO), 1));
                 }
                 yield false;
             }
@@ -643,6 +657,11 @@ public class AetherMachineBlockEntity extends BlockEntity
                     s1.decrement(1);
                     pushOutput(SLOT_OUT_0, new ItemStack(AetherItems.SULFUR_DUST, 2));
                     pushOutput(SLOT_OUT_1, new ItemStack(ModItems.LITHIUM_DUST, 1));
+                } else if (s0.isOf(ModItems.SPENT_FUEL_ROD)) {
+                    s0.decrement(1);
+                    s1.decrement(1);
+                    pushOutput(SLOT_OUT_0, new ItemStack(ModItems.DEPLETED_URANIUM, 2));
+                    pushOutput(SLOT_OUT_1, new ItemStack(ModItems.EMPTY_FUEL_ROD, 1));
                 }
             }
             case ELEMENT_PURIFIER -> {
@@ -669,16 +688,27 @@ public class AetherMachineBlockEntity extends BlockEntity
                 pushOutput(SLOT_OUT_1, new ItemStack(AetherItems.POLYMORPHIC_TAILINGS, 1));
             }
             case MIXER_SETTLER_BANK -> {
-                ElementMaterialItem em = (ElementMaterialItem) s0.getItem();
-                s0.decrement(2);
-                if (hasTankMb(inputTank, AetherFluids.P507_EXTRACTANT, 100)) {
-                    // 95% 有机萃取相闭路循环，每批仅补充损耗 50 mB！
-                    drainTankMb(inputTank, 50);
-                } else if (s1.isOf(AetherItems.P507_EXTRACTANT_CELL) && world.random.nextFloat() < 0.15f) {
-                    s1.decrement(1);
-                    pushOutput(SLOT_OUT_1, new ItemStack(AetherItems.EMPTY_GAS_CELL, 1));
+                if (s0.isOf(ModItems.DEPLETED_URANIUM)) {
+                    s0.decrement(2);
+                    if (hasTankMb(inputTank, AetherFluids.P507_EXTRACTANT, 100)) {
+                        drainTankMb(inputTank, 50);
+                    } else if (s1.isOf(AetherItems.P507_EXTRACTANT_CELL) && world.random.nextFloat() < 0.15f) {
+                        s1.decrement(1);
+                    }
+                    pushOutput(SLOT_OUT_0, new ItemStack(ModItems.ENRICHED_URANIUM, 1));
+                    pushOutput(SLOT_OUT_1, new ItemStack(AetherItems.refined(ElementType.DEATHO), 1));
+                } else {
+                    ElementMaterialItem em = (ElementMaterialItem) s0.getItem();
+                    s0.decrement(2);
+                    if (hasTankMb(inputTank, AetherFluids.P507_EXTRACTANT, 100)) {
+                        // 95% 有机萃取相闭路循环，每批仅补充损耗 50 mB！
+                        drainTankMb(inputTank, 50);
+                    } else if (s1.isOf(AetherItems.P507_EXTRACTANT_CELL) && world.random.nextFloat() < 0.15f) {
+                        s1.decrement(1);
+                        pushOutput(SLOT_OUT_1, new ItemStack(AetherItems.EMPTY_GAS_CELL, 1));
+                    }
+                    pushOutput(SLOT_OUT_0, new ItemStack(AetherItems.refined(em.element()), 2));
                 }
-                pushOutput(SLOT_OUT_0, new ItemStack(AetherItems.refined(em.element()), 2));
             }
             case CRYOGENIC_DISTILLATION_COLUMN -> {
                 ElementMaterialItem em = (ElementMaterialItem) s0.getItem();

@@ -48,6 +48,7 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
     private boolean pendingWaste;
     private int pendingWasteCount = 1;
     private boolean emergencyStopped;
+    private boolean aetherSupercooled;
 
     private ReactorItemPortBlockEntity fuelPort;
     private ReactorItemPortBlockEntity wastePort;
@@ -191,7 +192,8 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
         heat += heatPerTick;
         if (energyPort != null) {
             double factor = 0.5 + Math.min(1.0, (double) heat / MAX_HEAT);
-            energyPort.addEnergy(Math.round(energyPerTick * factor));
+            double aetherBoost = aetherSupercooled ? 2.0 : 1.0;
+            energyPort.addEnergy(Math.round(energyPerTick * factor * aetherBoost));
         }
 
         if (burnTicks == 0) {
@@ -209,7 +211,8 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
     }
 
     private void tryCoolant() {
-        if (heat <= 0 || coolantPort == null) {
+        aetherSupercooled = false;
+        if (coolantPort == null) {
             return;
         }
         long pulse = COOLANT_DROPLETS_PER_TICK;
@@ -220,12 +223,22 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
         if (coolant.isBlank()) {
             return;
         }
+        boolean isAether = coolant.isOf(com.annihilation.aether.registry.AetherFluids.LIQUID_AETHER);
+        if (heat <= 0 && (!isAether || burnTicks <= 0)) {
+            return;
+        }
         try (Transaction transaction = Transaction.openOuter()) {
             long moved = coolantPort.storage.extract(coolant, pulse, transaction);
             if (moved == pulse) {
                 transaction.commit();
-                boolean processed = coolant.isOf(com.annihilation.registry.ModFluids.COOLANT);
-                heat = Math.max(0, heat - (processed ? COOLANT_HEAT_PER_TICK : 4));
+                if (isAether) {
+                    // 深度联动：通入液态以太实现 2× 超级散热（64/t）与 2× 裂变发电超频！
+                    aetherSupercooled = true;
+                    heat = Math.max(0, heat - COOLANT_HEAT_PER_TICK * 2);
+                } else {
+                    boolean processed = coolant.isOf(com.annihilation.registry.ModFluids.COOLANT);
+                    heat = Math.max(0, heat - (processed ? COOLANT_HEAT_PER_TICK : 4));
+                }
                 markDirty();
             }
         }
@@ -295,7 +308,9 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
     }
 
     public String statusText() {
-        return (emergencyStopped ? "紧急停堆 | " : "") + error + " | 热量 " + heat + "/" + MAX_HEAT + " | 燃料 " + burnTicks;
+        return (emergencyStopped ? "紧急停堆 | " : "")
+                + (aetherSupercooled ? "以太超频 2× | " : "")
+                + error + " | 热量 " + heat + "/" + MAX_HEAT + " | 燃料 " + burnTicks;
     }
 
     @Override

@@ -78,6 +78,7 @@ public final class AetherBlocks {
     public static final Map<AetherMachineKind, Block> MACHINES = new EnumMap<>(AetherMachineKind.class);
 
     public static BlockEntityType<AetherMachineBlockEntity> AETHER_MACHINE_BLOCK_ENTITY;
+    public static BlockEntityType<com.annihilation.aether.block.InfiniteAetherBlockEntity> INFINITE_AETHER_BLOCK_ENTITY;
     public static ExtendedScreenHandlerType<AetherMachineScreenHandler, AetherMachineData> AETHER_MACHINE_SCREEN_HANDLER;
 
     public static void register() {
@@ -121,6 +122,14 @@ public final class AetherBlocks {
                 FabricBlockEntityTypeBuilder.create(
                         AetherMachineBlockEntity::new,
                         machineBlockList.toArray(new Block[0])
+                ).build());
+
+        INFINITE_AETHER_BLOCK_ENTITY = Registry.register(
+                Registries.BLOCK_ENTITY_TYPE,
+                Annihilation.id("infinite_aether"),
+                FabricBlockEntityTypeBuilder.create(
+                        com.annihilation.aether.block.InfiniteAetherBlockEntity::new,
+                        INFINITE_AETHER
                 ).build());
 
         AETHER_MACHINE_SCREEN_HANDLER = Registry.register(

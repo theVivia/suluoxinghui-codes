@@ -39,8 +39,8 @@ AETHER_BLUEPRINTS = [
     ("antimatter_collector", "高空反物质捕集器", "ANTIMAT-11", "e4_fusion", "E4 // ANTI", "UEG-AM4-11", "SKY Y>=128", "electric_arc", 4000, 5000000, "telemetry_lock"),
     ("annihilation_chamber", "正反物质湮灭反应腔", "ANNIH-12", "e6_annihilation", "E5 // ANH", "UEG-AN5-12", "COLLIDER", "alloy_merge", 8000, 16000000, "center_expand"),
     ("singularity_press", "视界奇点压制机", "SINGUL-13", "e6_annihilation", "E5 // SING", "UEG-SG5-13", "HORIZON", "press_piston", 20000, 40000000, "center_expand"),
-    ("void_creation_furnace", "空元造物炉", "VOID-E6", "e6_annihilation", "E6 // VOID", "UEG-VC6-14", "VOID CREATE", "alloy_merge", 100000000, 10000000000, "center_expand"),
-    ("world_gene_bank", "世界基因库复苏终端", "GENE-ARK", "e3_nuclear", "E6 // ARK", "UEG-WG6-15", "GENE DOME", "electric_arc", 50000, 50000000, "telemetry_lock"),
+    ("void_creation_furnace", "空元造物炉", "VOID-E6", "e6_genesis", "E6 // VOID", "UEG-VC6-14", "VOID CREATE", "alloy_merge", 100000000, 10000000000, "center_expand"),
+    ("world_gene_bank", "世界基因库复苏终端", "GENE-ARK", "e6_genesis", "E6 // ARK", "UEG-WG6-15", "GENE DOME", "electric_arc", 50000, 50000000, "telemetry_lock"),
 ]
 
 
@@ -159,10 +159,10 @@ def main():
         save_machine_assets(bp, RES_GUI_TEX, PREV_DIR)
         built_bps.append(bp)
 
-    # 生成 3×2 对比图（左侧附带原有 coolant_processor & alloy_smelter_mk5 同屏对比验证 100% 风格一致！）
+    # 生成 3×2 对比图（包含 E2/E3/E4/E5 与全新独立白金星耀 E6 主题同屏对比！）
     compare_ids = [
         "coolant_processor", "industrial_electrolyzer", "element_purifier",
-        "alloy_smelter_mk5", "hip_element_compressor", "annihilation_chamber",
+        "alloy_smelter_mk5", "annihilation_chamber", "void_creation_furnace",
     ]
     scale = 2
     cw, ch = 210 * scale + 20, 184 * scale + 32

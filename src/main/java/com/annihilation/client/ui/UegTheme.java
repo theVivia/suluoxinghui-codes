@@ -153,6 +153,31 @@ public record UegTheme(
             0xFF6E4A56
     );
 
+    public static final UegTheme E6_GENESIS = new UegTheme(
+            "e6_genesis",
+            "E6 // GEN",
+            0xFF090B10,
+            0xFF11151E,
+            0xFF0D1018,
+            0xFF3B475E,
+            0xFF687A99,
+            0xFFEAF2FF,
+            0xFFF5D77F,
+            0xFF5CF2D6,
+            0xFF8E9BB5,
+            0xFFDCE8FF,
+            0xFFFFF4C4,
+            0xFF8AE8FF,
+            0xFFF2FFFF,
+            0xFF5CF2D6,
+            0xFFF5D77F,
+            0xFFFF4262,
+            0xFF66748F,
+            0xFFF7FAFF,
+            0xFFB6C4DB,
+            0xFF66748F
+    );
+
     public static int withAlpha(int argb, float alpha01) {
         int a = Math.max(0, Math.min(255, Math.round(alpha01 * 255.0f)));
         return (a << 24) | (argb & 0x00FFFFFF);

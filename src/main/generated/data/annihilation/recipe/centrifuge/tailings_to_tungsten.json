@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:centrifuge",
+  "ingredients": [
+    {
+      "item": "annihilation:polymorphic_tailings"
+    }
+  ],
+  "counts": [
+    4
+  ],
+  "output": {
+    "id": "annihilation:tungsten_dust",
+    "count": 1
+  }
+}

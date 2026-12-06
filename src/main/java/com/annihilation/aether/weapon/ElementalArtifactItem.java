@@ -122,6 +122,7 @@ public class ElementalArtifactItem extends Item implements PoweredCombatItem {
             case CRYO -> user.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 200, 1));
             case HYDRO -> {
                 user.extinguish();
+                user.removeStatusEffect(StatusEffects.POISON);
                 user.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 160, 1));
             }
             case ELECTRO -> user.addStatusEffect(new StatusEffectInstance(StatusEffects.HASTE, 240, 2));
@@ -141,6 +142,8 @@ public class ElementalArtifactItem extends Item implements PoweredCombatItem {
                 user.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 200, 2));
             }
             case BIRTHO -> {
+                user.removeStatusEffect(StatusEffects.POISON);
+                user.removeStatusEffect(StatusEffects.WITHER);
                 user.heal(14.0f);
                 user.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 300, 4));
                 user.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 200, 2));

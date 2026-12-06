@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:centrifuge",
+  "ingredients": [
+    {
+      "item": "annihilation:gypsum_slag"
+    }
+  ],
+  "counts": [
+    2
+  ],
+  "output": {
+    "id": "annihilation:fluorite_dust",
+    "count": 1
+  }
+}
