@@ -218,7 +218,7 @@ def make_gear_item(mat: str, gear_template: Image.Image) -> Image.Image:
     return out
 
 
-def make_nuclear_and_special_items() -> Dict[str, Image.Image]:
+def make_nuclear_and_special_items(tpl_dust: Image.Image) -> Dict[str, Image.Image]:
     items: Dict[str, Image.Image] = {}
 
     # 1. enriched_uranium: Faceted glowing Cherenkov emerald crystal billet
@@ -366,6 +366,87 @@ def make_nuclear_and_special_items() -> Dict[str, Image.Image]:
 
     items["steel_casing"] = _casing_item(MATERIAL_RAMPS["steel"], hex_rgb("#9BA8B8"))
     items["thundervein_alloy_casing"] = _casing_item(MATERIAL_RAMPS["thundervein_alloy"], hex_rgb("#29D3FF"))
+    items["duskshade_alloy_casing"] = _casing_item(MATERIAL_RAMPS["duskshade_alloy"], hex_rgb("#2EE5B5"))
+
+    # 8b. six_fuel_rod (六联核燃料棒组件：6 根高能铀芯棒 + 钢制定位箍 + 高危红橙端盖)
+    six = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    st_d, st_m, st_h = hex_rgb("#1E252E"), hex_rgb("#4C5B6E"), hex_rgb("#9FB2C9")
+    hz_d, hz_m, hz_h = hex_rgb("#8F1F18"), hex_rgb("#E83B2E"), hex_rgb("#FF8E6E")
+    u_r = MATERIAL_RAMPS["uranium"]
+    for y in range(2, 14):
+        for x in range(2, 14):
+            if (x in (2, 13) and y in (2, 13)):
+                continue
+            if y in (2, 3, 12, 13):
+                # Heavy steel + crimson hazard top/bottom end-caps
+                if x in (2, 13) or y in (2, 13):
+                    col = st_d if (x == 13 or y == 13) else st_h
+                elif y == 3:
+                    col = hz_h if x < 7 else (hz_m if x < 11 else hz_d)
+                else:
+                    col = st_m if x < 9 else st_d
+            elif y in (6, 9):
+                # Horizontal steel spacer bands locking the 6 fuel rods
+                col = st_d if x in (2, 13) else (st_h if x < 6 else (st_m if x < 11 else st_d))
+            else:
+                # 6 parallel glowing uranium fuel rods (columns 3,5,7,9,11 + glowing highlights)
+                if x in (2, 13):
+                    col = st_d
+                elif x in (3, 5, 7, 9, 11):
+                    col = u_r[4] if (y in (4, 7, 10)) else u_r[3]
+                elif x in (4, 6, 8, 10, 12):
+                    col = u_r[2] if x == 12 else (u_r[1] if y % 2 == 0 else u_r[2])
+                else:
+                    col = st_d
+            six.putpixel((x, y), (*col, 255))
+    items["six_fuel_rod"] = six
+
+    # 8c. coolant_bucket (Jappa 质感铁桶 + 荧光冰青冷却液)
+    bkt = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    ir = MATERIAL_RAMPS["iron"]
+    cl_d, cl_m, cl_h, cl_s = hex_rgb("#0F6B6B"), hex_rgb("#22C9B8"), hex_rgb("#68FFEE"), hex_rgb("#E3FFFC")
+    # Curved iron handle (y=2..5)
+    for hx, hy, c in [
+        (6, 2, ir[2]), (7, 2, ir[3]), (8, 2, ir[3]), (9, 2, ir[2]),
+        (5, 3, ir[2]), (10, 3, ir[1]), (4, 4, ir[1]), (11, 4, ir[0]),
+    ]:
+        bkt.putpixel((hx, hy), (*c, 255))
+    # Bucket metallic body + glowing cryo-coolant top pool
+    for y in range(4, 15):
+        half_w = 5 if y <= 8 else (4 if y <= 12 else 3)
+        x_lo = 8 - half_w
+        x_hi = 7 + half_w
+        for x in range(x_lo, x_hi + 1):
+            if y == 4:
+                c = ir[1] if x in (x_lo, x_hi) else (ir[4] if x < 8 else ir[2])
+            elif y in (5, 6, 7) and x_lo < x < x_hi:
+                # Glowing cryo-coolant liquid surface inside bucket rim
+                if y == 5:
+                    c = cl_s if x in (5, 6, 7) else (cl_h if x < 10 else cl_m)
+                elif y == 6:
+                    c = cl_h if x < 8 else cl_m
+                else:
+                    c = cl_m if x < 9 else cl_d
+            elif x == x_lo:
+                c = ir[1] if y > 11 else ir[3]
+            elif x == x_hi or y == 14:
+                c = ir[0]
+            else:
+                # Metallic horizontal sheen across curved bucket wall
+                d = (x - 6.0) / max(1.0, float(half_w))
+                t = max(0.14, min(0.95, 0.78 - abs(d + 0.35) * 0.55 - (y - 7) * 0.03))
+                c = sample_ramp(ir, t)
+                # Subtle cyan reflection strip under rim at y=8
+                if y == 8 and x_lo + 1 <= x <= x_hi - 1:
+                    c = lerp_rgb(c, cl_h, 0.25)
+            bkt.putpixel((x, y), (*c, 255))
+    items["coolant_bucket"] = bkt
+
+    # 8d. fluorite_dust (萤石粉：基于项目 Jappa 多色阶粉尘模板重映射到翠青荧光色阶)
+    fluorite_ramp = [
+        hex_rgb("#124A34"), hex_rgb("#218C62"), hex_rgb("#4AE09E"), hex_rgb("#96FFD2"), hex_rgb("#EDFFF7")
+    ]
+    items["fluorite_dust"] = remap_template(tpl_dust, fluorite_ramp, spark=hex_rgb("#D6FFF5"), spark_seed=777)
 
     # 9. mass_clump & antimatter_clump
     def _orb_item(core_ramp: List[RGB], halo: RGB) -> Image.Image:
@@ -617,6 +698,53 @@ def make_metal_storage_block(mat: str, style: str = "bullion") -> Image.Image:
                     img.putpixel((x, y), (*white_hot, 255) if (x + y) % 2 == 0 else (*crimson, 255))
                 elif dist < 3.6:
                     img.putpixel((x, y), (*violet, 255))
+
+    elif style == "alloy_vein":
+        # Thundervein Alloy Block: Gold-amber NMM bullion + crackling electric-cyan diagonal lightning veins
+        img = make_metal_storage_block(mat, style="bullion")
+        glow = spark if spark else ramp[4]
+        glow_hi = lerp_rgb(glow, (255, 255, 255), 0.55)
+        bolt_pts = [(4, 11), (5, 10), (6, 9), (6, 8), (7, 8), (8, 7), (9, 7), (9, 6), (10, 5), (11, 4)]
+        for bx, by in bolt_pts:
+            img.putpixel((bx, by), (*glow_hi, 255) if (bx in (7, 8)) else (*glow, 255))
+        for rx, ry in ((3, 3), (12, 3), (3, 12), (12, 12)):
+            img.putpixel((rx, ry), (*glow, 255))
+
+    elif style == "alloy_quad":
+        # Duskshade Alloy Block: Abyssal steel-teal quad-plate + luminous mint-cyan containment cross pins
+        img = make_metal_storage_block(mat, style="quad_plate")
+        glow = spark if spark else ramp[4]
+        for px, py in ((6, 1), (1, 6), (14, 1), (9, 6), (6, 9), (1, 14), (14, 9), (9, 14)):
+            img.putpixel((px, py), (*glow, 255))
+        for cx, cy in ((7, 7), (8, 7), (7, 8), (8, 8)):
+            img.putpixel((cx, cy), (*lerp_rgb(glow, (255, 255, 255), 0.45), 255))
+
+    elif style == "alloy_star":
+        # Starheart Alloy Block: Radiant solar-gold bullion + white-gold 4-point star flare core
+        img = make_metal_storage_block(mat, style="bullion")
+        glow = spark if spark else ramp[4]
+        white = (255, 255, 240, 255)
+        for i in range(4, 12):
+            c = white if i in (7, 8) else (*glow, 255)
+            img.putpixel((i, 7), c)
+            img.putpixel((i, 8), c)
+            img.putpixel((7, i), c)
+            img.putpixel((8, i), c)
+        for cx, cy in ((6, 6), (9, 6), (6, 9), (9, 9)):
+            img.putpixel((cx, cy), (*glow, 255))
+
+    elif style == "alloy_void":
+        # Voidreach Alloy Block: Deep void-violet corrugated armor + glowing magenta rift diamond
+        img = make_metal_storage_block(mat, style="forged_bars")
+        glow = spark if spark else ramp[4]
+        glow_hi = lerp_rgb(glow, (255, 255, 255), 0.55)
+        for dy in range(-3, 4):
+            for dx in range(-3, 4):
+                d = abs(dx) + abs(dy)
+                if d == 3:
+                    img.putpixel((7 + dx if dx <= 0 else 8 + dx - 1, 7 + dy if dy <= 0 else 8 + dy - 1), (*glow, 255))
+        for cx, cy in ((7, 7), (8, 7), (7, 8), (8, 8)):
+            img.putpixel((cx, cy), (*glow_hi, 255))
 
     return img
 
@@ -881,6 +1009,38 @@ def make_special_blocks() -> Dict[str, Image.Image]:
             iw.putpixel((x, y), col)
     blocks["infinite_water"] = iw
 
+    # 7. coolant_processor (E2 冷却液加工器：左水右冷却液双液位玻璃窗 + 中央萤石混合桥)
+    cp = _ueg_chassis_base(hex_rgb("#2CEAD4"), hex_rgb("#A6FFF5"), tier=2)
+    for y in range(5, 12):
+        # Left water column (x=4..6)
+        for x in (4, 5, 6):
+            cp.putpixel((x, y), hex_rgba("#8CD4FF") if y == 6 else (hex_rgba("#2B95FF") if y >= 7 else (15, 28, 42, 255)))
+        # Right processed cryo-coolant column (x=9..11)
+        for x in (9, 10, 11):
+            cp.putpixel((x, y), hex_rgba("#C8FFF8") if y == 6 else (hex_rgba("#2CEAD4") if y >= 7 else (12, 34, 38, 255)))
+    # Central fluorite mixing chamber bridge (x=7..8)
+    for y in (7, 8, 9):
+        cp.putpixel((7, y), hex_rgba("#5DF2B4") if y == 8 else (38, 52, 66, 255))
+        cp.putpixel((8, y), hex_rgba("#D6FFF5") if y == 8 else (38, 52, 66, 255))
+    blocks["coolant_processor"] = cp
+
+    # 8. infinite_coolant (创造无线冷却液源：荧光冰青涡旋能量核心)
+    ic = _ueg_chassis_base(hex_rgb("#2CEAD4"), hex_rgb("#B8FFF6"), tier=2)
+    for y in range(5, 12):
+        for x in range(4, 12):
+            d = math.hypot(x - 7.5, y - 8.0)
+            wave = math.sin(x * 0.85 - y * 0.7)
+            if d < 1.5:
+                col = hex_rgba("#EDFFFD")
+            elif wave > 0.5:
+                col = hex_rgba("#8CFFF2")
+            elif wave > -0.25:
+                col = hex_rgba("#22C9B8")
+            else:
+                col = hex_rgba("#0E5454")
+            ic.putpixel((x, y), col)
+    blocks["infinite_coolant"] = ic
+
     return blocks
 
 
@@ -939,8 +1099,8 @@ def main() -> None:
         make_coil_item(mat).save(ITEM_TEX_DIR / f"{mat}_coil.png", format="PNG")
         written_items += 1
 
-    # Nuclear, tools, casings, and clumps (11 items)
-    for item_id, im in make_nuclear_and_special_items().items():
+    # Nuclear, tools, casings, coolant, and clumps (15 items)
+    for item_id, im in make_nuclear_and_special_items(tpl_dust).items():
         im.save(ITEM_TEX_DIR / f"{item_id}.png", format="PNG")
         written_items += 1
 
@@ -994,6 +1154,10 @@ def main() -> None:
         ("tungsten_block", "tungsten", "forged_bars"),
         ("lithium_block", "lithium", "quad_plate"),
         ("steel_block", "steel", "forged_bars"),
+        ("thundervein_alloy_block", "thundervein_alloy", "alloy_vein"),
+        ("duskshade_alloy_block", "duskshade_alloy", "alloy_quad"),
+        ("starheart_alloy_block", "starheart_alloy", "alloy_star"),
+        ("voidreach_alloy_block", "voidreach_alloy", "alloy_void"),
         ("annihilation_block", "annihilation", "singularity_core"),
         ("annihilation_alloy_block", "annihilation_alloy", "singularity_alloy"),
     ]
@@ -1010,6 +1174,10 @@ def main() -> None:
     for block_id, im in make_special_blocks().items():
         im.save(BLOCK_TEX_DIR / f"{block_id}.png", format="PNG")
         written_blocks += 1
+
+    # 4. Elevate E1..E5 progression alloys to 16-frame animated high-prestige strips (.png.mcmeta)
+    from generate_prestige_alloys import generate_all_prestige_alloys
+    generate_all_prestige_alloys()
 
     print(f"[ART-GEN] Generated {written_items} item PNGs, {written_models} item model JSONs, {written_blocks} block PNGs.")
 
