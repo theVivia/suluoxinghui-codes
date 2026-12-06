@@ -8,6 +8,7 @@ import com.annihilation.registry.ModItems;
 import com.annihilation.network.FissionScramPayload;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import com.annihilation.registry.ModMachines;
 import com.annihilation.registry.ModScreenHandlers;
@@ -46,6 +47,8 @@ public class Annihilation implements ModInitializer {
                 com.annihilation.Block.Machines.ReactorPoisonScheduler::tick);
         ServerTickEvents.END_SERVER_TICK.register(
                 com.annihilation.Block.Machines.ReactorSphereClearScheduler::tick);
+        ServerChunkEvents.CHUNK_LOAD.register(
+                com.annihilation.Block.Machines.ReactorSphereClearScheduler::onChunkLoad);
 
         PayloadTypeRegistry.playC2S().register(FissionScramPayload.ID, FissionScramPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(FissionScramPayload.ID, (payload, context) -> {

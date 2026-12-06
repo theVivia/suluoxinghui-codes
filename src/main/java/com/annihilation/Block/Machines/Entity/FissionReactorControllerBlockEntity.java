@@ -135,47 +135,21 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
 
         if (heat >= MAX_HEAT) {
             float fuelPercent = Math.max(0.0f, Math.min(1.0f, (float) burnTicks / FUEL_TICKS)) * 100.0f;
-            float explosionRadius = 100.0f;
+            int explosionRadius = 1_000;
             float poisonRadius = fuelPercent * 10.0f;
-            Direction facing = state.get(com.annihilation.Block.Machines.FissionReactorControllerBlock.FACING);
-            BlockPos center = pos;
-            net.minecraft.entity.damage.DamageSource explosionSource =
-                    world.getDamageSources().explosion((net.minecraft.entity.Entity) null, null);
-            world.createExplosion(null, explosionSource,
-                    new net.minecraft.world.explosion.ExplosionBehavior() {
-                        @Override
-                        public boolean canDestroyBlock(net.minecraft.world.explosion.Explosion explosion,
-                                                       net.minecraft.world.BlockView world,
-                                                       BlockPos pos, BlockState state, float power) {
-                            return false;
-                        }
+            BlockPos center = pos.toImmutable();
 
-                        @Override
-                        public java.util.Optional<Float> getBlastResistance(
-                                net.minecraft.world.explosion.Explosion explosion,
-                                net.minecraft.world.BlockView world,
-                                BlockPos pos, BlockState state,
-                                net.minecraft.fluid.FluidState fluidState) {
-                            return java.util.Optional.of(0.0f);
-                        }
-
-                        @Override
-                        public float calculateDamage(net.minecraft.world.explosion.Explosion explosion,
-                                                     net.minecraft.entity.Entity entity) {
-                            return 100.0f;
-                        }
-                    },
-                    center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5,
-                    explosionRadius, false, World.ExplosionSourceType.BLOCK);
+            // 先销毁自身控制器，杜绝后续 tick 重复触发熔毁
+            this.formed = false;
+            this.heat = 0;
+            this.burnTicks = 0;
+            world.setBlockState(center, net.minecraft.block.Blocks.AIR.getDefaultState(), 2);
 
             if (world instanceof net.minecraft.server.world.ServerWorld serverWorld) {
-                com.annihilation.Block.Machines.ReactorSphereClearScheduler.schedule(
-                        serverWorld, center, (int) explosionRadius);
-            }
-
-            net.minecraft.util.math.Box area = new net.minecraft.util.math.Box(center).expand(poisonRadius);
-            if (world instanceof net.minecraft.server.world.ServerWorld serverWorld) {
-                com.annihilation.Block.Machines.ReactorPoisonScheduler.schedule(serverWorld, center, poisonRadius);
+                com.annihilation.Block.Machines.ReactorSphereClearScheduler.detonateAndSchedule(
+                        serverWorld, center, explosionRadius, 100.0f);
+                com.annihilation.Block.Machines.ReactorPoisonScheduler.schedule(
+                        serverWorld, center, poisonRadius);
             }
             return;
         }
