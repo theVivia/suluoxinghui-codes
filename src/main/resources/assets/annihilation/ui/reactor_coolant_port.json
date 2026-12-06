@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "reactor_coolant_port",
+    "name_zh": "反应堆冷却液端口",
+    "code": "PORT-COOL",
+    "theme": "e2_electric",
+    "era_badge": "E2 // COOLANT",
+    "serial": "UEG-CP2-38",
+    "description": "E2 裂变反应堆冷却液端口（100 桶 = 100,000 mB 储罐与液位遥测）",
+    "width": 210,
+    "height": 184
+  },
+  "motion": {
+    "boot": {
+      "mode": "scan_reveal",
+      "duration_ms": 280,
+      "easing": "ease_out_expo",
+      "bracket_lock_flash": true
+    },
+    "ambient": {
+      "scanline_enabled": true,
+      "scanline_speed_px_s": 22.0,
+      "scanline_alpha": 0.13,
+      "grid_breathe_alpha": 0.05
+    },
+    "flow": {
+      "pulse_period_ms": 1050,
+      "chevron_step_ms": 150,
+      "energy_wave_speed": 1.8,
+      "fluid_wave_speed": 2.2
+    },
+    "beacon": {
+      "idle_period_ms": 2300,
+      "active_period_ms": 1050,
+      "alert_period_ms": 480
+    },
+    "hover": {
+      "reticle_enabled": true,
+      "reticle_expand_px": 2,
+      "tooltip_accent_bar": true
+    }
+  },
+  "simulation": {
+    "status": "active",
+    "progress": 0.74,
+    "progress_2": 0.0,
+    "energy": 0.0,
+    "energy_max": 100000,
+    "fluid": 0.74,
+    "fluid_max": 100000,
+    "burn": 0.0,
+    "power_rate": 0,
+    "altitude_y": 64
+  },
+  "widgets": [
+    {
+      "id": "tank_panel",
+      "type": "panel",
+      "x": 14,
+      "y": 27,
+      "w": 46,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "TANK"
+    },
+    {
+      "id": "flow_panel",
+      "type": "panel",
+      "x": 64,
+      "y": 27,
+      "w": 132,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "COOLANT INTAKE // 100B"
+    },
+    {
+      "id": "coolant_tank",
+      "type": "fluid_tank",
+      "x": 27,
+      "y": 38,
+      "w": 20,
+      "h": 38,
+      "bind": "fluid"
+    },
+    {
+      "id": "coolant_pct",
+      "type": "telemetry_text",
+      "x": 18,
+      "y": 79,
+      "w": 38,
+      "h": 7,
+      "align": "center",
+      "format": "74%",
+      "tone": "accent",
+      "bind": "fluid"
+    },
+    {
+      "id": "wave_flow",
+      "type": "waveform",
+      "x": 70,
+      "y": 38,
+      "w": 120,
+      "h": 20,
+      "bind": "fluid",
+      "mode": "wind"
+    },
+    {
+      "id": "fluid_name",
+      "type": "telemetry_text",
+      "x": 70,
+      "y": 63,
+      "w": 120,
+      "h": 8,
+      "align": "left",
+      "format": "WATER // COOLANT",
+      "tone": "accent"
+    },
+    {
+      "id": "fluid_vol",
+      "type": "telemetry_text",
+      "x": 70,
+      "y": 74,
+      "w": 120,
+      "h": 8,
+      "align": "left",
+      "format": "{fluid_mb} / 100K MB",
+      "tone": "muted",
+      "bind": "fluid"
+    },
+    {
+      "id": "status_beacon",
+      "type": "status_beacon",
+      "x": 176,
+      "y": 7,
+      "w": 22,
+      "h": 9,
+      "bind": "status"
+    },
+    {
+      "id": "logistics_divider",
+      "type": "divider_band",
+      "x": 12,
+      "y": 93,
+      "w": 186,
+      "h": 9,
+      "label": "LOGISTICS BAY // 36-SLOT"
+    },
+    {
+      "id": "player_inv",
+      "type": "player_inventory",
+      "x": 24,
+      "y": 104,
+      "w": 162,
+      "h": 76
+    }
+  ]
+}

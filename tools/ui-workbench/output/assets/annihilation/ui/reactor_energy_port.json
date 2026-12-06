@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "reactor_energy_port",
+    "name_zh": "反应堆能量输出口",
+    "code": "PORT-PWR",
+    "theme": "e2_electric",
+    "era_badge": "E2 // PWR-OUT",
+    "serial": "UEG-EP2-39",
+    "description": "E2 裂变反应堆能量输出口（1,000,000 E 高压母线缓冲）",
+    "width": 210,
+    "height": 184
+  },
+  "motion": {
+    "boot": {
+      "mode": "telemetry_lock",
+      "duration_ms": 280,
+      "easing": "ease_out_expo",
+      "bracket_lock_flash": true
+    },
+    "ambient": {
+      "scanline_enabled": true,
+      "scanline_speed_px_s": 22.0,
+      "scanline_alpha": 0.13,
+      "grid_breathe_alpha": 0.05
+    },
+    "flow": {
+      "pulse_period_ms": 1050,
+      "chevron_step_ms": 150,
+      "energy_wave_speed": 1.8,
+      "fluid_wave_speed": 2.2
+    },
+    "beacon": {
+      "idle_period_ms": 2300,
+      "active_period_ms": 1050,
+      "alert_period_ms": 480
+    },
+    "hover": {
+      "reticle_enabled": true,
+      "reticle_expand_px": 2,
+      "tooltip_accent_bar": true
+    }
+  },
+  "simulation": {
+    "status": "active",
+    "progress": 0.8,
+    "progress_2": 0.0,
+    "energy": 0.78,
+    "energy_max": 1000000,
+    "fluid": 0.0,
+    "fluid_max": 8000,
+    "burn": 0.0,
+    "power_rate": 2000,
+    "altitude_y": 64
+  },
+  "widgets": [
+    {
+      "id": "bus_panel",
+      "type": "panel",
+      "x": 14,
+      "y": 27,
+      "w": 146,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "REACTOR HV BUS // OUT"
+    },
+    {
+      "id": "wave_bus",
+      "type": "waveform",
+      "x": 20,
+      "y": 38,
+      "w": 134,
+      "h": 22,
+      "bind": "energy",
+      "mode": "electric"
+    },
+    {
+      "id": "bus_lbl",
+      "type": "telemetry_text",
+      "x": 20,
+      "y": 65,
+      "w": 134,
+      "h": 8,
+      "align": "left",
+      "format": "HV OUTPUT BUFFER",
+      "tone": "muted"
+    },
+    {
+      "id": "bus_val",
+      "type": "telemetry_text",
+      "x": 20,
+      "y": 75,
+      "w": 134,
+      "h": 8,
+      "align": "left",
+      "format": "{energy_now} / {energy_max} E",
+      "tone": "accent",
+      "bind": "energy"
+    },
+    {
+      "id": "power_panel",
+      "type": "panel",
+      "x": 164,
+      "y": 27,
+      "w": 32,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "PWR"
+    },
+    {
+      "id": "energy_main",
+      "type": "energy_bar",
+      "x": 171,
+      "y": 38,
+      "w": 14,
+      "h": 38,
+      "bind": "energy"
+    },
+    {
+      "id": "energy_pct",
+      "type": "telemetry_text",
+      "x": 165,
+      "y": 79,
+      "w": 30,
+      "h": 7,
+      "align": "center",
+      "format": "{energy_pct}%",
+      "tone": "accent",
+      "bind": "energy"
+    },
+    {
+      "id": "status_beacon",
+      "type": "status_beacon",
+      "x": 176,
+      "y": 7,
+      "w": 22,
+      "h": 9,
+      "bind": "status"
+    },
+    {
+      "id": "logistics_divider",
+      "type": "divider_band",
+      "x": 12,
+      "y": 93,
+      "w": 186,
+      "h": 9,
+      "label": "LOGISTICS BAY // 36-SLOT"
+    },
+    {
+      "id": "player_inv",
+      "type": "player_inventory",
+      "x": 24,
+      "y": 104,
+      "w": 162,
+      "h": 76
+    }
+  ]
+}

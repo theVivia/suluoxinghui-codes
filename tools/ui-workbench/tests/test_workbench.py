@@ -28,10 +28,10 @@ from generator.java_codegen import (
 
 
 class BlueprintAndLinterTests(unittest.TestCase):
-    def test_all_36_presets_have_zero_lint_errors(self) -> None:
+    def test_all_39_presets_have_zero_lint_errors(self) -> None:
         bp_dir = ROOT / "blueprints"
         files = sorted(bp_dir.glob("*.json"))
-        self.assertGreaterEqual(len(files), 36, f"Expected >= 36 blueprints, got {len(files)}")
+        self.assertGreaterEqual(len(files), 39, f"Expected >= 39 blueprints, got {len(files)}")
         for f in files:
             bp = json.loads(f.read_text(encoding="utf-8"))
             issues = lint_blueprint(bp)
@@ -144,7 +144,7 @@ class WorkbenchHttpApiTests(unittest.TestCase):
 
         with urllib.request.urlopen(f"{self.base}/api/config") as r:
             cfg = json.loads(r.read().decode("utf-8"))
-        self.assertGreaterEqual(len(cfg["blueprints"]), 36)
+        self.assertGreaterEqual(len(cfg["blueprints"]), 39)
         self.assertGreaterEqual(len(cfg["archetypes"]), 10)
 
         bp = cfg["blueprints"][0]

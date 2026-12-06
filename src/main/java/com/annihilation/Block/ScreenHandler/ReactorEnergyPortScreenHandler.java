@@ -2,6 +2,7 @@ package com.annihilation.Block.ScreenHandler;
 
 import com.annihilation.Block.Machines.Entity.ReactorEnergyPortBlockEntity;
 import com.annihilation.Block.data.ReactorPortData;
+import com.annihilation.client.ui.machines.ReactorEnergyPortUiSpec;
 import com.annihilation.registry.ModScreenHandlers;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -23,7 +24,9 @@ public class ReactorEnergyPortScreenHandler extends ScreenHandler {
                                           ReactorEnergyPortBlockEntity blockEntity) {
         super(ModScreenHandlers.REACTOR_ENERGY_PORT_SCREEN_HANDLER, syncId);
         this.blockEntity = blockEntity;
-        final int[] synced = new int[2];
+
+        // 4 字节 32-bit 无符号同步，支持完整 1,000,000 E 不溢出
+        final int[] synced = new int[4];
         final boolean client = inventory.player.getWorld().isClient();
         this.properties = new PropertyDelegate() {
             @Override
@@ -31,40 +34,58 @@ public class ReactorEnergyPortScreenHandler extends ScreenHandler {
                 if (client) {
                     return synced[index];
                 }
-                return index == 0
-                        ? (int) (blockEntity.getAmount() & 0xFFL)
-                        : (int) ((blockEntity.getAmount() >>> 8) & 0xFFL);
+                if (index >= 0 && index < 4) {
+                    return (int) ((blockEntity.getAmount() >>> (index * 8)) & 0xFFL);
+                }
+                return 0;
             }
 
             @Override
             public void set(int index, int value) {
-                synced[index] = value;
+                if (index >= 0 && index < synced.length) {
+                    synced[index] = value;
+                }
             }
 
             @Override
             public int size() {
-                return 2;
+                return 4;
             }
         };
         addProperties(properties);
+
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                addSlot(new Slot(inventory, col + row * 9 + 9,
+                        ReactorEnergyPortUiSpec.PLAYER_INV_X + col * 18,
+                        ReactorEnergyPortUiSpec.PLAYER_INV_Y + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(inventory, col, 8 + col * 18, 142));
+            addSlot(new Slot(inventory, col,
+                    ReactorEnergyPortUiSpec.PLAYER_INV_X + col * 18,
+                    ReactorEnergyPortUiSpec.PLAYER_HOTBAR_Y));
         }
     }
 
     public long getEnergy() {
-        long low = Integer.toUnsignedLong(properties.get(0));
-        long high = Integer.toUnsignedLong(properties.get(1));
-        return low | (high << 8);
+        long energy = 0;
+        for (int i = 0; i < 4; i++) {
+            energy |= Integer.toUnsignedLong(properties.get(i)) << (i * 8);
+        }
+        return energy;
     }
 
     public long getCapacity() {
         return ReactorEnergyPortBlockEntity.CAPACITY;
+    }
+
+    public float energyRatio() {
+        long cap = getCapacity();
+        if (cap <= 0) {
+            return 0.0f;
+        }
+        return Math.max(0.0f, Math.min(1.0f, (float) ((double) getEnergy() / cap)));
     }
 
     @Override

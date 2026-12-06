@@ -57,6 +57,9 @@ def _gallery_sort_key(bp: Dict[str, Any]) -> tuple[int, int, str]:
         "centrifuge",
         "fuel_assembler",
         "fission_reactor_controller",
+        "reactor_item_port",
+        "reactor_coolant_port",
+        "reactor_energy_port",
     ]
     if mid in specials:
         return (50, specials.index(mid), mid)

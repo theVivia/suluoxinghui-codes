@@ -2,8 +2,9 @@ package com.annihilation.Block.ScreenHandler;
 
 import com.annihilation.Block.Machines.Entity.ReactorItemPortBlockEntity;
 import com.annihilation.Block.data.ReactorPortData;
-import com.annihilation.registry.ModScreenHandlers;
+import com.annihilation.client.ui.machines.ReactorItemPortUiSpec;
 import com.annihilation.registry.ModItems;
+import com.annihilation.registry.ModScreenHandlers;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -24,7 +25,8 @@ public class ReactorPortScreenHandler extends ScreenHandler {
         this.blockEntity = blockEntity;
         Inventory machine = blockEntity;
         boolean output = blockEntity.isOutput();
-        addSlot(new Slot(machine, 0, 80, 35) {
+        addSlot(new Slot(machine, ReactorItemPortUiSpec.SLOT_PORT_0_INDEX,
+                ReactorItemPortUiSpec.SLOT_PORT_0_X, ReactorItemPortUiSpec.SLOT_PORT_0_Y) {
             @Override
             public boolean canInsert(ItemStack stack) {
                 return !output && stack.isOf(ModItems.FUEL_ROD);
@@ -33,17 +35,44 @@ public class ReactorPortScreenHandler extends ScreenHandler {
 
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                addSlot(new Slot(inventory, col + row * 9 + 9,
+                        ReactorItemPortUiSpec.PLAYER_INV_X + col * 18,
+                        ReactorItemPortUiSpec.PLAYER_INV_Y + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            addSlot(new Slot(inventory, col, 8 + col * 18, 142));
+            addSlot(new Slot(inventory, col,
+                    ReactorItemPortUiSpec.PLAYER_INV_X + col * 18,
+                    ReactorItemPortUiSpec.PLAYER_HOTBAR_Y));
         }
     }
 
     @Override
     public ItemStack quickMove(PlayerEntity player, int slot) {
-        return ItemStack.EMPTY;
+        ItemStack result = ItemStack.EMPTY;
+        Slot source = slots.get(slot);
+        if (source != null && source.hasStack()) {
+            ItemStack stack = source.getStack();
+            result = stack.copy();
+            if (slot == 0) {
+                if (!insertItem(stack, 1, slots.size(), true)) {
+                    return ItemStack.EMPTY;
+                }
+            } else {
+                if (blockEntity.isOutput() || !stack.isOf(ModItems.FUEL_ROD)) {
+                    return ItemStack.EMPTY;
+                }
+                if (!insertItem(stack, 0, 1, false)) {
+                    return ItemStack.EMPTY;
+                }
+            }
+            if (stack.isEmpty()) {
+                source.setStack(ItemStack.EMPTY);
+            } else {
+                source.markDirty();
+            }
+        }
+        return result;
     }
 
     @Override
