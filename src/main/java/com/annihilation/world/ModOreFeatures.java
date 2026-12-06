@@ -23,13 +23,13 @@ public final class ModOreFeatures {
 
     /** 与 data/annihilation/worldgen/placed_feature/ 下的文件名一一对应。 */
     private static final String[] ORES = {
-            "copper_ore",    // T1 石镐，常见
             "tin_ore",       // T1 石镐
             "aluminium_ore", // T1 石镐，偏上层
             "silver_ore",    // T2 铁镐
             "lead_ore",      // T2 铁镐
             "lithium_ore",   // T2 铁镐
             "nickel_ore",    // T2 铁镐
+            "cobalt_ore",    // T2 铁镐
             "chromium_ore",  // T2 铁镐
             "uranium_ore",   // T2 铁镐
             "tungsten_ore"   // T3 钻石镐，稀有且贴底层

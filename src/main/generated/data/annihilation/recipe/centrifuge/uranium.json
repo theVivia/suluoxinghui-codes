@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:centrifuge",
+  "ingredients": [
+    {
+      "item": "annihilation:uranium_dust"
+    }
+  ],
+  "counts": [
+    2
+  ],
+  "output": {
+    "id": "annihilation:enriched_uranium",
+    "count": 1
+  }
+}

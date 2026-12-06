@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:electric_furnace_mk2",
+  "ingredients": [
+    {
+      "item": "annihilation:tin_ore"
+    }
+  ],
+  "output": {
+    "id": "annihilation:tin_ingot",
+    "count": 1
+  }
+}

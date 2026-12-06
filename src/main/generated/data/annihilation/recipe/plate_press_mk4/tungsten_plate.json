@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:plate_press_mk4",
+  "ingredients": [
+    {
+      "item": "annihilation:tungsten_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:tungsten_plate",
+    "count": 1
+  }
+}

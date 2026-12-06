@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:electric_furnace_mk4",
+  "ingredients": [
+    {
+      "item": "annihilation:chromium_ore"
+    }
+  ],
+  "output": {
+    "id": "annihilation:chromium_ingot",
+    "count": 1
+  }
+}

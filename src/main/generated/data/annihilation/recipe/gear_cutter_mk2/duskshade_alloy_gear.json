@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:gear_cutter_mk2",
+  "ingredients": [
+    {
+      "item": "annihilation:duskshade_alloy_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:duskshade_alloy_gear",
+    "count": 1
+  }
+}

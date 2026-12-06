@@ -1,0 +1,19 @@
+{
+  "type": "annihilation:fuel_assembler",
+  "ingredients": [
+    {
+      "item": "annihilation:empty_fuel_rod"
+    },
+    {
+      "item": "annihilation:enriched_uranium"
+    }
+  ],
+  "counts": [
+    1,
+    1
+  ],
+  "output": {
+    "id": "annihilation:fuel_rod",
+    "count": 1
+  }
+}

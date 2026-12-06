@@ -1,7 +1,9 @@
 package com.annihilation.registry;
 
 import com.annihilation.Annihilation;
+import com.annihilation.Block.Machines.FissionReactorControllerBlock;
 import com.annihilation.Block.Machines.FurnaceGenerator;
+import com.annihilation.Block.Machines.InfiniteEnergyBlock;
 import com.annihilation.Block.Machines.MachineKind;
 import com.annihilation.Block.Machines.SimpleMachineBlock;
 import net.minecraft.block.AbstractBlock;
@@ -56,6 +58,14 @@ public final class ModMachines {
 
     public static final Block FURNACE_GENERATOR = new FurnaceGenerator(machineSettings());
 
+    public static final Block CENTRIFUGE = simple(MachineKind.CENTRIFUGE);
+
+    public static final Block FUEL_ASSEMBLER = simple(MachineKind.FUEL_ASSEMBLER);
+
+    public static final Block FISSION_REACTOR_CONTROLLER = new FissionReactorControllerBlock(machineSettings());
+
+    public static final Block INFINITE_ENERGY = new InfiniteEnergyBlock(machineSettings());
+
 
 
 
@@ -95,6 +105,10 @@ public final class ModMachines {
         register("electric_furnace_mk4", ELECTRIC_FURNACE_MK4);
         register("electric_furnace_mk5", ELECTRIC_FURNACE_MK5);
         register("furnace_generator", FURNACE_GENERATOR);
+        register("centrifuge", CENTRIFUGE);
+        register("fuel_assembler", FUEL_ASSEMBLER);
+        register("fission_reactor_controller", FISSION_REACTOR_CONTROLLER);
+        register("infinite_energy", INFINITE_ENERGY);
     }
 
     private static void register(String name, Block block) {

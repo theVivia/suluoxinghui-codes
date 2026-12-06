@@ -1,9 +1,7 @@
 {
   "values": [
-    "annihilation:copper_ore",
     "annihilation:tin_ore",
     "annihilation:aluminium_ore",
-    "annihilation:copper_block",
     "annihilation:tin_block",
     "annihilation:aluminium_block"
   ]

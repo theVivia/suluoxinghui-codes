@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TCT",
+    "GSG",
+    "TCT"
+  ],
+  "key": {
+    "T": {
+      "item": "annihilation:thundervein_alloy_plate"
+    },
+    "C": {
+      "item": "annihilation:copper_coil"
+    },
+    "G": {
+      "item": "annihilation:tin_gear"
+    },
+    "S": {
+      "item": "annihilation:steel_casing"
+    }
+  },
+  "result": {
+    "id": "annihilation:thundervein_alloy_casing",
+    "count": 2
+  }
+}

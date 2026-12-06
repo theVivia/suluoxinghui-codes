@@ -5,6 +5,9 @@ import com.annihilation.registry.ModBlockEntities;
 import com.annihilation.registry.ModBlocks;
 import com.annihilation.registry.ModItemGroups;
 import com.annihilation.registry.ModItems;
+import com.annihilation.network.FissionScramPayload;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import com.annihilation.registry.ModMachines;
 import com.annihilation.registry.ModScreenHandlers;
 import com.annihilation.world.ModOreFeatures;
@@ -38,6 +41,14 @@ public class Annihilation implements ModInitializer {
         ModItemGroups.register();
         ModOreFeatures.register();
         ModRecipeType.registerRecipeTypes();
+
+        PayloadTypeRegistry.playC2S().register(FissionScramPayload.ID, FissionScramPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(FissionScramPayload.ID, (payload, context) -> {
+            if (context.player().getWorld().getBlockEntity(payload.pos())
+                    instanceof com.annihilation.Block.Machines.Entity.FissionReactorControllerBlockEntity reactor) {
+                reactor.toggleEmergencyStop();
+            }
+        });
 
         LOGGER.info("Annihilation loaded: {} items, {} blocks",
                 ModItems.ITEMS.size(), ModBlocks.registeredCount());

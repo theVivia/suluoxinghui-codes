@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:plate_press_mk4",
+  "ingredients": [
+    {
+      "item": "annihilation:nickel_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:nickel_plate",
+    "count": 1
+  }
+}

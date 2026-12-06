@@ -135,7 +135,7 @@
       "w": 74,
       "h": 8,
       "align": "center",
-      "format": "OUT +{power_rate} J/T",
+      "format": "OUT +{power_rate} E/t",
       "tone": "accent",
       "bind": "power_rate"
     },

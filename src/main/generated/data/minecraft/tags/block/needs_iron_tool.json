@@ -11,6 +11,8 @@
     "annihilation:nickel_block",
     "annihilation:chromium_block",
     "annihilation:lithium_block",
-    "annihilation:steel_block"
+    "annihilation:steel_block",
+    "annihilation:cobalt_ore",
+    "annihilation:cobalt_block"
   ]
 }

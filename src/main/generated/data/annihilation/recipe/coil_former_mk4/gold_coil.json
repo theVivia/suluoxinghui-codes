@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:coil_former_mk4",
+  "ingredients": [
+    {
+      "item": "minecraft:gold_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:gold_coil",
+    "count": 1
+  }
+}

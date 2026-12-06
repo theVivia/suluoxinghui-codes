@@ -82,6 +82,22 @@ public class SimpleMachineScreenHandler extends ScreenHandler {
         Inventory inventory = blockEntity;
 
         switch (kind) {
+            case CENTRIFUGE -> {
+                addSlot(new Slot(inventory, 0,
+                        ElectricFurnaceMk1UiSpec.SLOT_IN_0_X, ElectricFurnaceMk1UiSpec.SLOT_IN_0_Y));
+                addSlot(outputSlot(inventory, 1,
+                        ElectricFurnaceMk1UiSpec.SLOT_OUT_0_X, ElectricFurnaceMk1UiSpec.SLOT_OUT_0_Y));
+                addSlot(outputSlot(inventory, 2,
+                        ElectricFurnaceMk1UiSpec.SLOT_OUT_0_X, ElectricFurnaceMk1UiSpec.SLOT_OUT_0_Y + 24));
+            }
+            case FUEL_ASSEMBLER -> {
+                addSlot(new Slot(inventory, 0,
+                        ElectricFurnaceMk1UiSpec.SLOT_IN_0_X, ElectricFurnaceMk1UiSpec.SLOT_IN_0_Y));
+                addSlot(new Slot(inventory, 1,
+                        ElectricFurnaceMk1UiSpec.SLOT_IN_0_X, ElectricFurnaceMk1UiSpec.SLOT_IN_0_Y + 24));
+                addSlot(outputSlot(inventory, 2,
+                        ElectricFurnaceMk1UiSpec.SLOT_OUT_0_X, ElectricFurnaceMk1UiSpec.SLOT_OUT_0_Y));
+            }
             case CRUSHER_MK1, PLATE_PRESS_MK1, GEAR_CUTTER_MK1, COIL_FORMER_MK1 ->
                     addSingleLaneSlots(inventory, CrusherMk1UiSpec.SLOT_IN_0_X, CrusherMk1UiSpec.SLOT_IN_0_Y,
                             CrusherMk1UiSpec.SLOT_OUT_0_X, CrusherMk1UiSpec.SLOT_OUT_0_Y);

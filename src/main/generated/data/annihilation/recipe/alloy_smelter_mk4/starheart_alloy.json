@@ -1,0 +1,31 @@
+{
+  "type": "annihilation:alloy_smelter_mk4",
+  "ingredients": [
+    {
+      "item": "annihilation:duskshade_alloy_ingot"
+    },
+    {
+      "item": "annihilation:aluminium_ingot"
+    },
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "annihilation:silver_ingot"
+    },
+    {
+      "item": "minecraft:nether_star"
+    }
+  ],
+  "counts": [
+    1,
+    3,
+    3,
+    3,
+    1
+  ],
+  "output": {
+    "id": "annihilation:starheart_alloy_ingot",
+    "count": 1
+  }
+}

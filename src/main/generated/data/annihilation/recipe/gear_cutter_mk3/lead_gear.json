@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:gear_cutter_mk3",
+  "ingredients": [
+    {
+      "item": "annihilation:lead_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:lead_gear",
+    "count": 1
+  }
+}

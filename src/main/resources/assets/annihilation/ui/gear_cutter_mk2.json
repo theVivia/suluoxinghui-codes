@@ -7,7 +7,7 @@
     "theme": "e2_electric",
     "era_badge": "E2 // MK.II",
     "serial": "UEG-GC2-02",
-    "description": "E2 齿轮加工机 Mk.II（2 并行，600 J/t）",
+    "description": "E2 齿轮加工机 Mk.II（2 并行，600 E/t）",
     "width": 210,
     "height": 184
   },
@@ -173,7 +173,7 @@
       "w": 134,
       "h": 7,
       "align": "center",
-      "format": "2-LANE // {power_rate} J/T",
+      "format": "2-LANE // {power_rate} E/t",
       "tone": "muted",
       "bind": "power_rate"
     },

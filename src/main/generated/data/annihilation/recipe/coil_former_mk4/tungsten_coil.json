@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:coil_former_mk4",
+  "ingredients": [
+    {
+      "item": "annihilation:tungsten_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:tungsten_coil",
+    "count": 1
+  }
+}

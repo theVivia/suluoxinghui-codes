@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:plate_press_mk3",
+  "ingredients": [
+    {
+      "item": "annihilation:thundervein_alloy_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:thundervein_alloy_plate",
+    "count": 1
+  }
+}

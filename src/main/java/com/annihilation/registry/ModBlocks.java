@@ -7,6 +7,7 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.sound.BlockSoundGroup;
 
 /**
  * 所有方块的注册。
@@ -37,8 +38,6 @@ public final class ModBlocks {
     public static final Block ANNIHILATION_BLOCK = metalBlock(10.0f, 100.0f);
 
     //矿物
-    public static final Block COPPER_ORE = metalBlock(3.0f, 3.0f);
-
     public static final Block TIN_ORE = metalBlock(3.0f, 3.0f);
 
     public static final Block SILVER_ORE = metalBlock(3.0f, 3.0f);
@@ -49,6 +48,8 @@ public final class ModBlocks {
 
     public static final Block NICKEL_ORE = metalBlock(3.5f, 3.0f);
 
+    public static final Block COBALT_ORE = metalBlock(3.5f, 3.0f);
+
     public static final Block CHROMIUM_ORE = metalBlock(3.5f, 3.0f);
 
     public static final Block TUNGSTEN_ORE = metalBlock(4.5f, 6.0f);
@@ -58,8 +59,6 @@ public final class ModBlocks {
     public static final Block LITHIUM_ORE = metalBlock(3.0f, 3.0f);
 
     //金属块
-    public static final Block COPPER_BLOCK = metalBlock(3.0f, 6.0f);
-
     public static final Block TIN_BLOCK = metalBlock(2.0f, 4.0f);
 
     public static final Block SILVER_BLOCK = metalBlock(3.0f, 5.0f);
@@ -70,6 +69,8 @@ public final class ModBlocks {
 
     public static final Block NICKEL_BLOCK = metalBlock(4.0f, 6.0f);
 
+    public static final Block COBALT_BLOCK = metalBlock(4.0f, 6.0f);
+
     public static final Block CHROMIUM_BLOCK = metalBlock(4.5f, 6.0f);
 
     public static final Block TUNGSTEN_BLOCK = metalBlock(5.0f, 9.0f);
@@ -77,6 +78,24 @@ public final class ModBlocks {
     public static final Block LITHIUM_BLOCK = metalBlock(1.5f, 3.0f);
 
     public static final Block STEEL_BLOCK = metalBlock(5.0f, 6.0f);
+
+    public static final Block STEEL_BARS = new net.minecraft.block.PaneBlock(
+            AbstractBlock.Settings.create().strength(5.0f, 6.0f).requiresTool()
+                    .sounds(BlockSoundGroup.METAL).nonOpaque());
+
+    public static final Block REACTOR_CASING = metalBlock(5.0f, 100.0f);
+
+    public static final Block REACTOR_FUEL_PORT = new com.annihilation.Block.Machines.FuelPortBlock(
+            AbstractBlock.Settings.create().strength(5.0f, 100.0f).requiresTool());
+
+    public static final Block REACTOR_WASTE_PORT = new com.annihilation.Block.Machines.WastePortBlock(
+            AbstractBlock.Settings.create().strength(5.0f, 100.0f).requiresTool());
+
+    public static final Block REACTOR_ENERGY_PORT = new com.annihilation.Block.Machines.ReactorEnergyPortBlock(
+            AbstractBlock.Settings.create().strength(5.0f, 100.0f).requiresTool());
+
+    public static final Block COOLANT_PORT = new com.annihilation.Block.Machines.CoolantPortBlock(
+            AbstractBlock.Settings.create().strength(5.0f, 100.0f).requiresTool());
 
 
 
@@ -89,27 +108,33 @@ public final class ModBlocks {
 
     public static void register() {
         registerBlock("annihilation_block", ANNIHILATION_BLOCK);
-        registerBlock("copper_ore", COPPER_ORE);
         registerBlock("tin_ore", TIN_ORE);
         registerBlock("silver_ore", SILVER_ORE);
         registerBlock("aluminium_ore", ALUMINIUM_ORE);
         registerBlock("lead_ore", LEAD_ORE);
         registerBlock("nickel_ore", NICKEL_ORE);
+        registerBlock("cobalt_ore", COBALT_ORE);
         registerBlock("chromium_ore", CHROMIUM_ORE);
         registerBlock("tungsten_ore", TUNGSTEN_ORE);
         registerBlock("uranium_ore", URANIUM_ORE);
         registerBlock("lithium_ore", LITHIUM_ORE);
 
-        registerBlock("copper_block", COPPER_BLOCK);
         registerBlock("tin_block", TIN_BLOCK);
         registerBlock("silver_block", SILVER_BLOCK);
         registerBlock("aluminium_block", ALUMINIUM_BLOCK);
         registerBlock("lead_block", LEAD_BLOCK);
         registerBlock("nickel_block", NICKEL_BLOCK);
+        registerBlock("cobalt_block", COBALT_BLOCK);
         registerBlock("chromium_block", CHROMIUM_BLOCK);
         registerBlock("tungsten_block", TUNGSTEN_BLOCK);
         registerBlock("lithium_block", LITHIUM_BLOCK);
         registerBlock("steel_block", STEEL_BLOCK);
+        registerBlock("steel_bars", STEEL_BARS);
+        registerBlock("reactor_casing", REACTOR_CASING);
+        registerBlock("reactor_fuel_port", REACTOR_FUEL_PORT);
+        registerBlock("reactor_waste_port", REACTOR_WASTE_PORT);
+        registerBlock("reactor_energy_port", REACTOR_ENERGY_PORT);
+        registerBlock("coolant_port", COOLANT_PORT);
         registerBlock("annihilation_alloy_block", ANNIHILATION_ALLOY_BLOCK);
     }
 

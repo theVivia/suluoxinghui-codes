@@ -2,6 +2,7 @@ package com.annihilation.registry;
 
 import com.annihilation.Annihilation;
 import com.annihilation.Block.Machines.Entity.FurnaceGeneratorBlockEntity;
+import com.annihilation.Block.Machines.Entity.InfiniteEnergyBlockEntity;
 import com.annihilation.Block.Machines.Entity.SimpleMachineBlockEntity;
 import com.annihilation.Block.Machines.MachineKind;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
@@ -49,6 +50,41 @@ public final class ModBlockEntities {
             simple(MachineKind.ALLOY_SMELTER_MK4, ModMachines.ALLOY_SMELTER_MK4);
     public static final BlockEntityType<SimpleMachineBlockEntity> ALLOY_SMELTER_MK5_BLOCK_ENTITY =
             simple(MachineKind.ALLOY_SMELTER_MK5, ModMachines.ALLOY_SMELTER_MK5);
+    public static final BlockEntityType<SimpleMachineBlockEntity> CENTRIFUGE_BLOCK_ENTITY =
+            simple(MachineKind.CENTRIFUGE, ModMachines.CENTRIFUGE);
+
+    public static final BlockEntityType<SimpleMachineBlockEntity> FUEL_ASSEMBLER_BLOCK_ENTITY =
+            simple(MachineKind.FUEL_ASSEMBLER, ModMachines.FUEL_ASSEMBLER);
+
+    public static final BlockEntityType<com.annihilation.Block.Machines.Entity.FissionReactorControllerBlockEntity> FISSION_REACTOR_CONTROLLER_BLOCK_ENTITY =
+            Registry.register(Registries.BLOCK_ENTITY_TYPE, Annihilation.id("fission_reactor_controller"),
+                    FabricBlockEntityTypeBuilder.create(
+                            com.annihilation.Block.Machines.Entity.FissionReactorControllerBlockEntity::new,
+                            ModMachines.FISSION_REACTOR_CONTROLLER
+                    ).build());
+
+    public static final BlockEntityType<com.annihilation.Block.Machines.Entity.ReactorItemPortBlockEntity> REACTOR_ITEM_PORT_BLOCK_ENTITY =
+            Registry.register(Registries.BLOCK_ENTITY_TYPE, Annihilation.id("reactor_item_port"),
+                    FabricBlockEntityTypeBuilder.create(
+                            com.annihilation.Block.Machines.Entity.ReactorItemPortBlockEntity::new,
+                            com.annihilation.registry.ModBlocks.REACTOR_FUEL_PORT,
+                            com.annihilation.registry.ModBlocks.REACTOR_WASTE_PORT
+                    ).build());
+
+    public static final BlockEntityType<com.annihilation.Block.Machines.Entity.ReactorEnergyPortBlockEntity> REACTOR_ENERGY_PORT_BLOCK_ENTITY =
+            Registry.register(Registries.BLOCK_ENTITY_TYPE, Annihilation.id("reactor_energy_port"),
+                    FabricBlockEntityTypeBuilder.create(
+                            com.annihilation.Block.Machines.Entity.ReactorEnergyPortBlockEntity::new,
+                            com.annihilation.registry.ModBlocks.REACTOR_ENERGY_PORT
+                    ).build());
+
+    public static final BlockEntityType<com.annihilation.Block.Machines.Entity.CoolantPortBlockEntity> COOLANT_PORT_BLOCK_ENTITY =
+            Registry.register(Registries.BLOCK_ENTITY_TYPE, Annihilation.id("coolant_port"),
+                    FabricBlockEntityTypeBuilder.create(
+                            com.annihilation.Block.Machines.Entity.CoolantPortBlockEntity::new,
+                            com.annihilation.registry.ModBlocks.COOLANT_PORT
+                    ).build());
+
     public static final BlockEntityType<SimpleMachineBlockEntity> ELECTRIC_FURNACE_MK1_BLOCK_ENTITY =
             simple(MachineKind.ELECTRIC_FURNACE_MK1, ModMachines.ELECTRIC_FURNACE_MK1);
     public static final BlockEntityType<SimpleMachineBlockEntity> ELECTRIC_FURNACE_MK2_BLOCK_ENTITY =
@@ -85,6 +121,13 @@ public final class ModBlockEntities {
                     FabricBlockEntityTypeBuilder.create(
                             FurnaceGeneratorBlockEntity::new,
                             ModMachines.FURNACE_GENERATOR
+                    ).build());
+
+    public static final BlockEntityType<InfiniteEnergyBlockEntity> INFINITE_ENERGY_BLOCK_ENTITY =
+            Registry.register(Registries.BLOCK_ENTITY_TYPE, Annihilation.id("infinite_energy"),
+                    FabricBlockEntityTypeBuilder.create(
+                            InfiniteEnergyBlockEntity::new,
+                            ModMachines.INFINITE_ENERGY
                     ).build());
 
     private static BlockEntityType<SimpleMachineBlockEntity> simple(MachineKind kind, net.minecraft.block.Block block) {
@@ -129,8 +172,39 @@ public final class ModBlockEntities {
                 },
                 FURNACE_GENERATOR_BLOCK_ENTITY);
 
+        // 测试用无尽能源：六面只输出
+        EnergyStorage.SIDED.registerForBlockEntity(
+                (blockEntity, direction) -> new EnergyStorage() {
+                    @Override
+                    public long insert(long maxAmount, TransactionContext transaction) {
+                        return 0;
+                    }
+
+                    @Override
+                    public long extract(long maxAmount, TransactionContext transaction) {
+                        return blockEntity.extract(maxAmount, transaction);
+                    }
+
+                    @Override
+                    public long getAmount() {
+                        return blockEntity.getAmount();
+                    }
+
+                    @Override
+                    public long getCapacity() {
+                        return blockEntity.getCapacity();
+                    }
+                },
+                INFINITE_ENERGY_BLOCK_ENTITY);
+
         // 加工机器：六个面都只接收能量（extract 返回 0）
         EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, CRUSHER_MK1_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, CENTRIFUGE_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, FUEL_ASSEMBLER_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, REACTOR_ENERGY_PORT_BLOCK_ENTITY);
+        net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.registerForBlockEntity(
+                (blockEntity, direction) -> blockEntity.storage,
+                COOLANT_PORT_BLOCK_ENTITY);
         EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, CRUSHER_MK2_BLOCK_ENTITY);
         EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, CRUSHER_MK3_BLOCK_ENTITY);
         EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, CRUSHER_MK4_BLOCK_ENTITY);

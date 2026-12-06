@@ -2,7 +2,7 @@
   "type": "annihilation:crusher_mk1",
   "ingredients": [
     {
-      "item": "annihilation:copper_ore"
+      "item": "minecraft:copper_ore"
     }
   ],
   "output": {

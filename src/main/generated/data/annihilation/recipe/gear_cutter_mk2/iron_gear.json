@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:gear_cutter_mk2",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:iron_gear",
+    "count": 1
+  }
+}

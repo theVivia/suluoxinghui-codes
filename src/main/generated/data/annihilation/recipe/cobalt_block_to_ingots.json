@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:cobalt_block"
+    }
+  ],
+  "result": {
+    "id": "annihilation:cobalt_ingot",
+    "count": 9
+  }
+}

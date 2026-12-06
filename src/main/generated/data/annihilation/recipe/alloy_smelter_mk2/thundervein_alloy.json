@@ -1,0 +1,23 @@
+{
+  "type": "annihilation:alloy_smelter_mk2",
+  "ingredients": [
+    {
+      "item": "annihilation:copper_ingot"
+    },
+    {
+      "item": "annihilation:tin_ingot"
+    },
+    {
+      "item": "minecraft:redstone_block"
+    }
+  ],
+  "counts": [
+    3,
+    3,
+    1
+  ],
+  "output": {
+    "id": "annihilation:thundervein_alloy_ingot",
+    "count": 1
+  }
+}

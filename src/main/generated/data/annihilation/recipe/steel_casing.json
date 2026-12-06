@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:steel_plate"
+    },
+    {
+      "item": "annihilation:steel_plate"
+    },
+    {
+      "item": "annihilation:steel_plate"
+    },
+    {
+      "item": "annihilation:steel_plate"
+    },
+    {
+      "item": "annihilation:steel_gear"
+    }
+  ],
+  "result": {
+    "id": "annihilation:steel_casing",
+    "count": 2
+  }
+}

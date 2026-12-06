@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:plate_press_mk4",
+  "ingredients": [
+    {
+      "item": "annihilation:chromium_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:chromium_plate",
+    "count": 1
+  }
+}

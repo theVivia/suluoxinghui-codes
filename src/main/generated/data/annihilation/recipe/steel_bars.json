@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "annihilation:steel_ingot"
+    }
+  },
+  "result": {
+    "id": "annihilation:steel_bars",
+    "count": 16
+  }
+}

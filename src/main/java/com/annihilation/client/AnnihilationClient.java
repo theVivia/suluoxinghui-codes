@@ -1,7 +1,9 @@
 package com.annihilation.client;
 
+import com.annihilation.Block.ScreenHandler.FissionReactorControllerScreenHandler;
 import com.annihilation.Block.ScreenHandler.FurnaceGeneratorScreenHandler;
 import com.annihilation.Block.ScreenHandler.SimpleMachineScreenHandler;
+import com.annihilation.client.ui.FissionReactorControllerScreen;
 import com.annihilation.client.ui.UegMachineScreen;
 import com.annihilation.client.ui.UegMotion;
 import com.annihilation.client.ui.machines.*;
@@ -74,7 +76,13 @@ public class AnnihilationClient implements ClientModInitializer {
                             }
                         }));
 
+        HandledScreens.<FissionReactorControllerScreenHandler, FissionReactorControllerScreen>register(
+                ModScreenHandlers.FISSION_REACTOR_CONTROLLER_SCREEN_HANDLER,
+                FissionReactorControllerScreen::new);
+
         registerSimple(ModScreenHandlers.CRUSHER_MK1_SCREEN_HANDLER);
+        registerSimple(ModScreenHandlers.CENTRIFUGE_SCREEN_HANDLER);
+        registerSimple(ModScreenHandlers.FUEL_ASSEMBLER_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.CRUSHER_MK2_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.CRUSHER_MK3_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.CRUSHER_MK4_SCREEN_HANDLER);
@@ -169,6 +177,8 @@ public class AnnihilationClient implements ClientModInitializer {
             SimpleMachineScreenHandler handler, PlayerInventory inventory, Text title) {
         UegMachineScreen.TelemetrySource data = telemetryOf(handler);
         return switch (handler.kind()) {
+            case CENTRIFUGE -> new ElectricFurnaceMk1UegScreen<>(handler, inventory, title, data);
+            case FUEL_ASSEMBLER -> new ElectricFurnaceMk1UegScreen<>(handler, inventory, title, data);
             case CRUSHER_MK1 -> new CrusherMk1UegScreen<>(handler, inventory, title, data);
             case CRUSHER_MK2 -> new CrusherMk2UegScreen<>(handler, inventory, title, data);
             case CRUSHER_MK3 -> new CrusherMk3UegScreen<>(handler, inventory, title, data);

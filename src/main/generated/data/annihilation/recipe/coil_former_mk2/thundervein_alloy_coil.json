@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:coil_former_mk2",
+  "ingredients": [
+    {
+      "item": "annihilation:thundervein_alloy_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:thundervein_alloy_coil",
+    "count": 1
+  }
+}

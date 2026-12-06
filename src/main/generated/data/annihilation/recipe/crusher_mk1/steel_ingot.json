@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:crusher_mk1",
+  "ingredients": [
+    {
+      "item": "annihilation:steel_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:steel_dust",
+    "count": 1
+  }
+}

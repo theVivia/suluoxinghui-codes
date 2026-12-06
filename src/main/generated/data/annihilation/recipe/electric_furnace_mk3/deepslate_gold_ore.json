@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:electric_furnace_mk3",
+  "ingredients": [
+    {
+      "item": "minecraft:deepslate_gold_ore"
+    }
+  ],
+  "output": {
+    "id": "minecraft:gold_ingot",
+    "count": 1
+  }
+}

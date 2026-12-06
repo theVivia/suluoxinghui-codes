@@ -1,7 +1,6 @@
 {
   "values": [
     "annihilation:annihilation_block",
-    "annihilation:copper_ore",
     "annihilation:tin_ore",
     "annihilation:silver_ore",
     "annihilation:aluminium_ore",
@@ -11,7 +10,6 @@
     "annihilation:tungsten_ore",
     "annihilation:uranium_ore",
     "annihilation:lithium_ore",
-    "annihilation:copper_block",
     "annihilation:tin_block",
     "annihilation:silver_block",
     "annihilation:aluminium_block",
@@ -30,6 +28,8 @@
     "annihilation:electric_furnace_mk1",
     "annihilation:crusher_mk2",
     "annihilation:plate_press_mk2",
-    "annihilation:alloy_smelter_mk1"
+    "annihilation:alloy_smelter_mk1",
+    "annihilation:cobalt_ore",
+    "annihilation:cobalt_block"
   ]
 }

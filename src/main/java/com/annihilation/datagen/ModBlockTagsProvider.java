@@ -21,15 +21,15 @@ public class ModBlockTagsProvider extends FabricTagProvider.BlockTagProvider {
                 .add(ModBlocks.BLOCKS.toArray(new Block[0]));
 
         getOrCreateTagBuilder(BlockTags.NEEDS_STONE_TOOL)
-                .add(ModBlocks.COPPER_ORE, ModBlocks.TIN_ORE, ModBlocks.ALUMINIUM_ORE)
+                .add(ModBlocks.TIN_ORE, ModBlocks.ALUMINIUM_ORE)
                 // 金属块跟对应矿物同档：铜/锡/铝为石镐；铝铜合金按成分最高档取石镐
-                .add(ModBlocks.COPPER_BLOCK, ModBlocks.TIN_BLOCK, ModBlocks.ALUMINIUM_BLOCK);
+                .add(ModBlocks.TIN_BLOCK, ModBlocks.ALUMINIUM_BLOCK);
 
         getOrCreateTagBuilder(BlockTags.NEEDS_IRON_TOOL)
-                .add(ModBlocks.SILVER_ORE, ModBlocks.LEAD_ORE, ModBlocks.NICKEL_ORE,
+                .add(ModBlocks.SILVER_ORE, ModBlocks.LEAD_ORE, ModBlocks.NICKEL_ORE, ModBlocks.COBALT_ORE,
                         ModBlocks.CHROMIUM_ORE, ModBlocks.URANIUM_ORE, ModBlocks.LITHIUM_ORE)
                 // 金属块：银/铅/镍/铬/锂按对应矿；钢按铁；镍铬按成分最高档
-                .add(ModBlocks.SILVER_BLOCK, ModBlocks.LEAD_BLOCK, ModBlocks.NICKEL_BLOCK,
+                .add(ModBlocks.SILVER_BLOCK, ModBlocks.LEAD_BLOCK, ModBlocks.NICKEL_BLOCK, ModBlocks.COBALT_BLOCK,
                         ModBlocks.CHROMIUM_BLOCK, ModBlocks.LITHIUM_BLOCK, ModBlocks.STEEL_BLOCK);
 
         getOrCreateTagBuilder(BlockTags.NEEDS_DIAMOND_TOOL)

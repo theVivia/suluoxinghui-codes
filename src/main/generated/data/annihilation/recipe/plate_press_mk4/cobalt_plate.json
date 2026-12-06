@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:plate_press_mk4",
+  "ingredients": [
+    {
+      "item": "annihilation:cobalt_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:cobalt_plate",
+    "count": 1
+  }
+}

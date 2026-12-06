@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:electric_furnace_mk4",
+  "ingredients": [
+    {
+      "item": "annihilation:copper_dust"
+    }
+  ],
+  "output": {
+    "id": "minecraft:copper_ingot",
+    "count": 1
+  }
+}

@@ -7,7 +7,7 @@
     "theme": "e6_annihilation",
     "era_badge": "E5 // MK.V",
     "serial": "UEG-EF5-05",
-    "description": "E5 高速电炉 Mk.V（1,120 J/t）",
+    "description": "E5 高速电炉 Mk.V（1,120 E/t）",
     "width": 210,
     "height": 184
   },
@@ -145,7 +145,7 @@
       "w": 62,
       "h": 8,
       "align": "right",
-      "format": "{power_rate} J/T",
+      "format": "{power_rate} E/t",
       "tone": "muted",
       "bind": "power_rate"
     },

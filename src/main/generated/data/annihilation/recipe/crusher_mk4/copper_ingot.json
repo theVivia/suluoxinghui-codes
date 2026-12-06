@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:crusher_mk4",
+  "ingredients": [
+    {
+      "item": "minecraft:copper_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:copper_dust",
+    "count": 4
+  }
+}

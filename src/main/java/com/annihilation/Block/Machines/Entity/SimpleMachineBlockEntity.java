@@ -68,6 +68,8 @@ public class SimpleMachineBlockEntity extends BlockEntity
 
     public int getMaxProgress() {
         return switch (kind) {
+            case CENTRIFUGE -> 200;
+            case FUEL_ASSEMBLER -> 100;
             case CRUSHER_MK1, CRUSHER_MK2, CRUSHER_MK3, CRUSHER_MK4, CRUSHER_MK5 -> 80;
             case ALLOY_SMELTER_MK1, ALLOY_SMELTER_MK2, ALLOY_SMELTER_MK3, ALLOY_SMELTER_MK4, ALLOY_SMELTER_MK5 -> 200;
             case PLATE_PRESS_MK1, PLATE_PRESS_MK2, PLATE_PRESS_MK3, PLATE_PRESS_MK4, PLATE_PRESS_MK5 -> 40;
@@ -207,6 +209,27 @@ public class SimpleMachineBlockEntity extends BlockEntity
         Optional<RecipeEntry<?>> found = ((net.minecraft.recipe.RecipeManager) world.getRecipeManager())
                 .getFirstMatch((RecipeType) type, new MachineRecipeInput(stacks), world);
         if (found.isEmpty()) {
+            if (isElectricFurnace() && !inputSlots.isEmpty()) {
+                ItemStack input = getStack(inputSlots.get(0));
+                if (!input.isEmpty()) {
+                    net.minecraft.recipe.input.SingleStackRecipeInput smeltInput =
+                            new net.minecraft.recipe.input.SingleStackRecipeInput(input);
+                    Optional<net.minecraft.recipe.RecipeEntry<net.minecraft.recipe.SmeltingRecipe>> smelt =
+                            ((net.minecraft.recipe.RecipeManager) world.getRecipeManager())
+                                    .getFirstMatch(net.minecraft.recipe.RecipeType.SMELTING, smeltInput, world);
+                    if (smelt.isPresent()) {
+                        ItemStack result = smelt.get().value().craft(smeltInput, world.getRegistryManager());
+                        if (!result.isEmpty()) {
+                            ItemStack output = getStack(outputSlot);
+                            if (output.isEmpty()
+                                    || (output.isOf(result.getItem())
+                                    && output.getCount() + result.getCount() <= output.getMaxCount())) {
+                                return new Job(outputSlot, result, List.of(inputSlots.get(0)), List.of(1));
+                            }
+                        }
+                    }
+                }
+            }
             return null;
         }
         MachineRecipeView recipe = (MachineRecipeView) found.get().value();
@@ -220,6 +243,14 @@ public class SimpleMachineBlockEntity extends BlockEntity
             return null;
         }
         return new Job(outputSlot, result, inputSlots, recipe.counts());
+    }
+
+    private boolean isElectricFurnace() {
+        return switch (kind) {
+            case ELECTRIC_FURNACE_MK1, ELECTRIC_FURNACE_MK2, ELECTRIC_FURNACE_MK3,
+                    ELECTRIC_FURNACE_MK4, ELECTRIC_FURNACE_MK5 -> true;
+            default -> false;
+        };
     }
 
     private void process(Job job) {
@@ -237,6 +268,15 @@ public class SimpleMachineBlockEntity extends BlockEntity
             setStack(job.outputSlot(), job.result().copy());
         } else {
             output.increment(job.result().getCount());
+        }
+        if (kind == MachineKind.CENTRIFUGE && world != null && world.random.nextFloat() < 0.05f) {
+            ItemStack waste = getStack(2);
+            if (waste.isEmpty()) {
+                setStack(2, new ItemStack(com.annihilation.registry.ModItems.DEPLETED_URANIUM));
+            } else if (waste.isOf(com.annihilation.registry.ModItems.DEPLETED_URANIUM)
+                    && waste.getCount() < waste.getMaxCount()) {
+                waste.increment(1);
+            }
         }
         markDirty();
     }

@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:coil_former_mk4",
+  "ingredients": [
+    {
+      "item": "annihilation:lead_ingot"
+    }
+  ],
+  "output": {
+    "id": "annihilation:lead_coil",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:electric_furnace_mk4",
+  "ingredients": [
+    {
+      "item": "minecraft:deepslate_iron_ore"
+    }
+  ],
+  "output": {
+    "id": "minecraft:iron_ingot",
+    "count": 1
+  }
+}

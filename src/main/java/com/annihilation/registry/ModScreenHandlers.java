@@ -6,6 +6,8 @@ import com.annihilation.Block.ScreenHandler.FurnaceGeneratorScreenHandler;
 import com.annihilation.Block.ScreenHandler.SimpleMachineScreenHandler;
 import com.annihilation.Block.data.FurnaceGeneratorData;
 import com.annihilation.Block.data.SimpleMachineData;
+import com.annihilation.Block.ScreenHandler.FissionReactorControllerScreenHandler;
+import com.annihilation.Block.data.FissionReactorData;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -22,6 +24,12 @@ public final class ModScreenHandlers {
 
     public static final ScreenHandlerType<SimpleMachineScreenHandler> CRUSHER_MK1_SCREEN_HANDLER =
             simple(MachineKind.CRUSHER_MK1);
+
+    public static final ScreenHandlerType<SimpleMachineScreenHandler> CENTRIFUGE_SCREEN_HANDLER =
+            simple(MachineKind.CENTRIFUGE);
+
+    public static final ScreenHandlerType<SimpleMachineScreenHandler> FUEL_ASSEMBLER_SCREEN_HANDLER =
+            simple(MachineKind.FUEL_ASSEMBLER);
     public static final ScreenHandlerType<SimpleMachineScreenHandler> CRUSHER_MK2_SCREEN_HANDLER =
             simple(MachineKind.CRUSHER_MK2);
     public static final ScreenHandlerType<SimpleMachineScreenHandler> CRUSHER_MK3_SCREEN_HANDLER =
@@ -34,6 +42,10 @@ public final class ModScreenHandlers {
     public static final ScreenHandlerType<FurnaceGeneratorScreenHandler> FURNACE_GENERATOR_SCREEN_HANDLER =
             Registry.register(Registries.SCREEN_HANDLER, Identifier.of(Annihilation.MOD_ID, "furnace_generator"),
                     new ExtendedScreenHandlerType<>(FurnaceGeneratorScreenHandler::new, FurnaceGeneratorData.CODEC));
+
+    public static final ScreenHandlerType<FissionReactorControllerScreenHandler> FISSION_REACTOR_CONTROLLER_SCREEN_HANDLER =
+            Registry.register(Registries.SCREEN_HANDLER, Identifier.of(Annihilation.MOD_ID, "fission_reactor_controller"),
+                    new ExtendedScreenHandlerType<>(FissionReactorControllerScreenHandler::new, FissionReactorData.CODEC));
 
     public static final ScreenHandlerType<SimpleMachineScreenHandler> PLATE_PRESS_MK1_SCREEN_HANDLER =
             simple(MachineKind.PLATE_PRESS_MK1);

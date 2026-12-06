@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "PLP",
+    "SPS"
+  ],
+  "key": {
+    "S": {
+      "item": "annihilation:steel_plate"
+    },
+    "P": {
+      "item": "annihilation:lead_plate"
+    },
+    "L": {
+      "item": "annihilation:thundervein_alloy_casing"
+    }
+  },
+  "result": {
+    "id": "annihilation:reactor_casing",
+    "count": 4
+  }
+}

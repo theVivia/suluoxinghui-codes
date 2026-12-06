@@ -7,7 +7,7 @@
     "theme": "e1_industrial",
     "era_badge": "E1 // MK.I",
     "serial": "UEG-AS1-01",
-    "description": "E1 合金冶炼炉 Mk.I（3 原料汇流合成，120 J/t）",
+    "description": "E1 合金冶炼炉 Mk.I（3 原料汇流合成，120 E/t）",
     "width": 210,
     "height": 184
   },
@@ -157,7 +157,7 @@
       "w": 134,
       "h": 7,
       "align": "center",
-      "format": "{power_rate} J/T",
+      "format": "{power_rate} E/t",
       "tone": "muted",
       "bind": "power_rate"
     },

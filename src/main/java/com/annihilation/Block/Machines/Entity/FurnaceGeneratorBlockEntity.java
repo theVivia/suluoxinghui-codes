@@ -43,7 +43,7 @@ public class FurnaceGeneratorBlockEntity extends BlockEntity implements Extended
                 }
             };
 
-    // 每 tick 发电量：120 J/t
+    // 每 tick 发电量：120 E/t
     private static final int ENERGY_PER_TICK = 120;
 
     // 当前燃料剩余燃烧 tick

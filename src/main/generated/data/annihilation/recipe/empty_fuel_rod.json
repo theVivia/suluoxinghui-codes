@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LSL",
+    "G G",
+    "LSL"
+  ],
+  "key": {
+    "L": {
+      "item": "annihilation:lead_plate"
+    },
+    "S": {
+      "item": "annihilation:steel_plate"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    }
+  },
+  "result": {
+    "id": "annihilation:empty_fuel_rod",
+    "count": 1
+  }
+}

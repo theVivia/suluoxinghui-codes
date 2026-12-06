@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:electric_furnace_mk2",
+  "ingredients": [
+    {
+      "item": "annihilation:nickel_ore"
+    }
+  ],
+  "output": {
+    "id": "annihilation:nickel_ingot",
+    "count": 1
+  }
+}

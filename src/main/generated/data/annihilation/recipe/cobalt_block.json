@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "annihilation:cobalt_ingot"
+    }
+  },
+  "result": {
+    "id": "annihilation:cobalt_block",
+    "count": 1
+  }
+}

@@ -2,7 +2,7 @@
   "type": "annihilation:gear_cutter_mk1",
   "ingredients": [
     {
-      "item": "annihilation:copper_ingot"
+      "item": "minecraft:copper_ingot"
     }
   ],
   "output": {

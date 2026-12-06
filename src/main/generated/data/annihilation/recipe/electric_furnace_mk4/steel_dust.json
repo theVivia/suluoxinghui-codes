@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:electric_furnace_mk4",
+  "ingredients": [
+    {
+      "item": "annihilation:steel_dust"
+    }
+  ],
+  "output": {
+    "id": "annihilation:steel_ingot",
+    "count": 1
+  }
+}
