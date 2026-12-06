@@ -77,8 +77,8 @@ MATERIAL_RAMPS: Dict[str, List[RGB]] = {
     "duskshade_alloy": [hex_rgb("#101D29"), hex_rgb("#1E394D"), hex_rgb("#346580"), hex_rgb("#5AA6C2"), hex_rgb("#BFF5FF")],
     "starheart_alloy": [hex_rgb("#541F08"), hex_rgb("#9E3F11"), hex_rgb("#E67E17"), hex_rgb("#FFCF33"), hex_rgb("#FFFFD4")],
     "voidreach_alloy": [hex_rgb("#170A2E"), hex_rgb("#31175E"), hex_rgb("#5D30A8"), hex_rgb("#9B66ED"), hex_rgb("#EAD1FF")],
-    "annihilation": [hex_rgb("#120509"), hex_rgb("#290B14"), hex_rgb("#541628"), hex_rgb("#962442"), hex_rgb("#FF7590")],
-    "annihilation_alloy": [hex_rgb("#14060A"), hex_rgb("#300D18"), hex_rgb("#63192E"), hex_rgb("#B5284B"), hex_rgb("#FF8CA3")],
+    "annihilation": [hex_rgb("#0A0810"), hex_rgb("#181326"), hex_rgb("#2E2447"), hex_rgb("#5C478A"), hex_rgb("#D6B8FF")],
+    "annihilation_alloy": [hex_rgb("#140724"), hex_rgb("#2E1152"), hex_rgb("#6424A8"), hex_rgb("#B44CFF"), hex_rgb("#FFCCFF")],
 }
 
 ALLOY_SPARK_COLORS: Dict[str, RGB] = {
@@ -86,8 +86,8 @@ ALLOY_SPARK_COLORS: Dict[str, RGB] = {
     "duskshade_alloy": hex_rgb("#2EE5B5"),
     "starheart_alloy": hex_rgb("#FFF9A6"),
     "voidreach_alloy": hex_rgb("#FF66E3"),
-    "annihilation": hex_rgb("#FF2E43"),
-    "annihilation_alloy": hex_rgb("#FF2E43"),
+    "annihilation": hex_rgb("#FF2E55"),
+    "annihilation_alloy": hex_rgb("#F266FF"),
 }
 
 TIER_ACCENTS: Dict[int, Tuple[RGB, RGB]] = {
@@ -466,21 +466,158 @@ def make_ore_block(stone_base: Image.Image, mat: str, seed: int, crystalline: bo
     return img
 
 
-def make_metal_storage_block(copper_block: Image.Image, mat: str, bolted: bool = False) -> Image.Image:
-    """Remap 38-tone brushed metallic copper_block onto material ramp + optional UEG corner bolts."""
-    spark = ALLOY_SPARK_COLORS.get(mat)
-    img = remap_template(copper_block, MATERIAL_RAMPS[mat], spark=spark, spark_seed=sum(ord(c) for c in mat))
+def _nmm_glint_curve(d: float) -> float:
+    """
+    Non-Metallic Metal (NMM) 45-degree specular reflection profile (zero marble noise!).
+    Produces a bright primary gleam, adjacent dark mirror-horizon core, and secondary bounce glint.
+    """
+    # Primary sharp specular band around d = -3.0
+    g1 = math.exp(-((d + 3.0) / 2.4) ** 2) * 0.46
+    # Adjacent dark metallic core reflection around d = +2.2 (key to chrome/metal illusion!)
+    dip = -math.exp(-((d - 2.2) / 2.6) ** 2) * 0.24
+    # Secondary narrow specular streak around d = +6.5
+    g2 = math.exp(-((d - 6.5) / 1.7) ** 2) * 0.28
+    # Gentle overall top-left -> bottom-right directional falloff
+    base = 0.54 - d * 0.008
+    return max(0.06, min(0.99, base + g1 + dip + g2))
+
+
+def make_metal_storage_block(mat: str, style: str = "bullion") -> Image.Image:
+    """
+    Hand-crafted 16x16 Jappa-style metallic storage block with anisotropic 45-degree specular
+    reflections, crisp machined bevels, and structural metal seams (0% blotchy marble noise).
+    """
     ramp = MATERIAL_RAMPS[mat]
-    if bolted:
+    spark = ALLOY_SPARK_COLORS.get(mat)
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 255))
+
+    def put_t(x: int, y: int, t: float) -> None:
+        c = sample_ramp(ramp, max(0.0, min(1.0, t)))
+        img.putpixel((x, y), (*c, 255))
+
+    if style == "bullion":
+        # Classic Gold/Diamond-style stepped bullion bevel + mirror-polished NMM face
+        for y in range(16):
+            # Subtle coherent horizontal brushed-metal micro-sheen (anisotropic, never blotchy)
+            brush = 0.025 if (y % 3 == 0) else (-0.015 if (y % 3 == 2) else 0.0)
+            for x in range(16):
+                d = (x - 7.5) + (y - 7.5)
+                if x == 0 or y == 0:
+                    t = 0.28 if (x == 15 or y == 15) else 0.72
+                elif x == 15 or y == 15:
+                    t = 0.06
+                elif x == 1 or y == 1:
+                    if x == 14 or y == 14:
+                        t = 0.42
+                    else:
+                        # Bright top/left machined chamfer peaking near top-left corner
+                        t = min(0.99, 0.86 + max(0.0, (12 - (x + y)) * 0.012))
+                elif x == 14 or y == 14:
+                    t = 0.16
+                elif x == 2 or y == 2:
+                    # Crisp recessed inner bevel groove (dark top/left, bright bounce bottom/right)
+                    t = 0.26 if (x < 13 and y < 13) else 0.46
+                elif x == 13 or y == 13:
+                    t = 0.76  # Inner bottom-right catch-light rim!
+                else:
+                    # Central mirror-polished metal face (3..12 x 3..12)
+                    t = _nmm_glint_curve(d) + brush
+                put_t(x, y, t)
+        # Sharp white-metal corner glint at (1,1), (2,1), (1,2) and inner catch-light at (3,3)
+        put_t(1, 1, 0.99)
+        put_t(2, 1, 0.96)
+        put_t(1, 2, 0.96)
+        put_t(3, 3, 0.95)
+        put_t(0, 0, 0.42)
+        put_t(15, 15, 0.02)
+
+    elif style == "quad_plate":
+        # Cut-Copper / Industrial precision 2x2 riveted sheet-metal plates with per-plate 45-deg gleam
+        for py in range(2):
+            for px in range(2):
+                x0, y0 = px * 8, py * 8
+                for ly in range(8):
+                    brush = 0.02 if (ly in (2, 5)) else 0.0
+                    for lx in range(8):
+                        x, y = x0 + lx, y0 + ly
+                        d = (lx - 3.5) + (ly - 3.5)
+                        if lx == 0 and ly == 0:
+                            t = 0.97
+                        elif lx == 7 or ly == 7:
+                            t = 0.08 if (lx == 7 and ly == 7) else 0.16
+                        elif lx == 0 or ly == 0:
+                            t = 0.88 - (lx + ly) * 0.02
+                        else:
+                            t = _nmm_glint_curve(d * 1.45) + brush
+                        put_t(x, y, t)
+                # Recessed corner rivet on each machined sub-plate
+                put_t(x0 + 6, y0 + 1, 0.24)
+                put_t(x0 + 1, y0 + 6, 0.24)
+        # Extra global outer frame polish so 16x16 block tiles cleanly with strong depth
+        for i in range(16):
+            if i not in (7, 15):
+                put_t(i, 0, min(0.98, 0.92 - i * 0.01))
+                put_t(0, i, min(0.98, 0.92 - i * 0.01))
+            put_t(i, 15, 0.05)
+            put_t(15, i, 0.05)
+
+    elif style == "forged_bars":
+        # Vanilla Iron-Block-inspired continuous horizontal rolled steel/metal ribs inside a machined bevel frame (no brick joints!)
+        for y in range(16):
+            for x in range(16):
+                d = (x - 7.5) + (y - 7.5) * 0.75
+                sheen = _nmm_glint_curve(d)
+                if x == 0 or y == 0:
+                    t = 0.30 if (x == 15 or y == 15) else 0.80
+                elif x == 15 or y == 15:
+                    t = 0.06
+                elif x == 1 or y == 1:
+                    t = 0.22 if (x == 14 or y == 14) else min(0.98, 0.88 - (x + y) * 0.008)
+                elif x == 14 or y == 14:
+                    t = 0.16
+                else:
+                    # Continuous horizontal rolled-metal corrugation grooves at y=5, 8, 11
+                    if y in (5, 8, 11):
+                        t = max(0.14, sheen - 0.24)
+                    elif y in (6, 9, 12):
+                        t = min(0.98, sheen + 0.20)
+                    else:
+                        t = sheen
+                put_t(x, y, t)
+        # 4 crisp industrial hex-bolt heads in the corners
         for bx, by in ((2, 2), (13, 2), (2, 13), (13, 13)):
-            img.putpixel((bx, by), (*ramp[0], 255))
-            img.putpixel((bx, max(0, by - 1)), (*ramp[4], 255))
-    if spark:
-        # Subtle diagonal energy seam on endgame annihilation blocks
+            put_t(bx, by, 0.18)
+            put_t(bx, max(1, by - 1), 0.92)
+        put_t(1, 1, 0.99)
+
+    elif style == "singularity_alloy":
+        # Annihilation Alloy Block: Violet-magenta mirror-forged armor plate with X-phase energy inlays
+        img = make_metal_storage_block(mat, style="bullion")
+        glow = spark if spark else ramp[4]
+        glow_hi = lerp_rgb(glow, (255, 255, 255), 0.65)
         for i in range(3, 13):
-            if i % 3 != 0:
-                c = lerp_rgb(ramp[2], spark, 0.75)
-                img.putpixel((i, 15 - i), (*c, 255))
+            if i not in (7, 8):
+                img.putpixel((i, i), (*glow, 255))
+                img.putpixel((i, 15 - i), (*glow, 255))
+        for cx, cy in ((7, 7), (8, 7), (7, 8), (8, 8)):
+            img.putpixel((cx, cy), (*glow_hi, 255))
+
+    elif style == "singularity_core":
+        # Annihilation Singularity Block: Pitch-dark chrome containment frame around a glowing event-horizon ring
+        img = make_metal_storage_block(mat, style="bullion")
+        crimson = hex_rgb("#FF2E55")
+        violet = hex_rgb("#C966FF")
+        white_hot = hex_rgb("#FFF0F5")
+        for y in range(4, 12):
+            for x in range(4, 12):
+                dist = math.hypot(x - 7.5, y - 7.5)
+                if dist < 1.6:
+                    img.putpixel((x, y), (6, 4, 10, 255))  # Black-hole singularity core
+                elif dist < 2.6:
+                    img.putpixel((x, y), (*white_hot, 255) if (x + y) % 2 == 0 else (*crimson, 255))
+                elif dist < 3.6:
+                    img.putpixel((x, y), (*violet, 255))
+
     return img
 
 
@@ -846,21 +983,22 @@ def main() -> None:
         written_blocks += 1
 
     storage_blocks = [
-        ("tin_block", "tin", False),
-        ("silver_block", "silver", False),
-        ("aluminium_block", "aluminium", False),
-        ("lead_block", "lead", True),
-        ("nickel_block", "nickel", False),
-        ("cobalt_block", "cobalt", False),
-        ("chromium_block", "chromium", False),
-        ("tungsten_block", "tungsten", True),
-        ("lithium_block", "lithium", False),
-        ("steel_block", "steel", True),
-        ("annihilation_block", "annihilation", True),
-        ("annihilation_alloy_block", "annihilation_alloy", True),
+        ("copper_block", "copper", "quad_plate"),
+        ("tin_block", "tin", "bullion"),
+        ("silver_block", "silver", "bullion"),
+        ("aluminium_block", "aluminium", "quad_plate"),
+        ("lead_block", "lead", "forged_bars"),
+        ("nickel_block", "nickel", "bullion"),
+        ("cobalt_block", "cobalt", "bullion"),
+        ("chromium_block", "chromium", "bullion"),
+        ("tungsten_block", "tungsten", "forged_bars"),
+        ("lithium_block", "lithium", "quad_plate"),
+        ("steel_block", "steel", "forged_bars"),
+        ("annihilation_block", "annihilation", "singularity_core"),
+        ("annihilation_alloy_block", "annihilation_alloy", "singularity_alloy"),
     ]
-    for block_id, mat, bolted in storage_blocks:
-        make_metal_storage_block(tpl_copper_block, mat, bolted=bolted).save(BLOCK_TEX_DIR / f"{block_id}.png", format="PNG")
+    for block_id, mat, style in storage_blocks:
+        make_metal_storage_block(mat, style=style).save(BLOCK_TEX_DIR / f"{block_id}.png", format="PNG")
         written_blocks += 1
 
     families = ["crusher", "plate_press", "gear_cutter", "coil_former", "electric_furnace", "alloy_smelter"]
