@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:crusher_mk5",
+  "ingredients": [
+    {
+      "item": "minecraft:netherrack"
+    }
+  ],
+  "counts": [
+    2
+  ],
+  "output": {
+    "id": "annihilation:sulfur_dust",
+    "count": 2
+  }
+}

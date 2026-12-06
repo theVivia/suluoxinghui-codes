@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LGL",
+    "DCD",
+    "NPN"
+  ],
+  "key": {
+    "L": {
+      "item": "annihilation:lead_plate"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "D": {
+      "item": "annihilation:duskshade_alloy_gear"
+    },
+    "C": {
+      "item": "annihilation:duskshade_alloy_casing"
+    },
+    "N": {
+      "item": "annihilation:nickel_plate"
+    },
+    "P": {
+      "item": "annihilation:p507_extractant_cell"
+    }
+  },
+  "result": {
+    "id": "annihilation:mixer_settler_bank",
+    "count": 1
+  }
+}

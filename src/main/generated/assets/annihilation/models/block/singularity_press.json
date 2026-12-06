@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "annihilation:block/singularity_press_top",
+    "front": "annihilation:block/singularity_press_front",
+    "side": "annihilation:block/singularity_press_side"
+  }
+}

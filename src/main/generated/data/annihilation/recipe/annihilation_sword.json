@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    " A ",
+    " S "
+  ],
+  "key": {
+    "A": {
+      "item": "annihilation:annihilation_alloy_ingot"
+    },
+    "S": {
+      "item": "annihilation:annihilation_singularity"
+    }
+  },
+  "result": {
+    "id": "annihilation:annihilation_sword",
+    "count": 1
+  }
+}

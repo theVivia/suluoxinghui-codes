@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WGW",
+    "SCS",
+    "TPT"
+  ],
+  "key": {
+    "W": {
+      "item": "annihilation:tungsten_plate"
+    },
+    "G": {
+      "item": "minecraft:tinted_glass"
+    },
+    "S": {
+      "item": "annihilation:starheart_alloy_coil"
+    },
+    "C": {
+      "item": "annihilation:starheart_alloy_plate"
+    },
+    "T": {
+      "item": "annihilation:chromium_plate"
+    },
+    "P": {
+      "item": "annihilation:quartz_dust"
+    }
+  },
+  "result": {
+    "id": "annihilation:czochralski_puller",
+    "count": 1
+  }
+}

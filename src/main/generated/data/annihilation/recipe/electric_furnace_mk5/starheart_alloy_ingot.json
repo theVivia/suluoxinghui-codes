@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:electric_furnace_mk5",
+  "ingredients": [
+    {
+      "item": "annihilation:starheart_alloy_dust"
+    }
+  ],
+  "counts": [
+    1
+  ],
+  "output": {
+    "id": "annihilation:starheart_alloy_ingot",
+    "count": 1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "awakened=false": {
+      "model": "annihilation:block/sanctum_core_dendro"
+    },
+    "awakened=true": {
+      "model": "annihilation:block/sanctum_core_dendro"
+    }
+  }
+}

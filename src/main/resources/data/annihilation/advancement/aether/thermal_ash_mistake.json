@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:carbon_ash_slag"
+    },
+    "title": {
+      "text": "热失活惨案！"
+    },
+    "description": {
+      "text": "把热敏生物活性相（木/生/凋）误丢进高温熔炉或电炉，收获一堆毫无用处的失活碳灰"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:carbon_ash_slag"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/zeolite_ep"
+}

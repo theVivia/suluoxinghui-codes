@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:coil_former_mk5",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "counts": [
+    2
+  ],
+  "output": {
+    "id": "annihilation:iron_coil",
+    "count": 1
+  }
+}

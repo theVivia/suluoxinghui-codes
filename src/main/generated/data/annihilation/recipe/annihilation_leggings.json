@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AAA",
+    "ASA",
+    "A A"
+  ],
+  "key": {
+    "A": {
+      "item": "annihilation:annihilation_alloy_plate"
+    },
+    "S": {
+      "item": "annihilation:annihilation_singularity"
+    }
+  },
+  "result": {
+    "id": "annihilation:annihilation_leggings",
+    "count": 1
+  }
+}

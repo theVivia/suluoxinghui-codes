@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:plate_press_mk5",
+  "ingredients": [
+    {
+      "item": "annihilation:starheart_alloy_ingot"
+    }
+  ],
+  "counts": [
+    1
+  ],
+  "output": {
+    "id": "annihilation:starheart_alloy_plate",
+    "count": 1
+  }
+}

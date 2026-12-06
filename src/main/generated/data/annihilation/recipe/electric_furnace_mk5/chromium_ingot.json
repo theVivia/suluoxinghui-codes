@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:electric_furnace_mk5",
+  "ingredients": [
+    {
+      "item": "annihilation:chromium_dust"
+    }
+  ],
+  "counts": [
+    1
+  ],
+  "output": {
+    "id": "annihilation:chromium_ingot",
+    "count": 1
+  }
+}

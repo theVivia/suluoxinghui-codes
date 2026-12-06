@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AWA",
+    "PCP",
+    "ASA"
+  ],
+  "key": {
+    "A": {
+      "item": "annihilation:aether_plate"
+    },
+    "W": {
+      "item": "annihilation:warp_prism"
+    },
+    "P": {
+      "item": "annihilation:superconducting_coil"
+    },
+    "C": {
+      "item": "annihilation:energy_recovery_protocol"
+    },
+    "S": {
+      "item": "annihilation:voido_compact"
+    }
+  },
+  "result": {
+    "id": "annihilation:energy_recovery_transmission",
+    "count": 1
+  }
+}

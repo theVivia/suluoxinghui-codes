@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:liquid_aether_bucket"
+    },
+    "title": {
+      "text": "高维本源：液态以太自增殖"
+    },
+    "description": {
+      "text": "启动以太相位虹吸塔实现引子自催化增殖（千万盯紧冷却液储罐，谨防噬元生物袭厂！）"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:liquid_aether_bucket",
+              "annihilation:aether_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/hip_eigen_compact"
+}

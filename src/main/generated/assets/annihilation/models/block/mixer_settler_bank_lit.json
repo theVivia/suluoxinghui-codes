@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "annihilation:block/mixer_settler_bank_top",
+    "front": "annihilation:block/mixer_settler_bank_front_lit",
+    "side": "annihilation:block/mixer_settler_bank_side"
+  }
+}

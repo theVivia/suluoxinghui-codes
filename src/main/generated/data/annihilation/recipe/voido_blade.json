@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    " C ",
+    " A "
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:voido_compact"
+    },
+    "A": {
+      "item": "annihilation:aether_ingot"
+    }
+  },
+  "result": {
+    "id": "annihilation:voido_blade",
+    "count": 1
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:gear_cutter_mk5",
+  "ingredients": [
+    {
+      "item": "annihilation:tungsten_ingot"
+    }
+  ],
+  "counts": [
+    4
+  ],
+  "output": {
+    "id": "annihilation:tungsten_gear",
+    "count": 1
+  }
+}

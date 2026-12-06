@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:energy_recovery_transmission"
+    },
+    "title": {
+      "text": "跨维无线以太供能网"
+    },
+    "description": {
+      "text": "制造《能量恢复传输》，潜行绑定基地反应堆实现全维度随身无线快充"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:energy_recovery_transmission"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/aether_siphon"
+}

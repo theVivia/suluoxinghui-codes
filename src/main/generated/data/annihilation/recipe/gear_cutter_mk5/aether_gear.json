@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:gear_cutter_mk5",
+  "ingredients": [
+    {
+      "item": "annihilation:aether_ingot"
+    }
+  ],
+  "counts": [
+    4
+  ],
+  "output": {
+    "id": "annihilation:aether_gear",
+    "count": 1
+  }
+}

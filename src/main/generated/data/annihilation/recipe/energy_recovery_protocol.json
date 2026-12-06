@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "VPV",
+    "ACA",
+    "VPV"
+  ],
+  "key": {
+    "V": {
+      "item": "annihilation:voidreach_alloy_plate"
+    },
+    "P": {
+      "item": "annihilation:phase_circuit"
+    },
+    "A": {
+      "item": "annihilation:aether_ingot"
+    },
+    "C": {
+      "item": "annihilation:energy_recovery_interface"
+    }
+  },
+  "result": {
+    "id": "annihilation:energy_recovery_protocol",
+    "count": 1
+  }
+}

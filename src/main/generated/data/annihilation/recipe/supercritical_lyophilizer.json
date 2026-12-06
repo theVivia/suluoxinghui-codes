@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CHC",
+    "SGS",
+    "WBW"
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:chromium_plate"
+    },
+    "H": {
+      "item": "annihilation:cobalt_gear"
+    },
+    "S": {
+      "item": "annihilation:starheart_alloy_plate"
+    },
+    "G": {
+      "item": "annihilation:coolant_bucket"
+    },
+    "W": {
+      "item": "annihilation:tungsten_coil"
+    },
+    "B": {
+      "item": "annihilation:duskshade_alloy_casing"
+    }
+  },
+  "result": {
+    "id": "annihilation:supercritical_lyophilizer",
+    "count": 1
+  }
+}

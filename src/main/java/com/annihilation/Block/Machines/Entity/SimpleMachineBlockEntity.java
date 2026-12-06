@@ -212,6 +212,18 @@ public class SimpleMachineBlockEntity extends BlockEntity
             if (isElectricFurnace() && !inputSlots.isEmpty()) {
                 ItemStack input = getStack(inputSlots.get(0));
                 if (!input.isEmpty()) {
+                    // 热敏生物/熵变相（木 / 生 / 凋）误入高温电炉：100% 热变性碳化为废灰！
+                    if (input.getItem() instanceof com.annihilation.aether.item.ElementMaterialItem em
+                            && em.element().isThermallyLabile()
+                            && em.grade() != com.annihilation.aether.core.PurityGrade.EIGEN) {
+                        ItemStack ash = new ItemStack(com.annihilation.aether.registry.AetherItems.CARBON_ASH_SLAG, 1);
+                        ItemStack output = getStack(outputSlot);
+                        if (output.isEmpty()
+                                || (output.isOf(ash.getItem())
+                                && output.getCount() + ash.getCount() <= output.getMaxCount())) {
+                            return new Job(outputSlot, ash, List.of(inputSlots.get(0)), List.of(1));
+                        }
+                    }
                     net.minecraft.recipe.input.SingleStackRecipeInput smeltInput =
                             new net.minecraft.recipe.input.SingleStackRecipeInput(input);
                     Optional<net.minecraft.recipe.RecipeEntry<net.minecraft.recipe.SmeltingRecipe>> smelt =

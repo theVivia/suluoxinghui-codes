@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    "CAC",
+    " L "
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:geo_compact"
+    },
+    "A": {
+      "item": "annihilation:voidreach_alloy_ingot"
+    },
+    "L": {
+      "item": "annihilation:voidreach_alloy_coil"
+    }
+  },
+  "result": {
+    "id": "annihilation:geo_artifact",
+    "count": 1
+  }
+}

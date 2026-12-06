@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:coil_former_mk5",
+  "ingredients": [
+    {
+      "item": "annihilation:voidreach_alloy_ingot"
+    }
+  ],
+  "counts": [
+    2
+  ],
+  "output": {
+    "id": "annihilation:voidreach_alloy_coil",
+    "count": 1
+  }
+}

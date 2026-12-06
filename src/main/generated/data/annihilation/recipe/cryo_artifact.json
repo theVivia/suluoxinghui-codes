@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    "CAC",
+    " L "
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:cryo_compact"
+    },
+    "A": {
+      "item": "annihilation:starheart_alloy_ingot"
+    },
+    "L": {
+      "item": "annihilation:starheart_alloy_coil"
+    }
+  },
+  "result": {
+    "id": "annihilation:cryo_artifact",
+    "count": 1
+  }
+}

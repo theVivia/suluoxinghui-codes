@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:centrifuge",
+  "ingredients": [
+    {
+      "item": "minecraft:sand"
+    }
+  ],
+  "counts": [
+    4
+  ],
+  "output": {
+    "id": "annihilation:brine_salt",
+    "count": 2
+  }
+}

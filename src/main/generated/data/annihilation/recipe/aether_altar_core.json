@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "APA",
+    "VSV",
+    "ACA"
+  ],
+  "key": {
+    "A": {
+      "item": "annihilation:aether_plate"
+    },
+    "P": {
+      "item": "annihilation:warp_prism"
+    },
+    "V": {
+      "item": "annihilation:voidreach_alloy_plate"
+    },
+    "S": {
+      "item": "annihilation:annihilation_singularity"
+    },
+    "C": {
+      "item": "annihilation:phase_circuit"
+    }
+  },
+  "result": {
+    "id": "annihilation:aether_altar_core",
+    "count": 1
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "awakened=false": {
+      "model": "annihilation:block/sanctum_core_pyro"
+    },
+    "awakened=true": {
+      "model": "annihilation:block/sanctum_core_pyro"
+    }
+  }
+}

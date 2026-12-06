@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    "EAE",
+    "SCS"
+  ],
+  "key": {
+    "S": {
+      "item": "annihilation:starheart_alloy_plate"
+    },
+    "C": {
+      "item": "annihilation:silver_coil"
+    },
+    "E": {
+      "item": "annihilation:electro_compact"
+    },
+    "A": {
+      "item": "annihilation:phase_engine_scrap"
+    }
+  },
+  "result": {
+    "id": "annihilation:energy_recovery_interface",
+    "count": 1
+  }
+}

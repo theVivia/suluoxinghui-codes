@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "annihilation:deatho_refined_dust"
+  },
+  "result": {
+    "id": "annihilation:carbon_ash_slag",
+    "count": 1
+  },
+  "experience": 0.0,
+  "cookingtime": 100
+}

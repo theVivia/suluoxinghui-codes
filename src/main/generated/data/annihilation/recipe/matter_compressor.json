@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SPS",
+    "GCG",
+    "SIS"
+  ],
+  "key": {
+    "S": {
+      "item": "annihilation:starheart_alloy_plate"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "G": {
+      "item": "annihilation:starheart_alloy_gear"
+    },
+    "C": {
+      "item": "annihilation:duskshade_alloy_casing"
+    },
+    "I": {
+      "item": "minecraft:iron_block"
+    }
+  },
+  "result": {
+    "id": "annihilation:matter_compressor",
+    "count": 1
+  }
+}

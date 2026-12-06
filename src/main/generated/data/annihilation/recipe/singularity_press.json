@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "VAV",
+    "PSP",
+    "VWV"
+  ],
+  "key": {
+    "V": {
+      "item": "annihilation:voidreach_alloy_plate"
+    },
+    "A": {
+      "item": "annihilation:annihilation_ingot"
+    },
+    "P": {
+      "item": "annihilation:singularity_stabilizer"
+    },
+    "S": {
+      "item": "minecraft:anvil"
+    },
+    "W": {
+      "item": "annihilation:tungsten_block"
+    }
+  },
+  "result": {
+    "id": "annihilation:singularity_press",
+    "count": 1
+  }
+}

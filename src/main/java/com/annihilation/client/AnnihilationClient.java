@@ -263,6 +263,7 @@ public class AnnihilationClient implements ClientModInitializer {
         registerSimple(ModScreenHandlers.ALLOY_SMELTER_MK3_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.ALLOY_SMELTER_MK4_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.ALLOY_SMELTER_MK5_SCREEN_HANDLER);
+        com.annihilation.aether.client.AetherClientInit.initClient();
     }
 
     private static void registerSimple(net.minecraft.screen.ScreenHandlerType<SimpleMachineScreenHandler> type) {

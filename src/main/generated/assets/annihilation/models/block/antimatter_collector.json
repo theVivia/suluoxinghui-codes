@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "annihilation:block/antimatter_collector_top",
+    "front": "annihilation:block/antimatter_collector_front",
+    "side": "annihilation:block/antimatter_collector_side"
+  }
+}

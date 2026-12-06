@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "annihilation:block/cryogenic_distillation_column_top",
+    "front": "annihilation:block/cryogenic_distillation_column_front",
+    "side": "annihilation:block/cryogenic_distillation_column_side"
+  }
+}

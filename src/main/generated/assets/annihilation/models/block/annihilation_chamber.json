@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "annihilation:block/annihilation_chamber_top",
+    "front": "annihilation:block/annihilation_chamber_front",
+    "side": "annihilation:block/annihilation_chamber_side"
+  }
+}

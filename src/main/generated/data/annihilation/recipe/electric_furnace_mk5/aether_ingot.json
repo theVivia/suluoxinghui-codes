@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:electric_furnace_mk5",
+  "ingredients": [
+    {
+      "item": "annihilation:aether_dust"
+    }
+  ],
+  "counts": [
+    1
+  ],
+  "output": {
+    "id": "annihilation:aether_ingot",
+    "count": 1
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:element_purifier"
+    },
+    "title": {
+      "text": "环境连续丰度捕集 (EP)"
+    },
+    "description": {
+      "text": "水热合成 4A 沸石分子筛，架设 EP 环境多相捕集塔观测 11 元素实时光谱"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:element_purifier"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/acid_leaching"
+}

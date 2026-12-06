@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AAA",
+    "AAA",
+    "AAA"
+  ],
+  "key": {
+    "A": {
+      "item": "annihilation:aether_ingot"
+    }
+  },
+  "result": {
+    "id": "annihilation:aether_crystal_block",
+    "count": 1
+  }
+}

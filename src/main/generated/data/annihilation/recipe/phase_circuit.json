@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CPC",
+    "WEW",
+    "AGA"
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:superconducting_coil"
+    },
+    "P": {
+      "item": "annihilation:etched_phase_wafer"
+    },
+    "W": {
+      "item": "minecraft:redstone"
+    },
+    "E": {
+      "item": "annihilation:starheart_alloy_plate"
+    },
+    "A": {
+      "item": "annihilation:silver_coil"
+    },
+    "G": {
+      "item": "annihilation:gold_plate"
+    }
+  },
+  "result": {
+    "id": "annihilation:phase_circuit",
+    "count": 2
+  }
+}

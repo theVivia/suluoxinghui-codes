@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    "CAC",
+    " L "
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:voido_compact"
+    },
+    "A": {
+      "item": "annihilation:aether_ingot"
+    },
+    "L": {
+      "item": "annihilation:aether_coil"
+    }
+  },
+  "result": {
+    "id": "annihilation:voido_artifact",
+    "count": 1
+  }
+}
