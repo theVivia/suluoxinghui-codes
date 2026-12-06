@@ -2,7 +2,7 @@
   "type": "annihilation:coil_former_mk4",
   "ingredients": [
     {
-      "item": "annihilation:lithium_ingot"
+      "item": "annihilation:lithium_nugget"
     }
   ],
   "output": {

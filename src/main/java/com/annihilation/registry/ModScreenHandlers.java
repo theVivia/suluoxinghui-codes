@@ -12,6 +12,8 @@ import com.annihilation.Block.ScreenHandler.ReactorPortScreenHandler;
 import com.annihilation.Block.data.ReactorPortData;
 import com.annihilation.Block.ScreenHandler.ReactorEnergyPortScreenHandler;
 import com.annihilation.Block.ScreenHandler.ReactorCoolantPortScreenHandler;
+import com.annihilation.Block.ScreenHandler.CoolantProcessorScreenHandler;
+import com.annihilation.Block.data.CoolantProcessorData;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -62,6 +64,10 @@ public final class ModScreenHandlers {
     public static final ScreenHandlerType<ReactorCoolantPortScreenHandler> REACTOR_COOLANT_PORT_SCREEN_HANDLER =
             Registry.register(Registries.SCREEN_HANDLER, Identifier.of(Annihilation.MOD_ID, "reactor_coolant_port"),
                     new ExtendedScreenHandlerType<>(ReactorCoolantPortScreenHandler::new, ReactorPortData.CODEC));
+
+    public static final ScreenHandlerType<CoolantProcessorScreenHandler> COOLANT_PROCESSOR_SCREEN_HANDLER =
+            Registry.register(Registries.SCREEN_HANDLER, Identifier.of(Annihilation.MOD_ID, "coolant_processor"),
+                    new ExtendedScreenHandlerType<>(CoolantProcessorScreenHandler::new, CoolantProcessorData.CODEC));
 
     public static final ScreenHandlerType<SimpleMachineScreenHandler> PLATE_PRESS_MK1_SCREEN_HANDLER =
             simple(MachineKind.PLATE_PRESS_MK1);

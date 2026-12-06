@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:nickel_ingot"
+    },
+    {
+      "item": "annihilation:nickel_ingot"
+    },
+    {
+      "item": "annihilation:nickel_ingot"
+    },
+    {
+      "item": "annihilation:nickel_ingot"
+    },
+    {
+      "item": "annihilation:nickel_ingot"
+    },
+    {
+      "item": "annihilation:nickel_ingot"
+    },
+    {
+      "item": "annihilation:nickel_ingot"
+    },
+    {
+      "item": "annihilation:nickel_ingot"
+    },
+    {
+      "item": "annihilation:nickel_ingot"
+    }
+  ],
+  "result": {
+    "id": "annihilation:nickel_block",
+    "count": 1
+  }
+}

@@ -65,6 +65,7 @@ public final class ModMachines {
     public static final Block FISSION_REACTOR_CONTROLLER = new FissionReactorControllerBlock(machineSettings());
 
     public static final Block INFINITE_ENERGY = new InfiniteEnergyBlock(machineSettings());
+    public static final Block COOLANT_PROCESSOR = new com.annihilation.Block.Machines.CoolantProcessorBlock(machineSettings());
 
 
 
@@ -109,7 +110,9 @@ public final class ModMachines {
         register("fuel_assembler", FUEL_ASSEMBLER);
         register("fission_reactor_controller", FISSION_REACTOR_CONTROLLER);
         register("infinite_energy", INFINITE_ENERGY);
+        register("coolant_processor", COOLANT_PROCESSOR);
         MACHINE_ITEMS.add(ModBlocks.INFINITE_WATER.asItem());
+        MACHINE_ITEMS.add(ModBlocks.INFINITE_COOLANT.asItem());
     }
 
     private static void register(String name, Block block) {

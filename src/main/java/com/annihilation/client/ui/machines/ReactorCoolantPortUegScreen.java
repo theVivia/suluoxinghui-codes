@@ -42,8 +42,8 @@ public class ReactorCoolantPortUegScreen<T extends ScreenHandler> extends UegMac
         UegPrimitives.drawFluidTank(context, left + 27, top + 38, 20, 38, data.fluidRatio(), this.theme, this.motion);
         UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("{fluid_pct}%"), left + 18, top + 79, 38, "center", this.theme.accentPrimary());
         UegPrimitives.drawWaveform(context, left + 70, top + 38, 120, 20, data.fluidRatio(), "wind", this.theme);
-        UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("WATER // COOLANT"), left + 70, top + 63, 120, "left", this.theme.accentPrimary());
-        UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("{fluid_mb} / 100K MB"), left + 70, top + 74, 120, "left", this.theme.textSecondary());
+        UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("COOLANT // 冷却液"), left + 70, top + 63, 120, "left", this.theme.accentPrimary());
+        UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("{fluid_mb} / {fluid_max} MB"), left + 70, top + 74, 120, "left", this.theme.textSecondary());
         UegPrimitives.drawStatusBeacon(context, left + 176, top + 7, 22, 9, data.status(), this.theme, this.motion);
     }
 
@@ -58,8 +58,8 @@ public class ReactorCoolantPortUegScreen<T extends ScreenHandler> extends UegMac
         }
         if (UegPrimitives.isInside(mouseX, mouseY, left + 70, top + 38, 120, 20)) {
             UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY, this.width, this.height, this.theme, List.of(
-                    Text.literal("AERO TURBINE // 风力气动波形"),
-                    Text.literal(data.format("ALTITUDE Y={altitude_y} · +{power_rate} E/t"))
+                    Text.literal("COOLANT FLOW // 冷却液流量"),
+                    Text.literal(data.format("{fluid_mb} / {fluid_max} mB · {fluid_pct}%"))
             ));
             return;
         }

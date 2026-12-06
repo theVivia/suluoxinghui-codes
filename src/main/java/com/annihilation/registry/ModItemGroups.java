@@ -47,11 +47,11 @@ public final class ModItemGroups {
             () -> new ItemStack(ModItems.ANNIHILATION_NUGGET),
             ModItems.TOOLS_ENTRIES);
 
-    /* ===== 机器 ===== */
+    /* ===== 机器（含核电与反应堆部件） ===== */
     public static final ItemGroup MACHINES = register(
             "machines",
             () -> new ItemStack(ModMachines.CRUSHER_MK1),
-            ModMachines.MACHINE_ITEMS);
+            machineEntries());
 
     /**
      * 显式入口：访问本类即触发静态字段初始化。
@@ -68,7 +68,36 @@ public final class ModItemGroups {
     private static List<Item> materialsEntries() {
         List<Item> entries = new ArrayList<>(ModItems.MATERIALS_ENTRIES);
         entries.addAll(ModBlocks.BLOCK_ITEMS);
+        entries.removeIf(ModItemGroups::isNuclear);
+        entries.removeAll(ModMachines.MACHINE_ITEMS);
         return entries;
+    }
+
+    private static List<Item> machineEntries() {
+        List<Item> entries = new ArrayList<>(ModMachines.MACHINE_ITEMS);
+        for (Item item : ModItems.MATERIALS_ENTRIES) {
+            if (isNuclear(item) && !entries.contains(item)) {
+                entries.add(item);
+            }
+        }
+        for (Item item : ModBlocks.BLOCK_ITEMS) {
+            if (isNuclear(item) && !entries.contains(item)) {
+                entries.add(item);
+            }
+        }
+        return entries;
+    }
+
+    private static boolean isNuclear(Item item) {
+        String path = Registries.ITEM.getId(item).getPath();
+        return switch (path) {
+            case "uranium_dust", "enriched_uranium", "depleted_uranium",
+                    "empty_fuel_rod", "fuel_rod", "spent_fuel_rod", "six_fuel_rod",
+                    "fluorite_dust", "coolant_bucket", "infinite_coolant",
+                    "reactor_casing", "reactor_fuel_port", "reactor_waste_port",
+                    "reactor_energy_port", "coolant_port", "fission_reactor_controller" -> true;
+            default -> false;
+        };
     }
 
     private static ItemGroup register(String path, Supplier<ItemStack> icon, List<Item> entries) {

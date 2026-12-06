@@ -37,7 +37,7 @@ public class ReactorItemPortBlockEntity extends BlockEntity implements Inventory
     public ItemStack extractFuelRod() {
         for (int i = 0; i < items.size(); i++) {
             ItemStack stack = items.get(i);
-            if (stack.isOf(ModItems.FUEL_ROD)) {
+            if (stack.isOf(ModItems.FUEL_ROD) || stack.isOf(ModItems.SIX_FUEL_ROD)) {
                 ItemStack result = stack.split(1);
                 markDirty();
                 return result;
@@ -47,20 +47,24 @@ public class ReactorItemPortBlockEntity extends BlockEntity implements Inventory
     }
 
     public boolean insertWaste(ItemStack stack) {
-        for (int i = 0; i < items.size(); i++) {
+        int remaining = stack.getCount();
+        for (int i = 0; i < items.size() && remaining > 0; i++) {
             ItemStack slot = items.get(i);
             if (slot.isEmpty()) {
-                items.set(i, stack.copy());
-                markDirty();
-                return true;
-            }
-            if (slot.isOf(stack.getItem()) && slot.getCount() < slot.getMaxCount()) {
-                slot.increment(1);
-                markDirty();
-                return true;
+                ItemStack copy = stack.copy();
+                copy.setCount(remaining);
+                items.set(i, copy);
+                remaining = 0;
+            } else if (slot.isOf(stack.getItem()) && slot.getCount() < slot.getMaxCount()) {
+                int moved = Math.min(remaining, slot.getMaxCount() - slot.getCount());
+                slot.increment(moved);
+                remaining -= moved;
             }
         }
-        return false;
+        if (remaining != stack.getCount()) {
+            markDirty();
+        }
+        return remaining == 0;
     }
 
     @Override

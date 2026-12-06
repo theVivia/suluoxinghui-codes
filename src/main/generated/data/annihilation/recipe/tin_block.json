@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:tin_ingot"
+    },
+    {
+      "item": "annihilation:tin_ingot"
+    },
+    {
+      "item": "annihilation:tin_ingot"
+    },
+    {
+      "item": "annihilation:tin_ingot"
+    },
+    {
+      "item": "annihilation:tin_ingot"
+    },
+    {
+      "item": "annihilation:tin_ingot"
+    },
+    {
+      "item": "annihilation:tin_ingot"
+    },
+    {
+      "item": "annihilation:tin_ingot"
+    },
+    {
+      "item": "annihilation:tin_ingot"
+    }
+  ],
+  "result": {
+    "id": "annihilation:tin_block",
+    "count": 1
+  }
+}

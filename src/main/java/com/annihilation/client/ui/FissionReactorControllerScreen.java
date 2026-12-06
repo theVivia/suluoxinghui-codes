@@ -61,7 +61,7 @@ public class FissionReactorControllerScreen extends UegMachineScreen<FissionReac
 
     private float fuelRatio() {
         return Math.max(0.0f, Math.min(1.0f,
-                handler.getBurnTicks() / (float) FissionReactorControllerBlockEntity.FUEL_TICKS));
+                handler.getBurnTicks() / (float) handler.getBurnTotalTicks()));
     }
 
     private boolean isRunning() {
@@ -70,7 +70,7 @@ public class FissionReactorControllerScreen extends UegMachineScreen<FissionReac
 
     private int energyRate() {
         double factor = 0.5 + heatRatio();
-        return (int) Math.round(FissionReactorControllerBlockEntity.ENERGY_PER_TICK * factor);
+        return (int) Math.round(handler.getEnergyPerTick() * factor);
     }
 
     private UegMotion.MachineStatus reactorStatus() {
@@ -175,7 +175,8 @@ public class FissionReactorControllerScreen extends UegMachineScreen<FissionReac
             int fuelPct = Math.round(fuelRatio() * 100);
             UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY, this.width, this.height, this.theme, List.of(
                     Text.literal("NUCLEAR FUEL // 燃料棒燃耗"),
-                    Text.literal(handler.getBurnTicks() + " / " + FissionReactorControllerBlockEntity.FUEL_TICKS + " t (" + fuelPct + "%)")
+                    Text.literal(handler.getBurnTicks() + " / " + handler.getBurnTotalTicks()
+                            + " t (" + fuelPct + "%)")
             ));
             return;
         }

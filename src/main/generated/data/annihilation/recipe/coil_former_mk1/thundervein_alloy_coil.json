@@ -2,7 +2,7 @@
   "type": "annihilation:coil_former_mk1",
   "ingredients": [
     {
-      "item": "annihilation:thundervein_alloy_ingot"
+      "item": "annihilation:thundervein_alloy_nugget"
     }
   ],
   "output": {

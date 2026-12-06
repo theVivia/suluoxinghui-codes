@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:aluminium_nugget"
+    },
+    {
+      "item": "annihilation:aluminium_nugget"
+    },
+    {
+      "item": "annihilation:aluminium_nugget"
+    },
+    {
+      "item": "annihilation:aluminium_nugget"
+    },
+    {
+      "item": "annihilation:aluminium_nugget"
+    },
+    {
+      "item": "annihilation:aluminium_nugget"
+    },
+    {
+      "item": "annihilation:aluminium_nugget"
+    },
+    {
+      "item": "annihilation:aluminium_nugget"
+    },
+    {
+      "item": "annihilation:aluminium_nugget"
+    }
+  ],
+  "result": {
+    "id": "annihilation:aluminium_ingot",
+    "count": 1
+  }
+}

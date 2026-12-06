@@ -29,9 +29,11 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
     public static final int FUEL_TICKS = 30_000;
     public static final int ENERGY_PER_TICK = 12_000;
     public static final int HEAT_PER_TICK = 4;
-    public static final int MAX_HEAT = 1_000;
-    public static final int COOLANT_INTERVAL = 375;
+    public static final int MAX_HEAT = 10_000;
+    public static final int COOLANT_INTERVAL = 1;
     public static final int COOLANT_HEAT = 1_500;
+    private static final long COOLANT_DROPLETS_PER_TICK = FluidConstants.BUCKET / 1000;
+    private static final int COOLANT_HEAT_PER_TICK = 32;
     public static final int SCAN_INTERVAL = 100;
 
     private boolean formed;
@@ -39,7 +41,12 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
     private int scanCooldown;
     private int heat;
     private int burnTicks;
+    private int burnTotalTicks = FUEL_TICKS;
+    private int wastePerFuel = 1;
+    private int energyPerTick = ENERGY_PER_TICK;
+    private int heatPerTick = HEAT_PER_TICK;
     private boolean pendingWaste;
+    private int pendingWasteCount = 1;
     private boolean emergencyStopped;
 
     private ReactorItemPortBlockEntity fuelPort;
@@ -58,6 +65,13 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
 
     public void toggleEmergencyStop() {
         emergencyStopped = !emergencyStopped;
+        if (emergencyStopped) {
+            burnTicks = 0;
+            burnTotalTicks = FUEL_TICKS;
+            energyPerTick = ENERGY_PER_TICK;
+            heatPerTick = HEAT_PER_TICK;
+            wastePerFuel = 1;
+        }
         markDirty();
     }
 
@@ -67,6 +81,14 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
 
     public int getBurnTicks() {
         return burnTicks;
+    }
+
+    public int getBurnTotalTicks() {
+        return burnTotalTicks;
+    }
+
+    public int getEnergyPerTick() {
+        return energyPerTick;
     }
 
     public boolean isEmergencyStopped() {
@@ -106,20 +128,19 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
             return;
         }
 
-        if (coolingCooldown-- <= 0) {
-            coolingCooldown = COOLANT_INTERVAL;
-            tryCoolant();
-        }
+        tryCoolant();
 
         if (emergencyStopped) {
             return;
         }
 
         if (pendingWaste) {
-            if (wastePort == null || !wastePort.insertWaste(new ItemStack(ModItems.SPENT_FUEL_ROD))) {
+            if (wastePort == null || !wastePort.insertWaste(
+                    new ItemStack(ModItems.SPENT_FUEL_ROD, pendingWasteCount))) {
                 return;
             }
             pendingWaste = false;
+            pendingWasteCount = 1;
         }
 
         if (burnTicks <= 0) {
@@ -130,11 +151,23 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
             if (fuel.isEmpty()) {
                 return;
             }
-            burnTicks = FUEL_TICKS;
+            if (fuel.isOf(ModItems.SIX_FUEL_ROD)) {
+                burnTicks = FUEL_TICKS * 2;
+                burnTotalTicks = burnTicks;
+                wastePerFuel = 6;
+                energyPerTick = ENERGY_PER_TICK * 6;
+                heatPerTick = HEAT_PER_TICK * 8;
+            } else {
+                burnTicks = FUEL_TICKS;
+                burnTotalTicks = FUEL_TICKS;
+                wastePerFuel = 1;
+                energyPerTick = ENERGY_PER_TICK;
+                heatPerTick = HEAT_PER_TICK;
+            }
         }
 
         if (heat >= MAX_HEAT) {
-            float fuelPercent = Math.max(0.0f, Math.min(1.0f, (float) burnTicks / FUEL_TICKS)) * 100.0f;
+            float fuelPercent = Math.max(0.0f, Math.min(1.0f, (float) burnTicks / burnTotalTicks)) * 100.0f;
             int explosionRadius = 500;
             float poisonRadius = fuelPercent * 10.0f;
             BlockPos center = pos.toImmutable();
@@ -155,15 +188,18 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
         }
 
         burnTicks--;
-        heat += HEAT_PER_TICK;
+        heat += heatPerTick;
         if (energyPort != null) {
             double factor = 0.5 + Math.min(1.0, (double) heat / MAX_HEAT);
-            energyPort.addEnergy(Math.round(ENERGY_PER_TICK * factor));
+            energyPort.addEnergy(Math.round(energyPerTick * factor));
         }
 
         if (burnTicks == 0) {
-            if (wastePort != null && wastePort.insertWaste(new ItemStack(ModItems.SPENT_FUEL_ROD))) {
+            pendingWasteCount = wastePerFuel;
+            if (wastePort != null && wastePort.insertWaste(
+                    new ItemStack(ModItems.SPENT_FUEL_ROD, wastePerFuel))) {
                 pendingWaste = false;
+                pendingWasteCount = 1;
             } else {
                 pendingWaste = true;
             }
@@ -176,15 +212,20 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
         if (heat <= 0 || coolantPort == null) {
             return;
         }
-        long pulse = FluidConstants.BUCKET / 10;
+        long pulse = COOLANT_DROPLETS_PER_TICK;
         if (coolantPort.storage.amount < pulse) {
             return;
         }
+        FluidVariant coolant = coolantPort.storage.getResource();
+        if (coolant.isBlank()) {
+            return;
+        }
         try (Transaction transaction = Transaction.openOuter()) {
-            long moved = coolantPort.storage.extract(FluidVariant.of(net.minecraft.fluid.Fluids.WATER), pulse, transaction);
+            long moved = coolantPort.storage.extract(coolant, pulse, transaction);
             if (moved == pulse) {
                 transaction.commit();
-                heat = Math.max(0, heat - COOLANT_HEAT);
+                boolean processed = coolant.isOf(com.annihilation.registry.ModFluids.COOLANT);
+                heat = Math.max(0, heat - (processed ? COOLANT_HEAT_PER_TICK : 4));
                 markDirty();
             }
         }
@@ -264,7 +305,12 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
         nbt.putString("Error", error);
         nbt.putInt("Heat", heat);
         nbt.putInt("BurnTicks", burnTicks);
+        nbt.putInt("BurnTotalTicks", burnTotalTicks);
+        nbt.putInt("WastePerFuel", wastePerFuel);
+        nbt.putInt("EnergyPerTick", energyPerTick);
+        nbt.putInt("HeatPerTick", heatPerTick);
         nbt.putBoolean("PendingWaste", pendingWaste);
+        nbt.putInt("PendingWasteCount", pendingWasteCount);
         nbt.putBoolean("EmergencyStopped", emergencyStopped);
     }
 
@@ -275,7 +321,12 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
         error = nbt.getString("Error");
         heat = nbt.getInt("Heat");
         burnTicks = nbt.getInt("BurnTicks");
+        burnTotalTicks = nbt.contains("BurnTotalTicks") ? nbt.getInt("BurnTotalTicks") : FUEL_TICKS;
+        wastePerFuel = nbt.contains("WastePerFuel") ? nbt.getInt("WastePerFuel") : 1;
+        energyPerTick = nbt.contains("EnergyPerTick") ? nbt.getInt("EnergyPerTick") : ENERGY_PER_TICK;
+        heatPerTick = nbt.contains("HeatPerTick") ? nbt.getInt("HeatPerTick") : HEAT_PER_TICK;
         pendingWaste = nbt.getBoolean("PendingWaste");
+        pendingWasteCount = nbt.contains("PendingWasteCount") ? nbt.getInt("PendingWasteCount") : 1;
         emergencyStopped = nbt.getBoolean("EmergencyStopped");
     }
 }

@@ -32,6 +32,7 @@ public final class ModOreFeatures {
             "cobalt_ore",    // T2 铁镐
             "chromium_ore",  // T2 铁镐
             "uranium_ore",   // T2 铁镐
+            "fluorite_ore",  // T2 铁镐
             "tungsten_ore"   // T3 钻石镐，稀有且贴底层
     };
 

@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:duskshade_alloy_nugget"
+    },
+    {
+      "item": "annihilation:duskshade_alloy_nugget"
+    },
+    {
+      "item": "annihilation:duskshade_alloy_nugget"
+    },
+    {
+      "item": "annihilation:duskshade_alloy_nugget"
+    },
+    {
+      "item": "annihilation:duskshade_alloy_nugget"
+    },
+    {
+      "item": "annihilation:duskshade_alloy_nugget"
+    },
+    {
+      "item": "annihilation:duskshade_alloy_nugget"
+    },
+    {
+      "item": "annihilation:duskshade_alloy_nugget"
+    },
+    {
+      "item": "annihilation:duskshade_alloy_nugget"
+    }
+  ],
+  "result": {
+    "id": "annihilation:duskshade_alloy_ingot",
+    "count": 1
+  }
+}

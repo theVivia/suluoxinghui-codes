@@ -2,7 +2,7 @@
   "type": "annihilation:plate_press_mk1",
   "ingredients": [
     {
-      "item": "annihilation:tin_ingot"
+      "item": "annihilation:tin_block"
     }
   ],
   "output": {

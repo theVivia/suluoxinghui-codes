@@ -13,6 +13,7 @@
     "annihilation:lithium_block",
     "annihilation:steel_block",
     "annihilation:cobalt_ore",
-    "annihilation:cobalt_block"
+    "annihilation:cobalt_block",
+    "annihilation:fluorite_ore"
   ]
 }

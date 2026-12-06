@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:silver_nugget"
+    },
+    {
+      "item": "annihilation:silver_nugget"
+    },
+    {
+      "item": "annihilation:silver_nugget"
+    },
+    {
+      "item": "annihilation:silver_nugget"
+    },
+    {
+      "item": "annihilation:silver_nugget"
+    },
+    {
+      "item": "annihilation:silver_nugget"
+    },
+    {
+      "item": "annihilation:silver_nugget"
+    },
+    {
+      "item": "annihilation:silver_nugget"
+    },
+    {
+      "item": "annihilation:silver_nugget"
+    }
+  ],
+  "result": {
+    "id": "annihilation:silver_ingot",
+    "count": 1
+  }
+}

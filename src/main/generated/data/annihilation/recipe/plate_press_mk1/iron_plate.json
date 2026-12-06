@@ -2,7 +2,7 @@
   "type": "annihilation:plate_press_mk1",
   "ingredients": [
     {
-      "item": "minecraft:iron_ingot"
+      "item": "minecraft:iron_block"
     }
   ],
   "output": {

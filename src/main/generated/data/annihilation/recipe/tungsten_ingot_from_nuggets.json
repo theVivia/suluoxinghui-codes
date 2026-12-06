@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:tungsten_nugget"
+    },
+    {
+      "item": "annihilation:tungsten_nugget"
+    },
+    {
+      "item": "annihilation:tungsten_nugget"
+    },
+    {
+      "item": "annihilation:tungsten_nugget"
+    },
+    {
+      "item": "annihilation:tungsten_nugget"
+    },
+    {
+      "item": "annihilation:tungsten_nugget"
+    },
+    {
+      "item": "annihilation:tungsten_nugget"
+    },
+    {
+      "item": "annihilation:tungsten_nugget"
+    },
+    {
+      "item": "annihilation:tungsten_nugget"
+    }
+  ],
+  "result": {
+    "id": "annihilation:tungsten_ingot",
+    "count": 1
+  }
+}

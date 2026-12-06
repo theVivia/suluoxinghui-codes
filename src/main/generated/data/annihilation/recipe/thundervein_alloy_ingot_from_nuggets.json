@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:thundervein_alloy_nugget"
+    },
+    {
+      "item": "annihilation:thundervein_alloy_nugget"
+    },
+    {
+      "item": "annihilation:thundervein_alloy_nugget"
+    },
+    {
+      "item": "annihilation:thundervein_alloy_nugget"
+    },
+    {
+      "item": "annihilation:thundervein_alloy_nugget"
+    },
+    {
+      "item": "annihilation:thundervein_alloy_nugget"
+    },
+    {
+      "item": "annihilation:thundervein_alloy_nugget"
+    },
+    {
+      "item": "annihilation:thundervein_alloy_nugget"
+    },
+    {
+      "item": "annihilation:thundervein_alloy_nugget"
+    }
+  ],
+  "result": {
+    "id": "annihilation:thundervein_alloy_ingot",
+    "count": 1
+  }
+}

@@ -55,6 +55,7 @@ public final class ModBlocks {
     public static final Block TUNGSTEN_ORE = metalBlock(4.5f, 6.0f);
 
     public static final Block URANIUM_ORE = metalBlock(3.5f, 3.0f);
+    public static final Block FLUORITE_ORE = metalBlock(3.0f, 3.0f);
 
     public static final Block LITHIUM_ORE = metalBlock(3.0f, 3.0f);
 
@@ -100,12 +101,23 @@ public final class ModBlocks {
     public static final Block INFINITE_WATER = new com.annihilation.Block.Machines.InfiniteWaterBlock(
             AbstractBlock.Settings.create().strength(2.0f, 6.0f));
 
+    public static final Block INFINITE_COOLANT = new com.annihilation.Block.Machines.InfiniteCoolantBlock(
+            AbstractBlock.Settings.create().strength(2.0f, 6.0f));
+
+    public static final Block COOLANT_FLUID = new com.annihilation.Block.Machines.CoolantFluidBlock(
+            (net.minecraft.fluid.FlowableFluid) ModFluids.COOLANT,
+            AbstractBlock.Settings.create().replaceable().noCollision().strength(100.0f).dropsNothing());
+
 
 
 
 
 
     public static final Block ANNIHILATION_ALLOY_BLOCK = metalBlock(10.0f, 100.0f);
+    public static final Block THUNDERVEIN_ALLOY_BLOCK = metalBlock(6.0f, 8.0f);
+    public static final Block DUSKSHADE_ALLOY_BLOCK = metalBlock(6.0f, 8.0f);
+    public static final Block STARHEART_ALLOY_BLOCK = metalBlock(7.0f, 10.0f);
+    public static final Block VOIDREACH_ALLOY_BLOCK = metalBlock(8.0f, 12.0f);
 
     /* ===== 注册 ===== */
 
@@ -120,6 +132,10 @@ public final class ModBlocks {
         registerBlock("chromium_ore", CHROMIUM_ORE);
         registerBlock("tungsten_ore", TUNGSTEN_ORE);
         registerBlock("uranium_ore", URANIUM_ORE);
+        registerBlock("fluorite_ore", FLUORITE_ORE);
+        Registry.register(Registries.BLOCK, Annihilation.id("coolant_fluid"), COOLANT_FLUID);
+        BLOCKS.add(COOLANT_FLUID);
+        registeredCount++;
         registerBlock("lithium_ore", LITHIUM_ORE);
 
         registerBlock("tin_block", TIN_BLOCK);
@@ -139,7 +155,12 @@ public final class ModBlocks {
         registerBlock("reactor_energy_port", REACTOR_ENERGY_PORT);
         registerBlock("coolant_port", COOLANT_PORT);
         registerBlock("infinite_water", INFINITE_WATER);
+        registerBlock("infinite_coolant", INFINITE_COOLANT);
         registerBlock("annihilation_alloy_block", ANNIHILATION_ALLOY_BLOCK);
+        registerBlock("thundervein_alloy_block", THUNDERVEIN_ALLOY_BLOCK);
+        registerBlock("duskshade_alloy_block", DUSKSHADE_ALLOY_BLOCK);
+        registerBlock("starheart_alloy_block", STARHEART_ALLOY_BLOCK);
+        registerBlock("voidreach_alloy_block", VOIDREACH_ALLOY_BLOCK);
     }
 
     /**

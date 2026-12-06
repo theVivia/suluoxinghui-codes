@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR",
+    "S S",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "annihilation:fuel_rod"
+    },
+    "S": {
+      "item": "annihilation:steel_plate"
+    }
+  },
+  "result": {
+    "id": "annihilation:six_fuel_rod",
+    "count": 1
+  }
+}

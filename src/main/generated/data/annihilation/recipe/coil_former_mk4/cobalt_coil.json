@@ -2,7 +2,7 @@
   "type": "annihilation:coil_former_mk4",
   "ingredients": [
     {
-      "item": "annihilation:cobalt_ingot"
+      "item": "annihilation:cobalt_nugget"
     }
   ],
   "output": {

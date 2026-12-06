@@ -2,7 +2,7 @@
   "type": "annihilation:coil_former_mk2",
   "ingredients": [
     {
-      "item": "annihilation:tin_ingot"
+      "item": "annihilation:tin_nugget"
     }
   ],
   "output": {

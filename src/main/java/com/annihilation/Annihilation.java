@@ -3,6 +3,7 @@ package com.annihilation;
 import com.annihilation.recipe.ModRecipeType;
 import com.annihilation.registry.ModBlockEntities;
 import com.annihilation.registry.ModBlocks;
+import com.annihilation.registry.ModFluids;
 import com.annihilation.registry.ModItemGroups;
 import com.annihilation.registry.ModItems;
 import com.annihilation.network.FissionScramPayload;
@@ -36,6 +37,7 @@ public class Annihilation implements ModInitializer {
     @Override
     public void onInitialize() {
         ModItems.register();
+        ModFluids.register();
         ModBlocks.register();
         ModMachines.register();
         ModBlockEntities.register();

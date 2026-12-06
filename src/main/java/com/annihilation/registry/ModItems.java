@@ -75,6 +75,7 @@ public final class ModItems {
     /* 金属粒 */
 
     public static final Item TIN_NUGGET = new Item(new Item.Settings());
+    public static final Item COPPER_NUGGET = new Item(new Item.Settings());
 
     public static final Item SILVER_NUGGET = new Item(new Item.Settings());
 
@@ -125,6 +126,10 @@ public final class ModItems {
     public static final Item TUNGSTEN_DUST = new Item(new Item.Settings());
 
     public static final Item URANIUM_DUST = new Item(new Item.Settings());
+    public static final Item FLUORITE_DUST = new Item(new Item.Settings());
+    public static final Item COOLANT_BUCKET = new net.minecraft.item.BucketItem(
+            com.annihilation.registry.ModFluids.COOLANT, new Item.Settings().maxCount(1));
+    public static final Item SIX_FUEL_ROD = new Item(new Item.Settings());
 
     public static final Item ENRICHED_URANIUM = new Item(new Item.Settings());
 
@@ -137,6 +142,7 @@ public final class ModItems {
     public static final Item STEEL_CASING = new Item(new Item.Settings());
 
     public static final Item THUNDERVEIN_ALLOY_CASING = new Item(new Item.Settings());
+    public static final Item DUSKSHADE_ALLOY_CASING = new Item(new Item.Settings());
 
     public static final Item DEPLETED_URANIUM = new Item(new Item.Settings());
 
@@ -312,6 +318,7 @@ public final class ModItems {
         register("voidreach_alloy_ingot", VOIDREACH_ALLOY_INGOT, MATERIALS_ENTRIES);
         register("annihilation_alloy_ingot", ANNIHILATION_ALLOY, MATERIALS_ENTRIES);
         register("tin_nugget", TIN_NUGGET, MATERIALS_ENTRIES);
+    register("copper_nugget", COPPER_NUGGET, MATERIALS_ENTRIES);
         register("silver_nugget", SILVER_NUGGET, MATERIALS_ENTRIES);
         register("aluminium_nugget", ALUMINIUM_NUGGET, MATERIALS_ENTRIES);
         register("lead_nugget", LEAD_NUGGET, MATERIALS_ENTRIES);
@@ -336,12 +343,16 @@ public final class ModItems {
         register("chromium_dust", CHROMIUM_DUST, MATERIALS_ENTRIES);
         register("tungsten_dust", TUNGSTEN_DUST, MATERIALS_ENTRIES);
         register("uranium_dust", URANIUM_DUST, MATERIALS_ENTRIES);
+    register("fluorite_dust", FLUORITE_DUST, MATERIALS_ENTRIES);
+    register("coolant_bucket", COOLANT_BUCKET, MATERIALS_ENTRIES);
+    register("six_fuel_rod", SIX_FUEL_ROD, MATERIALS_ENTRIES);
         register("enriched_uranium", ENRICHED_URANIUM, MATERIALS_ENTRIES);
         register("empty_fuel_rod", EMPTY_FUEL_ROD, MATERIALS_ENTRIES);
         register("fuel_rod", FUEL_ROD, MATERIALS_ENTRIES);
         register("spent_fuel_rod", SPENT_FUEL_ROD, MATERIALS_ENTRIES);
         register("steel_casing", STEEL_CASING, MATERIALS_ENTRIES);
         register("thundervein_alloy_casing", THUNDERVEIN_ALLOY_CASING, MATERIALS_ENTRIES);
+    register("duskshade_alloy_casing", DUSKSHADE_ALLOY_CASING, MATERIALS_ENTRIES);
         register("depleted_uranium", DEPLETED_URANIUM, MATERIALS_ENTRIES);
         register("lithium_dust", LITHIUM_DUST, MATERIALS_ENTRIES);
         register("steel_dust", STEEL_DUST, MATERIALS_ENTRIES);

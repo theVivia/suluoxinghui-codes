@@ -191,5 +191,20 @@
   "item.annihilation.voidreach_alloy_plate": "Voidreach Alloy Plate",
   "item.annihilation.voidreach_alloy_gear": "Voidreach Alloy Gear",
   "item.annihilation.voidreach_alloy_coil": "Voidreach Alloy Coil",
-  "item.annihilation.iron_gear": "Iron Gear"
+  "item.annihilation.iron_gear": "Iron Gear",
+  "block.annihilation.fluorite_ore": "Fluorite Ore",
+  "item.annihilation.fluorite_dust": "Fluorite Dust",
+  "block.annihilation.coolant_processor": "Coolant Processor",
+  "item.annihilation.coolant_bucket": "Coolant Bucket",
+  "block.annihilation.coolant_fluid": "Coolant",
+  "item.annihilation.six_fuel_rod": "Six-Fuel-Rod Assembly",
+  "block.annihilation.infinite_coolant": "Infinite Coolant",
+  "item.annihilation.duskshade_alloy_casing": "Duskshade Alloy Machine Casing",
+  "itemGroup.annihilation.ores": "Ores & Blocks",
+  "itemGroup.annihilation.nuclear": "Nuclear",
+  "item.annihilation.copper_nugget": "Copper Nugget",
+  "block.annihilation.thundervein_alloy_block": "Block of Thundervein Alloy",
+  "block.annihilation.duskshade_alloy_block": "Block of Duskshade Alloy",
+  "block.annihilation.starheart_alloy_block": "Block of Starheart Alloy",
+  "block.annihilation.voidreach_alloy_block": "Block of Voidreach Alloy"
 }

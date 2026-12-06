@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:lead_nugget"
+    },
+    {
+      "item": "annihilation:lead_nugget"
+    },
+    {
+      "item": "annihilation:lead_nugget"
+    },
+    {
+      "item": "annihilation:lead_nugget"
+    },
+    {
+      "item": "annihilation:lead_nugget"
+    },
+    {
+      "item": "annihilation:lead_nugget"
+    },
+    {
+      "item": "annihilation:lead_nugget"
+    },
+    {
+      "item": "annihilation:lead_nugget"
+    },
+    {
+      "item": "annihilation:lead_nugget"
+    }
+  ],
+  "result": {
+    "id": "annihilation:lead_ingot",
+    "count": 1
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:copper_nugget"
+    },
+    {
+      "item": "annihilation:copper_nugget"
+    },
+    {
+      "item": "annihilation:copper_nugget"
+    },
+    {
+      "item": "annihilation:copper_nugget"
+    },
+    {
+      "item": "annihilation:copper_nugget"
+    },
+    {
+      "item": "annihilation:copper_nugget"
+    },
+    {
+      "item": "annihilation:copper_nugget"
+    },
+    {
+      "item": "annihilation:copper_nugget"
+    },
+    {
+      "item": "annihilation:copper_nugget"
+    }
+  ],
+  "result": {
+    "id": "minecraft:copper_ingot",
+    "count": 1
+  }
+}

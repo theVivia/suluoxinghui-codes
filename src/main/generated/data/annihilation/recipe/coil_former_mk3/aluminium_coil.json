@@ -2,7 +2,7 @@
   "type": "annihilation:coil_former_mk3",
   "ingredients": [
     {
-      "item": "annihilation:aluminium_ingot"
+      "item": "annihilation:aluminium_nugget"
     }
   ],
   "output": {

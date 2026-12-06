@@ -29,7 +29,7 @@ public class ReactorPortScreenHandler extends ScreenHandler {
                 ReactorItemPortUiSpec.SLOT_PORT_0_X, ReactorItemPortUiSpec.SLOT_PORT_0_Y) {
             @Override
             public boolean canInsert(ItemStack stack) {
-                return !output && stack.isOf(ModItems.FUEL_ROD);
+                return !output && (stack.isOf(ModItems.FUEL_ROD) || stack.isOf(ModItems.SIX_FUEL_ROD));
             }
         });
 

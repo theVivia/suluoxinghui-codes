@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:lithium_ingot"
+    },
+    {
+      "item": "annihilation:lithium_ingot"
+    },
+    {
+      "item": "annihilation:lithium_ingot"
+    },
+    {
+      "item": "annihilation:lithium_ingot"
+    },
+    {
+      "item": "annihilation:lithium_ingot"
+    },
+    {
+      "item": "annihilation:lithium_ingot"
+    },
+    {
+      "item": "annihilation:lithium_ingot"
+    },
+    {
+      "item": "annihilation:lithium_ingot"
+    },
+    {
+      "item": "annihilation:lithium_ingot"
+    }
+  ],
+  "result": {
+    "id": "annihilation:lithium_block",
+    "count": 1
+  }
+}

@@ -34,7 +34,7 @@ public class FurnaceGeneratorBlockEntity extends BlockEntity implements Extended
         super(ModBlockEntities.FURNACE_GENERATOR_BLOCK_ENTITY, pos, state);
     }
 
-    private static final long CAPACITY = 30_000;
+    private static final long CAPACITY = 300_000;
     private final SimpleEnergyStorage energyStorage =
             new SimpleEnergyStorage(CAPACITY, CAPACITY, CAPACITY) {
                 @Override
@@ -44,7 +44,7 @@ public class FurnaceGeneratorBlockEntity extends BlockEntity implements Extended
             };
 
     // 每 tick 发电量：120 E/t
-    private static final int ENERGY_PER_TICK = 120;
+    private static final int ENERGY_PER_TICK = 1_200;
 
     // 当前燃料剩余燃烧 tick
     private int burnTime = 0;

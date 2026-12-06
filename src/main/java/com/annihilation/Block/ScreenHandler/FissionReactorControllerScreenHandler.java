@@ -24,7 +24,7 @@ public class FissionReactorControllerScreenHandler extends ScreenHandler {
         super(ModScreenHandlers.FISSION_REACTOR_CONTROLLER_SCREEN_HANDLER, syncId);
         this.blockEntity = blockEntity;
 
-        final int[] synced = new int[4];
+        final int[] synced = new int[6];
         final boolean client = inventory.player.getWorld().isClient();
         this.propertyDelegate = new PropertyDelegate() {
             @Override
@@ -34,9 +34,11 @@ public class FissionReactorControllerScreenHandler extends ScreenHandler {
                 }
                 return switch (index) {
                     case 0 -> blockEntity.getHeat();
-                    case 1 -> blockEntity.getBurnTicks();
+                    case 1 -> blockEntity.getBurnTicks() / 100;
                     case 2 -> blockEntity.isEmergencyStopped() ? 1 : 0;
                     case 3 -> blockEntity.isFormed() ? 1 : 0;
+                    case 4 -> blockEntity.getBurnTotalTicks() / 100;
+                    case 5 -> blockEntity.getEnergyPerTick() / 1_000;
                     default -> 0;
                 };
             }
@@ -48,7 +50,7 @@ public class FissionReactorControllerScreenHandler extends ScreenHandler {
 
             @Override
             public int size() {
-                return 4;
+                return 6;
             }
         };
         addProperties(propertyDelegate);
@@ -68,7 +70,15 @@ public class FissionReactorControllerScreenHandler extends ScreenHandler {
     }
 
     public int getBurnTicks() {
-        return propertyDelegate.get(1);
+        return propertyDelegate.get(1) * 100;
+    }
+
+    public int getBurnTotalTicks() {
+        return propertyDelegate.get(4) * 100;
+    }
+
+    public int getEnergyPerTick() {
+        return propertyDelegate.get(5) * 1_000;
     }
 
     public boolean isEmergencyStopped() {

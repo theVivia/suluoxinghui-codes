@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:thundervein_alloy_ingot"
+    }
+  ],
+  "result": {
+    "id": "annihilation:thundervein_alloy_nugget",
+    "count": 9
+  }
+}

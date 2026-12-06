@@ -92,6 +92,20 @@ public final class ModBlockEntities {
                             com.annihilation.registry.ModBlocks.INFINITE_WATER
                     ).build());
 
+    public static final BlockEntityType<com.annihilation.Block.Machines.Entity.InfiniteCoolantBlockEntity> INFINITE_COOLANT_BLOCK_ENTITY =
+            Registry.register(Registries.BLOCK_ENTITY_TYPE, Annihilation.id("infinite_coolant"),
+                    FabricBlockEntityTypeBuilder.create(
+                            com.annihilation.Block.Machines.Entity.InfiniteCoolantBlockEntity::new,
+                            com.annihilation.registry.ModBlocks.INFINITE_COOLANT
+                    ).build());
+
+    public static final BlockEntityType<com.annihilation.Block.Machines.Entity.CoolantProcessorBlockEntity> COOLANT_PROCESSOR_BLOCK_ENTITY =
+            Registry.register(Registries.BLOCK_ENTITY_TYPE, Annihilation.id("coolant_processor"),
+                    FabricBlockEntityTypeBuilder.create(
+                            com.annihilation.Block.Machines.Entity.CoolantProcessorBlockEntity::new,
+                            ModMachines.COOLANT_PROCESSOR
+                    ).build());
+
     public static final BlockEntityType<SimpleMachineBlockEntity> ELECTRIC_FURNACE_MK1_BLOCK_ENTITY =
             simple(MachineKind.ELECTRIC_FURNACE_MK1, ModMachines.ELECTRIC_FURNACE_MK1);
     public static final BlockEntityType<SimpleMachineBlockEntity> ELECTRIC_FURNACE_MK2_BLOCK_ENTITY =
@@ -209,6 +223,11 @@ public final class ModBlockEntities {
         EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, CENTRIFUGE_BLOCK_ENTITY);
         EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, FUEL_ASSEMBLER_BLOCK_ENTITY);
         EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, REACTOR_ENERGY_PORT_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, COOLANT_PROCESSOR_BLOCK_ENTITY);
+        net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.registerForBlockEntity(
+                (blockEntity, direction) -> direction == net.minecraft.util.math.Direction.UP
+                        ? blockEntity.waterTank : blockEntity.coolantTank,
+                COOLANT_PROCESSOR_BLOCK_ENTITY);
         net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.registerForBlockEntity(
                 (blockEntity, direction) -> blockEntity.storage,
                 COOLANT_PORT_BLOCK_ENTITY);

@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:voidreach_alloy_nugget"
+    },
+    {
+      "item": "annihilation:voidreach_alloy_nugget"
+    },
+    {
+      "item": "annihilation:voidreach_alloy_nugget"
+    },
+    {
+      "item": "annihilation:voidreach_alloy_nugget"
+    },
+    {
+      "item": "annihilation:voidreach_alloy_nugget"
+    },
+    {
+      "item": "annihilation:voidreach_alloy_nugget"
+    },
+    {
+      "item": "annihilation:voidreach_alloy_nugget"
+    },
+    {
+      "item": "annihilation:voidreach_alloy_nugget"
+    },
+    {
+      "item": "annihilation:voidreach_alloy_nugget"
+    }
+  ],
+  "result": {
+    "id": "annihilation:voidreach_alloy_ingot",
+    "count": 1
+  }
+}

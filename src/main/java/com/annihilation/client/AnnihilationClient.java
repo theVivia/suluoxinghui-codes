@@ -5,8 +5,10 @@ import com.annihilation.Block.ScreenHandler.FurnaceGeneratorScreenHandler;
 import com.annihilation.Block.ScreenHandler.ReactorPortScreenHandler;
 import com.annihilation.Block.ScreenHandler.ReactorEnergyPortScreenHandler;
 import com.annihilation.Block.ScreenHandler.ReactorCoolantPortScreenHandler;
+import com.annihilation.Block.ScreenHandler.CoolantProcessorScreenHandler;
 import com.annihilation.Block.ScreenHandler.SimpleMachineScreenHandler;
 import com.annihilation.client.ui.FissionReactorControllerScreen;
+import com.annihilation.client.ui.CoolantProcessorScreen;
 import com.annihilation.client.ui.UegMachineScreen;
 import com.annihilation.client.ui.machines.ReactorItemPortUegScreen;
 import com.annihilation.client.ui.machines.ReactorEnergyPortUegScreen;
@@ -169,6 +171,10 @@ public class AnnihilationClient implements ClientModInitializer {
                                         .replace("{fluid_max}", String.valueOf(handler.getCapacityMb()));
                             }
                         }));
+
+        HandledScreens.<CoolantProcessorScreenHandler, CoolantProcessorScreen>register(
+                ModScreenHandlers.COOLANT_PROCESSOR_SCREEN_HANDLER,
+                CoolantProcessorScreen::new);
 
         registerSimple(ModScreenHandlers.CRUSHER_MK1_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.CENTRIFUGE_SCREEN_HANDLER);

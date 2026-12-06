@@ -2,7 +2,7 @@
   "type": "annihilation:plate_press_mk4",
   "ingredients": [
     {
-      "item": "minecraft:copper_ingot"
+      "item": "minecraft:copper_block"
     }
   ],
   "output": {

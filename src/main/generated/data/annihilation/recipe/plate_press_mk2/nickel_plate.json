@@ -2,7 +2,7 @@
   "type": "annihilation:plate_press_mk2",
   "ingredients": [
     {
-      "item": "annihilation:nickel_ingot"
+      "item": "annihilation:nickel_block"
     }
   ],
   "output": {

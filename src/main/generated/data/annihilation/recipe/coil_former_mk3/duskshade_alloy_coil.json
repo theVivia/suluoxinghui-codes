@@ -2,7 +2,7 @@
   "type": "annihilation:coil_former_mk3",
   "ingredients": [
     {
-      "item": "annihilation:duskshade_alloy_ingot"
+      "item": "annihilation:duskshade_alloy_nugget"
     }
   ],
   "output": {

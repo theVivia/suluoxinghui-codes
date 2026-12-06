@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:chromium_ingot"
+    },
+    {
+      "item": "annihilation:chromium_ingot"
+    },
+    {
+      "item": "annihilation:chromium_ingot"
+    },
+    {
+      "item": "annihilation:chromium_ingot"
+    },
+    {
+      "item": "annihilation:chromium_ingot"
+    },
+    {
+      "item": "annihilation:chromium_ingot"
+    },
+    {
+      "item": "annihilation:chromium_ingot"
+    },
+    {
+      "item": "annihilation:chromium_ingot"
+    },
+    {
+      "item": "annihilation:chromium_ingot"
+    }
+  ],
+  "result": {
+    "id": "annihilation:chromium_block",
+    "count": 1
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:starheart_alloy_ingot"
+    },
+    {
+      "item": "annihilation:starheart_alloy_ingot"
+    },
+    {
+      "item": "annihilation:starheart_alloy_ingot"
+    },
+    {
+      "item": "annihilation:starheart_alloy_ingot"
+    },
+    {
+      "item": "annihilation:starheart_alloy_ingot"
+    },
+    {
+      "item": "annihilation:starheart_alloy_ingot"
+    },
+    {
+      "item": "annihilation:starheart_alloy_ingot"
+    },
+    {
+      "item": "annihilation:starheart_alloy_ingot"
+    },
+    {
+      "item": "annihilation:starheart_alloy_ingot"
+    }
+  ],
+  "result": {
+    "id": "annihilation:starheart_alloy_block",
+    "count": 1
+  }
+}

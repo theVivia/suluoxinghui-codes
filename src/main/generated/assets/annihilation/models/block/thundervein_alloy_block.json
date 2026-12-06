@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "annihilation:block/thundervein_alloy_block"
+  }
+}

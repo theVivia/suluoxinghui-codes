@@ -191,5 +191,20 @@
   "item.annihilation.voidreach_alloy_plate": "虚界合金板",
   "item.annihilation.voidreach_alloy_gear": "虚界合金齿轮",
   "item.annihilation.voidreach_alloy_coil": "虚界合金线圈",
-  "item.annihilation.iron_gear": "铁齿轮"
+  "item.annihilation.iron_gear": "铁齿轮",
+  "block.annihilation.fluorite_ore": "氟化盐矿",
+  "item.annihilation.fluorite_dust": "氟化盐粉",
+  "block.annihilation.coolant_processor": "冷却液加工器",
+  "item.annihilation.coolant_bucket": "冷却液桶",
+  "block.annihilation.coolant_fluid": "冷却液",
+  "item.annihilation.six_fuel_rod": "六联燃料棒",
+  "block.annihilation.infinite_coolant": "无限冷却液",
+  "item.annihilation.duskshade_alloy_casing": "暮影合金机械外壳",
+  "itemGroup.annihilation.ores": "矿物与方块",
+  "itemGroup.annihilation.nuclear": "核电",
+  "item.annihilation.copper_nugget": "铜粒",
+  "block.annihilation.thundervein_alloy_block": "雷纹合金块",
+  "block.annihilation.duskshade_alloy_block": "暮影合金块",
+  "block.annihilation.starheart_alloy_block": "星核合金块",
+  "block.annihilation.voidreach_alloy_block": "虚界合金块"
 }
