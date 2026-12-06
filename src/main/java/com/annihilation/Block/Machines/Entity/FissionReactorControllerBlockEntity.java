@@ -135,7 +135,7 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
 
         if (heat >= MAX_HEAT) {
             float fuelPercent = Math.max(0.0f, Math.min(1.0f, (float) burnTicks / FUEL_TICKS)) * 100.0f;
-            int explosionRadius = 1_000;
+            int explosionRadius = 500;
             float poisonRadius = fuelPercent * 10.0f;
             BlockPos center = pos.toImmutable();
 
