@@ -15,9 +15,14 @@ import com.annihilation.client.ui.machines.ReactorEnergyPortUegScreen;
 import com.annihilation.client.ui.machines.ReactorCoolantPortUegScreen;
 import com.annihilation.client.ui.UegMotion;
 import com.annihilation.client.ui.machines.*;
+import com.annihilation.registry.ModFluids;
 import com.annihilation.registry.ModScreenHandlers;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
+import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.text.Text;
 
@@ -175,6 +180,17 @@ public class AnnihilationClient implements ClientModInitializer {
         HandledScreens.<CoolantProcessorScreenHandler, CoolantProcessorScreen>register(
                 ModScreenHandlers.COOLANT_PROCESSOR_SCREEN_HANDLER,
                 CoolantProcessorScreen::new);
+
+        FluidRenderHandlerRegistry.INSTANCE.register(
+                ModFluids.COOLANT,
+                ModFluids.FLOWING_COOLANT,
+                SimpleFluidRenderHandler.coloredWater(0x36E8D8)
+        );
+        BlockRenderLayerMap.INSTANCE.putFluids(
+                RenderLayer.getTranslucent(),
+                ModFluids.COOLANT,
+                ModFluids.FLOWING_COOLANT
+        );
 
         registerSimple(ModScreenHandlers.CRUSHER_MK1_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.CENTRIFUGE_SCREEN_HANDLER);

@@ -1051,6 +1051,45 @@ def build_all_presets() -> List[Dict[str, Any]]:
         },
     ))
 
+    # 8g. 冷却液加工器（水 + 萤石粉 + 2,000 E/t -> 冷却液）
+    presets.append(_base_blueprint(
+        machine_id="coolant_processor",
+        name_zh="冷却液加工器",
+        code="CRYOMIX-01",
+        serial="UEG-CM2-40",
+        theme="e2_electric",
+        era_badge="E2 // CRYO-MIX",
+        description="E2 核电冷却液加工器（1 桶水 + 1 萤石粉 + 2,000 E/t -> 1 桶冷却液）",
+        boot_mode="scan_reveal",
+        widgets=[
+            {"id": "water_panel", "type": "panel", "x": 14, "y": 27, "w": 34, "h": 62, "chamfer": 3, "brackets": True, "label": "H2O"},
+            {"id": "water_tank", "type": "fluid_tank", "x": 21, "y": 38, "w": 20, "h": 38, "bind": "fluid"},
+            {"id": "water_pct", "type": "telemetry_text", "x": 15, "y": 79, "w": 32, "h": 7, "align": "center", "format": "68%", "tone": "accent", "bind": "fluid"},
+            {"id": "mix_panel", "type": "panel", "x": 51, "y": 27, "w": 72, "h": 62, "chamfer": 3, "brackets": True, "label": "CRYO SYNTH"},
+            {"id": "conduit_in", "type": "conduit", "x": 48, "y": 51, "w": 10, "h": 2, "points": [[48, 51], [58, 51]]},
+            {"id": "conduit_out", "type": "conduit", "x": 116, "y": 51, "w": 10, "h": 2, "points": [[116, 51], [126, 51]]},
+            {"id": "slot_in_0", "type": "slot", "x": 58, "y": 42, "w": 18, "h": 18, "slot_index": 0, "role": "input", "label": "FLUOR"},
+            {"id": "progress_synth", "type": "progress", "x": 80, "y": 43, "w": 36, "h": 16, "style": "electric_arc", "bind": "progress"},
+            {"id": "telemetry_prog", "type": "telemetry_text", "x": 56, "y": 66, "w": 62, "h": 8, "align": "center", "format": "SYNTH {progress_pct}%", "tone": "accent", "bind": "progress"},
+            {"id": "telemetry_rate", "type": "telemetry_text", "x": 56, "y": 76, "w": 62, "h": 8, "align": "center", "format": "{power_rate} E/t", "tone": "muted", "bind": "power_rate"},
+            {"id": "coolant_panel", "type": "panel", "x": 126, "y": 27, "w": 34, "h": 62, "chamfer": 3, "brackets": True, "label": "COOL"},
+            {"id": "coolant_tank", "type": "fluid_tank", "x": 133, "y": 38, "w": 20, "h": 38, "bind": "fluid"},
+            {"id": "coolant_pct", "type": "telemetry_text", "x": 127, "y": 79, "w": 32, "h": 7, "align": "center", "format": "68%", "tone": "accent", "bind": "fluid"},
+        ] + _energy_bay_widgets(),
+        sim_defaults={
+            "status": "active",
+            "progress": 0.64,
+            "progress_2": 0.0,
+            "energy": 0.78,
+            "energy_max": 100_000,
+            "fluid": 0.68,
+            "fluid_max": 10_000,
+            "burn": 0.0,
+            "power_rate": 2000,
+            "altitude_y": 64,
+        },
+    ))
+
     return presets
 
 
