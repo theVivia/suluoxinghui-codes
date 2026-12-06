@@ -1332,7 +1332,6 @@ def main():
         zh[f"block.annihilation.{mid}"] = n_zh
         en[f"block.annihilation.{mid}"] = n_en
 
-    generate_ueg_gui_png(RES_ASSETS / "textures" / "gui" / "machines" / "aether_chemical_unit.png")
     generate_entity_and_armor_textures()
     synthesize_aether_pulse_ogg()
     update_lang_and_tags(zh, en, pickaxe_blocks)

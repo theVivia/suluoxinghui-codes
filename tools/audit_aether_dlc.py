@@ -191,9 +191,9 @@ def main():
         if icon_id not in valid_full_ids:
             errors.append(f"Unknown advancement icon {icon_id} in {af.name}")
 
-    # 4. 审计 GUI、实体贴图、3D 护甲与 OGG 音频存在且非空
+    # 4. 审计 15 台机器官方 UEG 底图/JSON、实体贴图、3D 护甲与 OGG 音频存在且非空
+    from generate_aether_dlc_assets import MACHINES
     required_files = [
-        RES_ASSETS / "textures/gui/machines/aether_chemical_unit.png",
         RES_ASSETS / "textures/entity/aether_devourer.png",
         RES_ASSETS / "textures/entity/aether_devourer_glow.png",
         RES_ASSETS / "textures/entity/sanctum_guardian.png",
@@ -205,6 +205,9 @@ def main():
         RES_ASSETS / "sounds/aether_pulse.ogg",
         RES_ASSETS / "sounds.json",
     ]
+    for mid, *_ in MACHINES:
+        required_files.append(RES_ASSETS / f"textures/gui/machines/{mid}.png")
+        required_files.append(RES_ASSETS / f"ui/{mid}.json")
     for rf in required_files:
         if not rf.exists() or rf.stat().st_size < 64:
             errors.append(f"Missing or empty critical asset: {rf}")

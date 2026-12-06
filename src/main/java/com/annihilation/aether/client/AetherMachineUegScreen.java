@@ -18,35 +18,54 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 15 台现代化工、正反物质奇点与 E6 终局机器统一 UEG 工业终端界面：
- * - 为 `EP 环境多相捕集塔` 专门渲染 11 柱全彩实时群系丰度光谱仪（CRT Abundance Spectrometer）；
- * - 为其余 14 台设备渲染双流体储罐、动态工艺进度指示器、CRT 示波器波形、失超/高空/约束环诊断信标。
+ * 15 台现代化工、正反物质奇点与 E6 终局机器统一官方 UEG 终端界面：
+ * - 100% 沿用 tools/ui-workbench 生成的 210×184 分时代 UEG 底图（斜切时代徽章、像素代号/序列号、
+ *   切角子舱、刻度储罐、斜纹警示带 LOGISTICS BAY // 36-SLOT），与 Mk.1~Mk.5 及冷却液加工器视觉完全一致；
+ * - EP 环境多相捕集塔在中央 CRT 窗口实时绘制 11 柱全彩丰度光谱仪（按 12 宫格原设精确色值）。
  */
 public class AetherMachineUegScreen extends UegMachineScreen<AetherMachineScreenHandler> {
 
-    public static final Identifier TEXTURE = Identifier.of(Annihilation.MOD_ID, "textures/gui/machines/aether_chemical_unit.png");
     public static final int PANEL_W = 210;
-    public static final int PANEL_H = 204;
-
-    private static final UegMotion.Spec MOTION_SPEC = new UegMotion.Spec(
-            UegMotion.BootMode.TELEMETRY_LOCK,
-            260, "ease_out_expo", true,
-            true, 24.0f, 0.13f,
-            950, 140, 2.0f, 2.4f,
-            2100, 950, 420, true
-    );
+    public static final int PANEL_H = 184;
 
     public AetherMachineUegScreen(AetherMachineScreenHandler handler, PlayerInventory inventory, Text title) {
-        super(handler, inventory, title, TEXTURE, PANEL_W, PANEL_H, themeFor(handler.kind()), MOTION_SPEC);
+        super(handler, inventory, title,
+                textureFor(handler.kind()),
+                PANEL_W,
+                PANEL_H,
+                themeFor(handler.kind()),
+                motionFor(handler.kind()));
+    }
+
+    private static Identifier textureFor(AetherMachineKind kind) {
+        return Identifier.of(Annihilation.MOD_ID, "textures/gui/machines/" + kind.id() + ".png");
     }
 
     private static UegTheme themeFor(AetherMachineKind kind) {
         return switch (kind) {
             case INDUSTRIAL_ELECTROLYZER, CHEMICAL_LEACHING_REACTOR -> UegTheme.E2_ELECTRIC;
-            case ELEMENT_PURIFIER, MIXER_SETTLER_BANK, CRYOGENIC_DISTILLATION_COLUMN, MATTER_COMPRESSOR -> UegTheme.E3_NUCLEAR;
-            case CZOCHRALSKI_PULLER, SUPERCRITICAL_LYOPHILIZER, HIP_ELEMENT_COMPRESSOR, ANTIMATTER_COLLECTOR -> UegTheme.E4_FUSION;
-            default -> UegTheme.E6_ANNIHILATION;
+            case ELEMENT_PURIFIER, MIXER_SETTLER_BANK, CRYOGENIC_DISTILLATION_COLUMN,
+                 MATTER_COMPRESSOR, WORLD_GENE_BANK -> UegTheme.E3_NUCLEAR;
+            case CZOCHRALSKI_PULLER, SUPERCRITICAL_LYOPHILIZER, HIP_ELEMENT_COMPRESSOR,
+                 AETHER_PHASE_REACTOR, ANTIMATTER_COLLECTOR -> UegTheme.E4_FUSION;
+            case ANNIHILATION_CHAMBER, SINGULARITY_PRESS, VOID_CREATION_FURNACE -> UegTheme.E6_ANNIHILATION;
         };
+    }
+
+    private static UegMotion.Spec motionFor(AetherMachineKind kind) {
+        UegMotion.BootMode mode = switch (kind) {
+            case ELEMENT_PURIFIER, CZOCHRALSKI_PULLER, SUPERCRITICAL_LYOPHILIZER,
+                 ANTIMATTER_COLLECTOR, WORLD_GENE_BANK -> UegMotion.BootMode.TELEMETRY_LOCK;
+            case HIP_ELEMENT_COMPRESSOR, AETHER_PHASE_REACTOR, ANNIHILATION_CHAMBER,
+                 SINGULARITY_PRESS, VOID_CREATION_FURNACE -> UegMotion.BootMode.CENTER_EXPAND;
+            default -> UegMotion.BootMode.SCAN_REVEAL;
+        };
+        return new UegMotion.Spec(
+                mode, 280, "ease_out_expo", true,
+                true, 22.0f, 0.13f,
+                1050, 150, 1.8f, 2.2f,
+                2300, 1050, 480, true
+        );
     }
 
     private float progress01() {
@@ -78,67 +97,55 @@ public class AetherMachineUegScreen extends UegMachineScreen<AetherMachineScreen
     protected void renderUegWidgets(DrawContext context, int left, int top, int mouseX, int mouseY, float delta) {
         AetherMachineKind kind = handler.kind();
 
-        // 顶栏设备代号与状态信标
-        UegPrimitives.drawTelemetryText(context, this.textRenderer,
-                kind.uegCode(), left + 10, top + 8, 160, "left", this.theme.accentSecondary());
-        UegPrimitives.drawStatusBeacon(context, left + 176, top + 7, 24, 10, resolveStatus(), this.theme, this.motion);
+        // 顶栏右侧状态心跳灯（严格对齐 blueprints/*.json: x=176, y=7, w=22, h=9）
+        UegPrimitives.drawStatusBeacon(context, left + 176, top + 7, 22, 9, resolveStatus(), this.theme, this.motion);
 
-        // 左侧输入流体罐 (15, 34, 18×44)
-        UegPrimitives.drawFluidTank(context, left + 15, top + 34, 18, 44, inTank01(), this.theme, this.motion);
-        UegPrimitives.drawTelemetryText(context, this.textRenderer,
-                Math.round(inTank01() * 100) + "%", left + 10, top + 103, 28, "center", this.theme.accentPrimary());
+        // 左舱 IN-L 进料流体罐（x=15, y=38, w=18, h=30）
+        UegPrimitives.drawFluidTank(context, left + 15, top + 38, 18, 30, inTank01(), this.theme, this.motion);
 
-        // 中央工艺遥测 / 11 柱光谱区 (64, 32, 56×66)
+        // 中央工艺舱动态遥测 / EP 11 柱光谱仪
         if (kind == AetherMachineKind.ELEMENT_PURIFIER) {
-            renderEpSpectrometer(context, left + 64, top + 32, 56, 52);
-            UegPrimitives.drawProgressIndicator(context, left + 66, top + 86, 52, 10,
-                    progress01(), "alloy_merge", this.theme, this.motion);
-        } else {
-            UegPrimitives.drawWaveform(context, left + 65, top + 33, 54, 22,
-                    progress01() > 0 ? 0.88f : 0.22f, "electric", this.theme);
-            UegPrimitives.drawProgressIndicator(context, left + 66, top + 58, 52, 16,
+            renderEpSpectrometer(context, left + 66, top + 38, 49, 26);
+            UegPrimitives.drawProgressIndicator(context, left + 85, top + 69, 30, 15,
                     progress01(), kind.progressStyle(), this.theme, this.motion);
-            String diag = diagnosticLine(kind);
+        } else {
+            UegPrimitives.drawProgressIndicator(context, left + 67, top + 40, 47, 15,
+                    progress01(), kind.progressStyle(), this.theme, this.motion);
             UegPrimitives.drawTelemetryText(context, this.textRenderer,
-                    diag, left + 63, top + 78, 58, "center",
+                    diagnosticLine(kind), left + 66, top + 58, 49, "center",
                     handler.getStatusCode() == 2 ? this.theme.statusAlert() : this.theme.accentPrimary());
             UegPrimitives.drawTelemetryText(context, this.textRenderer,
-                    formatPower(kind.energyPerTick()) + "/t", left + 63, top + 89, 58, "center", this.theme.textSecondary());
+                    formatPower(kind.energyPerTick()) + "/t", left + 85, top + 73, 31, "center", this.theme.textSecondary());
         }
 
-        // 右侧输出流体罐 (150, 34, 18×44)
-        UegPrimitives.drawFluidTank(context, left + 150, top + 34, 18, 44, outTank01(), this.theme, this.motion);
+        // 右中舱 OUT 产出流体罐（x=149, y=38, w=18, h=38）+ 底部读数（x=145, y=79, w=26）
+        UegPrimitives.drawFluidTank(context, left + 149, top + 38, 18, 38, outTank01(), this.theme, this.motion);
         UegPrimitives.drawTelemetryText(context, this.textRenderer,
-                Math.round(outTank01() * 100) + "%", left + 145, top + 80, 28, "center", this.theme.accentPrimary());
+                Math.round(outTank01() * 100) + "%", left + 145, top + 79, 26, "center", this.theme.accentPrimary());
 
-        // 右侧分段式储能柱 (176, 34, 16×58)
-        UegPrimitives.drawSegmentedEnergyBar(context, left + 176, top + 34, 16, 58, energy01(), this.theme, this.motion);
+        // 最右舱 PWR 分段储能柱（x=180, y=38, w=14, h=38）+ 底部读数（x=175, y=79, w=24）
+        UegPrimitives.drawSegmentedEnergyBar(context, left + 180, top + 38, 14, 38, energy01(), this.theme, this.motion);
         UegPrimitives.drawTelemetryText(context, this.textRenderer,
-                Math.round(energy01() * 100) + "%", left + 170, top + 95, 28, "center", this.theme.accentPrimary());
+                Math.round(energy01() * 100) + "%", left + 175, top + 79, 24, "center", this.theme.accentPrimary());
     }
 
     private void renderEpSpectrometer(DrawContext ctx, int x, int y, int w, int h) {
-        ctx.fill(x, y, x + w, y + h, UegTheme.withAlpha(this.theme.bgOuter(), 0.85f));
-        UegPrimitives.drawCornerBrackets(ctx, x, y, w, h, 3, this.theme.accentSecondary());
-
         int maxPermille = 150;
         for (int i = 0; i < ElementType.VALUES.length; i++) {
             maxPermille = Math.max(maxPermille, handler.getSpectrumPermille(i));
         }
+        int barTop = y + 3;
+        int barBottom = y + h - 3;
+        int availH = Math.max(6, barBottom - barTop);
 
-        int barTop = y + 10;
-        int barBottom = y + h - 4;
-        int availH = Math.max(8, barBottom - barTop);
-
-        UegPrimitives.drawTelemetryText(ctx, this.textRenderer,
-                "11-EL SPECTRUM", x + 2, y + 2, w - 4, "center", this.theme.accentSecondary());
-
+        // 11 柱 × (3px 宽 + 1px 间距) = 43px，居中于 49px 视窗内
+        int startX = x + 3;
         for (int i = 0; i < ElementType.VALUES.length; i++) {
             ElementType el = ElementType.VALUES[i];
-            int bx = x + 3 + i * 5;
+            int bx = startX + i * 4;
             int permille = handler.getSpectrumPermille(i);
             int fillH = Math.max(2, Math.round((permille / (float) maxPermille) * availH));
-            ctx.fill(bx, barTop, bx + 3, barBottom, 0x441A2430);
+            ctx.fill(bx, barTop, bx + 3, barBottom, 0x33162028);
             ctx.fill(bx, barBottom - fillH, bx + 3, barBottom, el.primaryColor());
             ctx.fill(bx, barBottom - fillH, bx + 3, barBottom - fillH + 1, el.secondaryColor());
         }
@@ -146,25 +153,25 @@ public class AetherMachineUegScreen extends UegMachineScreen<AetherMachineScreen
 
     private String diagnosticLine(AetherMachineKind kind) {
         int st = handler.getStatusCode();
-        if (st == 2) return "QUENCH ALERT!";
-        if (st == 3) return "REQ Y>=128 SKY";
-        if (st == 4) return "MAG-LOCK OK";
+        if (st == 2) return "QUENCH!";
+        if (st == 3) return "REQ Y>=128";
+        if (st == 4) return "MAG-LOCK";
         if (kind == AetherMachineKind.ANTIMATTER_COLLECTOR) {
-            return "ALT Y=" + handler.getAltitudeY();
+            return "Y=" + handler.getAltitudeY();
         }
         return "PROC " + Math.round(progress01() * 100) + "%";
     }
 
     private static String formatPower(long e) {
-        if (e >= 1_000_000_000L) return (e / 1_000_000_000L) + "G E";
-        if (e >= 1_000_000L) return (e / 1_000_000L) + "M E";
-        if (e >= 1_000L) return (e / 1_000L) + "k E";
-        return e + " E";
+        if (e >= 1_000_000_000L) return (e / 1_000_000_000L) + "GE";
+        if (e >= 1_000_000L) return (e / 1_000_000L) + "ME";
+        if (e >= 1_000L) return (e / 1_000L) + "kE";
+        return e + "E";
     }
 
     @Override
     protected void renderUegTooltips(DrawContext context, int left, int top, int mouseX, int mouseY) {
-        if (UegPrimitives.isInside(mouseX, mouseY, left + 15, top + 34, 18, 44)) {
+        if (UegPrimitives.isInside(mouseX, mouseY, left + 15, top + 38, 18, 30)) {
             UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY, this.width, this.height, this.theme, List.of(
                     Text.literal("INPUT SOLVENT // 进料储罐"),
                     Text.literal(AetherMachineBlockEntity.fluidLabel(handler.getInputFluidCode())),
@@ -172,7 +179,7 @@ public class AetherMachineUegScreen extends UegMachineScreen<AetherMachineScreen
             ));
             return;
         }
-        if (UegPrimitives.isInside(mouseX, mouseY, left + 150, top + 34, 18, 44)) {
+        if (UegPrimitives.isInside(mouseX, mouseY, left + 149, top + 38, 18, 38)) {
             UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY, this.width, this.height, this.theme, List.of(
                     Text.literal("OUTPUT LIQUOR // 产出储罐"),
                     Text.literal(AetherMachineBlockEntity.fluidLabel(handler.getOutputFluidCode())),
@@ -180,9 +187,9 @@ public class AetherMachineUegScreen extends UegMachineScreen<AetherMachineScreen
             ));
             return;
         }
-        if (UegPrimitives.isInside(mouseX, mouseY, left + 176, top + 34, 16, 58)) {
+        if (UegPrimitives.isInside(mouseX, mouseY, left + 180, top + 38, 14, 38)) {
             UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY, this.width, this.height, this.theme, List.of(
-                    Text.literal("POWER MATRIX // 64-BIT 储能监控"),
+                    Text.literal("POWER CORE // 储能监控"),
                     Text.literal(formatPower(handler.getEnergy()) + " / " + formatPower(handler.getCapacity())
                             + " (" + Math.round(energy01() * 100) + "%)"),
                     Text.literal("额定功率: " + formatPower(handler.kind().energyPerTick()) + "/t")
@@ -190,7 +197,7 @@ public class AetherMachineUegScreen extends UegMachineScreen<AetherMachineScreen
             return;
         }
         if (handler.kind() == AetherMachineKind.ELEMENT_PURIFIER
-                && UegPrimitives.isInside(mouseX, mouseY, left + 64, top + 32, 56, 52)) {
+                && UegPrimitives.isInside(mouseX, mouseY, left + 66, top + 38, 49, 26)) {
             List<Text> specLines = new ArrayList<>();
             specLines.add(Text.literal("EP // 当前坐标 11 本征元素实时丰度谱"));
             for (int i = 0; i < ElementType.VALUES.length; i++) {

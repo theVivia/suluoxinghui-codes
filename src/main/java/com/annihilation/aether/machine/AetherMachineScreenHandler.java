@@ -12,8 +12,8 @@ import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 
 /**
- * 15 台现代化工与奇点设备通用 UEG 容器 ScreenHandler（支持 64-bit 能量拆包同步与 11 柱光谱实时遥测）。
- * 画布尺寸：210 × 204（上方工艺与光谱遥测区，下方标准玩家背包 9×3 + 快捷栏 9）。
+ * 15 台现代化工与奇点设备通用 UEG 容器 ScreenHandler（严格对齐 tools/ui-workbench 210×184 官方规范）。
+ * 槽位像素坐标与 blueprints/*.json 一一对应（+1px 物品居中偏移，零错位）。
  */
 public class AetherMachineScreenHandler extends ScreenHandler {
 
@@ -37,21 +37,21 @@ public class AetherMachineScreenHandler extends ScreenHandler {
         this.kind = kind;
         inventory.onOpen(playerInventory.player);
 
-        // 3 个输入槽（左侧纵列或横向工艺输入）
-        this.addSlot(new Slot(inventory, AetherMachineBlockEntity.SLOT_IN_0, 42, 34));
-        this.addSlot(new Slot(inventory, AetherMachineBlockEntity.SLOT_IN_1, 42, 54));
-        this.addSlot(new Slot(inventory, AetherMachineBlockEntity.SLOT_IN_2, 42, 74));
+        // 3 个输入槽（I1, I2 原料 + CAT 催化剂/定标芯片槽）
+        this.addSlot(new Slot(inventory, AetherMachineBlockEntity.SLOT_IN_0, 46, 39));
+        this.addSlot(new Slot(inventory, AetherMachineBlockEntity.SLOT_IN_1, 46, 59));
+        this.addSlot(new Slot(inventory, AetherMachineBlockEntity.SLOT_IN_2, 66, 69));
 
-        // 2 个输出槽（右侧主产物 + 副产物）
-        this.addSlot(new OutputOnlySlot(inventory, AetherMachineBlockEntity.SLOT_OUT_0, 126, 44));
-        this.addSlot(new OutputOnlySlot(inventory, AetherMachineBlockEntity.SLOT_OUT_1, 126, 66));
+        // 2 个输出槽（主产物 O1 + 副产物 O2）
+        this.addSlot(new OutputOnlySlot(inventory, AetherMachineBlockEntity.SLOT_OUT_0, 119, 39));
+        this.addSlot(new OutputOnlySlot(inventory, AetherMachineBlockEntity.SLOT_OUT_1, 119, 59));
 
-        // 1 个流体桶/钢瓶充排槽
-        this.addSlot(new Slot(inventory, AetherMachineBlockEntity.SLOT_FLUID_IO, 16, 84));
+        // 1 个流体桶/钢瓶充排槽（位于左侧 IN-L 进料储罐正下方）
+        this.addSlot(new Slot(inventory, AetherMachineBlockEntity.SLOT_FLUID_IO, 16, 71));
 
-        // 玩家背包 (居中于 210px 面板 -> x = 25, y = 122)
+        // 官方标准 36 格玩家背包（对齐 LOGISTICS BAY // 36-SLOT：x=25, y=105, hotbarY=163）
         int invLeft = 25;
-        int invTop = 122;
+        int invTop = 105;
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
                 this.addSlot(new Slot(playerInventory, col + row * 9 + 9, invLeft + col * 18, invTop + row * 18));
