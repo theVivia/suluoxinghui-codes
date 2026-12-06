@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:energy_recovery_protocol"
+    },
+    "title": {
+      "text": "随身无线受电核"
+    },
+    "description": {
+      "text": "制作能量恢复接口/协议/传输核心，从厂区发电口抽能为全身神兵无损续航"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:energy_recovery_interface",
+              "annihilation:energy_recovery_protocol",
+              "annihilation:energy_recovery_transmission"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/first_blade"
+}

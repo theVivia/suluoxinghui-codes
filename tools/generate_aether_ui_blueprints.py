@@ -41,6 +41,8 @@ AETHER_BLUEPRINTS = [
     ("singularity_press", "视界奇点压制机", "SINGUL-13", "e6_annihilation", "E5 // SING", "UEG-SG5-13", "HORIZON", "press_piston", 20000, 40000000, "center_expand"),
     ("void_creation_furnace", "空元造物炉", "VOID-E6", "e6_genesis", "E6 // VOID", "UEG-VC6-14", "VOID CREATE", "alloy_merge", 100000000, 10000000000, "center_expand"),
     ("world_gene_bank", "世界基因库复苏终端", "GENE-ARK", "e6_genesis", "E6 // ARK", "UEG-WG6-15", "GENE DOME", "electric_arc", 50000, 50000000, "telemetry_lock"),
+    ("tokamak_fusion_reactor", "托卡马克氘氚聚变发电堆", "TOKA-DT16", "e3_nuclear", "E3 // FUS", "UEG-TK3-16", "D-T FUSION", "furnace_heat", 500000, 250000000, "center_expand"),
+    ("annihilation_power_core", "正反物质湮灭发电核", "ANHPWR-17", "e6_annihilation", "E5 // PWR", "UEG-AP5-17", "ANNIH PWR", "electric_arc", 10000000, 20000000000, "center_expand"),
 ]
 
 

@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:voidreach_alloy_casing"
+    },
+    "title": {
+      "text": "E5 钥匙：虚界合金外壳"
+    },
+    "description": {
+      "text": "以星心外壳与超导线圈铸成【虚界合金外壳】，触碰宇宙底层视界"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:voidreach_alloy_casing"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/antimatter_sky"
+}

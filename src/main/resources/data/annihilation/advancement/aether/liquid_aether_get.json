@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:liquid_aether_bucket"
+    },
+    "title": {
+      "text": "星钢靛蓝：液态以太"
+    },
+    "description": {
+      "text": "装桶获取液态以太，可用于裂变堆 2× 超频、托卡马克增压与以太神装"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:liquid_aether_bucket"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/aether_siphon"
+}

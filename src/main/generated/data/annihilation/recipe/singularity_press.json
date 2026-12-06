@@ -2,25 +2,22 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "VAV",
-    "PSP",
-    "VWV"
+    "ABA",
+    "DCD",
+    "ABA"
   ],
   "key": {
-    "V": {
+    "A": {
       "item": "annihilation:voidreach_alloy_plate"
     },
-    "A": {
-      "item": "annihilation:annihilation_ingot"
-    },
-    "P": {
+    "B": {
       "item": "annihilation:singularity_stabilizer"
     },
-    "S": {
-      "item": "minecraft:anvil"
+    "D": {
+      "item": "annihilation:duality_catalyst"
     },
-    "W": {
-      "item": "annihilation:tungsten_block"
+    "C": {
+      "item": "annihilation:voidreach_alloy_casing"
     }
   },
   "result": {

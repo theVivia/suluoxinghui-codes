@@ -2,25 +2,22 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "WTW",
-    "PCP",
-    "WGW"
+    "ABA",
+    "DCD",
+    "ABA"
   ],
   "key": {
-    "W": {
+    "A": {
       "item": "annihilation:tungsten_plate"
     },
-    "T": {
-      "item": "minecraft:piston"
+    "B": {
+      "item": "minecraft:anvil"
     },
-    "P": {
-      "item": "annihilation:starheart_alloy_plate"
+    "D": {
+      "item": "annihilation:starheart_alloy_gear"
     },
     "C": {
-      "item": "annihilation:duskshade_alloy_casing"
-    },
-    "G": {
-      "item": "annihilation:cobalt_gear"
+      "item": "annihilation:starheart_alloy_casing"
     }
   },
   "result": {

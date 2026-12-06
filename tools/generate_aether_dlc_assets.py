@@ -157,6 +157,8 @@ MACHINES = [
     ("singularity_press", "视界奇点压制机", "Event Horizon Singularity Press", 5),
     ("void_creation_furnace", "空元造物炉", "Void Creation Furnace", 6),
     ("world_gene_bank", "世界基因库复苏终端", "World Gene Bank Terminal", 6),
+    ("tokamak_fusion_reactor", "托卡马克氘氚聚变发电堆", "Tokamak D-T Fusion Reactor", 3),
+    ("annihilation_power_core", "正反物质湮灭发电核", "Annihilation Power Core", 5),
 ]
 
 

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "annihilation:item/isotope_wraith_spawn_egg"
+  }
+}

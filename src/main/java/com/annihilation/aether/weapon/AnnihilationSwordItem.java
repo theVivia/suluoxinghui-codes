@@ -3,6 +3,7 @@ package com.annihilation.aether.weapon;
 import com.annihilation.aether.core.ElementReaction;
 import com.annihilation.aether.core.ElementReactionEngine;
 import com.annihilation.aether.core.ElementType;
+import com.annihilation.aether.registry.AetherSounds;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.UnbreakableComponent;
 import net.minecraft.entity.LivingEntity;
@@ -67,7 +68,7 @@ public class AnnihilationSwordItem extends SwordItem implements PoweredCombatIte
             sw.spawnParticles(ParticleTypes.PORTAL,
                     target.getX(), target.getBodyY(0.5), target.getZ(), 32, 0.6, 0.8, 0.6, 0.35);
             sw.playSound(null, target.getX(), target.getY(), target.getZ(),
-                    SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.PLAYERS, 0.75f, 1.55f);
+                    AetherSounds.WEAPON_ANNIHILATION_ERASE, SoundCategory.PLAYERS, 0.85f, 1.15f);
         }
         return super.postHit(stack, target, attacker);
     }
@@ -91,7 +92,7 @@ public class AnnihilationSwordItem extends SwordItem implements PoweredCombatIte
 
         if (world instanceof ServerWorld sw) {
             sw.playSound(null, user.getX(), user.getY(), user.getZ(),
-                    SoundEvents.BLOCK_END_PORTAL_SPAWN, SoundCategory.PLAYERS, 0.9f, 1.5f);
+                    AetherSounds.WEAPON_ANNIHILATION_ERASE, SoundCategory.PLAYERS, 1.2f, 0.85f);
             for (int deg = 0; deg < 360; deg += 12) {
                 double rad = Math.toRadians(deg);
                 sw.spawnParticles(ParticleTypes.REVERSE_PORTAL,

@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:supercritical_lyophilizer"
+    },
+    "title": {
+      "text": "-80°C 超临界生命冻干"
+    },
+    "description": {
+      "text": "建造超临界萃取与真空冻干机，安全提炼木/生/凋热敏相（切忌入电炉！）"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:supercritical_lyophilizer"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/e4_key"
+}

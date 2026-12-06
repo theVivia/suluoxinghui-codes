@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ASA",
+    "MCM",
+    "AIA"
+  ],
+  "key": {
+    "A": {
+      "item": "annihilation:annihilation_ingot"
+    },
+    "S": {
+      "item": "annihilation:singularity_stabilizer"
+    },
+    "M": {
+      "item": "annihilation:magnetic_confinement_ring"
+    },
+    "C": {
+      "item": "annihilation:voidreach_alloy_casing"
+    },
+    "I": {
+      "item": "annihilation:aether_ingot"
+    }
+  },
+  "result": {
+    "id": "annihilation:annihilation_power_core",
+    "count": 1
+  }
+}

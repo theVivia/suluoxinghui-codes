@@ -45,10 +45,10 @@ public class AetherMachineUegScreen extends UegMachineScreen<AetherMachineScreen
         return switch (kind) {
             case INDUSTRIAL_ELECTROLYZER, CHEMICAL_LEACHING_REACTOR -> UegTheme.E2_ELECTRIC;
             case ELEMENT_PURIFIER, MIXER_SETTLER_BANK, CRYOGENIC_DISTILLATION_COLUMN,
-                 MATTER_COMPRESSOR -> UegTheme.E3_NUCLEAR;
+                 MATTER_COMPRESSOR, TOKAMAK_FUSION_REACTOR -> UegTheme.E3_NUCLEAR;
             case CZOCHRALSKI_PULLER, SUPERCRITICAL_LYOPHILIZER, HIP_ELEMENT_COMPRESSOR,
                  AETHER_PHASE_REACTOR, ANTIMATTER_COLLECTOR -> UegTheme.E4_FUSION;
-            case ANNIHILATION_CHAMBER, SINGULARITY_PRESS -> UegTheme.E6_ANNIHILATION;
+            case ANNIHILATION_CHAMBER, SINGULARITY_PRESS, ANNIHILATION_POWER_CORE -> UegTheme.E6_ANNIHILATION;
             case VOID_CREATION_FURNACE, WORLD_GENE_BANK -> UegTheme.E6_GENESIS;
         };
     }
@@ -58,7 +58,8 @@ public class AetherMachineUegScreen extends UegMachineScreen<AetherMachineScreen
             case ELEMENT_PURIFIER, CZOCHRALSKI_PULLER, SUPERCRITICAL_LYOPHILIZER,
                  ANTIMATTER_COLLECTOR, WORLD_GENE_BANK -> UegMotion.BootMode.TELEMETRY_LOCK;
             case HIP_ELEMENT_COMPRESSOR, AETHER_PHASE_REACTOR, ANNIHILATION_CHAMBER,
-                 SINGULARITY_PRESS, VOID_CREATION_FURNACE -> UegMotion.BootMode.CENTER_EXPAND;
+                 SINGULARITY_PRESS, VOID_CREATION_FURNACE,
+                 TOKAMAK_FUSION_REACTOR, ANNIHILATION_POWER_CORE -> UegMotion.BootMode.CENTER_EXPAND;
             default -> UegMotion.BootMode.SCAN_REVEAL;
         };
         return new UegMotion.Spec(
@@ -116,7 +117,9 @@ public class AetherMachineUegScreen extends UegMachineScreen<AetherMachineScreen
                     diagnosticLine(kind), left + 66, top + 58, 49, "center",
                     handler.getStatusCode() == 2 ? this.theme.statusAlert() : this.theme.accentPrimary());
             UegPrimitives.drawTelemetryText(context, this.textRenderer,
-                    formatPower(kind.energyPerTick()) + "/t", left + 85, top + 73, 31, "center", this.theme.textSecondary());
+                    (kind.isGenerator() ? "+" : "") + formatPower(kind.energyPerTick()) + "/t",
+                    left + 85, top + 73, 31, "center",
+                    kind.isGenerator() ? this.theme.statusOk() : this.theme.textSecondary());
         }
 
         // 右中舱 OUT 产出流体罐（x=149, y=38, w=18, h=38）+ 底部读数（x=145, y=79, w=26）
@@ -189,11 +192,12 @@ public class AetherMachineUegScreen extends UegMachineScreen<AetherMachineScreen
             return;
         }
         if (UegPrimitives.isInside(mouseX, mouseY, left + 180, top + 38, 14, 38)) {
+            String ratePrefix = handler.kind().isGenerator() ? "基础产能: +" : "额定功率: ";
             UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY, this.width, this.height, this.theme, List.of(
-                    Text.literal("POWER CORE // 储能监控"),
+                    Text.literal(handler.kind().isGenerator() ? "OUTPUT BUS // 发电并网总线" : "POWER CORE // 储能监控"),
                     Text.literal(formatPower(handler.getEnergy()) + " / " + formatPower(handler.getCapacity())
                             + " (" + Math.round(energy01() * 100) + "%)"),
-                    Text.literal("额定功率: " + formatPower(handler.kind().energyPerTick()) + "/t")
+                    Text.literal(ratePrefix + formatPower(handler.kind().energyPerTick()) + "/t")
             ));
             return;
         }

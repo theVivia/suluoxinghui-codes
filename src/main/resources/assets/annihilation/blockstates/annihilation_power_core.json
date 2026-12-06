@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "annihilation:block/annihilation_power_core",
+      "y": 0
+    },
+    "facing=north,lit=true": {
+      "model": "annihilation:block/annihilation_power_core_lit",
+      "y": 0
+    },
+    "facing=east,lit=false": {
+      "model": "annihilation:block/annihilation_power_core",
+      "y": 90
+    },
+    "facing=east,lit=true": {
+      "model": "annihilation:block/annihilation_power_core_lit",
+      "y": 90
+    },
+    "facing=south,lit=false": {
+      "model": "annihilation:block/annihilation_power_core",
+      "y": 180
+    },
+    "facing=south,lit=true": {
+      "model": "annihilation:block/annihilation_power_core_lit",
+      "y": 180
+    },
+    "facing=west,lit=false": {
+      "model": "annihilation:block/annihilation_power_core",
+      "y": 270
+    },
+    "facing=west,lit=true": {
+      "model": "annihilation:block/annihilation_power_core_lit",
+      "y": 270
+    }
+  }
+}

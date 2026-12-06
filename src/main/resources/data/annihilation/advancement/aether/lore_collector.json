@@ -1,0 +1,38 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:ueg_lore_chip_1"
+    },
+    "title": {
+      "text": "上古联邦黑匣子考古"
+    },
+    "description": {
+      "text": "收集并破译 UEG 联邦加密黑匣子，拼凑黄金纪元至火种协议真相"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:ueg_lore_chip_1",
+              "annihilation:ueg_lore_chip_2",
+              "annihilation:ueg_lore_chip_3",
+              "annihilation:ueg_lore_chip_4",
+              "annihilation:ueg_lore_chip_5",
+              "annihilation:ueg_lore_chip_6",
+              "annihilation:ueg_lore_chip_7",
+              "annihilation:ueg_lore_chip_8"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/sanctum_discovery"
+}

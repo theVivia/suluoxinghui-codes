@@ -143,6 +143,7 @@ public class SimpleMachineBlockEntity extends BlockEntity
         int cost = kind.energyPerTick();
         boolean dirty = false;
 
+        boolean active = false;
         for (int lane = 0; lane < kind.inputGroups().size(); lane++) {
             List<Integer> group = kind.inputGroups().get(lane);
             int outputSlot = kind.outputSlots().get(lane);
@@ -159,11 +160,23 @@ public class SimpleMachineBlockEntity extends BlockEntity
             }
             energy -= cost;
             progresses[lane]++;
+            active = true;
             if (progresses[lane] >= getMaxProgress()) {
                 process(job);
                 progresses[lane] = 0;
             }
             dirty = true;
+        }
+
+        if (active && world.getTime() % 50 == 0) {
+            net.minecraft.sound.SoundEvent snd = switch (kind) {
+                case PLATE_PRESS_MK1, PLATE_PRESS_MK2, PLATE_PRESS_MK3, PLATE_PRESS_MK4, PLATE_PRESS_MK5,
+                     CRUSHER_MK1, CRUSHER_MK2, CRUSHER_MK3, CRUSHER_MK4, CRUSHER_MK5,
+                     GEAR_CUTTER_MK1, GEAR_CUTTER_MK2, GEAR_CUTTER_MK3, GEAR_CUTTER_MK4, GEAR_CUTTER_MK5 ->
+                        com.annihilation.aether.registry.AetherSounds.MACHINE_PRESS_THUMP;
+                default -> com.annihilation.aether.registry.AetherSounds.MACHINE_ELECTROLYZER_HUM;
+            };
+            world.playSound(null, pos, snd, net.minecraft.sound.SoundCategory.BLOCKS, 0.18f, 0.95f + world.random.nextFloat() * 0.1f);
         }
 
         if (dirty) {

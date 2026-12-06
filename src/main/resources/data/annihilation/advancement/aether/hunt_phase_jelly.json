@@ -1,0 +1,27 @@
+{
+  "parent": "annihilation:aether/ep_capture",
+  "display": {
+    "icon": {
+      "id": "annihilation:anemo_crude_concentrate"
+    },
+    "title": {
+      "text": "高空相位猎手"
+    },
+    "description": {
+      "text": "击杀漂浮于高山云海的【相位织网水母】，采集高空风/光本征晶粉"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "annihilation:phase_jelly"
+        }
+      }
+    }
+  }
+}

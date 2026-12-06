@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PWP",
+    "GCG",
+    "PFP"
+  ],
+  "key": {
+    "P": {
+      "item": "annihilation:thundervein_alloy_plate"
+    },
+    "W": {
+      "item": "minecraft:water_bucket"
+    },
+    "G": {
+      "item": "annihilation:aluminium_gear"
+    },
+    "C": {
+      "item": "annihilation:thundervein_alloy_casing"
+    },
+    "F": {
+      "item": "annihilation:fluorite_dust"
+    }
+  },
+  "result": {
+    "id": "annihilation:coolant_processor",
+    "count": 1
+  }
+}

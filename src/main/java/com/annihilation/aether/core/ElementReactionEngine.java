@@ -1,5 +1,6 @@
 package com.annihilation.aether.core;
 
+import com.annihilation.aether.registry.AetherSounds;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -158,6 +159,7 @@ public final class ElementReactionEngine {
         double tx = target.getX();
         double ty = target.getBodyY(0.5);
         double tz = target.getZ();
+        world.playSound(null, tx, ty, tz, AetherSounds.REACTION_TRIGGER, SoundCategory.PLAYERS, 0.7f, 1.0f + world.random.nextFloat() * 0.25f);
         float bonusDmg = Math.max(4.0f, baseDamage * (reaction.damageMultiplier() - 1.0f));
         var magicSrc = attacker != null
                 ? world.getDamageSources().indirectMagic(attacker, attacker)

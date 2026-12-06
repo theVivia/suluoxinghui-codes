@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:coolant_processor"
+    },
+    "title": {
+      "text": "氟化冷却循环"
+    },
+    "description": {
+      "text": "制造冷却液加工器，为裂变核电与深冷精馏提供核心冷媒"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:coolant_processor"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/e2_key"
+}

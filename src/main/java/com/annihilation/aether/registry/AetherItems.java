@@ -83,7 +83,11 @@ public final class AetherItems {
     public static final Item WARP_PRISM = new Item(new Item.Settings().rarity(Rarity.EPIC));
     public static final Item DUALITY_CATALYST = new Item(new Item.Settings().rarity(Rarity.EPIC));
 
-    /* ===== 5. 以太高维本源金属系、终局核心与 UEG 纪元黑匣子 (12) ===== */
+    /* ===== 5. 以太高维本源金属系、高阶阶梯机壳、终局核心与 UEG 纪元黑匣子 (19) ===== */
+    public static final Item STARHEART_ALLOY_CASING = new Item(new Item.Settings().rarity(Rarity.UNCOMMON));
+    public static final Item VOIDREACH_ALLOY_CASING = new Item(new Item.Settings().rarity(Rarity.RARE));
+    public static final Item ANNIHILATION_ALLOY_CASING = new Item(new Item.Settings().rarity(Rarity.EPIC));
+
     public static final Item PHASE_ENGINE_SCRAP = new Item(new Item.Settings().rarity(Rarity.UNCOMMON));
     public static final Item AETHER_DUST = new Item(new Item.Settings().rarity(Rarity.RARE));
     public static final Item AETHER_INGOT = new Item(new Item.Settings().rarity(Rarity.RARE));
@@ -121,6 +125,31 @@ public final class AetherItems {
                     "在 Y>=128 高空捕集反物质，于四座磁约束环与奇点稳定器拱卫下同物质团对撞凝结『湮灭物质』，再以生灭媒质将其坍缩为【湮灭奇点】！",
                     "当你用奇点铸出超模《湮灭合金》，击败以太吞噬者夺回火种，请点亮【世界基因库】与【空元造物炉】，替我们看一眼重启后的蓝天。"
             ), new Item.Settings());
+    public static final Item UEG_LORE_CHIP_5 = new UegLoreLogItem(5,
+            "阶梯密钥 · 六代合金机壳的封印铁律",
+            List.of(
+                    "[工程院标准规范 E-05] 为什么每一代机器都必须先锻造上一代合金外壳？",
+                    "从『钢外壳 → 雷纹外壳 → 暮影外壳 → 星核外壳 → 虚界外壳 → 湮灭外壳』，每一层壳体都是为禁锢更高能级相变而设计的法拉第-重子屏蔽笼。",
+                    "强行用低阶外壳承载高维以太或反物质，只会在微秒内发生晶格蒸散——合金外壳，就是文明攀登下一纪元的物理钥匙。"
+            ), new Item.Settings());
+    public static final Item UEG_LORE_CHIP_6 = new UegLoreLogItem(6,
+            "核化闭环 · 裂变超频与 PUREX 衰变收割",
+            List.of(
+                    "[核燃料后处理日志 F-11] 不要丢弃裂变堆烧完的『乏燃料棒』！将其投入衬铅酸浸釜再进 P507 萃取箱，可闭环再生浓缩铀并提取核衰变副产物『凋』相精炼晶粉。",
+                    "更惊人的发现是：把液态以太注入裂变堆冷却端口，不仅散热翻倍，还会使裂变堆进入『以太超频 2×』态——旧时代的核电站，足以点亮星际聚变！"
+            ), new Item.Settings());
+    public static final Item UEG_LORE_CHIP_7 = new UegLoreLogItem(7,
+            "创世级联 · 托卡马克与湮灭发电核",
+            List.of(
+                    "[能源司绝密档案 G-09] 空元造物炉每秒吞噬 1 亿 E，常规核电杯水车薪。",
+                    "深冷精馏副产的『氘』与锂增殖『氚』点亮 50万 E/t 的【托卡马克聚变堆】，供能高空反物质捕集；再将物质团、反物质团乃至湮灭奇点送入【正反物质湮灭发电核】，直接释放 2.5亿 E/t 霍金辐射级功率！"
+            ), new Item.Settings());
+    public static final Item UEG_LORE_CHIP_8 = new UegLoreLogItem(8,
+            "灾变生态 · 失落地球的六大异变体图鉴",
+            List.of(
+                    "[生态观测站终章 H-99] 大灾变让轨道以太阵列碎裂，催生出六种与工业能源共生的异变体：",
+                    "啃食电网的『噬元生物』、高空反物质带的『相位织网水母』、矿脉地热的『熔核锻造傀儡』、核废土的『衰变辐射畸变体』、守卫遗迹的『防卫构装体』——以及一切的源头：四环巨构『以太吞噬者』。"
+            ), new Item.Settings());
 
     /* ===== 6. 11 大本征元素 1N -> 3N -> 5N/9N -> 本征压块 + 遗迹硬门禁芯片 ===== */
     public static final Map<ElementType, Item> CRUDE_CONCENTRATES = new EnumMap<>(ElementType.class);
@@ -147,6 +176,9 @@ public final class AetherItems {
     public static Item VOIDSPAWN_SPAWN_EGG;
     public static Item SANCTUM_GUARDIAN_SPAWN_EGG;
     public static Item AETHER_DEVOURER_SPAWN_EGG;
+    public static Item PHASE_JELLY_SPAWN_EGG;
+    public static Item PYROCLAST_AUTOMATON_SPAWN_EGG;
+    public static Item ISOTOPE_WRAITH_SPAWN_EGG;
 
     public static ItemGroup AETHER_GROUP;
 
@@ -193,6 +225,10 @@ public final class AetherItems {
         regChem("warp_prism", WARP_PRISM);
         regChem("duality_catalyst", DUALITY_CATALYST);
 
+        regChem("starheart_alloy_casing", STARHEART_ALLOY_CASING);
+        regChem("voidreach_alloy_casing", VOIDREACH_ALLOY_CASING);
+        regChem("annihilation_alloy_casing", ANNIHILATION_ALLOY_CASING);
+
         regChem("phase_engine_scrap", PHASE_ENGINE_SCRAP);
         regChem("aether_dust", AETHER_DUST);
         regChem("aether_ingot", AETHER_INGOT);
@@ -206,6 +242,10 @@ public final class AetherItems {
         regChem("ueg_lore_chip_2", UEG_LORE_CHIP_2);
         regChem("ueg_lore_chip_3", UEG_LORE_CHIP_3);
         regChem("ueg_lore_chip_4", UEG_LORE_CHIP_4);
+        regChem("ueg_lore_chip_5", UEG_LORE_CHIP_5);
+        regChem("ueg_lore_chip_6", UEG_LORE_CHIP_6);
+        regChem("ueg_lore_chip_7", UEG_LORE_CHIP_7);
+        regChem("ueg_lore_chip_8", UEG_LORE_CHIP_8);
 
         for (ElementType el : ElementType.VALUES) {
             PurityGrade refinedGrade = el.eraTier() == 3 ? PurityGrade.GRADE_3N
@@ -259,13 +299,19 @@ public final class AetherItems {
                     new ElementalArtifactItem(el, new Item.Settings().rarity(r))));
         }
 
-        // 刷怪蛋
+        // 6 种独立生物刷怪蛋
         VOIDSPAWN_SPAWN_EGG = regChem("voidspawn_spawn_egg",
-                new SpawnEggItem(AetherEntities.VOIDSPAWN, 0x1E1035, 0x38F2E6, new Item.Settings()));
+                new SpawnEggItem(AetherEntities.VOIDSPAWN, 0x18181C, 0x8891AF, new Item.Settings()));
         SANCTUM_GUARDIAN_SPAWN_EGG = regChem("sanctum_guardian_spawn_egg",
-                new SpawnEggItem(AetherEntities.SANCTUM_GUARDIAN, 0x2B3340, 0xFFD24C, new Item.Settings()));
+                new SpawnEggItem(AetherEntities.SANCTUM_GUARDIAN, 0x2B3340, 0xFFDE00, new Item.Settings()));
         AETHER_DEVOURER_SPAWN_EGG = regChem("aether_devourer_spawn_egg",
-                new SpawnEggItem(AetherEntities.AETHER_DEVOURER, 0x0E1624, 0xB84DFF, new Item.Settings()));
+                new SpawnEggItem(AetherEntities.AETHER_DEVOURER, 0x444874, 0xDE00FF, new Item.Settings()));
+        PHASE_JELLY_SPAWN_EGG = regChem("phase_jelly_spawn_egg",
+                new SpawnEggItem(AetherEntities.PHASE_JELLY, 0x63688F, 0xB2FFEA, new Item.Settings()));
+        PYROCLAST_AUTOMATON_SPAWN_EGG = regChem("pyroclast_automaton_spawn_egg",
+                new SpawnEggItem(AetherEntities.PYROCLAST_AUTOMATON, 0x3D2622, 0xFF3000, new Item.Settings()));
+        ISOTOPE_WRAITH_SPAWN_EGG = regChem("isotope_wraith_spawn_egg",
+                new SpawnEggItem(AetherEntities.ISOTOPE_WRAITH, 0x243326, 0x65FF70, new Item.Settings()));
     }
 
     public static void registerCreativeTab() {
@@ -305,7 +351,11 @@ public final class AetherItems {
             case 1 -> UEG_LORE_CHIP_1;
             case 2 -> UEG_LORE_CHIP_2;
             case 3 -> UEG_LORE_CHIP_3;
-            default -> UEG_LORE_CHIP_4;
+            case 4 -> UEG_LORE_CHIP_4;
+            case 5 -> UEG_LORE_CHIP_5;
+            case 6 -> UEG_LORE_CHIP_6;
+            case 7 -> UEG_LORE_CHIP_7;
+            default -> UEG_LORE_CHIP_8;
         };
     }
 

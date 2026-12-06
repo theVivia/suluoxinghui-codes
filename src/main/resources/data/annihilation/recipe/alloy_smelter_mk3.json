@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PMP",
+    "GCG",
+    "PKP"
+  ],
+  "key": {
+    "P": {
+      "item": "annihilation:duskshade_alloy_plate"
+    },
+    "M": {
+      "item": "annihilation:alloy_smelter_mk2"
+    },
+    "G": {
+      "item": "annihilation:duskshade_alloy_gear"
+    },
+    "C": {
+      "item": "annihilation:duskshade_alloy_casing"
+    },
+    "K": {
+      "item": "annihilation:duskshade_alloy_coil"
+    }
+  },
+  "result": {
+    "id": "annihilation:alloy_smelter_mk3",
+    "count": 1
+  }
+}

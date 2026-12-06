@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PAP",
+    "GCG",
+    "PBP"
+  ],
+  "key": {
+    "P": {
+      "item": "annihilation:steel_plate"
+    },
+    "G": {
+      "item": "annihilation:iron_gear"
+    },
+    "C": {
+      "item": "annihilation:steel_casing"
+    },
+    "A": {
+      "item": "minecraft:stonecutter"
+    },
+    "B": {
+      "item": "annihilation:copper_coil"
+    }
+  },
+  "result": {
+    "id": "annihilation:gear_cutter_mk1",
+    "count": 1
+  }
+}

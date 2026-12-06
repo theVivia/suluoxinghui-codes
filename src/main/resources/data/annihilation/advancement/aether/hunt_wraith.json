@@ -1,0 +1,27 @@
+{
+  "parent": "annihilation:aether/fission_online",
+  "display": {
+    "icon": {
+      "id": "annihilation:deatho_crude_concentrate"
+    },
+    "title": {
+      "text": "净化辐射畸变体"
+    },
+    "description": {
+      "text": "击杀游荡于幽暗沼泽与荒原的【衰变辐射畸变体】，采集铀粉与『凋』相精粹"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "annihilation:isotope_wraith"
+        }
+      }
+    }
+  }
+}

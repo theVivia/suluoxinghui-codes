@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:cryogenic_distillation_column"
+    },
+    "title": {
+      "text": "林德双塔深冷精馏线"
+    },
+    "description": {
+      "text": "建造林德深冷精馏塔，提纯冰/水/风相并副产聚变氘气瓶"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:cryogenic_distillation_column"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/ep_capture"
+}

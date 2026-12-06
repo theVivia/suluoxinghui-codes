@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:void_creation_furnace"
+    },
+    "title": {
+      "text": "火种重燃：双冠毕业"
+    },
+    "description": {
+      "text": "建造【空元造物炉】或【世界基因库复苏终端】，亲手重启蔚蓝星球！"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:void_creation_furnace",
+              "annihilation:world_gene_bank"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/e6_key"
+}

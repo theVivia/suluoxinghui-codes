@@ -2,25 +2,22 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "VGV",
-    "BCB",
-    "VPV"
+    "ABA",
+    "DCD",
+    "ABA"
   ],
   "key": {
-    "V": {
-      "item": "annihilation:starheart_alloy_plate"
-    },
-    "G": {
-      "item": "minecraft:glass"
-    },
-    "B": {
+    "A": {
       "item": "annihilation:baryon_confinement_lining"
     },
-    "C": {
+    "B": {
       "item": "annihilation:starheart_alloy_coil"
     },
-    "P": {
-      "item": "annihilation:phase_circuit"
+    "D": {
+      "item": "annihilation:superconducting_coil"
+    },
+    "C": {
+      "item": "annihilation:starheart_alloy_casing"
     }
   },
   "result": {

@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:annihilation_chamber"
+    },
+    "title": {
+      "text": "磁约束正反物质对撞"
+    },
+    "description": {
+      "text": "建造湮灭反应腔并环绕 4 座磁约束环，安全合成湮灭粒"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:annihilation_chamber"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/e5_key"
+}

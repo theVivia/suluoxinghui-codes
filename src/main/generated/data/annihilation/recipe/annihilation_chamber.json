@@ -2,25 +2,22 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "VSV",
-    "MCM",
-    "VPV"
+    "ABA",
+    "DCD",
+    "ABA"
   ],
   "key": {
-    "V": {
+    "A": {
       "item": "annihilation:voidreach_alloy_plate"
     },
-    "S": {
-      "item": "annihilation:stellar_first_wall"
-    },
-    "M": {
+    "B": {
       "item": "annihilation:magnetic_confinement_ring"
     },
-    "C": {
-      "item": "annihilation:baryon_confinement_lining"
+    "D": {
+      "item": "annihilation:stellar_first_wall"
     },
-    "P": {
-      "item": "annihilation:phase_circuit"
+    "C": {
+      "item": "annihilation:voidreach_alloy_casing"
     }
   },
   "result": {

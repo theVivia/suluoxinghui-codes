@@ -1,0 +1,27 @@
+{
+  "parent": "annihilation:aether/singularity_forge",
+  "display": {
+    "icon": {
+      "id": "annihilation:rogue_phase_core"
+    },
+    "title": {
+      "text": "终局讨伐：以太吞噬者"
+    },
+    "description": {
+      "text": "搭建祭坛召唤并击破四环旋转巨构 Boss【以太吞噬者】的 11 相护盾！"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "annihilation:aether_devourer"
+        }
+      }
+    }
+  }
+}

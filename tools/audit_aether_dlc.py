@@ -29,7 +29,8 @@ VANILLA_ITEMS = {
     "minecraft:glass_pane", "minecraft:glass", "minecraft:tinted_glass",
     "minecraft:redstone", "minecraft:hopper", "minecraft:piston", "minecraft:iron_block",
     "minecraft:end_crystal", "minecraft:anvil", "minecraft:sand", "minecraft:netherrack",
-    "minecraft:coal", "minecraft:charcoal", "minecraft:water_bucket", "minecraft:bucket"
+    "minecraft:coal", "minecraft:charcoal", "minecraft:water_bucket", "minecraft:bucket",
+    "minecraft:blast_furnace", "minecraft:furnace", "minecraft:stonecutter"
 }
 
 
@@ -156,55 +157,80 @@ def main():
         if bid in aether_block_items:
             if not find_asset(f"models/item/{bid}.json"):
                 errors.append(f"Missing block item model: {bid}")
-            if not (GEN_DATA / f"loot_table/blocks/{bid}.json").exists():
+            if not (GEN_DATA / f"loot_table/blocks/{bid}.json").exists() and not (RES_DATA / f"loot_table/blocks/{bid}.json").exists():
                 errors.append(f"Missing block loot table: {bid}")
 
     # 3. 审计全部新增/生成的配方与进度树中的物品引用合法性
     valid_full_ids = {f"annihilation:{x}" for x in all_items} | VANILLA_ITEMS
     recipe_count = 0
-    for rfile in (GEN_DATA / "recipe").rglob("*.json"):
-        recipe_count += 1
-        robj = json.loads(rfile.read_text(encoding="utf-8"))
-        rtype = robj.get("type", "")
-        if rtype.startswith("annihilation:"):
-            for ing in robj.get("ingredients", []):
-                iid = ing.get("item")
-                if iid and iid not in valid_full_ids and not iid.startswith("minecraft:"):
-                    errors.append(f"Unknown ingredient {iid} in {rfile}")
-            out_id = robj.get("output", {}).get("id")
-            if out_id and out_id not in valid_full_ids and not out_id.startswith("minecraft:"):
-                errors.append(f"Unknown output {out_id} in {rfile}")
-        elif rtype == "minecraft:crafting_shaped":
-            for v in robj.get("key", {}).values():
-                iid = v.get("item") if isinstance(v, dict) else None
-                if iid and iid not in valid_full_ids and not iid.startswith("minecraft:"):
-                    errors.append(f"Unknown shaped key {iid} in {rfile}")
-            res_id = robj.get("result", {}).get("id")
-            if res_id and res_id not in valid_full_ids and not res_id.startswith("minecraft:"):
-                errors.append(f"Unknown shaped result {res_id} in {rfile}")
+    for rec_root in (GEN_DATA / "recipe", RES_DATA / "recipe"):
+        if not rec_root.exists():
+            continue
+        for rfile in rec_root.rglob("*.json"):
+            recipe_count += 1
+            robj = json.loads(rfile.read_text(encoding="utf-8"))
+            rtype = robj.get("type", "")
+            if rtype.startswith("annihilation:"):
+                for ing in robj.get("ingredients", []):
+                    iid = ing.get("item")
+                    if iid and iid not in valid_full_ids and not iid.startswith("minecraft:"):
+                        errors.append(f"Unknown ingredient {iid} in {rfile}")
+                out_id = robj.get("output", {}).get("id")
+                if out_id and out_id not in valid_full_ids and not out_id.startswith("minecraft:"):
+                    errors.append(f"Unknown output {out_id} in {rfile}")
+            elif rtype == "minecraft:crafting_shaped":
+                for v in robj.get("key", {}).values():
+                    iid = v.get("item") if isinstance(v, dict) else None
+                    if iid and iid not in valid_full_ids and not iid.startswith("minecraft:"):
+                        errors.append(f"Unknown shaped key {iid} in {rfile}")
+                res_id = robj.get("result", {}).get("id")
+                if res_id and res_id not in valid_full_ids and not res_id.startswith("minecraft:"):
+                    errors.append(f"Unknown shaped result {res_id} in {rfile}")
 
     adv_files = list((RES_DATA / "advancement/aether").glob("*.json"))
-    assert len(adv_files) == 24, f"Expected 24 advancements, found {len(adv_files)}"
+    assert len(adv_files) == 44, f"Expected 44 advancements, found {len(adv_files)}"
+    adv_ids = {f"annihilation:aether/{af.stem}" for af in adv_files}
     for af in adv_files:
         aobj = json.loads(af.read_text(encoding="utf-8"))
         icon_id = aobj["display"]["icon"]["id"]
         if icon_id not in valid_full_ids:
             errors.append(f"Unknown advancement icon {icon_id} in {af.name}")
+        parent_id = aobj.get("parent")
+        if parent_id and parent_id not in adv_ids:
+            errors.append(f"Missing advancement parent {parent_id} in {af.name}")
+        for crit in aobj.get("criteria", {}).values():
+            for item_cond in crit.get("conditions", {}).get("items", []):
+                for cid in item_cond.get("items", []):
+                    if cid not in valid_full_ids:
+                        errors.append(f"Unknown advancement criterion item {cid} in {af.name}")
 
-    # 4. 审计 15 台机器官方 UEG 底图/JSON、实体贴图、3D 护甲与 OGG 音频存在且非空
+    # 4. 审计 17 台机器官方 UEG 底图/JSON、6 大生物贴图与原版 Geo、12 套 OGG 音频与项目大纲
     from generate_aether_dlc_assets import MACHINES
     required_files = [
+        ROOT / "docs/PROJECT_OUTLINE.md",
+        RES_ASSETS / "geo/aether_devourer.geo.json",
         RES_ASSETS / "textures/entity/aether_devourer.png",
-        RES_ASSETS / "textures/entity/aether_devourer_glow.png",
         RES_ASSETS / "textures/entity/sanctum_guardian.png",
         RES_ASSETS / "textures/entity/sanctum_guardian_glow.png",
         RES_ASSETS / "textures/entity/voidspawn.png",
         RES_ASSETS / "textures/entity/voidspawn_glow.png",
+        RES_ASSETS / "textures/entity/phase_jelly.png",
+        RES_ASSETS / "textures/entity/phase_jelly_glow.png",
+        RES_ASSETS / "textures/entity/pyroclast_automaton.png",
+        RES_ASSETS / "textures/entity/pyroclast_automaton_glow.png",
+        RES_ASSETS / "textures/entity/isotope_wraith.png",
+        RES_ASSETS / "textures/entity/isotope_wraith_glow.png",
         RES_ASSETS / "textures/models/armor/annihilation_layer_1.png",
         RES_ASSETS / "textures/models/armor/annihilation_layer_2.png",
-        RES_ASSETS / "sounds/aether_pulse.ogg",
         RES_ASSETS / "sounds.json",
     ]
+    for snd in (
+        "aether_pulse", "machine_electrolyzer_hum", "machine_chemical_bubble",
+        "machine_cryo_hiss", "machine_press_thump", "machine_collider_charge",
+        "machine_void_genesis", "weapon_blade_slash", "weapon_railbow_fire",
+        "weapon_annihilation_erase", "reaction_trigger", "entity_voidspawn_screech",
+    ):
+        required_files.append(RES_ASSETS / f"sounds/{snd}.ogg")
     for mid, *_ in MACHINES:
         required_files.append(RES_ASSETS / f"textures/gui/machines/{mid}.png")
         required_files.append(RES_ASSETS / f"ui/{mid}.json")
@@ -212,13 +238,23 @@ def main():
         if not rf.exists() or rf.stat().st_size < 64:
             errors.append(f"Missing or empty critical asset: {rf}")
 
+    # 校验用户原版 592x592 以太吞噬者贴图未被意外覆盖
+    with Image.open(RES_ASSETS / "textures/entity/aether_devourer.png") as dev_im:
+        if dev_im.size != (592, 592):
+            errors.append(f"aether_devourer.png size mismatch: {dev_im.size} != (592, 592)")
+
+    # 校验全模组物品/方块中文 Tooltip 覆盖率
+    missing_tips = [x for x in sorted(all_items) if f"tooltip.annihilation.{x}" not in zh]
+    if missing_tips:
+        errors.append(f"Missing zh_cn tooltips for {len(missing_tips)} items: {missing_tips[:10]}")
+
     if errors:
         print("AUDIT FAILED:")
         for e in errors:
             print("  -", e)
         sys.exit(1)
 
-    print(f"[PASS] {len(aether_items)} Aether items, {len(aether_blocks)} Aether blocks, {recipe_count} total recipes, {len(adv_files)} advancements, GUI, entity models, armor layers & OGG audio ALL VERIFIED CLEAN!")
+    print(f"[PASS] {len(aether_items)} Aether items, {len(aether_blocks)} Aether blocks, {recipe_count} total recipes, {len(adv_files)} advancements, 17 UEG UIs, 6 entities (with 592x592 original Devourer Geo), 12 OGG sounds & {len(all_items)} tooltips ALL VERIFIED CLEAN!")
 
 
 if __name__ == "__main__":

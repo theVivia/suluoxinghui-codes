@@ -10,6 +10,7 @@ import com.annihilation.aether.registry.AetherBlocks;
 import com.annihilation.aether.registry.AetherEntities;
 import com.annihilation.aether.registry.AetherFluids;
 import com.annihilation.aether.registry.AetherItems;
+import com.annihilation.aether.registry.AetherSounds;
 import com.annihilation.registry.ModFluids;
 import com.annihilation.registry.ModItems;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
@@ -90,6 +91,9 @@ public class AetherMachineBlockEntity extends BlockEntity
     private long energy;
     private int progress;
     private int statusCode; // 0=IDLE, 1=ACTIVE, 2=WARN/QUENCH, 3=SKY_BLOCKED, 4=STABILIZED
+    private int burnRemaining;
+    private int burnTotal;
+    private long activeGenRate;
     private final int[] spectrumPermille = new int[ElementType.VALUES.length];
 
     public final SingleVariantStorage<FluidVariant> inputTank = new SingleVariantStorage<>() {
@@ -204,7 +208,11 @@ public class AetherMachineBlockEntity extends BlockEntity
             this.kind = mb.kind();
         }
 
-        pullEnergyFromNeighbors(sw, pos);
+        if (kind.isGenerator()) {
+            pushEnergyToNeighbors(sw, pos);
+        } else {
+            pullEnergyFromNeighbors(sw, pos);
+        }
         processFluidContainerSlot();
 
         if (kind == AetherMachineKind.ELEMENT_PURIFIER && (sw.getTime() % 40 == 0 || spectrumPermille[0] == 0 && spectrumPermille[2] == 0)) {
@@ -214,10 +222,149 @@ public class AetherMachineBlockEntity extends BlockEntity
             }
         }
 
-        boolean activeNow = stepMachineProcess(sw, pos);
+        boolean activeNow = kind.isGenerator()
+                ? stepGeneratorProcess(sw, pos)
+                : stepMachineProcess(sw, pos);
+        if (activeNow && sw.getTime() % 45 == 0) {
+            playWorkingAmbience(sw, pos);
+        }
         if (state.contains(AetherMachineBlock.LIT) && state.get(AetherMachineBlock.LIT) != activeNow) {
             sw.setBlockState(pos, state.with(AetherMachineBlock.LIT, activeNow), Block.NOTIFY_LISTENERS);
         }
+    }
+
+    private void playWorkingAmbience(ServerWorld world, BlockPos pos) {
+        net.minecraft.sound.SoundEvent sound = switch (kind) {
+            case INDUSTRIAL_ELECTROLYZER -> AetherSounds.MACHINE_ELECTROLYZER_HUM;
+            case CHEMICAL_LEACHING_REACTOR, MIXER_SETTLER_BANK, ELEMENT_PURIFIER -> AetherSounds.MACHINE_CHEMICAL_BUBBLE;
+            case CRYOGENIC_DISTILLATION_COLUMN, SUPERCRITICAL_LYOPHILIZER -> AetherSounds.MACHINE_CRYO_HISS;
+            case HIP_ELEMENT_COMPRESSOR, MATTER_COMPRESSOR, SINGULARITY_PRESS -> AetherSounds.MACHINE_PRESS_THUMP;
+            case CZOCHRALSKI_PULLER, AETHER_PHASE_REACTOR, ANTIMATTER_COLLECTOR, ANNIHILATION_CHAMBER,
+                 TOKAMAK_FUSION_REACTOR, ANNIHILATION_POWER_CORE -> AetherSounds.MACHINE_COLLIDER_CHARGE;
+            case VOID_CREATION_FURNACE, WORLD_GENE_BANK -> AetherSounds.MACHINE_VOID_GENESIS;
+        };
+        world.playSound(null, pos, sound, SoundCategory.BLOCKS, 0.22f, 0.95f + world.random.nextFloat() * 0.1f);
+    }
+
+    private void pushEnergyToNeighbors(World world, BlockPos pos) {
+        if (energy <= 0) {
+            return;
+        }
+        for (Direction dir : Direction.values()) {
+            EnergyStorage dst = EnergyStorage.SIDED.find(world, pos.offset(dir), dir.getOpposite());
+            if (dst == null || dst == this || !dst.supportsInsertion()) {
+                continue;
+            }
+            try (Transaction tx = Transaction.openOuter()) {
+                long moved = EnergyStorageUtil.move(this, dst, energy, tx);
+                if (moved > 0) {
+                    tx.commit();
+                    markDirty();
+                }
+            }
+            if (energy <= 0) {
+                return;
+            }
+        }
+    }
+
+    private boolean stepGeneratorProcess(ServerWorld world, BlockPos pos) {
+        if (burnRemaining <= 0) {
+            if (!tryConsumeGeneratorFuel(world, pos)) {
+                progress = 0;
+                statusCode = 0;
+                activeGenRate = 0L;
+                return false;
+            }
+        }
+
+        if (energy >= kind.energyCapacity()) {
+            // 满仓待机（保留当前燃烧余量，不浪费高端燃料）
+            statusCode = 4;
+            progress = Math.max(1, burnTotal - burnRemaining);
+            return false;
+        }
+
+        long gen = activeGenRate > 0 ? activeGenRate : kind.energyPerTick();
+        energy = Math.min(kind.energyCapacity(), energy + gen);
+        burnRemaining--;
+        progress = Math.max(0, burnTotal - burnRemaining);
+        statusCode = (kind == AetherMachineKind.ANNIHILATION_POWER_CORE || activeGenRate > kind.energyPerTick()) ? 4 : 1;
+
+        if (world.getTime() % 10 == 0) {
+            var particle = kind == AetherMachineKind.TOKAMAK_FUSION_REACTOR
+                    ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.REVERSE_PORTAL;
+            world.spawnParticles(particle,
+                    pos.getX() + 0.5, pos.getY() + 1.15, pos.getZ() + 0.5, 4, 0.25, 0.15, 0.25, 0.02);
+        }
+        markDirty();
+        return true;
+    }
+
+    private boolean tryConsumeGeneratorFuel(ServerWorld world, BlockPos pos) {
+        ItemStack s0 = items.get(SLOT_IN_0);
+        ItemStack s1 = items.get(SLOT_IN_1);
+
+        if (kind == AetherMachineKind.TOKAMAK_FUSION_REACTOR) {
+            boolean hasDT = (s0.isOf(AetherItems.DEUTERIUM_CELL) && s1.isOf(AetherItems.TRITIUM_CELL))
+                    || (s0.isOf(AetherItems.TRITIUM_CELL) && s1.isOf(AetherItems.DEUTERIUM_CELL));
+            if (hasDT && canOutput(SLOT_OUT_0, new ItemStack(AetherItems.EMPTY_GAS_CELL, 2))) {
+                s0.decrement(1);
+                s1.decrement(1);
+                pushOutput(SLOT_OUT_0, new ItemStack(AetherItems.EMPTY_GAS_CELL, 2));
+                boolean aetherBoost = hasTankMb(inputTank, AetherFluids.LIQUID_AETHER, 250);
+                if (aetherBoost) {
+                    drainTankMb(inputTank, 250);
+                }
+                burnTotal = kind.processTicks();
+                burnRemaining = burnTotal;
+                activeGenRate = aetherBoost ? 1_000_000L : 500_000L;
+                world.playSound(null, pos, AetherSounds.MACHINE_COLLIDER_CHARGE, SoundCategory.BLOCKS, 0.6f, 1.25f);
+                markDirty();
+                return true;
+            }
+            return false;
+        }
+
+        if (kind == AetherMachineKind.ANNIHILATION_POWER_CORE) {
+            // 档位 3：湮灭奇点（250,000,000 E/t，单颗总计 100G E，轻松满载驱动空元造物炉！）
+            if (s0.isOf(ModItems.ANNIHILATION_SINGULARITY)) {
+                s0.decrement(1);
+                burnTotal = kind.processTicks();
+                burnRemaining = burnTotal;
+                activeGenRate = 250_000_000L;
+                world.playSound(null, pos, AetherSounds.AETHER_PULSE, SoundCategory.BLOCKS, 0.9f, 1.1f);
+                markDirty();
+                return true;
+            }
+            // 档位 2：湮灭锭 + 以太锭（50,000,000 E/t，总计 20G E）
+            boolean hasIngotPair = (s0.isOf(ModItems.ANNIHILATION_INGOT) && s1.isOf(AetherItems.AETHER_INGOT))
+                    || (s0.isOf(AetherItems.AETHER_INGOT) && s1.isOf(ModItems.ANNIHILATION_INGOT));
+            if (hasIngotPair) {
+                s0.decrement(1);
+                s1.decrement(1);
+                burnTotal = kind.processTicks();
+                burnRemaining = burnTotal;
+                activeGenRate = 50_000_000L;
+                world.playSound(null, pos, AetherSounds.MACHINE_COLLIDER_CHARGE, SoundCategory.BLOCKS, 0.75f, 1.35f);
+                markDirty();
+                return true;
+            }
+            // 档位 1：质量团 + 反物质团正反物质对撞发电（10,000,000 E/t，总计 4G E）
+            boolean hasAntimatterPair = (s0.isOf(ModItems.MASS_CLUMP) && s1.isOf(ModItems.ANTIMATTER_CLUMP))
+                    || (s0.isOf(ModItems.ANTIMATTER_CLUMP) && s1.isOf(ModItems.MASS_CLUMP));
+            if (hasAntimatterPair) {
+                s0.decrement(1);
+                s1.decrement(1);
+                burnTotal = kind.processTicks();
+                burnRemaining = burnTotal;
+                activeGenRate = 10_000_000L;
+                world.playSound(null, pos, AetherSounds.MACHINE_COLLIDER_CHARGE, SoundCategory.BLOCKS, 0.65f, 1.15f);
+                markDirty();
+                return true;
+            }
+        }
+        return false;
     }
 
     private void pullEnergyFromNeighbors(World world, BlockPos pos) {
@@ -585,7 +732,7 @@ public class AetherMachineBlockEntity extends BlockEntity
                 ItemStack out0 = items.get(SLOT_OUT_0);
                 yield out0.isEmpty();
             }
-            case WORLD_GENE_BANK -> true;
+            case WORLD_GENE_BANK, TOKAMAK_FUSION_REACTOR, ANNIHILATION_POWER_CORE -> true;
         };
     }
 
@@ -833,9 +980,9 @@ public class AetherMachineBlockEntity extends BlockEntity
                 } else {
                     items.set(SLOT_OUT_0, s0.copyWithCount(1));
                 }
-                world.playSound(null, pos, SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.BLOCKS, 0.8f, 1.8f);
+                world.playSound(null, pos, AetherSounds.MACHINE_VOID_GENESIS, SoundCategory.BLOCKS, 0.85f, 1.25f);
             }
-            case WORLD_GENE_BANK -> {
+            case WORLD_GENE_BANK, TOKAMAK_FUSION_REACTOR, ANNIHILATION_POWER_CORE -> {
             }
         }
     }
@@ -975,7 +1122,15 @@ public class AetherMachineBlockEntity extends BlockEntity
 
     /* ===== EnergyStorage ===== */
     @Override
+    public boolean supportsInsertion() {
+        return !kind.isGenerator();
+    }
+
+    @Override
     public long insert(long maxAmount, TransactionContext transaction) {
+        if (kind.isGenerator()) {
+            return 0;
+        }
         long room = kind.energyCapacity() - energy;
         long inserted = Math.min(maxAmount, room);
         if (inserted <= 0) {
@@ -994,12 +1149,27 @@ public class AetherMachineBlockEntity extends BlockEntity
 
     @Override
     public long extract(long maxAmount, TransactionContext transaction) {
-        return 0; // 六面只接收电力，不向外输出（但噬元生物除外：仅吃发电端口）
+        if (!kind.isGenerator()) {
+            return 0;
+        }
+        long extracted = Math.min(maxAmount, energy);
+        if (extracted <= 0) {
+            return 0;
+        }
+        energy -= extracted;
+        markDirty();
+        transaction.addCloseCallback((ctx, result) -> {
+            if (!result.wasCommitted()) {
+                energy += extracted;
+                markDirty();
+            }
+        });
+        return extracted;
     }
 
     @Override
     public boolean supportsExtraction() {
-        return false;
+        return kind.isGenerator();
     }
 
     @Override
@@ -1115,6 +1285,9 @@ public class AetherMachineBlockEntity extends BlockEntity
         nbt.putLong("Energy", energy);
         nbt.putInt("Progress", progress);
         nbt.putInt("StatusCode", statusCode);
+        nbt.putInt("BurnRemaining", burnRemaining);
+        nbt.putInt("BurnTotal", burnTotal);
+        nbt.putLong("ActiveGenRate", activeGenRate);
         nbt.putIntArray("SpectrumPermille", spectrumPermille);
 
         NbtCompound inTag = new NbtCompound();
@@ -1140,6 +1313,9 @@ public class AetherMachineBlockEntity extends BlockEntity
         energy = nbt.getLong("Energy");
         progress = nbt.getInt("Progress");
         statusCode = nbt.getInt("StatusCode");
+        burnRemaining = nbt.getInt("BurnRemaining");
+        burnTotal = nbt.getInt("BurnTotal");
+        activeGenRate = nbt.getLong("ActiveGenRate");
         int[] savedSpec = nbt.getIntArray("SpectrumPermille");
         if (savedSpec.length == spectrumPermille.length) {
             System.arraycopy(savedSpec, 0, spectrumPermille, 0, spectrumPermille.length);

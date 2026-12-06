@@ -62,6 +62,8 @@
     "annihilation:annihilation_chamber",
     "annihilation:singularity_press",
     "annihilation:void_creation_furnace",
-    "annihilation:world_gene_bank"
+    "annihilation:world_gene_bank",
+    "annihilation:tokamak_fusion_reactor",
+    "annihilation:annihilation_power_core"
   ]
 }

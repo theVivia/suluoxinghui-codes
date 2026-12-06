@@ -106,8 +106,41 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
         int top = this.y;
 
         context.drawTexture(this.backgroundTexture, left, top, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        renderChineseTitlePlaque(context, left, top);
         renderUegWidgets(context, left, top, mouseX, mouseY, delta);
         renderAmbientScanline(context, left, top, this.frameNowMs);
+    }
+
+    /**
+     * 在 UEG 面板顶部正上方绘制实体汉字铭牌框（非手画像素字，直接渲染高清中文字体），
+     * 边框、指示条与时代徽章严格对应当前机器的 UegTheme 配色，解决同时代工业机脸盲问题。
+     */
+    protected void renderChineseTitlePlaque(DrawContext context, int left, int top) {
+        if (this.title == null || this.textRenderer == null) {
+            return;
+        }
+        int textW = this.textRenderer.getWidth(this.title);
+        int boxW = Math.min(this.backgroundWidth - 4, Math.max(84, textW + 22));
+        int boxH = 14;
+        int bx = left + (this.backgroundWidth - boxW) / 2;
+        int by = Math.max(2, top - boxH - 2);
+
+        // 外框与深色内舱（严格匹配当前 UegTheme 时代色板）
+        context.fill(bx, by, bx + boxW, by + boxH, this.theme.borderDim());
+        context.fill(bx + 1, by + 1, bx + boxW - 1, by + boxH - 1, this.theme.bgOuter());
+        // 顶部 1px 时代主强调条与左右装饰切角块
+        context.fill(bx + 2, by, bx + boxW - 2, by + 1, this.theme.accentPrimary());
+        context.fill(bx + 2, by + 3, bx + 4, by + boxH - 3, this.theme.accentPrimary());
+        context.fill(bx + boxW - 4, by + 3, bx + boxW - 2, by + boxH - 3, this.theme.accentSecondary());
+        // 底部与主机框的 2px 连接桥接柱
+        int bridgeX = left + this.backgroundWidth / 2;
+        context.fill(bridgeX - 10, by + boxH, bridgeX + 10, top, this.theme.borderMid());
+        context.fill(bridgeX - 8, by + boxH, bridgeX + 8, top, this.theme.bgPanel());
+
+        // 高清居中实字汉字标题（带微阴影确保清晰可读）
+        int tx = bx + (boxW - textW) / 2;
+        int ty = by + 3;
+        context.drawText(this.textRenderer, this.title, tx, ty, this.theme.textPrimary(), true);
     }
 
     private void renderBootOverlay(DrawContext context, int left, int top, long nowMs) {

@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:starheart_alloy_casing"
+    },
+    "title": {
+      "text": "E4 钥匙：星心合金外壳"
+    },
+    "description": {
+      "text": "由暮影外壳升级出【星心合金外壳】，进入高维芯片、以太与反物质纪元"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:starheart_alloy_casing"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/e3_key"
+}

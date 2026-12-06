@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "annihilation:block/annihilation_power_core_top",
+    "front": "annihilation:block/annihilation_power_core_front_lit",
+    "side": "annihilation:block/annihilation_power_core_side"
+  }
+}

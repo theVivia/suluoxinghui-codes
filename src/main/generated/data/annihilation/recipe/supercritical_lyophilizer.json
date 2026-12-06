@@ -2,28 +2,22 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "CHC",
-    "SGS",
-    "WBW"
+    "ABA",
+    "DCD",
+    "ABA"
   ],
   "key": {
-    "C": {
-      "item": "annihilation:chromium_plate"
-    },
-    "H": {
-      "item": "annihilation:cobalt_gear"
-    },
-    "S": {
+    "A": {
       "item": "annihilation:starheart_alloy_plate"
     },
-    "G": {
+    "B": {
       "item": "annihilation:coolant_bucket"
     },
-    "W": {
-      "item": "annihilation:tungsten_coil"
+    "D": {
+      "item": "annihilation:tungsten_gear"
     },
-    "B": {
-      "item": "annihilation:duskshade_alloy_casing"
+    "C": {
+      "item": "annihilation:starheart_alloy_casing"
     }
   },
   "result": {

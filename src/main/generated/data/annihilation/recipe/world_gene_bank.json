@@ -3,24 +3,21 @@
   "category": "misc",
   "pattern": [
     "ABA",
-    "GWG",
-    "ADA"
+    "DCD",
+    "ABA"
   ],
   "key": {
     "A": {
-      "item": "annihilation:annihilation_alloy_plate"
-    },
-    "B": {
-      "item": "annihilation:birtho_compact"
-    },
-    "G": {
-      "item": "annihilation:dendro_compact"
-    },
-    "W": {
       "item": "annihilation:world_gene_seed"
     },
+    "B": {
+      "item": "annihilation:duality_catalyst"
+    },
     "D": {
-      "item": "annihilation:hydro_compact"
+      "item": "annihilation:aether_plate"
+    },
+    "C": {
+      "item": "annihilation:annihilation_alloy_casing"
     }
   },
   "result": {

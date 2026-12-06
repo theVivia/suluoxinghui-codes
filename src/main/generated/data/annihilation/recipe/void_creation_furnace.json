@@ -2,25 +2,22 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "ARA",
-    "SCS",
-    "APA"
+    "ABA",
+    "DCD",
+    "ABA"
   ],
   "key": {
     "A": {
-      "item": "annihilation:annihilation_alloy_plate"
-    },
-    "R": {
-      "item": "annihilation:rogue_phase_core"
-    },
-    "S": {
       "item": "annihilation:annihilation_singularity"
     },
-    "C": {
-      "item": "annihilation:voido_compact"
+    "B": {
+      "item": "annihilation:rogue_phase_core"
     },
-    "P": {
-      "item": "annihilation:aether_coil"
+    "D": {
+      "item": "annihilation:aether_crystal_block"
+    },
+    "C": {
+      "item": "annihilation:annihilation_alloy_casing"
     }
   },
   "result": {

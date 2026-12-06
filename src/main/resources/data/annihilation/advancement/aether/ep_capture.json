@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:element_purifier"
+    },
+    "title": {
+      "text": "EP 十一相光谱捕集"
+    },
+    "description": {
+      "text": "建造 EP 环境多相捕集塔，扫描群系 11 元素连续丰度谱"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:element_purifier"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/e3_key"
+}

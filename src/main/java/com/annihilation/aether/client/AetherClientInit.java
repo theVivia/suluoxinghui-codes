@@ -2,6 +2,12 @@ package com.annihilation.aether.client;
 
 import com.annihilation.aether.client.render.AetherDevourerEntityModel;
 import com.annihilation.aether.client.render.AetherDevourerEntityRenderer;
+import com.annihilation.aether.client.render.IsotopeWraithEntityModel;
+import com.annihilation.aether.client.render.IsotopeWraithEntityRenderer;
+import com.annihilation.aether.client.render.PhaseJellyEntityModel;
+import com.annihilation.aether.client.render.PhaseJellyEntityRenderer;
+import com.annihilation.aether.client.render.PyroclastAutomatonEntityModel;
+import com.annihilation.aether.client.render.PyroclastAutomatonEntityRenderer;
 import com.annihilation.aether.client.render.SanctumGuardianEntityModel;
 import com.annihilation.aether.client.render.SanctumGuardianEntityRenderer;
 import com.annihilation.aether.client.render.VoidspawnEntityModel;
@@ -21,6 +27,7 @@ public final class AetherClientInit {
 
     public static void initClient() {
         HandledScreens.register(AetherBlocks.AETHER_MACHINE_SCREEN_HANDLER, AetherMachineUegScreen::new);
+        AetherTooltipRegistry.register();
 
         // 4 种现代化工与高维流体半透明着色渲染（液态以太采用原设星钢靛蓝 #63688F）
         FluidRenderHandlerRegistry.INSTANCE.register(
@@ -44,14 +51,20 @@ public final class AetherClientInit {
                 AetherFluids.P507_EXTRACTANT, AetherFluids.FLOWING_P507_EXTRACTANT
         );
 
-        // 3 大实体自定义模型与发光渲染器
+        // 6 大独立建模生物自定义模型层与发光渲染器（含作者原版 373 立方体以太吞噬者 Geo 渲染器）
         EntityModelLayerRegistry.registerModelLayer(VoidspawnEntityModel.LAYER, VoidspawnEntityModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(SanctumGuardianEntityModel.LAYER, SanctumGuardianEntityModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(AetherDevourerEntityModel.LAYER, AetherDevourerEntityModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(PhaseJellyEntityModel.LAYER, PhaseJellyEntityModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(PyroclastAutomatonEntityModel.LAYER, PyroclastAutomatonEntityModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(IsotopeWraithEntityModel.LAYER, IsotopeWraithEntityModel::getTexturedModelData);
 
         EntityRendererRegistry.register(AetherEntities.VOIDSPAWN, VoidspawnEntityRenderer::new);
         EntityRendererRegistry.register(AetherEntities.SANCTUM_GUARDIAN, SanctumGuardianEntityRenderer::new);
         EntityRendererRegistry.register(AetherEntities.AETHER_DEVOURER, AetherDevourerEntityRenderer::new);
+        EntityRendererRegistry.register(AetherEntities.PHASE_JELLY, PhaseJellyEntityRenderer::new);
+        EntityRendererRegistry.register(AetherEntities.PYROCLAST_AUTOMATON, PyroclastAutomatonEntityRenderer::new);
+        EntityRendererRegistry.register(AetherEntities.ISOTOPE_WRAITH, IsotopeWraithEntityRenderer::new);
     }
 
     private AetherClientInit() {

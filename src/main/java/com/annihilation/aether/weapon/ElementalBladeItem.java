@@ -2,6 +2,7 @@ package com.annihilation.aether.weapon;
 
 import com.annihilation.aether.core.ElementReactionEngine;
 import com.annihilation.aether.core.ElementType;
+import com.annihilation.aether.registry.AetherSounds;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.UnbreakableComponent;
 import net.minecraft.entity.LivingEntity;
@@ -91,7 +92,7 @@ public class ElementalBladeItem extends SwordItem implements PoweredCombatItem {
 
         if (world instanceof ServerWorld sw) {
             sw.playSound(null, user.getX(), user.getY(), user.getZ(),
-                    SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 1.2f, 1.35f);
+                    AetherSounds.WEAPON_BLADE_SLASH, SoundCategory.PLAYERS, 1.0f, 1.05f);
             Vec3d look = user.getRotationVec(1.0f);
             Vec3d origin = user.getEyePos().add(0, -0.35, 0);
             for (int step = 1; step <= 6; step++) {

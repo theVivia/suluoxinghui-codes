@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGP",
+    "DCD",
+    "PKP"
+  ],
+  "key": {
+    "P": {
+      "item": "annihilation:duskshade_alloy_plate"
+    },
+    "G": {
+      "item": "annihilation:duskshade_alloy_gear"
+    },
+    "D": {
+      "item": "annihilation:nickel_coil"
+    },
+    "C": {
+      "item": "annihilation:duskshade_alloy_casing"
+    },
+    "K": {
+      "item": "minecraft:hopper"
+    }
+  },
+  "result": {
+    "id": "annihilation:centrifuge",
+    "count": 1
+  }
+}

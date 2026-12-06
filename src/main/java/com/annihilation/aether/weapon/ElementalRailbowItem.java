@@ -2,6 +2,7 @@ package com.annihilation.aether.weapon;
 
 import com.annihilation.aether.core.ElementReactionEngine;
 import com.annihilation.aether.core.ElementType;
+import com.annihilation.aether.registry.AetherSounds;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -92,9 +93,7 @@ public class ElementalRailbowItem extends Item implements PoweredCombatItem {
 
         if (world instanceof ServerWorld sw) {
             sw.playSound(null, user.getX(), user.getY(), user.getZ(),
-                    SoundEvents.ITEM_CROSSBOW_SHOOT, SoundCategory.PLAYERS, 1.2f, 1.6f);
-            sw.playSound(null, user.getX(), user.getY(), user.getZ(),
-                    SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS, 0.5f, 2.0f);
+                    AetherSounds.WEAPON_RAILBOW_FIRE, SoundCategory.PLAYERS, 1.1f, 1.0f);
 
             Vec3d start = user.getEyePos();
             Vec3d dir = user.getRotationVec(1.0f).normalize();

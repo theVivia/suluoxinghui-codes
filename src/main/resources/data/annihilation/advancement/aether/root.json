@@ -1,19 +1,18 @@
 {
   "display": {
     "icon": {
-      "id": "annihilation:forging_hammer"
+      "id": "annihilation:steel_casing"
     },
     "title": {
-      "text": "湮灭物质 · 以太重工业纪元"
+      "text": "星辉重工：重启纪元"
     },
     "description": {
-      "text": "从一柄锻造锤起步，重建氯碱、湿法冶金、深冷空分与奇点湮灭重工业帝国"
+      "text": "锻造第一块【钢外壳】——开启 E1 机械工业与上古联邦遗产的第一把钥匙"
     },
     "frame": "task",
-    "show_toast": true,
+    "show_toast": false,
     "announce_to_chat": false,
-    "hidden": false,
-    "background": "annihilation:textures/block/steel_block.png"
+    "background": "minecraft:textures/block/deepslate_tiles.png"
   },
   "criteria": {
     "has_item": {
@@ -22,8 +21,7 @@
         "items": [
           {
             "items": [
-              "annihilation:forging_hammer",
-              "annihilation:steel_plate"
+              "annihilation:steel_casing"
             ]
           }
         ]

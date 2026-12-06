@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WSW",
+    "ECE",
+    "WMW"
+  ],
+  "key": {
+    "W": {
+      "item": "annihilation:stellar_first_wall"
+    },
+    "S": {
+      "item": "annihilation:superconducting_coil"
+    },
+    "E": {
+      "item": "annihilation:duskshade_alloy_coil"
+    },
+    "C": {
+      "item": "annihilation:duskshade_alloy_casing"
+    },
+    "M": {
+      "item": "annihilation:magnetic_confinement_ring"
+    }
+  },
+  "result": {
+    "id": "annihilation:tokamak_fusion_reactor",
+    "count": 1
+  }
+}

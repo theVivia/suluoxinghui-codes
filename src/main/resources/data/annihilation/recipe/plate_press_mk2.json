@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PMP",
+    "GCG",
+    "PKP"
+  ],
+  "key": {
+    "P": {
+      "item": "annihilation:thundervein_alloy_plate"
+    },
+    "M": {
+      "item": "annihilation:plate_press_mk1"
+    },
+    "G": {
+      "item": "annihilation:thundervein_alloy_gear"
+    },
+    "C": {
+      "item": "annihilation:thundervein_alloy_casing"
+    },
+    "K": {
+      "item": "annihilation:thundervein_alloy_coil"
+    }
+  },
+  "result": {
+    "id": "annihilation:plate_press_mk2",
+    "count": 1
+  }
+}
