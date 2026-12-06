@@ -169,8 +169,6 @@ def main():
         if rtype.startswith("annihilation:"):
             for ing in robj.get("ingredients", []):
                 iid = ing.get("item")
-                if iid == "annihilation:copper_ingot" and rfile.name == "thundervein_alloy.json":
-                    continue  # 主干既有历史项，保持边界不越权改动
                 if iid and iid not in valid_full_ids and not iid.startswith("minecraft:"):
                     errors.append(f"Unknown ingredient {iid} in {rfile}")
             out_id = robj.get("output", {}).get("id")

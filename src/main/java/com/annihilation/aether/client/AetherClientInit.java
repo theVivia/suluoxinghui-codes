@@ -22,10 +22,10 @@ public final class AetherClientInit {
     public static void initClient() {
         HandledScreens.register(AetherBlocks.AETHER_MACHINE_SCREEN_HANDLER, AetherMachineUegScreen::new);
 
-        // 4 种现代化工与高维流体半透明着色渲染
+        // 4 种现代化工与高维流体半透明着色渲染（液态以太采用原设星钢靛蓝 #63688F）
         FluidRenderHandlerRegistry.INSTANCE.register(
                 AetherFluids.LIQUID_AETHER, AetherFluids.FLOWING_LIQUID_AETHER,
-                SimpleFluidRenderHandler.coloredWater(0x8E4CFF));
+                SimpleFluidRenderHandler.coloredWater(0x63688F));
         FluidRenderHandlerRegistry.INSTANCE.register(
                 AetherFluids.SULFURIC_ACID, AetherFluids.FLOWING_SULFURIC_ACID,
                 SimpleFluidRenderHandler.coloredWater(0xD4E838));

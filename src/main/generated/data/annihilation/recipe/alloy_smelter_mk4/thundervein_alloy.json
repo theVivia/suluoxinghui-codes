@@ -2,7 +2,7 @@
   "type": "annihilation:alloy_smelter_mk4",
   "ingredients": [
     {
-      "item": "annihilation:copper_ingot"
+      "item": "minecraft:copper_ingot"
     },
     {
       "item": "annihilation:tin_ingot"

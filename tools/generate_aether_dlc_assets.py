@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-《湮灭物质 Annihilation》×《以太纪元 Aether Era》全量原创资产、UEG 界面、配方、世界生成与进度树生成器。
-铁律：
-1. 100% 纯程序化原创生成，绝不复制任何外部废案二进制文件；
-2. 严禁使用微软雅黑等商业受限字体（预览图仅使用像素绘制或开源思源黑体）；
-3. 增量合并至 lang / tags，绝不破坏主干已有资产。
+《湮灭物质 Annihilation》×《以太纪元 Aether Era》全量原创资产、UEG 界面、配方、世界生成与进度树生成器（v5.1 精确 12 宫格原设色板 & 全差异化工业剪影版）。
 """
 
 import json
@@ -26,20 +22,25 @@ GEN_ASSETS = ROOT / "src" / "main" / "generated" / "assets" / "annihilation"
 GEN_DATA = ROOT / "src" / "main" / "generated" / "data" / "annihilation"
 MC_TAGS_BLOCK = ROOT / "src" / "main" / "generated" / "data" / "minecraft" / "tags" / "block"
 
+# 严格采样自用户 12 宫格原设参考图 (id, zh, en, era, primary_rgb, secondary_rgb)
 ELEMENTS = [
-    # (id, zh, en, era, primary_rgb, secondary_rgb)
-    ("pyro", "火", "Pyro", 3, (255, 77, 41), (255, 196, 102)),
-    ("cryo", "冰", "Cryo", 3, (76, 230, 255), (220, 255, 255)),
-    ("hydro", "水", "Hydro", 3, (41, 133, 255), (158, 212, 255)),
-    ("electro", "雷", "Electro", 3, (184, 77, 255), (242, 184, 255)),
-    ("anemo", "风", "Anemo", 4, (77, 255, 204), (214, 255, 242)),
-    ("geo", "地", "Geo", 4, (229, 184, 46), (255, 240, 166)),
-    ("dendro", "木", "Dendro", 4, (56, 201, 78), (166, 255, 173)),
-    ("optico", "光", "Optico", 4, (255, 242, 117), (255, 255, 255)),
-    ("birtho", "生", "Birtho", 5, (71, 242, 150), (217, 255, 232)),
-    ("deatho", "凋", "Deatho", 5, (158, 90, 71), (224, 176, 158)),
-    ("voido", "空", "Voido", 5, (82, 56, 168), (200, 184, 255)),
+    ("pyro", "火", "Pyro", 3, (255, 48, 0), (86, 0, 0)),
+    ("cryo", "冰", "Cryo", 3, (200, 255, 253), (151, 191, 196)),
+    ("hydro", "水", "Hydro", 3, (49, 81, 219), (16, 47, 150)),
+    ("electro", "雷", "Electro", 3, (222, 0, 255), (132, 0, 121)),
+    ("anemo", "风", "Anemo", 4, (178, 255, 234), (131, 188, 173)),
+    ("geo", "地", "Geo", 4, (255, 222, 0), (132, 115, 0)),
+    ("dendro", "木", "Dendro", 4, (30, 79, 0), (65, 107, 34)),
+    ("optico", "光", "Optico", 4, (255, 255, 255), (173, 173, 173)),
+    ("birtho", "生", "Birtho", 5, (101, 255, 112), (95, 184, 93)),
+    ("deatho", "凋", "Deatho", 5, (121, 97, 82), (53, 41, 34)),
+    ("voido", "空", "Voido", 5, (16, 16, 18), (49, 49, 54)),
 ]
+
+# 以太（第 12 格：冷调星钢靛蓝八面体）
+AETHER_MID = (99, 104, 143)    # #63688F
+AETHER_DARK = (68, 72, 116)    # #444874
+AETHER_LIGHT = (136, 145, 175) # #8891AF
 
 WEAPONS_TABLE = {
     "voido": ("寰宇之断切", "Universal Cutting", "虚无之去往", "Void Going", "洪流之飞梭", "Torrent Shuttling"),
@@ -56,21 +57,21 @@ WEAPONS_TABLE = {
 }
 
 MACHINES = [
-    ("industrial_electrolyzer", "工业氯碱与炼铝电解槽", "Industrial Chlor-Alkali & Hall Electrolyzer", (45, 195, 255)),
-    ("chemical_leaching_reactor", "衬铅湿法酸浸与氟化釜", "Lead-Lined Acid Leaching & Fluorination Reactor", (190, 230, 60)),
-    ("element_purifier", "EP 环境多相捕集塔", "Element Purifier (EP Spectrum Tower)", (60, 240, 180)),
-    ("mixer_settler_bank", "P507 逆流串级萃取箱", "P507 Counter-Current Mixer-Settler Bank", (255, 155, 50)),
-    ("cryogenic_distillation_column", "林德双塔深冷精馏塔", "Linde Cryogenic Distillation Column (ASU)", (90, 235, 255)),
-    ("czochralski_puller", "柴氏悬浮区熔单晶炉", "Czochralski Single-Crystal Puller", (255, 235, 110)),
-    ("supercritical_lyophilizer", "超临界萃取与真空冻干机", "Supercritical CO2 & Vacuum Lyophilizer", (75, 225, 120)),
-    ("hip_element_compressor", "EC 热等静压烧结机", "Element Compressor (HIP Sintering Press)", (180, 110, 255)),
-    ("aether_phase_reactor", "以太相位虹吸与潘宁阱", "Aether Phase Siphon & Penning Trap", (165, 80, 255)),
-    ("matter_compressor", "重子物质压缩机", "Baryonic Matter Compressor", (130, 165, 210)),
-    ("antimatter_collector", "高空反物质捕集器", "High-Altitude Antimatter Collector", (235, 90, 255)),
-    ("annihilation_chamber", "正反物质湮灭反应腔", "Matter-Antimatter Annihilation Chamber", (255, 55, 95)),
-    ("singularity_press", "视界奇点压制机", "Event Horizon Singularity Press", (255, 35, 80)),
-    ("void_creation_furnace", "空元造物炉", "Void Creation Furnace", (255, 45, 115)),
-    ("world_gene_bank", "世界基因库复苏终端", "World Gene Bank Terminal", (80, 255, 185)),
+    ("industrial_electrolyzer", "工业氯碱与炼铝电解槽", "Industrial Chlor-Alkali & Hall Electrolyzer", (49, 130, 219)),
+    ("chemical_leaching_reactor", "衬铅湿法酸浸与氟化釜", "Lead-Lined Acid Leaching & Fluorination Reactor", (185, 220, 40)),
+    ("element_purifier", "EP 环境多相捕集塔", "Element Purifier (EP Spectrum Tower)", (178, 255, 234)),
+    ("mixer_settler_bank", "P507 逆流串级萃取箱", "P507 Counter-Current Mixer-Settler Bank", (245, 145, 35)),
+    ("cryogenic_distillation_column", "林德双塔深冷精馏塔", "Linde Cryogenic Distillation Column (ASU)", (200, 255, 253)),
+    ("czochralski_puller", "柴氏悬浮区熔单晶炉", "Czochralski Single-Crystal Puller", (245, 245, 250)),
+    ("supercritical_lyophilizer", "超临界萃取与真空冻干机", "Supercritical CO2 & Vacuum Lyophilizer", (65, 135, 42)),
+    ("hip_element_compressor", "EC 热等静压烧结机", "Element Compressor (HIP Sintering Press)", (255, 210, 40)),
+    ("aether_phase_reactor", "以太相位虹吸与潘宁阱", "Aether Phase Siphon & Penning Trap", AETHER_LIGHT),
+    ("matter_compressor", "重子物质压缩机", "Baryonic Matter Compressor", (130, 155, 190)),
+    ("antimatter_collector", "高空反物质捕集器", "High-Altitude Antimatter Collector", (222, 0, 255)),
+    ("annihilation_chamber", "正反物质湮灭反应腔", "Matter-Antimatter Annihilation Chamber", (255, 48, 70)),
+    ("singularity_press", "视界奇点压制机", "Event Horizon Singularity Press", (32, 32, 38)),
+    ("void_creation_furnace", "空元造物炉", "Void Creation Furnace", (240, 240, 255)),
+    ("world_gene_bank", "世界基因库复苏终端", "World Gene Bank Terminal", (101, 255, 112)),
 ]
 
 
@@ -113,7 +114,152 @@ def make_animated_strip(base_fn, frametime=2):
 
 
 # ---------------------------------------------------------------------------
-# 1. 像素贴图绘制原语
+# 1. 11 本征元素微缩纹章绘制（嵌入 8×8 中心视窗 x=4..11, y=4..11）
+# ---------------------------------------------------------------------------
+def stamp_element_emblem(px, el_id: str, c1, c2, pulse=0.5):
+    p_hi = (*mix(c1, (255, 255, 255), 0.25 * pulse), 255)
+    p_c1 = (*c1, 255)
+    p_c2 = (*c2, 255)
+
+    # 先铺底衬
+    bg = (12, 14, 18, 255) if el_id != "voido" else (28, 28, 34, 255)
+    for y in range(4, 12):
+        for x in range(4, 12):
+            px[x, y] = bg
+
+    if el_id == "voido":
+        # 墨黑八角轮 + 四极纯白星点
+        for y in range(4, 12):
+            for x in range(4, 12):
+                d = abs(x - 7.5) + abs(y - 7.5)
+                if d <= 4.5:
+                    px[x, y] = (16, 16, 18, 255)
+                if 2.4 <= d <= 3.6:
+                    px[x, y] = (54, 54, 60, 255)
+        white = (255, 255, 255, 255) if pulse > 0.2 else (210, 210, 220, 255)
+        for sx, sy in [(7, 5), (8, 5), (7, 10), (8, 10), (5, 7), (5, 8), (10, 7), (10, 8)]:
+            px[sx, sy] = white
+
+    elif el_id == "hydro":
+        # 皇家群青双水滴 + 底波纹
+        drops = [(6, 5), (5, 6), (6, 6), (5, 7), (6, 7), (7, 7), (5, 8), (6, 8),
+                 (9, 5), (9, 6), (10, 6), (8, 7), (9, 7), (10, 7), (9, 8), (10, 8)]
+        for x, y in drops:
+            px[x, y] = p_hi if y == 5 else p_c1
+        for x in range(4, 12):
+            px[x, 10] = p_c1 if x % 2 == 0 else p_c2
+            px[x, 11] = p_c2
+
+    elif el_id == "anemo":
+        # 四叶薄荷青风轮
+        blades = [(7, 7), (8, 7), (7, 8), (8, 8),
+                  (5, 4), (6, 4), (6, 5), (7, 6),
+                  (10, 5), (11, 5), (10, 6), (9, 7),
+                  (9, 10), (10, 11), (9, 11), (8, 9),
+                  (4, 9), (4, 10), (5, 10), (6, 8)]
+        for x, y in blades:
+            px[x, y] = p_c1 if (x + y) % 2 == 0 else p_c2
+
+    elif el_id == "geo":
+        # 明金黄 + 橄榄暗金方正回纹“地”构型
+        for x in range(4, 12):
+            px[x, 4] = p_c2
+            px[x, 11] = p_c1
+        for y in range(4, 12):
+            px[5, y] = p_c1
+            px[8, y] = p_c1
+            px[11, y] = p_c2
+        px[4, 6] = p_c1
+        px[6, 6] = p_c1
+        px[9, 6] = p_c1
+        px[10, 6] = p_c1
+        px[9, 9] = p_c2
+
+    elif el_id == "optico":
+        # 纯白耀核 + 银灰十字光栅
+        silver = (173, 173, 173, 255)
+        white = (255, 255, 255, 255)
+        for i in range(4, 12):
+            px[7, i] = silver
+            px[8, i] = silver
+            px[i, 7] = silver
+            px[i, 8] = silver
+        for x, y in [(5, 5), (10, 5), (5, 10), (10, 10)]:
+            px[x, y] = silver
+        for y in range(6, 10):
+            for x in range(6, 10):
+                px[x, y] = white
+
+    elif el_id == "cryo":
+        # 霜白青 + 灰青八向冰晶雪花
+        for i in range(4, 12):
+            px[7, i] = p_c1
+            px[i, 7] = p_c1
+        for d in range(-3, 4):
+            px[7 + d, 7 + d] = p_c2
+            px[7 + d, 7 - d] = p_c2
+        for y in range(6, 9):
+            for x in range(6, 9):
+                px[x, y] = (235, 255, 255, 255)
+
+    elif el_id == "pyro":
+        # 朱红烈焰 + 暗血焰描边与火星
+        flames = [(7, 5), (6, 6), (7, 6), (9, 6),
+                  (5, 7), (6, 7), (7, 7), (8, 7), (9, 7),
+                  (5, 8), (6, 8), (7, 8), (8, 8), (9, 8), (10, 8),
+                  (5, 9), (6, 9), (7, 9), (8, 9), (9, 9), (10, 9),
+                  (6, 10), (7, 10), (8, 10), (9, 10)]
+        for x, y in flames:
+            px[x, y] = p_c2 if (x in (5, 10) or y == 10) else p_c1
+        px[5, 4] = p_c1
+        px[10, 5] = p_c1
+
+    elif el_id == "dendro":
+        # 深林苍松绿“木”字树冠枝干
+        for y in range(4, 12):
+            px[7, y] = p_c1
+            px[8, y] = p_c2
+        for x in range(4, 12):
+            px[x, 6] = p_c1
+            px[x, 7] = p_c2
+        for d in range(1, 4):
+            px[7 - d, 7 + d] = p_c1
+            px[8 + d, 7 + d] = p_c2
+
+    elif el_id == "electro":
+        # 高饱和品红闪电折线 + 暗紫电弧
+        bolt = [(8, 4), (9, 4), (7, 5), (8, 5), (6, 6), (7, 6),
+                (6, 7), (7, 7), (8, 7), (9, 7),
+                (8, 8), (9, 8), (7, 9), (8, 9), (6, 10), (7, 10), (6, 11)]
+        for x, y in bolt:
+            px[x, y] = p_c1
+        for x, y in [(4, 5), (5, 4), (10, 9), (11, 8), (5, 9), (10, 5)]:
+            px[x, y] = p_c2
+
+    elif el_id == "birtho":
+        # 荧光嫩绿生命医疗双十字
+        for cx, cy, rad in [(6, 7, 2), (9, 9, 1), (9, 5, 1)]:
+            for d in range(-rad, rad + 1):
+                if 4 <= cx + d < 12:
+                    px[cx + d, cy] = p_c1
+                if 4 <= cy + d < 12:
+                    px[cx, cy + d] = p_c1
+        px[5, 5] = p_c2
+        px[10, 7] = p_c2
+
+    elif el_id == "deatho":
+        # 枯骨灰褐骷髅簇 + 深褐空洞眼窝
+        for y in range(5, 11):
+            for x in range(5, 11):
+                if y == 10 and x in (5, 10):
+                    continue
+                px[x, y] = p_c1
+        for sx, sy in [(6, 7), (9, 7), (7, 9), (8, 9)]:
+            px[sx, sy] = p_c2
+
+
+# ---------------------------------------------------------------------------
+# 2. 差异化物品像素原语
 # ---------------------------------------------------------------------------
 def draw_bucket(liq_col, hi_col):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
@@ -139,7 +285,6 @@ def draw_gas_cell(fill_col, glow_col, empty=False):
     dark = (36, 44, 56, 255)
     body = (112, 126, 144, 255)
     hi = (190, 206, 224, 255)
-    # 阀门顶盖
     for x in range(6, 10):
         px[x, 1] = dark
         px[x, 2] = hi if x == 7 else body
@@ -161,10 +306,10 @@ def draw_gas_cell(fill_col, glow_col, empty=False):
     return im
 
 
-def draw_powder(c1, c2, coarse=False):
+def draw_powder(c1, c2, coarse=False, white_sparks=False):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = im.load()
-    outline = (*mix(c1, (15, 18, 24), 0.55), 255)
+    outline = (65, 65, 72, 255) if white_sparks else (*mix(c1, (12, 14, 18), 0.55), 255)
     for y in range(4, 14):
         span = min(6, (y - 2) if y < 10 else (15 - y))
         for x in range(8 - span, 8 + span):
@@ -174,18 +319,20 @@ def draw_powder(c1, c2, coarse=False):
             if dist > 5.4:
                 px[x, y] = outline
             else:
-                t = ((x * 7 + y * 13) % 9) / 8.0
-                if coarse and (x + y) % 3 == 0:
+                if white_sparks and (x * 3 + y * 5) % 11 == 0:
+                    px[x, y] = (255, 255, 255, 255)
+                elif coarse and (x + y) % 3 == 0:
                     px[x, y] = (*c2, 255)
                 else:
-                    px[x, y] = (*mix(c1, c2, t * 0.75), 255)
+                    t = ((x * 7 + y * 13) % 9) / 8.0
+                    px[x, y] = (*mix(c1, c2, t * 0.7), 255)
     return im
 
 
 def draw_ingot_frame(c1, c2, phase=0.0):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = im.load()
-    border = (*mix(c1, (12, 10, 22), 0.62), 255)
+    border = (*mix(c1, (18, 20, 32), 0.62), 255)
     wave_pos = phase * 16.0
     for y in range(5, 12):
         shift = (11 - y) // 2
@@ -201,32 +348,221 @@ def draw_ingot_frame(c1, c2, phase=0.0):
     return im
 
 
-def draw_compact_frame(c1, c2, phase=0.0):
+def draw_eigen_compact_frame(el_id: str, c1, c2, phase=0.0):
+    """带重工业等静压包壳 + 11 元素专属微缩纹章的本征稳态压块"""
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = im.load()
-    rim = (38, 44, 58, 255)
-    metal = (118, 130, 148, 255)
     pulse = 0.5 + 0.5 * math.sin(phase * math.tau)
+    rim = (30, 36, 46, 255)
+    cladding = (108, 118, 134, 255)
+    accent_pin = (255, 255, 255, 255) if el_id == "voido" else (*mix(c1, (255, 255, 255), 0.35 * pulse), 255)
+
     for y in range(2, 14):
         for x in range(2, 14):
-            if (x in (2, 13) and y in (2, 13)):
+            if x in (2, 13) and y in (2, 13):
                 continue
             if x in (2, 13) or y in (2, 13):
                 px[x, y] = rim
             elif x in (3, 12) or y in (3, 12):
-                px[x, y] = (*mix(c1, (255, 255, 255), 0.35 * pulse), 255) if (x + y) % 3 == 0 else metal
-            else:
-                rad = math.hypot(x - 7.5, y - 7.5)
-                glow = max(0.0, 1.0 - rad / 5.5)
-                col = mix(c1, c2, min(1.0, glow * (0.55 + 0.45 * pulse)))
-                px[x, y] = (*col, 255)
+                px[x, y] = accent_pin if (x in (5, 10) or y in (5, 10)) else cladding
+
+    stamp_element_emblem(px, el_id, c1, c2, pulse)
     return im
 
 
-def draw_chip(c1, c2):
+def draw_aether_octahedron_frame(phase=0.0, cracked_rogue=False):
+    """严格对齐用户 12 宫格右下角的星钢靛蓝正八面体棱晶（rogue_phase_core 为爆裂赤红电弧版）"""
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = im.load()
-    pcb = (22, 34, 46, 255)
+    pulse = 0.5 + 0.5 * math.sin(phase * math.tau)
+    top_l = mix(AETHER_LIGHT, (185, 196, 224), 0.35 * pulse)
+    top_r = AETHER_MID
+    bot_l = AETHER_MID
+    bot_r = AETHER_DARK
+
+    for y in range(1, 15):
+        for x in range(1, 15):
+            dist = abs(x - 7.5) + abs(y - 7.5)
+            if dist <= 6.2:
+                if y < 8:
+                    col = top_l if x < 8 else top_r
+                else:
+                    col = bot_l if x < 8 else bot_r
+                px[x, y] = (*col, 255)
+    # 伴生四角微星点
+    speck = (255, 55, 95, 255) if cracked_rogue else (*AETHER_LIGHT, 255)
+    for sx, sy in [(2, 3), (13, 3), (2, 12), (13, 12)]:
+        px[sx, sy] = speck
+
+    if cracked_rogue:
+        # 失控核心中央裂隙溢出赤红能量
+        crack_col = (*mix((255, 32, 68), (255, 210, 220), pulse), 255)
+        for cx, cy in [(7, 5), (7, 6), (8, 7), (7, 8), (8, 9), (6, 7), (9, 8)]:
+            px[cx, cy] = crack_col
+    return im
+
+
+def draw_world_gene_seed_frame(phase=0.0):
+    """透明低温休眠培养舱 + 双螺旋生命火种（完全区别于方形压块）"""
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = im.load()
+    pulse = 0.5 + 0.5 * math.sin(phase * math.tau)
+    cap = (78, 92, 112, 255)
+    glass = (165, 225, 245, 150)
+    helix_a = (*mix((101, 255, 112), (220, 255, 225), 0.4 * pulse), 255)
+    helix_b = (49, 130, 219, 255)
+
+    for x in range(5, 11):
+        px[x, 1] = cap
+        px[x, 2] = cap
+        px[x, 13] = cap
+        px[x, 14] = cap
+    for y in range(3, 13):
+        px[4, y] = glass
+        px[11, y] = glass
+        for x in range(5, 11):
+            px[x, y] = (18, 36, 32, 210)
+        # 双螺旋 DNA
+        ox = int(round(math.sin((y * 0.75) + phase * math.tau) * 1.8))
+        px[clamp_xy(7 + ox), y] = helix_a
+        px[clamp_xy(8 - ox), y] = helix_b
+    return im
+
+
+def clamp_xy(v):
+    return max(5, min(10, v))
+
+
+def draw_recovery_core_frame(tier: int, phase=0.0):
+    """以太供能三件套三级递进机械结构：1=插针接口卡，2=六角双天线协议模块，3=四翼跨维传输信标"""
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = im.load()
+    pulse = 0.5 + 0.5 * math.sin(phase * math.tau)
+    glow = (*mix(AETHER_LIGHT, (220, 235, 255), 0.55 * pulse), 255)
+    body = (*AETHER_DARK, 255)
+    mid = (*AETHER_MID, 255)
+    gold = (245, 202, 68, 255)
+
+    if tier == 1:
+        # 接口卡：紧凑金手指插槽模块
+        for y in range(3, 12):
+            for x in range(3, 13):
+                px[x, y] = body if (x in (3, 12) or y in (3, 11)) else mid
+        for x in range(5, 11):
+            px[x, 6] = glow
+            px[x, 7] = glow
+        for x in range(4, 12, 2):
+            px[x, 12] = gold
+            px[x, 13] = gold
+    elif tier == 2:
+        # 协议矩阵：双对称谐振天线 + 星钢六角盘
+        for y in range(1, 5):
+            px[4, y] = glow if y == 1 else mid
+            px[11, y] = glow if y == 1 else mid
+        for y in range(4, 14):
+            for x in range(3, 13):
+                if abs(x - 7.5) + abs(y - 8.5) <= 6.2:
+                    px[x, y] = body if (x in (3, 12) or y == 13) else mid
+        for d in range(-2, 3):
+            px[7 + d, 8] = glow
+            px[8, 8 + d] = glow
+    else:
+        # 跨维传输：X 型四翼折叠曲率信标 + 中心八面体核
+        for i in range(1, 6):
+            for sx, sy in [(i, i), (15 - i, i), (i, 15 - i), (15 - i, 15 - i)]:
+                px[sx, sy] = gold if i == 1 else mid
+                if sx + 1 < 15:
+                    px[sx, min(14, sy + 1)] = body
+        for y in range(5, 11):
+            for x in range(5, 11):
+                if abs(x - 7.5) + abs(y - 7.5) <= 3.2:
+                    px[x, y] = glow if abs(x - 7.5) + abs(y - 7.5) <= 1.5 else mid
+    return im
+
+
+def draw_dual_intermediate_frame(kind: str, phase=0.0):
+    """6 种双元素工业合成母材独立剪影（零撞脸！）"""
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = im.load()
+    pulse = 0.5 + 0.5 * math.sin(phase * math.tau)
+
+    if kind == "superconducting_coil":
+        # 环形中空超导螺线管（霜白青 #C8FFFD × 电离品红 #DE00FF）
+        c_ice = (200, 255, 253, 255)
+        c_mag = (*mix((132, 0, 121), (222, 0, 255), pulse), 255)
+        for y in range(1, 15):
+            for x in range(1, 15):
+                r = math.hypot(x - 7.5, y - 7.5)
+                if 3.4 <= r <= 6.3:
+                    px[x, y] = c_ice if (x + y) % 3 != 0 else c_mag
+    elif kind == "aqua_regia_etchant":
+        # 圆肚耐酸烧瓶（朱红火 #FF3000 + 群青水 #3151DB 沸腾王水）
+        glass = (195, 225, 245, 210)
+        for y in range(1, 5):
+            px[6, y] = glass
+            px[9, y] = glass
+        px[5, 1] = glass
+        px[10, 1] = glass
+        for y in range(5, 15):
+            for x in range(3, 13):
+                r = math.hypot(x - 7.5, y - 9.5)
+                if 4.0 <= r <= 5.2:
+                    px[x, y] = glass
+                elif r < 4.0 and y >= 8:
+                    col = mix((255, 48, 0), (49, 81, 219), 0.5 + 0.5 * math.sin(x + phase * math.tau))
+                    px[x, y] = (*col, 255)
+    elif kind == "stellar_first_wall":
+        # 斜切铆钉重装防中子第一壁板（明金地 #FFDE00 + 朱红火 #FF3000）
+        for y in range(3, 13):
+            shift = (12 - y) // 3
+            for x in range(2 + shift, 13 + min(2, shift)):
+                edge = y in (3, 12) or x in (2 + shift, 12 + min(2, shift))
+                px[x, y] = (86, 32, 0, 255) if edge else (255, 222, 0, 255)
+        for rx, ry in [(5, 5), (10, 5), (4, 10), (9, 10)]:
+            px[rx, ry] = (*mix((180, 20, 0), (255, 80, 20), pulse), 255)
+    elif kind == "baryon_confinement_lining":
+        # 八角中空磁阱内衬环（霜青冰 #97BFC4 + 暗金地 #847300）
+        for y in range(2, 14):
+            for x in range(2, 14):
+                d = max(abs(x - 7.5), abs(y - 7.5))
+                m = abs(x - 7.5) + abs(y - 7.5)
+                if d <= 5.5 and m <= 8.5 and d >= 3.2:
+                    px[x, y] = (200, 255, 253, 255) if (x == 7 or y == 7) else (132, 115, 0, 255)
+    elif kind == "warp_prism":
+        # 三角分光折跃棱镜（墨黑空 #16161A + 纯白银边光 #FFFFFF）
+        for y in range(2, 14):
+            half = (y - 1) // 2
+            x0, x1 = 7 - half, 8 + half
+            for x in range(x0, x1 + 1):
+                edge = (x == x0 or x == x1 or y == 13)
+                if edge:
+                    px[x, y] = (255, 255, 255, 255) if y < 8 else (173, 173, 173, 255)
+                else:
+                    px[x, y] = (24, 24, 30, 255)
+        px[7, 8] = (255, 255, 255, 255)
+        px[8, 9] = (*AETHER_LIGHT, 255)
+    else:  # duality_catalyst
+        # 生灭太极双旋奇点球（荧光生 #65FF70 × 枯骨凋 #796152/#352922）
+        ang0 = phase * math.tau
+        for y in range(2, 14):
+            for x in range(2, 14):
+                dx, dy = x - 7.5, y - 7.5
+                r = math.hypot(dx, dy)
+                if r <= 5.6:
+                    a = math.atan2(dy, dx) + ang0 + r * 0.35
+                    if r <= 1.5:
+                        px[x, y] = (255, 255, 255, 255)
+                    elif math.sin(a) >= 0:
+                        px[x, y] = (101, 255, 112, 255)
+                    else:
+                        px[x, y] = (85, 65, 54, 255)
+    return im
+
+
+def draw_chip(c1, c2, el_id: str | None = None):
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    px = im.load()
+    pcb = (20, 30, 42, 255)
     gold = (240, 198, 72, 255)
     for i in range(4, 12, 2):
         px[i, 1] = gold
@@ -237,75 +573,77 @@ def draw_chip(c1, c2):
         for x in range(2, 14):
             if x in (2, 13) or y in (2, 13):
                 px[x, y] = (12, 18, 26, 255)
-            elif 5 <= x <= 10 and 5 <= y <= 10:
-                px[x, y] = (*c2, 255) if (x in (6, 9) and y in (6, 9)) else (*c1, 255)
             else:
-                px[x, y] = (*c1, 255) if (x == 7 or y == 7) else pcb
+                px[x, y] = pcb
+    if el_id:
+        stamp_element_emblem(px, el_id, c1, c2, 0.7)
+    else:
+        for y in range(5, 11):
+            for x in range(5, 11):
+                px[x, y] = (*c2, 255) if (x in (6, 9) and y in (6, 9)) else (*c1, 255)
     return im
 
 
-def draw_blade(c1, c2):
+def draw_blade(el_id: str, c1, c2):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = im.load()
     hilt = (44, 50, 64, 255)
-    edge_d = (*mix(c1, (15, 15, 25), 0.55), 255)
-    # 握柄
+    spine = (255, 255, 255, 255) if el_id == "voido" else (*c2, 255)
+    edge_main = (36, 36, 42, 255) if el_id == "voido" else (*c1, 255)
+    edge_dark = (14, 14, 18, 255) if el_id == "voido" else (*mix(c1, (15, 15, 22), 0.55), 255)
     for i in range(1, 5):
         px[i, 15 - i] = hilt
         if i == 1:
-            px[1, 15] = (*c2, 255)
-    # 护手
+            px[1, 15] = spine
     for d in range(-2, 3):
         px[4 + d, 11 + d] = hilt
-    px[4, 11] = (*c2, 255)
-    # 剑刃 (向右上延伸)
+    px[4, 11] = spine
     for i in range(5, 15):
         bx, by = i, 15 - i
-        px[bx, by] = (*c2, 255)
+        px[bx, by] = edge_main
         if bx - 1 >= 0:
-            px[bx - 1, by] = (*c1, 255)
+            px[bx - 1, by] = spine if (el_id in ("voido", "optico") and i % 2 == 0) else edge_main
         if by + 1 < 16:
-            px[bx, by + 1] = edge_d
-    px[15, 0] = (*c2, 255)
+            px[bx, by + 1] = edge_dark
+    px[15, 0] = spine
     return im
 
 
-def draw_railbow(c1, c2):
+def draw_railbow(el_id: str, c1, c2):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = im.load()
     frame = (48, 56, 70, 255)
-    beam = (*c2, 255)
-    accent = (*c1, 255)
-    # 弓臂弧线
-    arc = [(3, 1), (2, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 8), (8, 9), (9, 10), (10, 11), (11, 12), (12, 13), (13, 13), (14, 12)]
+    beam = (255, 255, 255, 255) if el_id == "voido" else (*c1, 255)
+    accent = (56, 56, 64, 255) if el_id == "voido" else (*c2, 255)
+    arc = [(3, 1), (2, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 8),
+           (8, 9), (9, 10), (10, 11), (11, 12), (12, 13), (13, 13), (14, 12)]
     for (x, y) in arc:
-        px[x, y] = accent
-        if x + 1 < 16 and y + 1 < 16:
-            px[x, min(15, y + 1)] = frame
-    # 激光弦与导轨能量束
+        px[x, y] = beam
+        px[x, min(15, y + 1)] = accent if (x + y) % 2 == 0 else frame
     for i in range(3, 13):
-        px[3, i] = (160, 230, 255, 200)
-        px[i, 12] = (160, 230, 255, 200)
+        px[3, i] = (170, 200, 225, 190)
+        px[i, 12] = (170, 200, 225, 190)
     for i in range(3, 14):
         px[i, 15 - i] = beam
     return im
 
 
-def draw_artifact(c1, c2):
+def draw_artifact(el_id: str | None, c1, c2):
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = im.load()
-    ring = (62, 72, 92, 255)
+    ring = (56, 64, 82, 255)
     for y in range(2, 14):
         for x in range(2, 14):
             r = math.hypot(x - 7.5, y - 7.5)
-            if 4.6 <= r <= 5.8:
-                px[x, y] = (*c1, 255) if (x + y) % 2 == 0 else ring
-            elif r <= 3.3:
-                px[x, y] = (*c2, 255) if r < 1.6 else (*c1, 255)
-    px[7, 1] = (*c2, 255)
-    px[8, 14] = (*c2, 255)
-    px[1, 8] = (*c2, 255)
-    px[14, 7] = (*c2, 255)
+            if 4.7 <= r <= 5.8:
+                px[x, y] = (255, 255, 255, 255) if (el_id == "voido" and (x + y) % 4 == 0) else ((*c1, 255) if (x + y) % 2 == 0 else ring)
+    if el_id:
+        stamp_element_emblem(px, el_id, c1, c2, 0.8)
+    else:
+        for y in range(5, 11):
+            for x in range(5, 11):
+                if math.hypot(x - 7.5, y - 7.5) <= 3.2:
+                    px[x, y] = (*c1, 255)
     return im
 
 
@@ -318,12 +656,10 @@ def draw_annihilation_sword_frame(phase=0.0):
     obsidian = (18, 12, 28, 255)
     for i in range(1, 5):
         px[i, 15 - i] = obsidian
-    # 奇点护手核心
     for dx in range(-2, 3):
         for dy in range(-2, 3):
             if abs(dx) + abs(dy) <= 2:
                 px[4 + dx, 11 + dy] = (*cyan, 255) if (dx == 0 and dy == 0) else (*crimson, 255)
-    # 宽幅裂空剑身
     for i in range(5, 15):
         bx, by = i, 15 - i
         px[bx, by] = (255, 245, 250, 255) if ((i + int(phase * 16)) % 5 == 0) else (*crimson, 255)
@@ -370,7 +706,7 @@ def draw_armor_icon_frame(slot_kind: str, phase=0.0):
                     continue
                 border = x in (3, 12) or y in (2, 13)
                 px[x, y] = trim if y == 3 else (dark if border else plate)
-    else:  # boots
+    else:
         for y in range(6, 14):
             for x in range(2, 14):
                 if 7 <= x <= 8:
@@ -381,7 +717,8 @@ def draw_armor_icon_frame(slot_kind: str, phase=0.0):
     return im
 
 
-def draw_machine_faces(accent_rgb, lit=False):
+def draw_machine_faces(machine_id: str, accent_rgb, lit=False):
+    """为 15 台新工业设备绘制各具特征的前面板工业视窗，彻底告别千篇一律的小方屏"""
     side = Image.new("RGBA", (16, 16), (22, 28, 36, 255))
     spx = side.load()
     for y in range(16):
@@ -401,66 +738,118 @@ def draw_machine_faces(accent_rgb, lit=False):
 
     front = side.copy()
     fpx = front.load()
-    screen_col = (*accent_rgb, 255) if lit else (*mix(accent_rgb, (15, 22, 30), 0.65), 255)
-    glow_col = (240, 252, 255, 255) if lit else (*accent_rgb, 255)
-    for y in range(3, 10):
+    col_on = (*accent_rgb, 255) if lit else (*mix(accent_rgb, (18, 24, 32), 0.6), 255)
+    hi = (255, 255, 255, 255) if lit else col_on
+
+    # 背景暗舱
+    for y in range(3, 12):
         for x in range(3, 13):
-            if x in (3, 12) or y in (3, 9):
-                fpx[x, y] = (10, 14, 20, 255)
-            else:
-                fpx[x, y] = glow_col if (lit and y == 6 and x % 2 == 0) else screen_col
-    # 底部通风百叶窗与状态灯
+            fpx[x, y] = (10, 14, 20, 255)
+
+    if machine_id == "element_purifier":
+        # 11 柱微缩彩色光谱条！
+        mini_cols = [(255, 48, 0), (200, 255, 253), (49, 81, 219), (222, 0, 255),
+                     (178, 255, 234), (255, 222, 0), (30, 110, 15), (255, 255, 255),
+                     (101, 255, 112), (121, 97, 82)]
+        for idx, mc in enumerate(mini_cols):
+            bx = 3 + idx
+            bh = 3 + (idx * 3) % 5
+            for y in range(11 - bh, 11):
+                fpx[bx, y] = (*mc, 255) if lit else (*mix(mc, (20, 25, 30), 0.6), 255)
+    elif machine_id == "cryogenic_distillation_column":
+        # 林德高低双精馏冷塔
+        for y in range(3, 12):
+            fpx[5, y] = col_on
+            fpx[6, y] = hi if (lit and y % 2 == 0) else col_on
+            if y >= 5:
+                fpx[9, y] = col_on
+                fpx[10, y] = (49, 81, 219, 255) if lit else col_on
+    elif machine_id == "mixer_settler_bank":
+        # 三级串级橙绿分相萃取槽
+        for cx in (4, 7, 10):
+            for y in range(5, 11):
+                fpx[cx, y] = (255, 152, 48, 255) if y < 8 else (65, 135, 55, 255)
+                fpx[cx + 1, y] = fpx[cx, y]
+    elif machine_id == "czochralski_puller":
+        # 竖向提拉白炽单晶硅柱视窗
+        for y in range(3, 12):
+            fpx[7, y] = hi
+            fpx[8, y] = col_on
+        for x in range(5, 11):
+            fpx[x, 10] = (255, 90, 20, 255) if lit else col_on
+    elif machine_id == "aether_phase_reactor":
+        # 星钢靛蓝八面体磁阱窗
+        for y in range(4, 11):
+            for x in range(4, 12):
+                if abs(x - 7.5) + abs(y - 7.0) <= 3.2:
+                    fpx[x, y] = (*AETHER_LIGHT, 255) if lit else (*AETHER_DARK, 255)
+    elif machine_id in ("singularity_press", "void_creation_furnace"):
+        # 漆黑奇点视界 + 纯白吸积环
+        for y in range(3, 12):
+            for x in range(4, 12):
+                r = math.hypot(x - 7.5, y - 7.0)
+                if 2.2 <= r <= 3.5:
+                    fpx[x, y] = (255, 255, 255, 255) if machine_id == "void_creation_furnace" else (255, 48, 88, 255)
+                elif r < 2.2:
+                    fpx[x, y] = (6, 6, 8, 255)
+    elif machine_id == "world_gene_bank":
+        # 荧光嫩绿生命十字生态核
+        for d in range(-3, 4):
+            fpx[7 + d, 7] = col_on
+            fpx[8 + d, 8] = col_on
+            fpx[7, 7 + d] = col_on
+            fpx[8, 7 + d] = col_on
+    else:
+        # 电解电极 / 酸浸液位 / 液压对冲活塞 / 正反物质对撞束
+        for y in range(4, 11):
+            for x in range(4, 12):
+                if (x + y) % 3 == 0:
+                    fpx[x, y] = hi
+                elif y in (6, 7, 8):
+                    fpx[x, y] = col_on
+
     for x in range(4, 12):
-        fpx[x, 12] = (12, 16, 22, 255)
-    fpx[12, 11] = (60, 255, 160, 255) if lit else (255, 160, 40, 255)
+        fpx[x, 13] = (12, 16, 22, 255)
+    fpx[13, 13] = (101, 255, 112, 255) if lit else (255, 160, 40, 255)
     return side, top, front
 
 
-def draw_sanctum_core(c1, c2):
+def draw_sanctum_core(el_id: str, c1, c2):
     im = Image.new("RGBA", (16, 16), (18, 22, 30, 255))
     px = im.load()
+    border_acc = (255, 255, 255, 255) if el_id == "voido" else (*mix(c1, (45, 52, 66), 0.45), 255)
     for y in range(16):
         for x in range(16):
             if x in (0, 15) or y in (0, 15):
                 px[x, y] = (10, 12, 18, 255)
-            elif abs(x - 7.5) + abs(y - 7.5) <= 4.5:
-                px[x, y] = (*c2, 255) if abs(x - 7.5) + abs(y - 7.5) <= 2.0 else (*c1, 255)
             elif x in (2, 13) or y in (2, 13):
-                px[x, y] = (*mix(c1, (40, 48, 62), 0.5), 255)
+                px[x, y] = border_acc
+    stamp_element_emblem(px, el_id, c1, c2, 0.85)
     return im
 
 
 def generate_ueg_gui_png(path: Path):
-    """生成 256×256 的 UEG 工业终端底图（严格对齐 210×204 面板与全部槽位/储罐/光谱框坐标）"""
     im = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
     draw = ImageDraw.Draw(im)
     w, h = 210, 204
-    # 外框深空装甲板
     draw.rectangle([0, 0, w - 1, h - 1], fill=(12, 17, 25, 250), outline=(66, 98, 132, 255), width=2)
-    # 顶栏标题带
     draw.rectangle([3, 3, w - 4, 21], fill=(18, 28, 42, 255), outline=(42, 68, 96, 255))
-    # 工艺工作舱背景
     draw.rectangle([8, 25, w - 9, 114], fill=(10, 15, 22, 255), outline=(36, 56, 80, 255))
-    # 背包舱背景
     draw.rectangle([8, 117, w - 9, h - 6], fill=(14, 20, 30, 255), outline=(36, 56, 80, 255))
 
     def slot_box(sx, sy):
-        # MC 槽位图标在 (sx, sy) 16×16，外框为 (sx-1, sy-1, sx+16, sy+16)
         draw.rectangle([sx - 1, sy - 1, sx + 16, sy + 16], fill=(7, 11, 17, 255), outline=(58, 88, 118, 255))
 
-    # 3 输入槽 + 2 输出槽 + 1 流体桶槽
     for sy in (34, 54, 74):
         slot_box(42, sy)
     for sy in (44, 66):
         slot_box(126, sy)
     slot_box(16, 84)
 
-    # 进料储罐框 (15, 34, 18×44)、出料储罐框 (150, 34, 18×44)、储能柱框 (176, 34, 16×58)
     draw.rectangle([15, 34, 15 + 17, 34 + 43], fill=(6, 10, 16, 255), outline=(52, 112, 148, 255))
     draw.rectangle([150, 34, 150 + 17, 34 + 43], fill=(6, 10, 16, 255), outline=(52, 112, 148, 255))
     draw.rectangle([176, 34, 176 + 15, 34 + 57], fill=(6, 10, 16, 255), outline=(88, 128, 168, 255))
 
-    # 玩家背包 9×3 + 快捷栏 9 (invLeft=25, invTop=122)
     for r in range(3):
         for c in range(9):
             slot_box(25 + c * 18, 122 + r * 18)
@@ -474,20 +863,20 @@ def generate_entity_and_armor_textures():
     ent_dir = RES_ASSETS / "textures" / "entity"
     ensure_dir(ent_dir)
 
-    # 1) 以太吞噬者 64×64 深钛金装甲 + 青紫印刷能量电路
-    dev_base = Image.new("RGBA", (64, 64), (18, 22, 34, 255))
+    # 1) 以太吞噬者 64×64 星钢靛蓝装甲 + 发光能量电路
+    dev_base = Image.new("RGBA", (64, 64), (*AETHER_DARK, 255))
     dev_glow = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     bpx, gpx = dev_base.load(), dev_glow.load()
     for y in range(64):
         for x in range(64):
             if (x % 8 == 0) or (y % 8 == 0):
-                bpx[x, y] = (34, 42, 62, 255)
+                bpx[x, y] = (*AETHER_MID, 255)
             if (x + y) % 11 == 0 or (x % 8 == 4 and y % 4 == 0):
-                bpx[x, y] = (56, 225, 245, 255)
+                bpx[x, y] = (*AETHER_LIGHT, 255)
                 gpx[x, y] = (235, 245, 255, 255)
             elif (x * 3 + y) % 17 == 0:
-                bpx[x, y] = (176, 88, 255, 255)
-                gpx[x, y] = (210, 165, 255, 220)
+                bpx[x, y] = (200, 255, 253, 255)
+                gpx[x, y] = (200, 255, 253, 220)
     save_png(ent_dir / "aether_devourer.png", dev_base)
     save_png(ent_dir / "aether_devourer_glow.png", dev_glow)
 
@@ -505,17 +894,17 @@ def generate_entity_and_armor_textures():
     save_png(ent_dir / "sanctum_guardian.png", grd_base)
     save_png(ent_dir / "sanctum_guardian_glow.png", grd_glow)
 
-    # 3) 噬元生物 64×64
-    vs_base = Image.new("RGBA", (64, 64), (24, 12, 42, 255))
+    # 3) 噬元生物 64×64（深渊墨黑 + 星钢靛蓝晶刺）
+    vs_base = Image.new("RGBA", (64, 64), (18, 18, 22, 255))
     vs_glow = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
     vb, vg = vs_base.load(), vs_glow.load()
     for y in range(64):
         for x in range(64):
             if (x * 5 + y * 7) % 9 == 0:
-                vb[x, y] = (64, 245, 230, 255)
-                vg[x, y] = (80, 255, 240, 255)
+                vb[x, y] = (*AETHER_LIGHT, 255)
+                vg[x, y] = (255, 255, 255, 255)
             elif (x + y) % 5 == 0:
-                vb[x, y] = (155, 55, 235, 255)
+                vb[x, y] = (*AETHER_MID, 255)
     save_png(ent_dir / "voidspawn.png", vs_base)
     save_png(ent_dir / "voidspawn_glow.png", vs_glow)
 
@@ -537,7 +926,6 @@ def generate_entity_and_armor_textures():
 
 
 def synthesize_aether_pulse_ogg():
-    """纯原创数学合成高维相位谐振音效并编码为 Ogg Vorbis"""
     snd_dir = RES_ASSETS / "sounds"
     ensure_dir(snd_dir)
     ogg_path = snd_dir / "aether_pulse.ogg"
@@ -580,9 +968,6 @@ def synthesize_aether_pulse_ogg():
     })
 
 
-# ---------------------------------------------------------------------------
-# 2. 模型、BlockState、战利品表与挖掘标签生成
-# ---------------------------------------------------------------------------
 def write_item_model(item_id: str, parent="minecraft:item/generated"):
     model_path = GEN_ASSETS / "models" / "item" / f"{item_id}.json"
     if parent == "minecraft:item/template_spawn_egg":
@@ -610,8 +995,8 @@ def write_simple_cube_block(block_id: str):
 
 def write_machine_block_assets(machine_id: str, accent_rgb):
     btex_dir = RES_ASSETS / "textures" / "block"
-    side, top, front_off = draw_machine_faces(accent_rgb, lit=False)
-    _, _, front_on = draw_machine_faces(accent_rgb, lit=True)
+    side, top, front_off = draw_machine_faces(machine_id, accent_rgb, lit=False)
+    _, _, front_on = draw_machine_faces(machine_id, accent_rgb, lit=True)
     save_png(btex_dir / f"{machine_id}_side.png", side)
     save_png(btex_dir / f"{machine_id}_top.png", top)
     save_png(btex_dir / f"{machine_id}_front.png", front_off)
@@ -661,453 +1046,6 @@ def write_fluid_blockstate(block_id: str):
     write_json(GEN_ASSETS / "blockstates" / f"{block_id}.json", {"variants": variants})
 
 
-# ---------------------------------------------------------------------------
-# 3. 配方、世界生成与 32 节点全链路进度树
-# ---------------------------------------------------------------------------
-def write_machine_recipe(machine_type: str, name: str, ings: list, counts: list, out_id: str, out_count: int = 1):
-    write_json(GEN_DATA / "recipe" / machine_type / f"{name}.json", {
-        "type": f"annihilation:{machine_type}",
-        "ingredients": [{"item": i} for i in ings],
-        "counts": counts,
-        "output": {"id": out_id, "count": out_count}
-    })
-
-
-def write_shaped(name: str, pattern: list, key: dict, out_id: str, count: int = 1):
-    k_obj = {k: {"item": v} for k, v in key.items()}
-    write_json(GEN_DATA / "recipe" / f"{name}.json", {
-        "type": "minecraft:crafting_shaped",
-        "category": "misc",
-        "pattern": pattern,
-        "key": k_obj,
-        "result": {"id": out_id, "count": count}
-    })
-
-
-def write_smelting(name: str, in_id: str, out_id: str, xp: float = 0.2, time: int = 200):
-    write_json(GEN_DATA / "recipe" / f"{name}.json", {
-        "type": "minecraft:smelting",
-        "category": "misc",
-        "ingredient": {"item": in_id},
-        "result": {"id": out_id, "count": 1},
-        "experience": xp,
-        "cookingtime": time
-    })
-
-
-def generate_all_recipes_and_worldgen():
-    # 1) 世界生成：上古分研遗迹 configured_feature & placed_feature
-    write_json(RES_DATA / "worldgen" / "configured_feature" / "aether_sanctum.json", {
-        "type": "annihilation:aether_sanctum",
-        "config": {}
-    })
-    write_json(RES_DATA / "worldgen" / "placed_feature" / "aether_sanctum.json", {
-        "feature": "annihilation:aether_sanctum",
-        "placement": [
-            {"type": "minecraft:rarity_filter", "chance": 32},
-            {"type": "minecraft:in_square"},
-            {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"},
-            {"type": "minecraft:biome"}
-        ]
-    })
-
-    # 2) 热敏元素高温误烧成碳化废灰（原版熔炉 + 电炉 Mk.1~5 自动继承！）
-    for labile in ("dendro", "birtho", "deatho"):
-        write_smelting(f"thermal_degrade_{labile}_crude", f"annihilation:{labile}_crude_concentrate", "annihilation:carbon_ash_slag", 0.0, 100)
-        write_smelting(f"thermal_degrade_{labile}_refined", f"annihilation:{labile}_refined_dust", "annihilation:carbon_ash_slag", 0.0, 100)
-
-    # 3) 离心机新增真实核化工与盐硫富集配方
-    write_machine_recipe("centrifuge", "uf6_enrichment", ["annihilation:uf6_gas_cell"], [1], "annihilation:enriched_uranium", 3)
-    write_machine_recipe("centrifuge", "brine_salt_from_sand", ["minecraft:sand"], [4], "annihilation:brine_salt", 2)
-    write_machine_recipe("centrifuge", "sulfur_from_coal_dust", ["annihilation:coal_dust"], [2], "annihilation:sulfur_dust", 1)
-
-    # 4) 全面填满 Mk.V 7 并行机器（Plate Press / Gear Cutter / Coil Former / Crusher / Electric Furnace Mk.5）
-    metals = [
-        ("copper", "minecraft:copper_ingot"),
-        ("iron", "minecraft:iron_ingot"),
-        ("gold", "minecraft:gold_ingot"),
-        ("tin", "annihilation:tin_ingot"),
-        ("silver", "annihilation:silver_ingot"),
-        ("aluminium", "annihilation:aluminium_ingot"),
-        ("lead", "annihilation:lead_ingot"),
-        ("nickel", "annihilation:nickel_ingot"),
-        ("cobalt", "annihilation:cobalt_ingot"),
-        ("chromium", "annihilation:chromium_ingot"),
-        ("tungsten", "annihilation:tungsten_ingot"),
-        ("lithium", "annihilation:lithium_ingot"),
-        ("steel", "annihilation:steel_ingot"),
-        ("thundervein_alloy", "annihilation:thundervein_alloy_ingot"),
-        ("duskshade_alloy", "annihilation:duskshade_alloy_ingot"),
-        ("starheart_alloy", "annihilation:starheart_alloy_ingot"),
-        ("voidreach_alloy", "annihilation:voidreach_alloy_ingot"),
-        ("annihilation_alloy", "annihilation:annihilation_alloy_ingot"),
-        ("aether", "annihilation:aether_ingot"),
-    ]
-    for m_key, ingot_id in metals:
-        write_machine_recipe("plate_press_mk5", f"{m_key}_plate", [ingot_id], [1], f"annihilation:{m_key}_plate", 1)
-        if m_key != "iron":
-            write_machine_recipe("gear_cutter_mk5", f"{m_key}_gear", [ingot_id], [4], f"annihilation:{m_key}_gear", 1)
-        else:
-            write_machine_recipe("gear_cutter_mk5", "iron_gear", [ingot_id], [4], "annihilation:iron_gear", 1)
-        write_machine_recipe("coil_former_mk5", f"{m_key}_coil", [ingot_id], [2], f"annihilation:{m_key}_coil", 1)
-        write_machine_recipe("electric_furnace_mk5", f"{m_key}_ingot", [f"annihilation:{m_key}_dust"], [1], ingot_id, 1)
-
-    # Mk.4 也支持以太锭基础加工
-    write_machine_recipe("plate_press_mk4", "aether_plate", ["annihilation:aether_ingot"], [1], "annihilation:aether_plate", 1)
-    write_machine_recipe("gear_cutter_mk4", "aether_gear", ["annihilation:aether_ingot"], [4], "annihilation:aether_gear", 1)
-    write_machine_recipe("coil_former_mk4", "aether_coil", ["annihilation:aether_ingot"], [2], "annihilation:aether_coil", 1)
-    write_machine_recipe("electric_furnace_mk4", "aether_ingot", ["annihilation:aether_dust"], [1], "annihilation:aether_ingot", 1)
-
-    # 半导体硅锭线切割晶圆（Gear Cutter Mk.4 / Mk.5 精密线切）
-    write_machine_recipe("gear_cutter_mk4", "silicon_wafer_slicing", ["annihilation:raw_silicon_boule"], [1], "annihilation:silicon_wafer", 4)
-    write_machine_recipe("gear_cutter_mk5", "silicon_wafer_slicing", ["annihilation:raw_silicon_boule"], [1], "annihilation:silicon_wafer", 6)
-    write_machine_recipe("crusher_mk5", "aether_ingot_to_dust", ["annihilation:aether_ingot"], [1], "annihilation:aether_dust", 1)
-    write_machine_recipe("crusher_mk3", "pyrite_sulfur_from_netherrack", ["minecraft:netherrack"], [4], "annihilation:sulfur_dust", 2)
-    write_machine_recipe("crusher_mk5", "pyrite_sulfur_from_netherrack", ["minecraft:netherrack"], [2], "annihilation:sulfur_dust", 2)
-
-    # 5) Alloy Smelter Mk.3 ~ Mk.5 高阶工业与奇点终局大合龙配方！
-    for mk in ("alloy_smelter_mk3", "alloy_smelter_mk4", "alloy_smelter_mk5"):
-        write_machine_recipe(mk, "starheart_alloy_elemental", [
-            "annihilation:duskshade_alloy_ingot",
-            "annihilation:aluminium_ingot",
-            "annihilation:silver_ingot",
-            "annihilation:pyro_compact",
-            "annihilation:cryo_compact"
-        ], [1, 3, 3, 1, 1], "annihilation:starheart_alloy_ingot", 2)
-
-    for mk in ("alloy_smelter_mk4", "alloy_smelter_mk5"):
-        write_machine_recipe(mk, "voidreach_alloy_elemental", [
-            "annihilation:starheart_alloy_ingot",
-            "annihilation:tungsten_ingot",
-            "annihilation:chromium_ingot",
-            "annihilation:cobalt_ingot",
-            "annihilation:optico_compact",
-            "annihilation:antimatter_clump"
-        ], [1, 3, 3, 3, 1, 1], "annihilation:voidreach_alloy_ingot", 2)
-
-        write_machine_recipe(mk, "aether_ingot_smelt", [
-            "annihilation:aether_dust",
-            "annihilation:starheart_alloy_ingot",
-            "annihilation:fluorite_dust",
-            "annihilation:etched_phase_wafer"
-        ], [2, 1, 2, 1], "annihilation:aether_ingot", 2)
-
-    # ★ 同事钦定 E5 终局 7 槽奇点铸造《湮灭合金锭》！
-    write_machine_recipe("alloy_smelter_mk5", "annihilation_alloy", [
-        "annihilation:annihilation_singularity",
-        "annihilation:voidreach_alloy_ingot",
-        "annihilation:tungsten_ingot",
-        "annihilation:aether_ingot",
-        "annihilation:voido_compact",
-        "annihilation:warp_prism",
-        "annihilation:superconducting_coil"
-    ], [1, 1, 3, 1, 1, 1, 1], "annihilation:annihilation_alloy_ingot", 2)
-
-    # 6) 基础组件与 15 台新机器 + 结构块工作台合成表
-    write_shaped("empty_gas_cell", [" T ", "TGT", " T "],
-                 {"T": "annihilation:tin_plate", "G": "minecraft:glass_pane"}, "annihilation:empty_gas_cell", 4)
-    write_shaped("phase_circuit", ["CPC", "WEW", "AGA"], {
-        "C": "annihilation:superconducting_coil",
-        "P": "annihilation:etched_phase_wafer",
-        "W": "minecraft:redstone",
-        "E": "annihilation:starheart_alloy_plate",
-        "A": "annihilation:silver_coil",
-        "G": "minecraft:gold_plate" if False else "annihilation:gold_plate"
-    }, "annihilation:phase_circuit", 2)
-
-    write_shaped("aether_crystal_block", ["AAA", "AAA", "AAA"],
-                 {"A": "annihilation:aether_ingot"}, "annihilation:aether_crystal_block", 1)
-
-    write_shaped("industrial_electrolyzer", ["CPC", "GCG", "SPS"], {
-        "C": "annihilation:copper_coil", "P": "annihilation:steel_plate",
-        "G": "minecraft:glass", "S": "annihilation:tin_plate"
-    }, "annihilation:industrial_electrolyzer", 1)
-
-    write_shaped("chemical_leaching_reactor", ["LPL", "GCG", "LML"], {
-        "L": "annihilation:lead_plate", "P": "annihilation:nickel_gear",
-        "G": "minecraft:glass", "C": "annihilation:steel_casing", "M": "annihilation:thundervein_alloy_coil"
-    }, "annihilation:chemical_leaching_reactor", 1)
-
-    write_shaped("element_purifier", ["AZA", "DCD", "EFE"], {
-        "A": "annihilation:aluminium_plate", "Z": "annihilation:zeolite_sieve_empty",
-        "D": "annihilation:duskshade_alloy_plate", "C": "annihilation:duskshade_alloy_casing",
-        "E": "annihilation:silver_coil", "F": "minecraft:hopper"
-    }, "annihilation:element_purifier", 1)
-
-    write_shaped("mixer_settler_bank", ["LGL", "DCD", "NPN"], {
-        "L": "annihilation:lead_plate", "G": "minecraft:glass",
-        "D": "annihilation:duskshade_alloy_gear", "C": "annihilation:duskshade_alloy_casing",
-        "N": "annihilation:nickel_plate", "P": "annihilation:p507_extractant_cell"
-    }, "annihilation:mixer_settler_bank", 1)
-
-    write_shaped("cryogenic_distillation_column", ["ABA", "ACA", "SCS"], {
-        "A": "annihilation:aluminium_plate", "B": "annihilation:coolant_bucket",
-        "C": "annihilation:duskshade_alloy_casing", "S": "annihilation:silver_coil"
-    }, "annihilation:cryogenic_distillation_column", 1)
-
-    write_shaped("czochralski_puller", ["WGW", "SCS", "TPT"], {
-        "W": "annihilation:tungsten_plate", "G": "minecraft:tinted_glass",
-        "S": "annihilation:starheart_alloy_coil", "C": "annihilation:starheart_alloy_plate",
-        "T": "annihilation:chromium_plate", "P": "annihilation:quartz_dust"
-    }, "annihilation:czochralski_puller", 1)
-
-    write_shaped("supercritical_lyophilizer", ["CHC", "SGS", "WBW"], {
-        "C": "annihilation:chromium_plate", "H": "annihilation:cobalt_gear",
-        "S": "annihilation:starheart_alloy_plate", "G": "annihilation:coolant_bucket",
-        "W": "annihilation:tungsten_coil", "B": "annihilation:duskshade_alloy_casing"
-    }, "annihilation:supercritical_lyophilizer", 1)
-
-    write_shaped("hip_element_compressor", ["WTW", "PCP", "WGW"], {
-        "W": "annihilation:tungsten_plate", "T": "minecraft:piston",
-        "P": "annihilation:starheart_alloy_plate", "C": "annihilation:duskshade_alloy_casing",
-        "G": "annihilation:cobalt_gear"
-    }, "annihilation:hip_element_compressor", 1)
-
-    write_shaped("aether_phase_reactor", ["VSV", "PCP", "WEW"], {
-        "V": "annihilation:voidreach_alloy_plate", "S": "annihilation:phase_engine_scrap",
-        "P": "annihilation:phase_circuit", "C": "annihilation:starheart_alloy_coil",
-        "W": "annihilation:tungsten_plate", "E": "annihilation:stellar_first_wall"
-    }, "annihilation:aether_phase_reactor", 1)
-
-    write_shaped("matter_compressor", ["SPS", "GCG", "SIS"], {
-        "S": "annihilation:starheart_alloy_plate", "P": "minecraft:piston",
-        "G": "annihilation:starheart_alloy_gear", "C": "annihilation:duskshade_alloy_casing",
-        "I": "minecraft:iron_block"
-    }, "annihilation:matter_compressor", 1)
-
-    write_shaped("antimatter_collector", ["VGV", "BCB", "VPV"], {
-        "V": "annihilation:starheart_alloy_plate", "G": "minecraft:glass",
-        "B": "annihilation:baryon_confinement_lining", "C": "annihilation:starheart_alloy_coil",
-        "P": "annihilation:phase_circuit"
-    }, "annihilation:antimatter_collector", 1)
-
-    write_shaped("magnetic_confinement_ring", ["WCW", "CSC", "WCW"], {
-        "W": "annihilation:tungsten_plate", "C": "annihilation:superconducting_coil",
-        "S": "annihilation:voidreach_alloy_plate"
-    }, "annihilation:magnetic_confinement_ring", 2)
-
-    write_shaped("singularity_stabilizer", ["VPV", "CEC", "VWV"], {
-        "V": "annihilation:voidreach_alloy_plate", "P": "annihilation:phase_circuit",
-        "C": "annihilation:superconducting_coil", "E": "minecraft:end_crystal",
-        "W": "annihilation:warp_prism"
-    }, "annihilation:singularity_stabilizer", 1)
-
-    write_shaped("annihilation_chamber", ["VSV", "MCM", "VPV"], {
-        "V": "annihilation:voidreach_alloy_plate", "S": "annihilation:stellar_first_wall",
-        "M": "annihilation:magnetic_confinement_ring", "C": "annihilation:baryon_confinement_lining",
-        "P": "annihilation:phase_circuit"
-    }, "annihilation:annihilation_chamber", 1)
-
-    write_shaped("singularity_press", ["VAV", "PSP", "VWV"], {
-        "V": "annihilation:voidreach_alloy_plate", "A": "annihilation:annihilation_ingot",
-        "P": "annihilation:singularity_stabilizer", "S": "minecraft:anvil",
-        "W": "annihilation:tungsten_block"
-    }, "annihilation:singularity_press", 1)
-
-    write_shaped("aether_altar_core", ["APA", "VSV", "ACA"], {
-        "A": "annihilation:aether_plate", "P": "annihilation:warp_prism",
-        "V": "annihilation:voidreach_alloy_plate", "S": "annihilation:annihilation_singularity",
-        "C": "annihilation:phase_circuit"
-    }, "annihilation:aether_altar_core", 1)
-
-    # E6 毕业双终端：空元造物炉 + 世界基因库
-    write_shaped("void_creation_furnace", ["ARA", "SCS", "APA"], {
-        "A": "annihilation:annihilation_alloy_plate", "R": "annihilation:rogue_phase_core",
-        "S": "annihilation:annihilation_singularity", "C": "annihilation:voido_compact",
-        "P": "annihilation:aether_coil"
-    }, "annihilation:void_creation_furnace", 1)
-
-    write_shaped("world_gene_bank", ["ABA", "GWG", "ADA"], {
-        "A": "annihilation:annihilation_alloy_plate", "B": "annihilation:birtho_compact",
-        "G": "annihilation:dendro_compact", "W": "annihilation:world_gene_seed",
-        "D": "annihilation:hydro_compact"
-    }, "annihilation:world_gene_bank", 1)
-
-    # 7) 超模《湮灭之剑》与《湮灭四件套神装》合成表
-    write_shaped("annihilation_sword", [" A ", " A ", " S "], {
-        "A": "annihilation:annihilation_alloy_ingot",
-        "S": "annihilation:annihilation_singularity"
-    }, "annihilation:annihilation_sword", 1)
-
-    write_shaped("annihilation_helmet", ["AAA", "ASA"], {
-        "A": "annihilation:annihilation_alloy_plate", "S": "annihilation:annihilation_singularity"
-    }, "annihilation:annihilation_helmet", 1)
-    write_shaped("annihilation_chestplate", ["ASA", "AAA", "AAA"], {
-        "A": "annihilation:annihilation_alloy_plate", "S": "annihilation:annihilation_singularity"
-    }, "annihilation:annihilation_chestplate", 1)
-    write_shaped("annihilation_leggings", ["AAA", "ASA", "A A"], {
-        "A": "annihilation:annihilation_alloy_plate", "S": "annihilation:annihilation_singularity"
-    }, "annihilation:annihilation_leggings", 1)
-    write_shaped("annihilation_boots", ["A A", "ASA"], {
-        "A": "annihilation:annihilation_alloy_plate", "S": "annihilation:aether_ingot"
-    }, "annihilation:annihilation_boots", 1)
-
-    # 8) 以太能量恢复三件套 + 33 把元素神兵全配方
-    write_shaped("energy_recovery_interface", ["SCS", "EAE", "SCS"], {
-        "S": "annihilation:starheart_alloy_plate", "C": "annihilation:silver_coil",
-        "E": "annihilation:electro_compact", "A": "annihilation:phase_engine_scrap"
-    }, "annihilation:energy_recovery_interface", 1)
-
-    write_shaped("energy_recovery_protocol", ["VPV", "ACA", "VPV"], {
-        "V": "annihilation:voidreach_alloy_plate", "P": "annihilation:phase_circuit",
-        "A": "annihilation:aether_ingot", "C": "annihilation:energy_recovery_interface"
-    }, "annihilation:energy_recovery_protocol", 1)
-
-    write_shaped("energy_recovery_transmission", ["AWA", "PCP", "ASA"], {
-        "A": "annihilation:aether_plate", "W": "annihilation:warp_prism",
-        "P": "annihilation:superconducting_coil", "C": "annihilation:energy_recovery_protocol",
-        "S": "annihilation:voido_compact"
-    }, "annihilation:energy_recovery_transmission", 1)
-
-    for el_id, _, _, era, _, _ in ELEMENTS:
-        alloy_ingot = "annihilation:starheart_alloy_ingot" if era == 3 else (
-            "annihilation:voidreach_alloy_ingot" if era == 4 else "annihilation:aether_ingot")
-        alloy_coil = "annihilation:starheart_alloy_coil" if era == 3 else (
-            "annihilation:voidreach_alloy_coil" if era == 4 else "annihilation:aether_coil")
-        compact = f"annihilation:{el_id}_compact"
-
-        write_shaped(f"{el_id}_blade", [" C ", " C ", " A "],
-                     {"C": compact, "A": alloy_ingot}, f"annihilation:{el_id}_blade", 1)
-        write_shaped(f"{el_id}_railbow", [" AC", "L C", " AC"],
-                     {"A": alloy_ingot, "C": compact, "L": alloy_coil}, f"annihilation:{el_id}_railbow", 1)
-        write_shaped(f"{el_id}_artifact", [" L ", "CAC", " L "],
-                     {"C": compact, "A": alloy_ingot, "L": alloy_coil}, f"annihilation:{el_id}_artifact", 1)
-
-
-def generate_advancements_tree():
-    adv_dir = RES_DATA / "advancement" / "aether"
-    ensure_dir(adv_dir)
-
-    def adv(file_id, parent, icon, title_zh, desc_zh, frame, items_req=None, kill_entity=None):
-        criteria = {}
-        if kill_entity:
-            criteria["killed"] = {
-                "trigger": "minecraft:player_killed_entity",
-                "conditions": {"entity": {"type": kill_entity}}
-            }
-        else:
-            criteria["has_item"] = {
-                "trigger": "minecraft:inventory_changed",
-                "conditions": {"items": [{"items": items_req}]}
-            }
-        obj = {
-            "display": {
-                "icon": {"id": icon},
-                "title": {"text": title_zh},
-                "description": {"text": desc_zh},
-                "frame": frame,
-                "show_toast": True,
-                "announce_to_chat": frame in ("goal", "challenge"),
-                "hidden": False
-            },
-            "criteria": criteria
-        }
-        if parent:
-            obj["parent"] = f"annihilation:aether/{parent}"
-        else:
-            obj["display"]["background"] = "annihilation:textures/block/steel_block.png"
-        write_json(adv_dir / f"{file_id}.json", obj)
-
-    adv("root", None, "annihilation:forging_hammer",
-        "湮灭物质 · 以太重工业纪元", "从一柄锻造锤起步，重建氯碱、湿法冶金、深冷空分与奇点湮灭重工业帝国",
-        "task", ["annihilation:forging_hammer", "annihilation:steel_plate"])
-
-    adv("chlor_alkali", "root", "annihilation:industrial_electrolyzer",
-        "零号无机化工：氯碱与炼铝", "建造工业氯碱电解槽，制取盐酸、烧碱并通过霍尔-埃鲁熔盐法炼出第一块铝锭",
-        "task", ["annihilation:industrial_electrolyzer", "annihilation:hcl_acid_cell", "annihilation:caustic_soda"])
-
-    adv("acid_leaching", "chlor_alkali", "annihilation:chemical_leaching_reactor",
-        "三酸两碱与无水氢氟酸", "建造衬铅酸浸与氟化釜，用萤石与浓硫酸合成无水氢氟酸 AHF",
-        "task", ["annihilation:ahf_acid_cell"])
-
-    adv("uf6_nuclear", "acid_leaching", "annihilation:uf6_gas_cell",
-        "真实核化工：六氟化铀离心", "将铀粉氟化为 UF6 气体送入离心机，单批浓缩产率跃升至 3 倍！",
-        "goal", ["annihilation:uf6_gas_cell"])
-
-    adv("zeolite_ep", "acid_leaching", "annihilation:element_purifier",
-        "环境连续丰度捕集 (EP)", "水热合成 4A 沸石分子筛，架设 EP 环境多相捕集塔观测 11 元素实时光谱",
-        "goal", ["annihilation:element_purifier"])
-
-    adv("thermal_ash_mistake", "zeolite_ep", "annihilation:carbon_ash_slag",
-        "热失活惨案！", "把热敏生物活性相（木/生/凋）误丢进高温熔炉或电炉，收获一堆毫无用处的失活碳灰",
-        "task", ["annihilation:carbon_ash_slag"])
-
-    adv("cryo_distillation", "zeolite_ep", "annihilation:cryogenic_distillation_column",
-        "林德双塔深冷空分", "在 -180°C 下分馏风、冰、水高纯馏分，并从水相侧线抽出聚变氘气",
-        "task", ["annihilation:cryogenic_distillation_column", "annihilation:deuterium_cell"])
-
-    adv("sx_mixer_settler", "zeolite_ep", "annihilation:mixer_settler_bank",
-        "稀土湿法串级萃取", "使用 P507 有机萃取相逆流分离地、火、雷浸出母液（95% 溶剂闭路循环）",
-        "task", ["annihilation:mixer_settler_bank"])
-
-    adv("cz_single_crystal", "zeolite_ep", "annihilation:czochralski_puller",
-        "9N 半导体区熔与拉晶", "从三氯氢硅提拉单晶硅棒切制晶圆，生长 9N 曜光单晶并完成王水光刻",
-        "goal", ["annihilation:etched_phase_wafer"])
-
-    adv("sfe_lyophilizer", "zeolite_ep", "annihilation:supercritical_lyophilizer",
-        "-80°C 超临界真空冻干", "温和萃取并升华冻干热敏元素木、生、凋，完整保留生物与熵变活性",
-        "task", ["annihilation:supercritical_lyophilizer"])
-
-    adv("ueg_blackbox", "zeolite_ep", "annihilation:ueg_lore_chip_1",
-        "失落联邦的黑匣子", "在野外上古元素分研遗迹中找到并解码 UEG 纪元科研日志芯片",
-        "task", ["annihilation:ueg_lore_chip_1", "annihilation:ueg_lore_chip_2", "annihilation:ueg_lore_chip_3", "annihilation:ueg_lore_chip_4"])
-
-    adv("sanctum_guardian_kill", "ueg_blackbox", "annihilation:pyro_mastery_chip",
-        "硬门禁突破：统御定标芯片", "唤醒并击败任意一座上古分研院的防卫构装体，夺取 EC 烧结必需的统御芯片",
-        "goal", None, "annihilation:sanctum_guardian")
-
-    adv("hip_eigen_compact", "sanctum_guardian_kill", "annihilation:hip_element_compressor",
-        "等静压致密化：本征稳态压块", "在 EC 热等静压烧结机中凭统御芯片与合金包壳压制出第一枚本征压块",
-        "goal", [f"annihilation:{e[0]}_compact" for e in ELEMENTS])
-
-    adv("aether_siphon", "hip_eigen_compact", "annihilation:liquid_aether_bucket",
-        "高维本源：液态以太自增殖", "启动以太相位虹吸塔实现引子自催化增殖（千万盯紧冷却液储罐，谨防噬元生物袭厂！）",
-        "goal", ["annihilation:liquid_aether_bucket", "annihilation:aether_ingot"])
-
-    adv("voidspawn_defense", "aether_siphon", "annihilation:phase_engine_scrap",
-        "保卫化工厂！", "击退因虹吸失超而从亚空间渗透进厂区啃食电网的噬元生物",
-        "task", None, "annihilation:voidspawn")
-
-    adv("elemental_arsenal", "hip_eigen_compact", "annihilation:pyro_blade",
-        "三十三神兵与五十五相", "锻造任意一把充能本征元素神兵，在实战中挂附印记触发双元素反应",
-        "goal", [f"annihilation:{e[0]}_blade" for e in ELEMENTS] + [f"annihilation:{e[0]}_railbow" for e in ELEMENTS])
-
-    adv("wireless_aether_core", "aether_siphon", "annihilation:energy_recovery_transmission",
-        "跨维无线以太供能网", "制造《能量恢复传输》，潜行绑定基地反应堆实现全维度随身无线快充",
-        "challenge", ["annihilation:energy_recovery_transmission"])
-
-    adv("matter_and_antimatter", "aether_siphon", "annihilation:antimatter_clump",
-        "正反物质双极", "用物质压缩机压出物质团，并在 Y>=128 露天高空架设反物质捕集器捕获反物质团",
-        "goal", ["annihilation:antimatter_clump"])
-
-    adv("annihilation_matter", "matter_and_antimatter", "annihilation:annihilation_ingot",
-        "全新物质：『湮灭物质』", "在磁约束环与奇点稳定器拱卫下启动湮灭反应腔，使正反物质对撞凝结出湮灭物质锭",
-        "challenge", ["annihilation:annihilation_ingot"])
-
-    adv("singularity_collapse", "annihilation_matter", "annihilation:annihilation_singularity",
-        "视界之内：坍缩为奇点", "在奇点压制机中注入生灭双极媒质，将 8 枚湮灭物质锭坍缩为一颗【湮灭奇点】",
-        "challenge", ["annihilation:annihilation_singularity"])
-
-    adv("annihilation_alloy_mk5", "singularity_collapse", "annihilation:annihilation_alloy_ingot",
-        "七槽合龙：铸造超模湮灭合金", "在合金冶炼炉 Mk.V 中汇聚湮灭奇点、虚界合金、以太锭、虚空本征块与曲率棱镜，铸出湮灭合金锭",
-        "challenge", ["annihilation:annihilation_alloy_ingot"])
-
-    adv("god_sword_and_armor", "annihilation_alloy_mk5", "annihilation:annihilation_sword",
-        "造就一个『不存在』", "锻造附带 25% 最大生命真伤的《湮灭之剑》或赋予反重力飞行的《湮灭神装》",
-        "challenge", ["annihilation:annihilation_sword", "annihilation:annihilation_chestplate"])
-
-    adv("slay_aether_devourer", "god_sword_and_armor", "annihilation:rogue_phase_core",
-        "弑神：终结以太吞噬者", "搭建 3×3 以太祭坛唤醒四环巨构 Boss【以太吞噬者】，击碎其 11 相防护协议夺回世界火种！",
-        "challenge", None, "annihilation:aether_devourer")
-
-    adv("graduation_e6", "slay_aether_devourer", "annihilation:void_creation_furnace",
-        "E6 毕业：重启世界与无中生有", "点亮【世界基因库复苏终端】或建成每秒吞吐百亿电力的【空元造物炉】！",
-        "challenge", ["annihilation:void_creation_furnace", "annihilation:world_gene_bank"])
-
-
-# ---------------------------------------------------------------------------
-# 4. 增量合并中英文翻译与镐挖掘标签
-# ---------------------------------------------------------------------------
 def update_lang_and_tags(zh_add: dict, en_add: dict, pickaxe_blocks: list):
     zh_path = GEN_ASSETS / "lang" / "zh_cn.json"
     en_path = GEN_ASSETS / "lang" / "en_us.json"
@@ -1145,9 +1083,9 @@ def main():
     zh["entity.annihilation.aether_devourer"] = "以太吞噬者"
     en["entity.annihilation.aether_devourer"] = "Aether Devourer"
 
-    # 1) 4 流体桶 + 4 流体方块
+    # 1) 4 流体桶（液态以太采用星钢靛蓝 #63688F / #8891AF）
     buckets = [
-        ("liquid_aether_bucket", "液态以太桶", "Liquid Aether Bucket", (142, 76, 255), (225, 185, 255), "liquid_aether_block", "液态以太", "Liquid Aether"),
+        ("liquid_aether_bucket", "液态以太桶", "Liquid Aether Bucket", AETHER_MID, AETHER_LIGHT, "liquid_aether_block", "液态以太", "Liquid Aether"),
         ("sulfuric_acid_bucket", "浓硫酸桶", "Concentrated Sulfuric Acid Bucket", (198, 224, 52), (242, 255, 145), "sulfuric_acid_block", "浓硫酸", "Sulfuric Acid"),
         ("hydrofluoric_acid_bucket", "无水氢氟酸桶", "Anhydrous Hydrofluoric Acid Bucket", (95, 248, 222), (215, 255, 248), "hydrofluoric_acid_block", "无水氢氟酸", "Anhydrous HF"),
         ("p507_extractant_bucket", "P507有机萃取剂桶", "P507 Organic Extractant Bucket", (255, 152, 48), (255, 220, 140), "p507_extractant_block", "P507萃取相", "P507 Extractant"),
@@ -1165,14 +1103,14 @@ def main():
     cells = [
         ("empty_gas_cell", "空耐压化工钢瓶", "Empty Pressurized Chemical Cell", (40, 50, 62), (60, 75, 90), True),
         ("pressurized_h2_cell", "高压氢气瓶 (H2)", "Pressurized Hydrogen Cell", (90, 195, 255), (210, 245, 255), False),
-        ("pressurized_o2_cell", "高压氧气瓶 (O2)", "Pressurized Oxygen Cell", (65, 145, 255), (195, 230, 255), False),
+        ("pressurized_o2_cell", "高压氧气瓶 (O2)", "Pressurized Oxygen Cell", (49, 105, 225), (195, 230, 255), False),
         ("hcl_acid_cell", "工业盐酸瓶 (HCl)", "Hydrochloric Acid Cell", (155, 235, 110), (225, 255, 195), False),
         ("sulfuric_acid_cell", "浓硫酸瓶 (H2SO4)", "Sulfuric Acid Cell", (205, 225, 55), (250, 255, 160), False),
-        ("ahf_acid_cell", "无水氢氟酸瓶 (AHF)", "Anhydrous HF Cell", (85, 245, 215), (215, 255, 245), False),
+        ("ahf_acid_cell", "无水氢氟酸瓶 (AHF)", "Anhydrous HF Cell", (151, 225, 220), (225, 255, 250), False),
         ("p507_extractant_cell", "P507有机萃取剂瓶", "P507 Extractant Cell", (245, 145, 45), (255, 215, 135), False),
-        ("deuterium_cell", "聚变氘气瓶 (D2)", "Deuterium Gas Cell", (55, 220, 255), (200, 255, 255), False),
-        ("tritium_cell", "聚变氚气瓶 (T2)", "Tritium Gas Cell", (80, 250, 155), (215, 255, 230), False),
-        ("uf6_gas_cell", "六氟化铀气瓶 (UF6)", "Uranium Hexafluoride Cell", (125, 245, 75), (220, 255, 175), False),
+        ("deuterium_cell", "聚变氘气瓶 (D2)", "Deuterium Gas Cell", (55, 200, 255), (200, 255, 255), False),
+        ("tritium_cell", "聚变氚气瓶 (T2)", "Tritium Gas Cell", (101, 255, 112), (215, 255, 230), False),
+        ("uf6_gas_cell", "六氟化铀气瓶 (UF6)", "Uranium Hexafluoride Cell", (145, 240, 65), (220, 255, 175), False),
         ("trichlorosilane_cell", "三氯氢硅瓶 (SiHCl3)", "Trichlorosilane Cell", (180, 205, 230), (240, 250, 255), False),
     ]
     for cid, n_zh, n_en, c1, c2, is_empty in cells:
@@ -1191,9 +1129,9 @@ def main():
         ("polymorphic_tailings", "多相富集尾渣", "Polymorphic Element Tailings", draw_powder((96, 86, 108), (156, 142, 172), True)),
         ("carbon_ash_slag", "热失活碳化废灰", "Thermally Denatured Carbon Ash", draw_powder((36, 34, 38), (76, 72, 78), False)),
         ("raw_silicon_boule", "多晶硅棒坯", "Polysilicon Boule", draw_ingot_frame((88, 104, 126), (175, 198, 225), 0.2)),
-        ("silicon_wafer", "9N单晶硅晶圆", "9N Monocrystalline Silicon Wafer", draw_artifact((78, 118, 168), (185, 225, 255))),
-        ("etched_phase_wafer", "光刻高维相位晶圆", "Lithographed Phase Wafer", draw_artifact((165, 85, 255), (95, 245, 255))),
-        ("phase_circuit", "高维相位集成电路", "High-Dimensional Phase IC", draw_chip((168, 82, 255), (85, 248, 255))),
+        ("silicon_wafer", "9N单晶硅晶圆", "9N Monocrystalline Silicon Wafer", draw_artifact(None, (78, 118, 168), (185, 225, 255))),
+        ("etched_phase_wafer", "光刻高维相位晶圆", "Lithographed Phase Wafer", draw_artifact(None, AETHER_MID, (255, 255, 255))),
+        ("phase_circuit", "高维相位集成电路", "High-Dimensional Phase IC", draw_chip(AETHER_LIGHT, AETHER_DARK)),
     ]
     for rid, n_zh, n_en, img in reagents:
         save_png(itex / f"{rid}.png", img)
@@ -1201,41 +1139,40 @@ def main():
         zh[f"item.annihilation.{rid}"] = n_zh
         en[f"item.annihilation.{rid}"] = n_en
 
-    # 4) 6 种双元素工业合成母材
+    # 4) 6 种双元素工业合成母材（全部独立工业剪影，零撞脸！）
     duals = [
-        ("superconducting_coil", "零阻超导线圈 (冰+雷)", "Zero-Resistance Superconducting Coil", (76, 230, 255), (195, 110, 255)),
-        ("aqua_regia_etchant", "超临界光刻王水 (火+水)", "Supercritical Lithography Etchant", (255, 115, 45), (110, 210, 255)),
-        ("stellar_first_wall", "抗中子恒星第一壁 (地+火)", "Neutron-Hardened Stellar First Wall", (235, 175, 45), (255, 95, 45)),
-        ("baryon_confinement_lining", "重子磁约束衬套 (冰+地)", "Baryon Confinement Lining", (85, 225, 255), (235, 195, 75)),
-        ("warp_prism", "亚空间折跃棱镜 (空+光)", "Subspace Warp Prism", (110, 70, 235), (255, 248, 150)),
-        ("duality_catalyst", "生灭双极奇点媒质 (生+凋)", "Life-Death Duality Singularity Catalyst", (71, 242, 150), (195, 90, 75)),
+        ("superconducting_coil", "零阻超导线圈 (冰+雷)", "Zero-Resistance Superconducting Coil"),
+        ("aqua_regia_etchant", "超临界光刻王水 (火+水)", "Supercritical Lithography Etchant"),
+        ("stellar_first_wall", "抗中子恒星第一壁 (地+火)", "Neutron-Hardened Stellar First Wall"),
+        ("baryon_confinement_lining", "重子磁约束衬套 (冰+地)", "Baryon Confinement Lining"),
+        ("warp_prism", "亚空间折跃棱镜 (空+光)", "Subspace Warp Prism"),
+        ("duality_catalyst", "生灭双极奇点媒质 (生+凋)", "Life-Death Duality Singularity Catalyst"),
     ]
-    for did, n_zh, n_en, c1, c2 in duals:
-        strip, ft = make_animated_strip(lambda p, a=c1, b=c2: draw_compact_frame(a, b, p), frametime=2)
+    for did, n_zh, n_en in duals:
+        strip, ft = make_animated_strip(lambda p, k=did: draw_dual_intermediate_frame(k, p), frametime=2)
         save_png(itex / f"{did}.png", strip, animated_frametime=ft)
         write_item_model(did)
         zh[f"item.annihilation.{did}"] = n_zh
         en[f"item.annihilation.{did}"] = n_en
 
-    # 5) 以太系列、终局核心与纪元黑匣子
-    aether_c1, aether_c2 = (142, 72, 255), (92, 248, 255)
-    save_png(itex / "phase_engine_scrap.png", draw_chip((95, 72, 138), (92, 240, 255)))
+    # 5) 以太系列（星钢靛蓝八面体系）与终局核心
+    save_png(itex / "phase_engine_scrap.png", draw_chip(AETHER_MID, AETHER_LIGHT))
     write_item_model("phase_engine_scrap")
     zh["item.annihilation.phase_engine_scrap"] = "上古相位引擎残片"
     en["item.annihilation.phase_engine_scrap"] = "Ancient Phase Engine Scrap"
 
-    save_png(itex / "aether_dust.png", draw_powder(aether_c1, aether_c2, True))
+    save_png(itex / "aether_dust.png", draw_powder(AETHER_DARK, AETHER_LIGHT, True))
     write_item_model("aether_dust")
     zh["item.annihilation.aether_dust"] = "以太相位晶粉"
     en["item.annihilation.aether_dust"] = "Aether Phase Crystal Dust"
 
     anim_aether_items = [
-        ("aether_ingot", "以太相位锭", "Aether Phase Ingot", lambda p: draw_ingot_frame(aether_c1, aether_c2, p)),
-        ("aether_plate", "以太相位板", "Aether Phase Plate", lambda p: draw_compact_frame(aether_c1, aether_c2, p)),
-        ("aether_gear", "以太相位齿轮", "Aether Phase Gear", lambda p: draw_artifact(aether_c1, mix(aether_c2, (255, 255, 255), 0.5 + 0.5 * math.sin(p * math.tau)))),
-        ("aether_coil", "以太谐振线圈", "Aether Resonance Coil", lambda p: draw_ingot_frame(aether_c2, aether_c1, p)),
-        ("rogue_phase_core", "失控以太相位引擎核心", "Rogue Aether Phase Engine Core", lambda p: draw_compact_frame((255, 42, 108), (92, 248, 255), p)),
-        ("world_gene_seed", "世界基因火种", "World Gene Seed", lambda p: draw_compact_frame((65, 245, 155), (220, 255, 195), p)),
+        ("aether_ingot", "以太相位锭", "Aether Phase Ingot", lambda p: draw_ingot_frame(AETHER_DARK, AETHER_LIGHT, p)),
+        ("aether_plate", "以太相位板", "Aether Phase Plate", lambda p: draw_aether_octahedron_frame(p, False)),
+        ("aether_gear", "以太相位齿轮", "Aether Phase Gear", lambda p: draw_artifact(None, AETHER_LIGHT, AETHER_DARK)),
+        ("aether_coil", "以太谐振线圈", "Aether Resonance Coil", lambda p: draw_ingot_frame(AETHER_MID, (210, 218, 240), p)),
+        ("rogue_phase_core", "失控以太相位引擎核心", "Rogue Aether Phase Engine Core", lambda p: draw_aether_octahedron_frame(p, True)),
+        ("world_gene_seed", "世界基因火种", "World Gene Seed", draw_world_gene_seed_frame),
     ]
     for aid, n_zh, n_en, fn in anim_aether_items:
         strip, ft = make_animated_strip(fn, frametime=2)
@@ -1245,10 +1182,10 @@ def main():
         en[f"item.annihilation.{aid}"] = n_en
 
     lore_names = [
-        ("ueg_lore_chip_1", "UEG黑匣子 #01：黄金纪元", "UEG Blackbox #01: Golden Era", (255, 210, 65)),
-        ("ueg_lore_chip_2", "UEG黑匣子 #02：混乱纪元", "UEG Blackbox #02: Chaos Era", (255, 75, 75)),
-        ("ueg_lore_chip_3", "UEG黑匣子 #03：新纪元", "UEG Blackbox #03: New Era", (75, 225, 255)),
-        ("ueg_lore_chip_4", "UEG黑匣子 #04：末法与湮灭", "UEG Blackbox #04: Twilight & Annihilation", (185, 95, 255)),
+        ("ueg_lore_chip_1", "UEG黑匣子 #01：黄金纪元", "UEG Blackbox #01: Golden Era", (255, 222, 0)),
+        ("ueg_lore_chip_2", "UEG黑匣子 #02：混乱纪元", "UEG Blackbox #02: Chaos Era", (255, 48, 0)),
+        ("ueg_lore_chip_3", "UEG黑匣子 #03：新纪元", "UEG Blackbox #03: New Era", (49, 81, 219)),
+        ("ueg_lore_chip_4", "UEG黑匣子 #04：末法与湮灭", "UEG Blackbox #04: Twilight & Annihilation", AETHER_LIGHT),
     ]
     for lid, n_zh, n_en, col in lore_names:
         save_png(itex / f"{lid}.png", draw_chip(col, (255, 255, 255)))
@@ -1256,18 +1193,17 @@ def main():
         zh[f"item.annihilation.{lid}"] = n_zh
         en[f"item.annihilation.{lid}"] = n_en
 
-    # 6) 11 本征元素全纯度物料 + 遗迹统御芯片 + 遗迹锚点方块 + 33 把神兵
+    # 6) 11 本征元素全纯度物料 + 专属纹章压块 + 遗迹芯片 + 遗迹锚点 + 33 把神兵
     for el_id, el_zh, el_en, era, c1, c2 in ELEMENTS:
         grade_tag = "3N" if era == 3 else ("5N" if era == 4 else "9N")
+        is_void = (el_id == "voido")
 
-        # 1N 粗捕集物
         cid = f"{el_id}_crude_concentrate"
-        save_png(itex / f"{cid}.png", draw_powder(mix(c1, (85, 85, 95), 0.45), c1, True))
+        save_png(itex / f"{cid}.png", draw_powder(mix(c1, (75, 75, 82), 0.35), c2, True, white_sparks=is_void))
         write_item_model(cid)
         zh[f"item.annihilation.{cid}"] = f"1N {el_zh}相粗捕集富集物"
         en[f"item.annihilation.{cid}"] = f"1N Crude {el_en} Concentrate"
 
-        # 3N 酸浸母液 (火/雷/地)
         if el_id in ("pyro", "electro", "geo"):
             lid = f"{el_id}_leach_liquor"
             save_png(itex / f"{lid}.png", draw_gas_cell(c1, c2, False))
@@ -1275,31 +1211,27 @@ def main():
             zh[f"item.annihilation.{lid}"] = f"3N {el_zh}相酸浸母液瓶 (PLS)"
             en[f"item.annihilation.{lid}"] = f"3N {el_en} Pregnant Leach Liquor"
 
-        # 高纯精炼粉晶
         rid = f"{el_id}_refined_dust"
-        save_png(itex / f"{rid}.png", draw_powder(c1, c2, False))
+        save_png(itex / f"{rid}.png", draw_powder(c1, c2, False, white_sparks=is_void))
         write_item_model(rid)
         zh[f"item.annihilation.{rid}"] = f"{grade_tag} 高纯{el_zh}相精炼晶粉"
         en[f"item.annihilation.{rid}"] = f"{grade_tag} Refined {el_en} Crystal"
 
-        # 本征稳态压块 (16 帧动态流光！)
         comp_id = f"{el_id}_compact"
-        strip, ft = make_animated_strip(lambda p, a=c1, b=c2: draw_compact_frame(a, b, p), frametime=2)
+        strip, ft = make_animated_strip(lambda p, eid=el_id, a=c1, b=c2: draw_eigen_compact_frame(eid, a, b, p), frametime=2)
         save_png(itex / f"{comp_id}.png", strip, animated_frametime=ft)
         write_item_model(comp_id)
         zh[f"item.annihilation.{comp_id}"] = f"本征[{el_zh}]稳态压块"
         en[f"item.annihilation.{comp_id}"] = f"Eigen-{el_en} Sintered Compact"
 
-        # 统御定标芯片
         mchip = f"{el_id}_mastery_chip"
-        save_png(itex / f"{mchip}.png", draw_chip(c1, c2))
+        save_png(itex / f"{mchip}.png", draw_chip(c1, c2, el_id=el_id))
         write_item_model(mchip)
         zh[f"item.annihilation.{mchip}"] = f"上古[{el_zh}相]统御定标芯片"
         en[f"item.annihilation.{mchip}"] = f"Ancient {el_en} Mastery Calibration Chip"
 
-        # 遗迹中心谐振锚点方块
         sc_block = f"sanctum_core_{el_id}"
-        save_png(btex / f"{sc_block}.png", draw_sanctum_core(c1, c2))
+        save_png(btex / f"{sc_block}.png", draw_sanctum_core(el_id, c1, c2))
         write_json(GEN_ASSETS / "models" / "block" / f"{sc_block}.json", {
             "parent": "minecraft:block/cube_all",
             "textures": {"all": f"annihilation:block/{sc_block}"}
@@ -1318,31 +1250,30 @@ def main():
         zh[f"block.annihilation.{sc_block}"] = f"上古[{el_zh}相]分研谐振锚点"
         en[f"block.annihilation.{sc_block}"] = f"Ancient {el_en} Sanctum Resonance Core"
 
-        # 33 把元素神兵（严格对齐武器名设定表）
         b_zh, b_en, r_zh, r_en, a_zh, a_en = WEAPONS_TABLE[el_id]
-        save_png(itex / f"{el_id}_blade.png", draw_blade(c1, c2))
+        save_png(itex / f"{el_id}_blade.png", draw_blade(el_id, c1, c2))
         write_item_model(f"{el_id}_blade", parent="minecraft:item/handheld")
         zh[f"item.annihilation.{el_id}_blade"] = b_zh
         en[f"item.annihilation.{el_id}_blade"] = b_en
 
-        save_png(itex / f"{el_id}_railbow.png", draw_railbow(c1, c2))
+        save_png(itex / f"{el_id}_railbow.png", draw_railbow(el_id, c1, c2))
         write_item_model(f"{el_id}_railbow", parent="minecraft:item/handheld")
         zh[f"item.annihilation.{el_id}_railbow"] = r_zh
         en[f"item.annihilation.{el_id}_railbow"] = r_en
 
-        save_png(itex / f"{el_id}_artifact.png", draw_artifact(c1, c2))
+        save_png(itex / f"{el_id}_artifact.png", draw_artifact(el_id, c1, c2))
         write_item_model(f"{el_id}_artifact", parent="minecraft:item/generated")
         zh[f"item.annihilation.{el_id}_artifact"] = a_zh
         en[f"item.annihilation.{el_id}_artifact"] = a_en
 
-    # 7) 以太供能三件套 + 超模《湮灭之剑》与《湮灭四件套神装》+ 3 刷怪蛋
+    # 7) 以太供能三件套（三级独立机械结构）+ 湮灭剑甲
     cores = [
-        ("energy_recovery_interface", "能量恢复接口", "Energy Recovery Interface", (65, 210, 255), (210, 250, 255)),
-        ("energy_recovery_protocol", "能量恢复协议", "Energy Recovery Protocol", (150, 90, 255), (90, 245, 255)),
-        ("energy_recovery_transmission", "能量恢复传输", "Energy Recovery Transmission", (255, 65, 145), (105, 250, 255)),
+        ("energy_recovery_interface", "能量恢复接口", "Energy Recovery Interface", 1),
+        ("energy_recovery_protocol", "能量恢复协议", "Energy Recovery Protocol", 2),
+        ("energy_recovery_transmission", "能量恢复传输", "Energy Recovery Transmission", 3),
     ]
-    for cid, n_zh, n_en, c1, c2 in cores:
-        strip, ft = make_animated_strip(lambda p, a=c1, b=c2: draw_compact_frame(a, b, p), frametime=2)
+    for cid, n_zh, n_en, tier in cores:
+        strip, ft = make_animated_strip(lambda p, t=tier: draw_recovery_core_frame(t, p), frametime=2)
         save_png(itex / f"{cid}.png", strip, animated_frametime=ft)
         write_item_model(cid)
         zh[f"item.annihilation.{cid}"] = n_zh
@@ -1376,20 +1307,20 @@ def main():
         zh[f"item.annihilation.{egg_id}"] = n_zh
         en[f"item.annihilation.{egg_id}"] = n_en
 
-    # 8) 结构装饰方块 + 15 台新机器方块
+    # 8) 结构装饰方块 + 15 台差异化前面板机器方块
     deco_blocks = [
-        ("aether_crystal_block", "以太相位晶块", "Aether Phase Crystal Block", (142, 72, 255), (92, 248, 255), True),
-        ("magnetic_confinement_ring", "超导磁约束环", "Superconducting Magnetic Confinement Ring", (65, 195, 255), (210, 245, 255), False),
-        ("singularity_stabilizer", "视界奇点稳定器", "Event Horizon Singularity Stabilizer", (235, 45, 95), (95, 245, 255), True),
-        ("infinite_aether", "无限液态以太源", "Infinite Liquid Aether Source", (165, 75, 255), (245, 200, 255), True),
-        ("aether_altar_core", "以太相位祭坛核心", "Aether Phase Altar Core", (255, 55, 125), (95, 250, 255), True),
+        ("aether_crystal_block", "以太相位晶块", "Aether Phase Crystal Block", lambda p: draw_aether_octahedron_frame(p, False), True),
+        ("magnetic_confinement_ring", "超导磁约束环", "Superconducting Magnetic Confinement Ring", lambda p: draw_dual_intermediate_frame("baryon_confinement_lining", p), False),
+        ("singularity_stabilizer", "视界奇点稳定器", "Event Horizon Singularity Stabilizer", lambda p: draw_aether_octahedron_frame(p, True), True),
+        ("infinite_aether", "无限液态以太源", "Infinite Liquid Aether Source", lambda p: draw_aether_octahedron_frame(p, False), True),
+        ("aether_altar_core", "以太相位祭坛核心", "Aether Phase Altar Core", lambda p: draw_eigen_compact_frame("voido", (16, 16, 18), (255, 255, 255), p), True),
     ]
-    for bid, n_zh, n_en, c1, c2, anim in deco_blocks:
+    for bid, n_zh, n_en, fn, anim in deco_blocks:
         if anim:
-            strip, ft = make_animated_strip(lambda p, a=c1, b=c2: draw_compact_frame(a, b, p), frametime=2)
+            strip, ft = make_animated_strip(fn, frametime=2)
             save_png(btex / f"{bid}.png", strip, animated_frametime=ft)
         else:
-            save_png(btex / f"{bid}.png", draw_sanctum_core(c1, c2))
+            save_png(btex / f"{bid}.png", fn(0.0))
         write_simple_cube_block(bid)
         pickaxe_blocks.append(bid)
         zh[f"block.annihilation.{bid}"] = n_zh
@@ -1401,14 +1332,11 @@ def main():
         zh[f"block.annihilation.{mid}"] = n_zh
         en[f"block.annihilation.{mid}"] = n_en
 
-    # 9) 生成 UEG 界面底图、实体贴图、3D 护甲层、合成音效、全部配方与进度树
     generate_ueg_gui_png(RES_ASSETS / "textures" / "gui" / "machines" / "aether_chemical_unit.png")
     generate_entity_and_armor_textures()
     synthesize_aether_pulse_ogg()
-    generate_all_recipes_and_worldgen()
-    generate_advancements_tree()
     update_lang_and_tags(zh, en, pickaxe_blocks)
-    print(f"Generated {len(zh)} zh_cn keys, {len(pickaxe_blocks)} pickaxe blocks, GUI, entities, audio, recipes, and advancements.")
+    print("Regenerated all v5.1 exact-palette & distinctive-silhouette textures cleanly!")
 
 
 if __name__ == "__main__":

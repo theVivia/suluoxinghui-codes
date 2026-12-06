@@ -8,22 +8,22 @@ package com.annihilation.aether.core;
  * - 主副 UI 与粒子色彩
  */
 public enum ElementType {
-    // E3 能量四相
-    PYRO("pyro", "火", "Pyro", 3, ProcessRoute.HYDROMETALLURGY_SX, 0xFFFF4D29, 0xFFFFB366),
-    CRYO("cryo", "冰", "Cryo", 3, ProcessRoute.CRYOGENIC_ASU, 0xFF4CE6FF, 0xFFD9FFFF),
-    HYDRO("hydro", "水", "Hydro", 3, ProcessRoute.CRYOGENIC_ASU, 0xFF2985FF, 0xFF9ED4FF),
-    ELECTRO("electro", "雷", "Electro", 3, ProcessRoute.HYDROMETALLURGY_SX, 0xFFB84DFF, 0xFFF2B8FF),
+    // E3 能量四相（严格采样对齐 12 宫格原设色板）
+    PYRO("pyro", "火", "Pyro", 3, ProcessRoute.HYDROMETALLURGY_SX, 0xFFFF3000, 0xFF560000),
+    CRYO("cryo", "冰", "Cryo", 3, ProcessRoute.CRYOGENIC_ASU, 0xFFC8FFFD, 0xFF97BFC4),
+    HYDRO("hydro", "水", "Hydro", 3, ProcessRoute.CRYOGENIC_ASU, 0xFF3151DB, 0xFF102F96),
+    ELECTRO("electro", "雷", "Electro", 3, ProcessRoute.HYDROMETALLURGY_SX, 0xFFDE00FF, 0xFF840079),
 
     // E4 物象四相
-    ANEMO("anemo", "风", "Anemo", 4, ProcessRoute.CRYOGENIC_ASU, 0xFF4DFFCC, 0xFFD6FFF2),
-    GEO("geo", "地", "Geo", 4, ProcessRoute.HYDROMETALLURGY_SX, 0xFFE5B82E, 0xFFFFF0A6),
-    DENDRO("dendro", "木", "Dendro", 4, ProcessRoute.SUPERCRITICAL_BIO, 0xFF38C94E, 0xFFA6FFAD),
-    OPTICO("optico", "光", "Optico", 4, ProcessRoute.CZOCHRALSKI_CRYSTAL, 0xFFFFF275, 0xFFFFFFFF),
+    ANEMO("anemo", "风", "Anemo", 4, ProcessRoute.CRYOGENIC_ASU, 0xFFB2FFEA, 0xFF83BCAD),
+    GEO("geo", "地", "Geo", 4, ProcessRoute.HYDROMETALLURGY_SX, 0xFFFFDE00, 0xFF847300),
+    DENDRO("dendro", "木", "Dendro", 4, ProcessRoute.SUPERCRITICAL_BIO, 0xFF416B22, 0xFF1E4F00),
+    OPTICO("optico", "光", "Optico", 4, ProcessRoute.CZOCHRALSKI_CRYSTAL, 0xFFFFFFFF, 0xFFADADAD),
 
     // E5 法则三相
-    BIRTHO("birtho", "生", "Birtho", 5, ProcessRoute.SUPERCRITICAL_BIO, 0xFF47F296, 0xFFD9FFE8),
-    DEATHO("deatho", "凋", "Deatho", 5, ProcessRoute.SUPERCRITICAL_BIO, 0xFF9E5A47, 0xFFE0B09E),
-    VOIDO("voido", "空", "Voido", 5, ProcessRoute.PENNING_TRAP, 0xFF5238A8, 0xFFC8B8FF);
+    BIRTHO("birtho", "生", "Birtho", 5, ProcessRoute.SUPERCRITICAL_BIO, 0xFF65FF70, 0xFF5FB85D),
+    DEATHO("deatho", "凋", "Deatho", 5, ProcessRoute.SUPERCRITICAL_BIO, 0xFF796152, 0xFF352922),
+    VOIDO("voido", "空", "Voido", 5, ProcessRoute.PENNING_TRAP, 0xFF42424A, 0xFFFFFFFF);
 
     public enum ProcessRoute {
         CRYOGENIC_ASU("林德双塔深冷精馏"),
