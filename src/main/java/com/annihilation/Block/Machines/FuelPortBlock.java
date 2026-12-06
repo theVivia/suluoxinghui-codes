@@ -2,9 +2,14 @@ package com.annihilation.Block.Machines;
 
 import com.annihilation.Block.Machines.Entity.ReactorItemPortBlockEntity;
 import com.mojang.serialization.MapCodec;
+import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.minecraft.block.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -19,6 +24,19 @@ public class FuelPortBlock extends BlockWithEntity {
     @Override
     protected MapCodec<? extends BlockWithEntity> getCodec() {
         return CODEC;
+    }
+
+    @Override
+    protected BlockRenderType getRenderType(BlockState state) {
+        return BlockRenderType.MODEL;
+    }
+
+    @Override
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+        if (!world.isClient() && world.getBlockEntity(pos) instanceof ReactorItemPortBlockEntity port) {
+            player.openHandledScreen(port);
+        }
+        return ActionResult.SUCCESS;
     }
 
     @Nullable

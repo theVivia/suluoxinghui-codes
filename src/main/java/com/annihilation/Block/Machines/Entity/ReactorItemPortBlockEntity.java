@@ -1,22 +1,30 @@
 package com.annihilation.Block.Machines.Entity;
 
 import com.annihilation.Block.Machines.WastePortBlock;
+import com.annihilation.Block.ScreenHandler.ReactorPortScreenHandler;
+import com.annihilation.Block.data.ReactorPortData;
 import com.annihilation.registry.ModBlockEntities;
 import com.annihilation.registry.ModItems;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.screen.ScreenHandler;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 
-public class ReactorItemPortBlockEntity extends BlockEntity implements Inventory {
+public class ReactorItemPortBlockEntity extends BlockEntity implements Inventory,
+        ExtendedScreenHandlerFactory<ReactorPortData> {
 
-    private final DefaultedList<ItemStack> items = DefaultedList.ofSize(9, ItemStack.EMPTY);
+    private final DefaultedList<ItemStack> items = DefaultedList.ofSize(1, ItemStack.EMPTY);
 
     public ReactorItemPortBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.REACTOR_ITEM_PORT_BLOCK_ENTITY, pos, state);
@@ -98,6 +106,21 @@ public class ReactorItemPortBlockEntity extends BlockEntity implements Inventory
     @Override
     public void clear() {
         items.clear();
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return Text.translatable(getCachedState().getBlock().getTranslationKey());
+    }
+
+    @Override
+    public ScreenHandler createMenu(int syncId, PlayerInventory inventory, PlayerEntity player) {
+        return new ReactorPortScreenHandler(syncId, inventory, this);
+    }
+
+    @Override
+    public ReactorPortData getScreenOpeningData(ServerPlayerEntity player) {
+        return new ReactorPortData(pos);
     }
 
     @Override

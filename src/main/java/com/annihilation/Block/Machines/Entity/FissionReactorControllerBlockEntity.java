@@ -20,6 +20,7 @@ import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class FissionReactorControllerBlockEntity extends BlockEntity
@@ -174,25 +175,25 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
     }
 
     private void validate(World world) {
-        BlockPos origin = pos.add(-8, -8, -15);
+        Direction facing = world.getBlockState(pos).get(com.annihilation.Block.Machines.FissionReactorControllerBlock.FACING);
         ReactorItemPortBlockEntity foundFuel = null;
         ReactorItemPortBlockEntity foundWaste = null;
         ReactorEnergyPortBlockEntity foundEnergy = null;
         CoolantPortBlockEntity foundCoolant = null;
         String problem = null;
 
-        for (int x = 0; x <= 15 && problem == null; x++) {
-            for (int y = 0; y <= 19 && problem == null; y++) {
-                for (int z = 0; z <= 15; z++) {
-                    boolean cutCorner = (x <= 1 || x >= 14) && (z <= 1 || z >= 14);
-                    if (cutCorner) {
+        for (int y = 0; y <= 11 && problem == null; y++) {
+            int inset = y <= 1 ? 0 : (y <= 7 ? 1 : 2);
+            int min = inset;
+            int max = 15 - inset;
+            for (int x = min; x <= max && problem == null; x++) {
+                for (int z = min; z <= max; z++) {
+                    boolean cap = y == 0 || y == 11;
+                    boolean ring = x == min || x == max || z == min || z == max;
+                    if (!cap && !ring) {
                         continue;
                     }
-                    boolean shell = x == 0 || x == 15 || y == 0 || y == 19 || z == 0 || z == 15;
-                    if (!shell) {
-                        continue;
-                    }
-                    BlockPos p = origin.add(x, y, z);
+                    BlockPos p = com.annihilation.Block.Machines.FissionReactorBuilder.toWorld(pos, facing, x, y, z);
                     if (p.equals(pos)) {
                         continue;
                     }

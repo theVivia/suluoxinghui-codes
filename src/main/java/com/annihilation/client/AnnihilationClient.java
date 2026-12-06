@@ -2,8 +2,14 @@ package com.annihilation.client;
 
 import com.annihilation.Block.ScreenHandler.FissionReactorControllerScreenHandler;
 import com.annihilation.Block.ScreenHandler.FurnaceGeneratorScreenHandler;
+import com.annihilation.Block.ScreenHandler.ReactorPortScreenHandler;
+import com.annihilation.Block.ScreenHandler.ReactorEnergyPortScreenHandler;
+import com.annihilation.Block.ScreenHandler.ReactorCoolantPortScreenHandler;
 import com.annihilation.Block.ScreenHandler.SimpleMachineScreenHandler;
 import com.annihilation.client.ui.FissionReactorControllerScreen;
+import com.annihilation.client.ui.ReactorPortScreen;
+import com.annihilation.client.ui.ReactorEnergyPortScreen;
+import com.annihilation.client.ui.ReactorCoolantPortScreen;
 import com.annihilation.client.ui.UegMachineScreen;
 import com.annihilation.client.ui.UegMotion;
 import com.annihilation.client.ui.machines.*;
@@ -79,6 +85,16 @@ public class AnnihilationClient implements ClientModInitializer {
         HandledScreens.<FissionReactorControllerScreenHandler, FissionReactorControllerScreen>register(
                 ModScreenHandlers.FISSION_REACTOR_CONTROLLER_SCREEN_HANDLER,
                 FissionReactorControllerScreen::new);
+
+        HandledScreens.<ReactorPortScreenHandler, ReactorPortScreen>register(
+                ModScreenHandlers.REACTOR_ITEM_PORT_SCREEN_HANDLER,
+                ReactorPortScreen::new);
+        HandledScreens.<ReactorEnergyPortScreenHandler, ReactorEnergyPortScreen>register(
+                ModScreenHandlers.REACTOR_ENERGY_PORT_SCREEN_HANDLER,
+                ReactorEnergyPortScreen::new);
+        HandledScreens.<ReactorCoolantPortScreenHandler, ReactorCoolantPortScreen>register(
+                ModScreenHandlers.REACTOR_COOLANT_PORT_SCREEN_HANDLER,
+                ReactorCoolantPortScreen::new);
 
         registerSimple(ModScreenHandlers.CRUSHER_MK1_SCREEN_HANDLER);
         registerSimple(ModScreenHandlers.CENTRIFUGE_SCREEN_HANDLER);

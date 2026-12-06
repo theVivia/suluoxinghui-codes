@@ -8,6 +8,10 @@ import com.annihilation.Block.data.FurnaceGeneratorData;
 import com.annihilation.Block.data.SimpleMachineData;
 import com.annihilation.Block.ScreenHandler.FissionReactorControllerScreenHandler;
 import com.annihilation.Block.data.FissionReactorData;
+import com.annihilation.Block.ScreenHandler.ReactorPortScreenHandler;
+import com.annihilation.Block.data.ReactorPortData;
+import com.annihilation.Block.ScreenHandler.ReactorEnergyPortScreenHandler;
+import com.annihilation.Block.ScreenHandler.ReactorCoolantPortScreenHandler;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -46,6 +50,18 @@ public final class ModScreenHandlers {
     public static final ScreenHandlerType<FissionReactorControllerScreenHandler> FISSION_REACTOR_CONTROLLER_SCREEN_HANDLER =
             Registry.register(Registries.SCREEN_HANDLER, Identifier.of(Annihilation.MOD_ID, "fission_reactor_controller"),
                     new ExtendedScreenHandlerType<>(FissionReactorControllerScreenHandler::new, FissionReactorData.CODEC));
+
+    public static final ScreenHandlerType<ReactorPortScreenHandler> REACTOR_ITEM_PORT_SCREEN_HANDLER =
+            Registry.register(Registries.SCREEN_HANDLER, Identifier.of(Annihilation.MOD_ID, "reactor_item_port"),
+                    new ExtendedScreenHandlerType<>(ReactorPortScreenHandler::new, ReactorPortData.CODEC));
+
+    public static final ScreenHandlerType<ReactorEnergyPortScreenHandler> REACTOR_ENERGY_PORT_SCREEN_HANDLER =
+            Registry.register(Registries.SCREEN_HANDLER, Identifier.of(Annihilation.MOD_ID, "reactor_energy_port"),
+                    new ExtendedScreenHandlerType<>(ReactorEnergyPortScreenHandler::new, ReactorPortData.CODEC));
+
+    public static final ScreenHandlerType<ReactorCoolantPortScreenHandler> REACTOR_COOLANT_PORT_SCREEN_HANDLER =
+            Registry.register(Registries.SCREEN_HANDLER, Identifier.of(Annihilation.MOD_ID, "reactor_coolant_port"),
+                    new ExtendedScreenHandlerType<>(ReactorCoolantPortScreenHandler::new, ReactorPortData.CODEC));
 
     public static final ScreenHandlerType<SimpleMachineScreenHandler> PLATE_PRESS_MK1_SCREEN_HANDLER =
             simple(MachineKind.PLATE_PRESS_MK1);
