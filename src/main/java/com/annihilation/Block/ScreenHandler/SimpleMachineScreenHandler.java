@@ -9,12 +9,14 @@ import com.annihilation.client.ui.machines.AlloySmelterMk2UiSpec;
 import com.annihilation.client.ui.machines.AlloySmelterMk3UiSpec;
 import com.annihilation.client.ui.machines.AlloySmelterMk4UiSpec;
 import com.annihilation.client.ui.machines.AlloySmelterMk5UiSpec;
+import com.annihilation.client.ui.machines.CentrifugeUiSpec;
 import com.annihilation.client.ui.machines.CrusherMk1UiSpec;
 import com.annihilation.client.ui.machines.CrusherMk2UiSpec;
 import com.annihilation.client.ui.machines.CrusherMk3UiSpec;
 import com.annihilation.client.ui.machines.CrusherMk4UiSpec;
 import com.annihilation.client.ui.machines.CrusherMk5UiSpec;
 import com.annihilation.client.ui.machines.ElectricFurnaceMk1UiSpec;
+import com.annihilation.client.ui.machines.FuelAssemblerUiSpec;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
@@ -83,20 +85,20 @@ public class SimpleMachineScreenHandler extends ScreenHandler {
 
         switch (kind) {
             case CENTRIFUGE -> {
-                addSlot(new Slot(inventory, 0,
-                        ElectricFurnaceMk1UiSpec.SLOT_IN_0_X, ElectricFurnaceMk1UiSpec.SLOT_IN_0_Y));
-                addSlot(outputSlot(inventory, 1,
-                        ElectricFurnaceMk1UiSpec.SLOT_OUT_0_X, ElectricFurnaceMk1UiSpec.SLOT_OUT_0_Y));
-                addSlot(outputSlot(inventory, 2,
-                        ElectricFurnaceMk1UiSpec.SLOT_OUT_0_X, ElectricFurnaceMk1UiSpec.SLOT_OUT_0_Y + 24));
+                addSlot(new Slot(inventory, CentrifugeUiSpec.SLOT_IN_0_INDEX,
+                        CentrifugeUiSpec.SLOT_IN_0_X, CentrifugeUiSpec.SLOT_IN_0_Y));
+                addSlot(outputSlot(inventory, CentrifugeUiSpec.SLOT_OUT_0_INDEX,
+                        CentrifugeUiSpec.SLOT_OUT_0_X, CentrifugeUiSpec.SLOT_OUT_0_Y));
+                addSlot(outputSlot(inventory, CentrifugeUiSpec.SLOT_OUT_1_INDEX,
+                        CentrifugeUiSpec.SLOT_OUT_1_X, CentrifugeUiSpec.SLOT_OUT_1_Y));
             }
             case FUEL_ASSEMBLER -> {
-                addSlot(new Slot(inventory, 0,
-                        ElectricFurnaceMk1UiSpec.SLOT_IN_0_X, ElectricFurnaceMk1UiSpec.SLOT_IN_0_Y));
-                addSlot(new Slot(inventory, 1,
-                        ElectricFurnaceMk1UiSpec.SLOT_IN_0_X, ElectricFurnaceMk1UiSpec.SLOT_IN_0_Y + 24));
-                addSlot(outputSlot(inventory, 2,
-                        ElectricFurnaceMk1UiSpec.SLOT_OUT_0_X, ElectricFurnaceMk1UiSpec.SLOT_OUT_0_Y));
+                addSlot(new Slot(inventory, FuelAssemblerUiSpec.SLOT_IN_0_INDEX,
+                        FuelAssemblerUiSpec.SLOT_IN_0_X, FuelAssemblerUiSpec.SLOT_IN_0_Y));
+                addSlot(new Slot(inventory, FuelAssemblerUiSpec.SLOT_IN_1_INDEX,
+                        FuelAssemblerUiSpec.SLOT_IN_1_X, FuelAssemblerUiSpec.SLOT_IN_1_Y));
+                addSlot(outputSlot(inventory, FuelAssemblerUiSpec.SLOT_OUT_0_INDEX,
+                        FuelAssemblerUiSpec.SLOT_OUT_0_X, FuelAssemblerUiSpec.SLOT_OUT_0_Y));
             }
             case CRUSHER_MK1, PLATE_PRESS_MK1, GEAR_CUTTER_MK1, COIL_FORMER_MK1 ->
                     addSingleLaneSlots(inventory, CrusherMk1UiSpec.SLOT_IN_0_X, CrusherMk1UiSpec.SLOT_IN_0_Y,

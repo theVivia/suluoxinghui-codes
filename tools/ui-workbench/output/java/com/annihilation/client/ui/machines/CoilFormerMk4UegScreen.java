@@ -90,7 +90,7 @@ public class CoilFormerMk4UegScreen<T extends ScreenHandler> extends UegMachineS
             UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY, this.width, this.height, this.theme, List.of(
                     Text.literal("POWER CORE // 储能监控"),
                     Text.literal(data.format("{energy_now} / {energy_max} E ({energy_pct}%)")),
-                    Text.literal(data.format("RATE: {power_rate} J/t"))
+                    Text.literal(data.format("RATE: {power_rate} E/t"))
             ));
             return;
         }

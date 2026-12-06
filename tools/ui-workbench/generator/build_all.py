@@ -50,6 +50,16 @@ def _gallery_sort_key(bp: Dict[str, Any]) -> tuple[int, int, str]:
             except ValueError:
                 tier = 99
             return (f_idx, tier, mid)
+    specials = [
+        "thermal_generator",
+        "wind_generator",
+        "steam_generator",
+        "centrifuge",
+        "fuel_assembler",
+        "fission_reactor_controller",
+    ]
+    if mid in specials:
+        return (50, specials.index(mid), mid)
     return (99, 0, mid)
 
 

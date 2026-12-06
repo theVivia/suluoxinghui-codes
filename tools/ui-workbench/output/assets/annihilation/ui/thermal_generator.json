@@ -7,7 +7,7 @@
     "theme": "e2_electric",
     "era_badge": "E1 // THERM",
     "serial": "UEG-TG1-31",
-    "description": "火力发电机（燃烧燃料产电 120 J/t，容量 30,000 E；对应现有 furnace_generator）",
+    "description": "火力发电机（燃烧燃料产电 120 E/t，容量 30,000 E；对应现有 furnace_generator）",
     "width": 210,
     "height": 184,
     "legacy_id": "furnace_generator"
@@ -156,7 +156,7 @@
       "w": 70,
       "h": 8,
       "align": "right",
-      "format": "+{power_rate} J/T",
+      "format": "+{power_rate} E/t",
       "tone": "muted",
       "bind": "power_rate"
     },

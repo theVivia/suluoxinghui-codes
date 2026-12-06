@@ -41,7 +41,7 @@ public class GearCutterMk2UegScreen<T extends ScreenHandler> extends UegMachineS
     protected void renderUegWidgets(DrawContext context, int left, int top, int mouseX, int mouseY, float delta) {
         UegPrimitives.drawProgressIndicator(context, left + 48, top + 39, 66, 14, data.laneProgress(0), "gear_mesh", this.theme, this.motion);
         UegPrimitives.drawProgressIndicator(context, left + 48, top + 61, 66, 14, data.laneProgress(1), "gear_mesh", this.theme, this.motion);
-        UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("2-LANE // {power_rate} J/T"), left + 20, top + 79, 134, "center", this.theme.textSecondary());
+        UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("2-LANE // {power_rate} E/t"), left + 20, top + 79, 134, "center", this.theme.textSecondary());
         UegPrimitives.drawSegmentedEnergyBar(context, left + 171, top + 38, 14, 38, data.energyRatio(), this.theme, this.motion);
         UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("{energy_pct}%"), left + 165, top + 79, 30, "center", this.theme.accentPrimary());
         UegPrimitives.drawStatusBeacon(context, left + 176, top + 7, 22, 9, data.status(), this.theme, this.motion);
@@ -67,7 +67,7 @@ public class GearCutterMk2UegScreen<T extends ScreenHandler> extends UegMachineS
             UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY, this.width, this.height, this.theme, List.of(
                     Text.literal("POWER CORE // 储能监控"),
                     Text.literal(data.format("{energy_now} / {energy_max} E ({energy_pct}%)")),
-                    Text.literal(data.format("RATE: {power_rate} J/t"))
+                    Text.literal(data.format("RATE: {power_rate} E/t"))
             ));
             return;
         }

@@ -7,7 +7,7 @@
     "theme": "e3_nuclear",
     "era_badge": "E3 // MK.III",
     "serial": "UEG-EF3-03",
-    "description": "E3 高速电炉 Mk.III（280 J/t）",
+    "description": "E3 高速电炉 Mk.III（280 E/t）",
     "width": 210,
     "height": 184
   },
@@ -145,7 +145,7 @@
       "w": 62,
       "h": 8,
       "align": "right",
-      "format": "{power_rate} J/T",
+      "format": "{power_rate} E/t",
       "tone": "muted",
       "bind": "power_rate"
     },

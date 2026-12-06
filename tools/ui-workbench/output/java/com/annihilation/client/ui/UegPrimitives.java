@@ -70,6 +70,34 @@ public final class UegPrimitives {
         }
     }
 
+    /** 裂变堆芯分段式热量柱（低温青绿 -> 中温琥珀警告 -> 高温红警闪烁） */
+    public static void drawSegmentedHeatBar(
+            DrawContext ctx, int x, int y, int w, int h, float ratio01, UegTheme theme, UegMotion motion
+    ) {
+        float clamped = Math.max(0.0f, Math.min(1.0f, ratio01));
+        int segH = 3;
+        int gap = 1;
+        int innerTop = y + 2;
+        int innerBot = y + h - 2;
+        int innerH = Math.max(1, innerBot - innerTop);
+        int fillTop = innerBot - Math.round(innerH * clamped);
+
+        for (int sy = innerBot - segH; sy >= innerTop; sy -= (segH + gap)) {
+            if (sy + segH <= fillTop) {
+                continue;
+            }
+            float norm = 1.0f - ((sy - innerTop) / (float) innerH);
+            int baseColor = norm < 0.45f ? theme.statusOk()
+                    : (norm < 0.72f ? theme.statusWarn() : theme.statusAlert());
+            ctx.fill(x + 2, sy, x + w - 2, sy + segH, baseColor);
+        }
+        if (clamped > 0.01f) {
+            int cursorY = Math.max(innerTop, Math.min(innerBot - 1, fillTop));
+            int curCol = clamped >= 0.72f ? theme.statusAlert() : theme.accentSecondary();
+            ctx.fill(x + 1, cursorY, x + w - 1, cursorY + 1, curCol);
+        }
+    }
+
     /** 工程蒸汽/流体柱（带液面正弦波纹与上升气泡粒子） */
     public static void drawFluidTank(
             DrawContext ctx, int x, int y, int w, int h, float ratio01, UegTheme theme, UegMotion motion

@@ -7,7 +7,7 @@
     "theme": "e2_electric",
     "era_badge": "E2 // MK.II",
     "serial": "UEG-EF2-02",
-    "description": "E2 高速电炉 Mk.II（140 J/t）",
+    "description": "E2 高速电炉 Mk.II（140 E/t）",
     "width": 210,
     "height": 184
   },
@@ -145,7 +145,7 @@
       "w": 62,
       "h": 8,
       "align": "right",
-      "format": "{power_rate} J/T",
+      "format": "{power_rate} E/t",
       "tone": "muted",
       "bind": "power_rate"
     },

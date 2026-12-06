@@ -484,7 +484,7 @@ window.UegMotionRuntime = (() => {
       lines = [
         "POWER CORE",
         `${enNow}/${sim.energy_max || 30000} E`,
-        `RATE: ${Math.round(sim.power_rate || 0)} J/T`,
+        `RATE: ${Math.round(sim.power_rate || 0)} E/t`,
       ];
     } else if (wg.type === "fluid_tank") {
       const mb = Math.round((sim.fluid || 0) * (sim.fluid_max || 8000));

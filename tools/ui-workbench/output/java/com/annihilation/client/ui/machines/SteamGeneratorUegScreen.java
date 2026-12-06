@@ -43,7 +43,7 @@ public class SteamGeneratorUegScreen<T extends ScreenHandler> extends UegMachine
         UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("{fluid_mb} MB"), left + 18, top + 80, 44, "left", this.theme.accentPrimary());
         UegPrimitives.drawProgressIndicator(context, left + 78, top + 39, 74, 14, data.fluidRatio(), "chevron_arrow", this.theme, this.motion);
         UegPrimitives.drawWaveform(context, left + 78, top + 56, 74, 18, data.fluidRatio(), "electric", this.theme);
-        UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("OUT +{power_rate} J/T"), left + 78, top + 77, 74, "center", this.theme.accentPrimary());
+        UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("OUT +{power_rate} E/t"), left + 78, top + 77, 74, "center", this.theme.accentPrimary());
         UegPrimitives.drawSegmentedEnergyBar(context, left + 171, top + 38, 14, 38, data.energyRatio(), this.theme, this.motion);
         UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("{energy_pct}%"), left + 165, top + 79, 30, "center", this.theme.accentPrimary());
         UegPrimitives.drawStatusBeacon(context, left + 176, top + 7, 22, 9, data.status(), this.theme, this.motion);
@@ -69,7 +69,7 @@ public class SteamGeneratorUegScreen<T extends ScreenHandler> extends UegMachine
             UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY, this.width, this.height, this.theme, List.of(
                     Text.literal("POWER CORE // 储能监控"),
                     Text.literal(data.format("{energy_now} / {energy_max} E ({energy_pct}%)")),
-                    Text.literal(data.format("RATE: {power_rate} J/t"))
+                    Text.literal(data.format("RATE: {power_rate} E/t"))
             ));
             return;
         }
