@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABA",
+    "ACA",
+    "SCS"
+  ],
+  "key": {
+    "A": {
+      "item": "annihilation:aluminium_plate"
+    },
+    "B": {
+      "item": "annihilation:coolant_bucket"
+    },
+    "C": {
+      "item": "annihilation:duskshade_alloy_casing"
+    },
+    "S": {
+      "item": "annihilation:silver_coil"
+    }
+  },
+  "result": {
+    "id": "annihilation:cryogenic_distillation_column",
+    "count": 1
+  }
+}

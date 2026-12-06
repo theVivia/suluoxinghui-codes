@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:rogue_phase_core"
+    },
+    "title": {
+      "text": "弑神：终结以太吞噬者"
+    },
+    "description": {
+      "text": "搭建 3×3 以太祭坛唤醒四环巨构 Boss【以太吞噬者】，击碎其 11 相防护协议夺回世界火种！"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "annihilation:aether_devourer"
+        }
+      }
+    }
+  },
+  "parent": "annihilation:aether/god_sword_and_armor"
+}

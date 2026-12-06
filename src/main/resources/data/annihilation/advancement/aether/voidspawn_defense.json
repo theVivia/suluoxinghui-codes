@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:phase_engine_scrap"
+    },
+    "title": {
+      "text": "保卫化工厂！"
+    },
+    "description": {
+      "text": "击退因虹吸失超而从亚空间渗透进厂区啃食电网的噬元生物"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "annihilation:voidspawn"
+        }
+      }
+    }
+  },
+  "parent": "annihilation:aether/aether_siphon"
+}

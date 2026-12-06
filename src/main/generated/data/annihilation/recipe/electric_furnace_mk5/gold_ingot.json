@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:electric_furnace_mk5",
+  "ingredients": [
+    {
+      "item": "annihilation:gold_dust"
+    }
+  ],
+  "counts": [
+    1
+  ],
+  "output": {
+    "id": "minecraft:gold_ingot",
+    "count": 1
+  }
+}

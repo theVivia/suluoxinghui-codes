@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ABA",
+    "GWG",
+    "ADA"
+  ],
+  "key": {
+    "A": {
+      "item": "annihilation:annihilation_alloy_plate"
+    },
+    "B": {
+      "item": "annihilation:birtho_compact"
+    },
+    "G": {
+      "item": "annihilation:dendro_compact"
+    },
+    "W": {
+      "item": "annihilation:world_gene_seed"
+    },
+    "D": {
+      "item": "annihilation:hydro_compact"
+    }
+  },
+  "result": {
+    "id": "annihilation:world_gene_bank",
+    "count": 1
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CPC",
+    "GCG",
+    "SPS"
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:copper_coil"
+    },
+    "P": {
+      "item": "annihilation:steel_plate"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "S": {
+      "item": "annihilation:tin_plate"
+    }
+  },
+  "result": {
+    "id": "annihilation:industrial_electrolyzer",
+    "count": 1
+  }
+}

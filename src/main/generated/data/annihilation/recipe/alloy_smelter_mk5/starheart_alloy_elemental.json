@@ -1,0 +1,31 @@
+{
+  "type": "annihilation:alloy_smelter_mk5",
+  "ingredients": [
+    {
+      "item": "annihilation:duskshade_alloy_ingot"
+    },
+    {
+      "item": "annihilation:aluminium_ingot"
+    },
+    {
+      "item": "annihilation:silver_ingot"
+    },
+    {
+      "item": "annihilation:pyro_compact"
+    },
+    {
+      "item": "annihilation:cryo_compact"
+    }
+  ],
+  "counts": [
+    1,
+    3,
+    3,
+    1,
+    1
+  ],
+  "output": {
+    "id": "annihilation:starheart_alloy_ingot",
+    "count": 2
+  }
+}

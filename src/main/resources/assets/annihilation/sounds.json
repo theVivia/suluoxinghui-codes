@@ -1,0 +1,8 @@
+{
+  "aether_pulse": {
+    "subtitle": "subtitles.annihilation.aether_pulse",
+    "sounds": [
+      "annihilation:aether_pulse"
+    ]
+  }
+}

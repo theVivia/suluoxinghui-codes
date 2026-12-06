@@ -1,0 +1,53 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:pyro_blade"
+    },
+    "title": {
+      "text": "三十三神兵与五十五相"
+    },
+    "description": {
+      "text": "锻造任意一把充能本征元素神兵，在实战中挂附印记触发双元素反应"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:pyro_blade",
+              "annihilation:cryo_blade",
+              "annihilation:hydro_blade",
+              "annihilation:electro_blade",
+              "annihilation:anemo_blade",
+              "annihilation:geo_blade",
+              "annihilation:dendro_blade",
+              "annihilation:optico_blade",
+              "annihilation:birtho_blade",
+              "annihilation:deatho_blade",
+              "annihilation:voido_blade",
+              "annihilation:pyro_railbow",
+              "annihilation:cryo_railbow",
+              "annihilation:hydro_railbow",
+              "annihilation:electro_railbow",
+              "annihilation:anemo_railbow",
+              "annihilation:geo_railbow",
+              "annihilation:dendro_railbow",
+              "annihilation:optico_railbow",
+              "annihilation:birtho_railbow",
+              "annihilation:deatho_railbow",
+              "annihilation:voido_railbow"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/hip_eigen_compact"
+}

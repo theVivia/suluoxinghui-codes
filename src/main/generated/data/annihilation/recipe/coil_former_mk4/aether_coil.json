@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:coil_former_mk4",
+  "ingredients": [
+    {
+      "item": "annihilation:aether_ingot"
+    }
+  ],
+  "counts": [
+    2
+  ],
+  "output": {
+    "id": "annihilation:aether_coil",
+    "count": 1
+  }
+}

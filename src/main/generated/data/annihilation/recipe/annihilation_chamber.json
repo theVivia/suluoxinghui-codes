@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "VSV",
+    "MCM",
+    "VPV"
+  ],
+  "key": {
+    "V": {
+      "item": "annihilation:voidreach_alloy_plate"
+    },
+    "S": {
+      "item": "annihilation:stellar_first_wall"
+    },
+    "M": {
+      "item": "annihilation:magnetic_confinement_ring"
+    },
+    "C": {
+      "item": "annihilation:baryon_confinement_lining"
+    },
+    "P": {
+      "item": "annihilation:phase_circuit"
+    }
+  },
+  "result": {
+    "id": "annihilation:annihilation_chamber",
+    "count": 1
+  }
+}

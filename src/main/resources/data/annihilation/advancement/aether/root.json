@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:forging_hammer"
+    },
+    "title": {
+      "text": "湮灭物质 · 以太重工业纪元"
+    },
+    "description": {
+      "text": "从一柄锻造锤起步，重建氯碱、湿法冶金、深冷空分与奇点湮灭重工业帝国"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "annihilation:textures/block/steel_block.png"
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:forging_hammer",
+              "annihilation:steel_plate"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

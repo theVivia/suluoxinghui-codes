@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "annihilation:block/magnetic_confinement_ring"
+    }
+  }
+}

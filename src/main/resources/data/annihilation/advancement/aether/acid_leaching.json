@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:chemical_leaching_reactor"
+    },
+    "title": {
+      "text": "三酸两碱与无水氢氟酸"
+    },
+    "description": {
+      "text": "建造衬铅酸浸与氟化釜，用萤石与浓硫酸合成无水氢氟酸 AHF"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:ahf_acid_cell"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/chlor_alkali"
+}

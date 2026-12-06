@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:czochralski_puller"
+    },
+    "title": {
+      "text": "9N 半导体区熔与拉晶"
+    },
+    "description": {
+      "text": "从三氯氢硅提拉单晶硅棒切制晶圆，生长 9N 曜光单晶并完成王水光刻"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:etched_phase_wafer"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/zeolite_ep"
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    " C ",
+    " A "
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:optico_compact"
+    },
+    "A": {
+      "item": "annihilation:voidreach_alloy_ingot"
+    }
+  },
+  "result": {
+    "id": "annihilation:optico_blade",
+    "count": 1
+  }
+}

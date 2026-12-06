@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "annihilation:block/czochralski_puller_top",
+    "front": "annihilation:block/czochralski_puller_front",
+    "side": "annihilation:block/czochralski_puller_side"
+  }
+}

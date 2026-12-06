@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "annihilation:block/supercritical_lyophilizer_top",
+    "front": "annihilation:block/supercritical_lyophilizer_front_lit",
+    "side": "annihilation:block/supercritical_lyophilizer_side"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    " C ",
+    " A "
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:cryo_compact"
+    },
+    "A": {
+      "item": "annihilation:starheart_alloy_ingot"
+    }
+  },
+  "result": {
+    "id": "annihilation:cryo_blade",
+    "count": 1
+  }
+}

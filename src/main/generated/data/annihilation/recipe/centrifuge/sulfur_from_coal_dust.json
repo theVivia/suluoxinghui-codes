@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:centrifuge",
+  "ingredients": [
+    {
+      "item": "annihilation:coal_dust"
+    }
+  ],
+  "counts": [
+    2
+  ],
+  "output": {
+    "id": "annihilation:sulfur_dust",
+    "count": 1
+  }
+}

@@ -38,7 +38,7 @@ public final class ModItemGroups {
     /* ===== 装备 ===== */
     public static final ItemGroup COMBAT = register(
             "combat",
-            () -> new ItemStack(ModItems.ANNIHILATION_NUGGET),
+            () -> new ItemStack(com.annihilation.aether.registry.AetherItems.ANNIHILATION_SWORD),
             ModItems.COMBAT_ENTRIES);
 
     /* ===== 工具 ===== */

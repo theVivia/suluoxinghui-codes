@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LPL",
+    "GCG",
+    "LML"
+  ],
+  "key": {
+    "L": {
+      "item": "annihilation:lead_plate"
+    },
+    "P": {
+      "item": "annihilation:nickel_gear"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "C": {
+      "item": "annihilation:steel_casing"
+    },
+    "M": {
+      "item": "annihilation:thundervein_alloy_coil"
+    }
+  },
+  "result": {
+    "id": "annihilation:chemical_leaching_reactor",
+    "count": 1
+  }
+}

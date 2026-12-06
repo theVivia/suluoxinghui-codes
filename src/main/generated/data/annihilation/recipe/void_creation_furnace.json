@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ARA",
+    "SCS",
+    "APA"
+  ],
+  "key": {
+    "A": {
+      "item": "annihilation:annihilation_alloy_plate"
+    },
+    "R": {
+      "item": "annihilation:rogue_phase_core"
+    },
+    "S": {
+      "item": "annihilation:annihilation_singularity"
+    },
+    "C": {
+      "item": "annihilation:voido_compact"
+    },
+    "P": {
+      "item": "annihilation:aether_coil"
+    }
+  },
+  "result": {
+    "id": "annihilation:void_creation_furnace",
+    "count": 1
+  }
+}

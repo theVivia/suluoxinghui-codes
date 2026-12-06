@@ -1,0 +1,59 @@
+package com.annihilation.aether.client;
+
+import com.annihilation.aether.client.render.AetherDevourerEntityModel;
+import com.annihilation.aether.client.render.AetherDevourerEntityRenderer;
+import com.annihilation.aether.client.render.SanctumGuardianEntityModel;
+import com.annihilation.aether.client.render.SanctumGuardianEntityRenderer;
+import com.annihilation.aether.client.render.VoidspawnEntityModel;
+import com.annihilation.aether.client.render.VoidspawnEntityRenderer;
+import com.annihilation.aether.registry.AetherBlocks;
+import com.annihilation.aether.registry.AetherEntities;
+import com.annihilation.aether.registry.AetherFluids;
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
+import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.gui.screen.ingame.HandledScreens;
+import net.minecraft.client.render.RenderLayer;
+
+public final class AetherClientInit {
+
+    public static void initClient() {
+        HandledScreens.register(AetherBlocks.AETHER_MACHINE_SCREEN_HANDLER, AetherMachineUegScreen::new);
+
+        // 4 种现代化工与高维流体半透明着色渲染（液态以太采用原设星钢靛蓝 #63688F）
+        FluidRenderHandlerRegistry.INSTANCE.register(
+                AetherFluids.LIQUID_AETHER, AetherFluids.FLOWING_LIQUID_AETHER,
+                SimpleFluidRenderHandler.coloredWater(0x63688F));
+        FluidRenderHandlerRegistry.INSTANCE.register(
+                AetherFluids.SULFURIC_ACID, AetherFluids.FLOWING_SULFURIC_ACID,
+                SimpleFluidRenderHandler.coloredWater(0xD4E838));
+        FluidRenderHandlerRegistry.INSTANCE.register(
+                AetherFluids.HYDROFLUORIC_ACID, AetherFluids.FLOWING_HYDROFLUORIC_ACID,
+                SimpleFluidRenderHandler.coloredWater(0x78FFE6));
+        FluidRenderHandlerRegistry.INSTANCE.register(
+                AetherFluids.P507_EXTRACTANT, AetherFluids.FLOWING_P507_EXTRACTANT,
+                SimpleFluidRenderHandler.coloredWater(0xFF9E38));
+
+        BlockRenderLayerMap.INSTANCE.putFluids(
+                RenderLayer.getTranslucent(),
+                AetherFluids.LIQUID_AETHER, AetherFluids.FLOWING_LIQUID_AETHER,
+                AetherFluids.SULFURIC_ACID, AetherFluids.FLOWING_SULFURIC_ACID,
+                AetherFluids.HYDROFLUORIC_ACID, AetherFluids.FLOWING_HYDROFLUORIC_ACID,
+                AetherFluids.P507_EXTRACTANT, AetherFluids.FLOWING_P507_EXTRACTANT
+        );
+
+        // 3 大实体自定义模型与发光渲染器
+        EntityModelLayerRegistry.registerModelLayer(VoidspawnEntityModel.LAYER, VoidspawnEntityModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(SanctumGuardianEntityModel.LAYER, SanctumGuardianEntityModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(AetherDevourerEntityModel.LAYER, AetherDevourerEntityModel::getTexturedModelData);
+
+        EntityRendererRegistry.register(AetherEntities.VOIDSPAWN, VoidspawnEntityRenderer::new);
+        EntityRendererRegistry.register(AetherEntities.SANCTUM_GUARDIAN, SanctumGuardianEntityRenderer::new);
+        EntityRendererRegistry.register(AetherEntities.AETHER_DEVOURER, AetherDevourerEntityRenderer::new);
+    }
+
+    private AetherClientInit() {
+    }
+}

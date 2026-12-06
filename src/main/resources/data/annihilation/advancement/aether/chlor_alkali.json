@@ -1,0 +1,34 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:industrial_electrolyzer"
+    },
+    "title": {
+      "text": "零号无机化工：氯碱与炼铝"
+    },
+    "description": {
+      "text": "建造工业氯碱电解槽，制取盐酸、烧碱并通过霍尔-埃鲁熔盐法炼出第一块铝锭"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:industrial_electrolyzer",
+              "annihilation:hcl_acid_cell",
+              "annihilation:caustic_soda"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/root"
+}

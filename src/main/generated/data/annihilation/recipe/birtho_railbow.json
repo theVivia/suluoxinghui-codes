@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " AC",
+    "L C",
+    " AC"
+  ],
+  "key": {
+    "A": {
+      "item": "annihilation:aether_ingot"
+    },
+    "C": {
+      "item": "annihilation:birtho_compact"
+    },
+    "L": {
+      "item": "annihilation:aether_coil"
+    }
+  },
+  "result": {
+    "id": "annihilation:birtho_railbow",
+    "count": 1
+  }
+}

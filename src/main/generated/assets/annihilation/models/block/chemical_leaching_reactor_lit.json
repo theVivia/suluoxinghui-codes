@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "annihilation:block/chemical_leaching_reactor_top",
+    "front": "annihilation:block/chemical_leaching_reactor_front_lit",
+    "side": "annihilation:block/chemical_leaching_reactor_side"
+  }
+}

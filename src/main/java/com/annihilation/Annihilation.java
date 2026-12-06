@@ -42,7 +42,9 @@ public class Annihilation implements ModInitializer {
         ModMachines.register();
         ModBlockEntities.register();
         ModScreenHandlers.register();
+        com.annihilation.aether.AetherInit.init();
         ModItemGroups.register();
+        com.annihilation.aether.AetherInit.postItemGroupsInit();
         ModOreFeatures.register();
         ModRecipeType.registerRecipeTypes();
         ServerTickEvents.END_SERVER_TICK.register(

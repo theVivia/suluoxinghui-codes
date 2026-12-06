@@ -1,0 +1,42 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:hip_element_compressor"
+    },
+    "title": {
+      "text": "等静压致密化：本征稳态压块"
+    },
+    "description": {
+      "text": "在 EC 热等静压烧结机中凭统御芯片与合金包壳压制出第一枚本征压块"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:pyro_compact",
+              "annihilation:cryo_compact",
+              "annihilation:hydro_compact",
+              "annihilation:electro_compact",
+              "annihilation:anemo_compact",
+              "annihilation:geo_compact",
+              "annihilation:dendro_compact",
+              "annihilation:optico_compact",
+              "annihilation:birtho_compact",
+              "annihilation:deatho_compact",
+              "annihilation:voido_compact"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/sanctum_guardian_kill"
+}

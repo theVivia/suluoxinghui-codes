@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "VPV",
+    "CEC",
+    "VWV"
+  ],
+  "key": {
+    "V": {
+      "item": "annihilation:voidreach_alloy_plate"
+    },
+    "P": {
+      "item": "annihilation:phase_circuit"
+    },
+    "C": {
+      "item": "annihilation:superconducting_coil"
+    },
+    "E": {
+      "item": "minecraft:end_crystal"
+    },
+    "W": {
+      "item": "annihilation:warp_prism"
+    }
+  },
+  "result": {
+    "id": "annihilation:singularity_stabilizer",
+    "count": 1
+  }
+}

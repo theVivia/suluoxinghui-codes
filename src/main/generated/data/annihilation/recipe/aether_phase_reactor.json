@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "VSV",
+    "PCP",
+    "WEW"
+  ],
+  "key": {
+    "V": {
+      "item": "annihilation:voidreach_alloy_plate"
+    },
+    "S": {
+      "item": "annihilation:phase_engine_scrap"
+    },
+    "P": {
+      "item": "annihilation:phase_circuit"
+    },
+    "C": {
+      "item": "annihilation:starheart_alloy_coil"
+    },
+    "W": {
+      "item": "annihilation:tungsten_plate"
+    },
+    "E": {
+      "item": "annihilation:stellar_first_wall"
+    }
+  },
+  "result": {
+    "id": "annihilation:aether_phase_reactor",
+    "count": 1
+  }
+}

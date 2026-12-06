@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " AC",
+    "L C",
+    " AC"
+  ],
+  "key": {
+    "A": {
+      "item": "annihilation:starheart_alloy_ingot"
+    },
+    "C": {
+      "item": "annihilation:electro_compact"
+    },
+    "L": {
+      "item": "annihilation:starheart_alloy_coil"
+    }
+  },
+  "result": {
+    "id": "annihilation:electro_railbow",
+    "count": 1
+  }
+}

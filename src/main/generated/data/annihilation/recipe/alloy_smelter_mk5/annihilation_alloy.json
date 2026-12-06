@@ -1,0 +1,39 @@
+{
+  "type": "annihilation:alloy_smelter_mk5",
+  "ingredients": [
+    {
+      "item": "annihilation:annihilation_singularity"
+    },
+    {
+      "item": "annihilation:voidreach_alloy_ingot"
+    },
+    {
+      "item": "annihilation:tungsten_ingot"
+    },
+    {
+      "item": "annihilation:aether_ingot"
+    },
+    {
+      "item": "annihilation:voido_compact"
+    },
+    {
+      "item": "annihilation:warp_prism"
+    },
+    {
+      "item": "annihilation:superconducting_coil"
+    }
+  ],
+  "counts": [
+    1,
+    1,
+    3,
+    1,
+    1,
+    1,
+    1
+  ],
+  "output": {
+    "id": "annihilation:annihilation_alloy_ingot",
+    "count": 2
+  }
+}
