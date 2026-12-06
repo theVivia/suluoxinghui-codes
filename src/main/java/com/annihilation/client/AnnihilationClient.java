@@ -8,7 +8,7 @@ import com.annihilation.Block.ScreenHandler.ReactorCoolantPortScreenHandler;
 import com.annihilation.Block.ScreenHandler.CoolantProcessorScreenHandler;
 import com.annihilation.Block.ScreenHandler.SimpleMachineScreenHandler;
 import com.annihilation.client.ui.FissionReactorControllerScreen;
-import com.annihilation.client.ui.CoolantProcessorScreen;
+import com.annihilation.client.ui.machines.CoolantProcessorUegScreen;
 import com.annihilation.client.ui.UegMachineScreen;
 import com.annihilation.client.ui.machines.ReactorItemPortUegScreen;
 import com.annihilation.client.ui.machines.ReactorEnergyPortUegScreen;
@@ -177,9 +177,43 @@ public class AnnihilationClient implements ClientModInitializer {
                             }
                         }));
 
-        HandledScreens.<CoolantProcessorScreenHandler, CoolantProcessorScreen>register(
+        HandledScreens.<CoolantProcessorScreenHandler, CoolantProcessorUegScreen>register(
                 ModScreenHandlers.COOLANT_PROCESSOR_SCREEN_HANDLER,
-                CoolantProcessorScreen::new);
+                (handler, inventory, title) -> new CoolantProcessorUegScreen(handler, inventory, title,
+                        new UegMachineScreen.TelemetrySource() {
+                            @Override
+                            public float progress() {
+                                return handler.getProgress()
+                                        / (float) com.annihilation.Block.Machines.Entity.CoolantProcessorBlockEntity.PROCESS_TICKS;
+                            }
+
+                            @Override
+                            public float energyRatio() {
+                                return handler.getEnergy()
+                                        / (float) com.annihilation.Block.Machines.Entity.CoolantProcessorBlockEntity.ENERGY_CAPACITY;
+                            }
+
+                            @Override
+                            public long energyNow() {
+                                return handler.getEnergy();
+                            }
+
+                            @Override
+                            public long energyMax() {
+                                return com.annihilation.Block.Machines.Entity.CoolantProcessorBlockEntity.ENERGY_CAPACITY;
+                            }
+
+                            @Override
+                            public String format(String template) {
+                                return template
+                                        .replace("{progress_pct}", String.valueOf(Math.round(progress() * 100)))
+                                        .replace("{energy_pct}", String.valueOf(Math.round(energyRatio() * 100)))
+                                        .replace("{energy_now}", String.valueOf(handler.getEnergy()))
+                                        .replace("{energy_max}", String.valueOf(
+                                                com.annihilation.Block.Machines.Entity.CoolantProcessorBlockEntity.ENERGY_CAPACITY))
+                                        .replace("{power_rate}", "2000");
+                            }
+                        }));
 
         FluidRenderHandlerRegistry.INSTANCE.register(
                 ModFluids.COOLANT,
