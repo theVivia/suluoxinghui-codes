@@ -1175,6 +1175,10 @@ def main() -> None:
         im.save(BLOCK_TEX_DIR / f"{block_id}.png", format="PNG")
         written_blocks += 1
 
+    # 4. Elevate E1..E5 progression alloys to 16-frame animated high-prestige strips (.png.mcmeta)
+    from generate_prestige_alloys import generate_all_prestige_alloys
+    generate_all_prestige_alloys()
+
     print(f"[ART-GEN] Generated {written_items} item PNGs, {written_models} item model JSONs, {written_blocks} block PNGs.")
 
 
