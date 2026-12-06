@@ -1,0 +1,196 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "reactor_item_port",
+    "name_zh": "反应堆物品端口",
+    "code": "PORT-ITEM",
+    "theme": "e2_electric",
+    "era_badge": "E2 // ITEMPORT",
+    "serial": "UEG-RP2-37",
+    "description": "E2 裂变反应堆燃料输入口 / 乏燃料排出口（1 槽位装甲隔离舱）",
+    "width": 210,
+    "height": 184
+  },
+  "motion": {
+    "boot": {
+      "mode": "telemetry_lock",
+      "duration_ms": 280,
+      "easing": "ease_out_expo",
+      "bracket_lock_flash": true
+    },
+    "ambient": {
+      "scanline_enabled": true,
+      "scanline_speed_px_s": 22.0,
+      "scanline_alpha": 0.13,
+      "grid_breathe_alpha": 0.05
+    },
+    "flow": {
+      "pulse_period_ms": 1050,
+      "chevron_step_ms": 150,
+      "energy_wave_speed": 1.8,
+      "fluid_wave_speed": 2.2
+    },
+    "beacon": {
+      "idle_period_ms": 2300,
+      "active_period_ms": 1050,
+      "alert_period_ms": 480
+    },
+    "hover": {
+      "reticle_enabled": true,
+      "reticle_expand_px": 2,
+      "tooltip_accent_bar": true
+    }
+  },
+  "simulation": {
+    "status": "active",
+    "progress": 0.5,
+    "progress_2": 0.0,
+    "energy": 0.0,
+    "energy_max": 100000,
+    "fluid": 0.0,
+    "fluid_max": 8000,
+    "burn": 0.0,
+    "power_rate": 0,
+    "altitude_y": 64
+  },
+  "widgets": [
+    {
+      "id": "port_panel",
+      "type": "panel",
+      "x": 14,
+      "y": 27,
+      "w": 182,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "REACTOR PORT // FUEL-WASTE"
+    },
+    {
+      "id": "conduit_left",
+      "type": "conduit",
+      "x": 20,
+      "y": 55,
+      "w": 76,
+      "h": 2,
+      "points": [
+        [
+          20,
+          55
+        ],
+        [
+          96,
+          55
+        ]
+      ]
+    },
+    {
+      "id": "conduit_right",
+      "type": "conduit",
+      "x": 114,
+      "y": 55,
+      "w": 76,
+      "h": 2,
+      "points": [
+        [
+          114,
+          55
+        ],
+        [
+          190,
+          55
+        ]
+      ]
+    },
+    {
+      "id": "slot_port_0",
+      "type": "slot",
+      "x": 96,
+      "y": 46,
+      "w": 18,
+      "h": 18,
+      "slot_index": 0,
+      "role": "fuel",
+      "label": "ROD"
+    },
+    {
+      "id": "mode_val",
+      "type": "telemetry_text",
+      "x": 20,
+      "y": 40,
+      "w": 70,
+      "h": 8,
+      "align": "left",
+      "format": "FUEL INPUT",
+      "tone": "accent"
+    },
+    {
+      "id": "state_val",
+      "type": "telemetry_text",
+      "x": 20,
+      "y": 64,
+      "w": 70,
+      "h": 8,
+      "align": "left",
+      "format": "SLOT: READY",
+      "tone": "muted"
+    },
+    {
+      "id": "ch_val",
+      "type": "telemetry_text",
+      "x": 120,
+      "y": 40,
+      "w": 70,
+      "h": 8,
+      "align": "right",
+      "format": "1-SLOT LOCK",
+      "tone": "accent"
+    },
+    {
+      "id": "auto_val",
+      "type": "telemetry_text",
+      "x": 120,
+      "y": 64,
+      "w": 70,
+      "h": 8,
+      "align": "right",
+      "format": "AUTO FEED",
+      "tone": "muted"
+    },
+    {
+      "id": "hazard_port",
+      "type": "hazard_strip",
+      "x": 20,
+      "y": 78,
+      "w": 170,
+      "h": 5,
+      "period": 8,
+      "stripe_w": 3
+    },
+    {
+      "id": "status_beacon",
+      "type": "status_beacon",
+      "x": 176,
+      "y": 7,
+      "w": 22,
+      "h": 9,
+      "bind": "status"
+    },
+    {
+      "id": "logistics_divider",
+      "type": "divider_band",
+      "x": 12,
+      "y": 93,
+      "w": 186,
+      "h": 9,
+      "label": "LOGISTICS BAY // 36-SLOT"
+    },
+    {
+      "id": "player_inv",
+      "type": "player_inventory",
+      "x": 24,
+      "y": 104,
+      "w": 162,
+      "h": 76
+    }
+  ]
+}

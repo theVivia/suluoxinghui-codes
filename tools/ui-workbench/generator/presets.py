@@ -953,6 +953,104 @@ def build_all_presets() -> List[Dict[str, Any]]:
         },
     ))
 
+    # 8d. 反应堆燃料/废料端口（共用 1 槽位 UEG 端口终端）
+    presets.append(_base_blueprint(
+        machine_id="reactor_item_port",
+        name_zh="反应堆物品端口",
+        code="PORT-ITEM",
+        serial="UEG-RP2-37",
+        theme="e2_electric",
+        era_badge="E2 // ITEMPORT",
+        description="E2 裂变反应堆燃料输入口 / 乏燃料排出口（1 槽位装甲隔离舱）",
+        boot_mode="telemetry_lock",
+        widgets=[
+            {"id": "port_panel", "type": "panel", "x": 14, "y": 27, "w": 182, "h": 62, "chamfer": 3, "brackets": True, "label": "REACTOR PORT // FUEL-WASTE"},
+            {"id": "conduit_left", "type": "conduit", "x": 20, "y": 55, "w": 76, "h": 2, "points": [[20, 55], [96, 55]]},
+            {"id": "conduit_right", "type": "conduit", "x": 114, "y": 55, "w": 76, "h": 2, "points": [[114, 55], [190, 55]]},
+            {"id": "slot_port_0", "type": "slot", "x": 96, "y": 46, "w": 18, "h": 18, "slot_index": 0, "role": "fuel", "label": "ROD"},
+            {"id": "mode_val", "type": "telemetry_text", "x": 20, "y": 40, "w": 70, "h": 8, "align": "left", "format": "FUEL INPUT", "tone": "accent"},
+            {"id": "state_val", "type": "telemetry_text", "x": 20, "y": 64, "w": 70, "h": 8, "align": "left", "format": "SLOT: READY", "tone": "muted"},
+            {"id": "ch_val", "type": "telemetry_text", "x": 120, "y": 40, "w": 70, "h": 8, "align": "right", "format": "1-SLOT LOCK", "tone": "accent"},
+            {"id": "auto_val", "type": "telemetry_text", "x": 120, "y": 64, "w": 70, "h": 8, "align": "right", "format": "AUTO FEED", "tone": "muted"},
+            {"id": "hazard_port", "type": "hazard_strip", "x": 20, "y": 78, "w": 170, "h": 5, "period": 8, "stripe_w": 3},
+        ],
+        sim_defaults={
+            "status": "active",
+            "progress": 0.50,
+            "progress_2": 0.0,
+            "energy": 0.0,
+            "energy_max": 100_000,
+            "fluid": 0.0,
+            "fluid_max": 8000,
+            "burn": 0.0,
+            "power_rate": 0,
+            "altitude_y": 64,
+        },
+    ))
+
+    # 8e. 反应堆冷却液端口（100B 冷却液储罐 + 流量 CRT 示波器）
+    presets.append(_base_blueprint(
+        machine_id="reactor_coolant_port",
+        name_zh="反应堆冷却液端口",
+        code="PORT-COOL",
+        serial="UEG-CP2-38",
+        theme="e2_electric",
+        era_badge="E2 // COOLANT",
+        description="E2 裂变反应堆冷却液端口（100 桶 = 100,000 mB 储罐与液位遥测）",
+        boot_mode="scan_reveal",
+        widgets=[
+            {"id": "tank_panel", "type": "panel", "x": 14, "y": 27, "w": 46, "h": 62, "chamfer": 3, "brackets": True, "label": "TANK"},
+            {"id": "flow_panel", "type": "panel", "x": 64, "y": 27, "w": 132, "h": 62, "chamfer": 3, "brackets": True, "label": "COOLANT INTAKE // 100B"},
+            {"id": "coolant_tank", "type": "fluid_tank", "x": 27, "y": 38, "w": 20, "h": 38, "bind": "fluid"},
+            {"id": "coolant_pct", "type": "telemetry_text", "x": 18, "y": 79, "w": 38, "h": 7, "align": "center", "format": "74%", "tone": "accent", "bind": "fluid"},
+            {"id": "wave_flow", "type": "waveform", "x": 70, "y": 38, "w": 120, "h": 20, "bind": "fluid", "mode": "wind"},
+            {"id": "fluid_name", "type": "telemetry_text", "x": 70, "y": 63, "w": 120, "h": 8, "align": "left", "format": "WATER // COOLANT", "tone": "accent"},
+            {"id": "fluid_vol", "type": "telemetry_text", "x": 70, "y": 74, "w": 120, "h": 8, "align": "left", "format": "{fluid_mb} / 100K MB", "tone": "muted", "bind": "fluid"},
+        ],
+        sim_defaults={
+            "status": "active",
+            "progress": 0.74,
+            "progress_2": 0.0,
+            "energy": 0.0,
+            "energy_max": 100_000,
+            "fluid": 0.74,
+            "fluid_max": 100_000,
+            "burn": 0.0,
+            "power_rate": 0,
+            "altitude_y": 64,
+        },
+    ))
+
+    # 8f. 反应堆能量输出口（1M E 缓冲母线 + 示波器 + 能量柱）
+    presets.append(_base_blueprint(
+        machine_id="reactor_energy_port",
+        name_zh="反应堆能量输出口",
+        code="PORT-PWR",
+        serial="UEG-EP2-39",
+        theme="e2_electric",
+        era_badge="E2 // PWR-OUT",
+        description="E2 裂变反应堆能量输出口（1,000,000 E 高压母线缓冲）",
+        boot_mode="telemetry_lock",
+        widgets=[
+            {"id": "bus_panel", "type": "panel", "x": 14, "y": 27, "w": 146, "h": 62, "chamfer": 3, "brackets": True, "label": "REACTOR HV BUS // OUT"},
+            {"id": "wave_bus", "type": "waveform", "x": 20, "y": 38, "w": 134, "h": 22, "bind": "energy", "mode": "electric"},
+            {"id": "bus_lbl", "type": "telemetry_text", "x": 20, "y": 65, "w": 134, "h": 8, "align": "left", "format": "HV OUTPUT BUFFER", "tone": "muted"},
+            {"id": "bus_val", "type": "telemetry_text", "x": 20, "y": 75, "w": 134, "h": 8, "align": "left", "format": "{energy_now} / {energy_max} E", "tone": "accent", "bind": "energy"},
+        ] + _energy_bay_widgets(),
+        sim_defaults={
+            "status": "active",
+            "progress": 0.80,
+            "progress_2": 0.0,
+            "energy": 0.78,
+            "energy_max": 1_000_000,
+            "fluid": 0.0,
+            "fluid_max": 8000,
+            "burn": 0.0,
+            "power_rate": 2000,
+            "altitude_y": 64,
+        },
+    ))
+
     return presets
 
 
