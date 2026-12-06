@@ -1,0 +1,266 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "centrifuge",
+    "name_zh": "离心机",
+    "code": "CENTRIF-01",
+    "theme": "e2_electric",
+    "era_badge": "E2 // CENTRIF",
+    "serial": "UEG-CT2-34",
+    "description": "E2 核电同位素离心机（1 进 2 出：4 铀粉 -> 浓缩铀 + 贫铀，1,000 E/t）",
+    "width": 210,
+    "height": 184
+  },
+  "motion": {
+    "boot": {
+      "mode": "telemetry_lock",
+      "duration_ms": 280,
+      "easing": "ease_out_expo",
+      "bracket_lock_flash": true
+    },
+    "ambient": {
+      "scanline_enabled": true,
+      "scanline_speed_px_s": 22.0,
+      "scanline_alpha": 0.13,
+      "grid_breathe_alpha": 0.05
+    },
+    "flow": {
+      "pulse_period_ms": 1050,
+      "chevron_step_ms": 150,
+      "energy_wave_speed": 1.8,
+      "fluid_wave_speed": 2.2
+    },
+    "beacon": {
+      "idle_period_ms": 2300,
+      "active_period_ms": 1050,
+      "alert_period_ms": 480
+    },
+    "hover": {
+      "reticle_enabled": true,
+      "reticle_expand_px": 2,
+      "tooltip_accent_bar": true
+    }
+  },
+  "simulation": {
+    "status": "active",
+    "progress": 0.66,
+    "progress_2": 0.0,
+    "energy": 0.82,
+    "energy_max": 100000,
+    "fluid": 0.0,
+    "fluid_max": 8000,
+    "burn": 0.0,
+    "power_rate": 1000,
+    "altitude_y": 64
+  },
+  "widgets": [
+    {
+      "id": "centrifuge_panel",
+      "type": "panel",
+      "x": 14,
+      "y": 27,
+      "w": 146,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "ISOTOPE CENTRIFUGE"
+    },
+    {
+      "id": "conduit_in",
+      "type": "conduit",
+      "x": 42,
+      "y": 53,
+      "w": 66,
+      "h": 2,
+      "points": [
+        [
+          42,
+          53
+        ],
+        [
+          108,
+          53
+        ]
+      ]
+    },
+    {
+      "id": "conduit_split_top",
+      "type": "conduit",
+      "x": 108,
+      "y": 45,
+      "w": 10,
+      "h": 9,
+      "points": [
+        [
+          108,
+          53
+        ],
+        [
+          108,
+          45
+        ],
+        [
+          118,
+          45
+        ]
+      ]
+    },
+    {
+      "id": "conduit_split_bot",
+      "type": "conduit",
+      "x": 108,
+      "y": 53,
+      "w": 10,
+      "h": 17,
+      "points": [
+        [
+          108,
+          53
+        ],
+        [
+          108,
+          69
+        ],
+        [
+          118,
+          69
+        ]
+      ]
+    },
+    {
+      "id": "slot_in_0",
+      "type": "slot",
+      "x": 22,
+      "y": 44,
+      "w": 18,
+      "h": 18,
+      "slot_index": 0,
+      "role": "input",
+      "label": "RAW"
+    },
+    {
+      "id": "progress_centrifuge",
+      "type": "progress",
+      "x": 46,
+      "y": 45,
+      "w": 58,
+      "h": 16,
+      "style": "gear_mesh",
+      "bind": "progress"
+    },
+    {
+      "id": "slot_out_0",
+      "type": "slot",
+      "x": 118,
+      "y": 36,
+      "w": 18,
+      "h": 18,
+      "slot_index": 1,
+      "role": "output",
+      "label": "U235"
+    },
+    {
+      "id": "slot_out_1",
+      "type": "slot",
+      "x": 118,
+      "y": 60,
+      "w": 18,
+      "h": 18,
+      "slot_index": 2,
+      "role": "output",
+      "label": "U238"
+    },
+    {
+      "id": "wave_rpm",
+      "type": "waveform",
+      "x": 20,
+      "y": 68,
+      "w": 46,
+      "h": 16,
+      "bind": "progress",
+      "mode": "mechanical"
+    },
+    {
+      "id": "telemetry_rpm",
+      "type": "telemetry_text",
+      "x": 68,
+      "y": 68,
+      "w": 44,
+      "h": 8,
+      "align": "right",
+      "format": "RPM {progress_pct}%",
+      "tone": "accent",
+      "bind": "progress"
+    },
+    {
+      "id": "telemetry_pwr",
+      "type": "telemetry_text",
+      "x": 68,
+      "y": 77,
+      "w": 44,
+      "h": 8,
+      "align": "right",
+      "format": "{power_rate} E/t",
+      "tone": "muted",
+      "bind": "power_rate"
+    },
+    {
+      "id": "power_panel",
+      "type": "panel",
+      "x": 164,
+      "y": 27,
+      "w": 32,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "PWR"
+    },
+    {
+      "id": "energy_main",
+      "type": "energy_bar",
+      "x": 171,
+      "y": 38,
+      "w": 14,
+      "h": 38,
+      "bind": "energy"
+    },
+    {
+      "id": "energy_pct",
+      "type": "telemetry_text",
+      "x": 165,
+      "y": 79,
+      "w": 30,
+      "h": 7,
+      "align": "center",
+      "format": "{energy_pct}%",
+      "tone": "accent",
+      "bind": "energy"
+    },
+    {
+      "id": "status_beacon",
+      "type": "status_beacon",
+      "x": 176,
+      "y": 7,
+      "w": 22,
+      "h": 9,
+      "bind": "status"
+    },
+    {
+      "id": "logistics_divider",
+      "type": "divider_band",
+      "x": 12,
+      "y": 93,
+      "w": 186,
+      "h": 9,
+      "label": "LOGISTICS BAY // 36-SLOT"
+    },
+    {
+      "id": "player_inv",
+      "type": "player_inventory",
+      "x": 24,
+      "y": 104,
+      "w": 162,
+      "h": 76
+    }
+  ]
+}

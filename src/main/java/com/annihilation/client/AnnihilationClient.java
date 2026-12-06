@@ -177,8 +177,8 @@ public class AnnihilationClient implements ClientModInitializer {
             SimpleMachineScreenHandler handler, PlayerInventory inventory, Text title) {
         UegMachineScreen.TelemetrySource data = telemetryOf(handler);
         return switch (handler.kind()) {
-            case CENTRIFUGE -> new ElectricFurnaceMk1UegScreen<>(handler, inventory, title, data);
-            case FUEL_ASSEMBLER -> new ElectricFurnaceMk1UegScreen<>(handler, inventory, title, data);
+            case CENTRIFUGE -> new CentrifugeUegScreen<>(handler, inventory, title, data);
+            case FUEL_ASSEMBLER -> new FuelAssemblerUegScreen<>(handler, inventory, title, data);
             case CRUSHER_MK1 -> new CrusherMk1UegScreen<>(handler, inventory, title, data);
             case CRUSHER_MK2 -> new CrusherMk2UegScreen<>(handler, inventory, title, data);
             case CRUSHER_MK3 -> new CrusherMk3UegScreen<>(handler, inventory, title, data);

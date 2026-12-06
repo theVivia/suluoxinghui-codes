@@ -1,0 +1,192 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "fission_reactor_controller",
+    "name_zh": "裂变反应堆控制器",
+    "code": "REACTOR-01",
+    "theme": "e2_electric",
+    "era_badge": "E2 // FISSION",
+    "serial": "UEG-FR2-36",
+    "description": "E2 核裂变多方块反应堆主控台（结构诊断 + 燃料燃耗 + 堆芯热量监控 + SCRAM 紧急停堆）",
+    "width": 210,
+    "height": 184
+  },
+  "motion": {
+    "boot": {
+      "mode": "center_expand",
+      "duration_ms": 280,
+      "easing": "ease_out_expo",
+      "bracket_lock_flash": true
+    },
+    "ambient": {
+      "scanline_enabled": true,
+      "scanline_speed_px_s": 22.0,
+      "scanline_alpha": 0.13,
+      "grid_breathe_alpha": 0.05
+    },
+    "flow": {
+      "pulse_period_ms": 1050,
+      "chevron_step_ms": 150,
+      "energy_wave_speed": 1.8,
+      "fluid_wave_speed": 2.2
+    },
+    "beacon": {
+      "idle_period_ms": 2300,
+      "active_period_ms": 1050,
+      "alert_period_ms": 480
+    },
+    "hover": {
+      "reticle_enabled": true,
+      "reticle_expand_px": 2,
+      "tooltip_accent_bar": true
+    }
+  },
+  "simulation": {
+    "status": "active",
+    "progress": 0.75,
+    "progress_2": 0.0,
+    "energy": 0.36,
+    "energy_max": 10000,
+    "fluid": 0.8,
+    "fluid_max": 8000,
+    "burn": 0.72,
+    "power_rate": 2000,
+    "altitude_y": 64
+  },
+  "widgets": [
+    {
+      "id": "core_panel",
+      "type": "panel",
+      "x": 14,
+      "y": 27,
+      "w": 146,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "FISSION CORE // CTRL"
+    },
+    {
+      "id": "heat_panel",
+      "type": "panel",
+      "x": 164,
+      "y": 27,
+      "w": 32,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "HEAT"
+    },
+    {
+      "id": "struct_val",
+      "type": "telemetry_text",
+      "x": 20,
+      "y": 36,
+      "w": 74,
+      "h": 7,
+      "align": "left",
+      "format": "CORE: ONLINE",
+      "tone": "accent"
+    },
+    {
+      "id": "out_val",
+      "type": "telemetry_text",
+      "x": 96,
+      "y": 36,
+      "w": 58,
+      "h": 7,
+      "align": "right",
+      "format": "+{power_rate} E/t",
+      "tone": "accent",
+      "bind": "power_rate"
+    },
+    {
+      "id": "wave_flux",
+      "type": "waveform",
+      "x": 20,
+      "y": 46,
+      "w": 58,
+      "h": 18,
+      "bind": "burn",
+      "mode": "electric"
+    },
+    {
+      "id": "progress_fuel",
+      "type": "progress",
+      "x": 82,
+      "y": 46,
+      "w": 72,
+      "h": 11,
+      "style": "furnace_heat",
+      "bind": "burn"
+    },
+    {
+      "id": "fuel_val",
+      "type": "telemetry_text",
+      "x": 82,
+      "y": 58,
+      "w": 72,
+      "h": 7,
+      "align": "right",
+      "format": "FUEL {burn_pct}%",
+      "tone": "muted",
+      "bind": "burn"
+    },
+    {
+      "id": "scram_frame",
+      "type": "hazard_strip",
+      "x": 20,
+      "y": 68,
+      "w": 134,
+      "h": 16,
+      "period": 8,
+      "stripe_w": 3
+    },
+    {
+      "id": "heat_bar",
+      "type": "energy_bar",
+      "x": 171,
+      "y": 38,
+      "w": 14,
+      "h": 38,
+      "bind": "energy"
+    },
+    {
+      "id": "heat_pct",
+      "type": "telemetry_text",
+      "x": 165,
+      "y": 79,
+      "w": 30,
+      "h": 7,
+      "align": "center",
+      "format": "{energy_pct}%",
+      "tone": "warn",
+      "bind": "energy"
+    },
+    {
+      "id": "status_beacon",
+      "type": "status_beacon",
+      "x": 176,
+      "y": 7,
+      "w": 22,
+      "h": 9,
+      "bind": "status"
+    },
+    {
+      "id": "logistics_divider",
+      "type": "divider_band",
+      "x": 12,
+      "y": 93,
+      "w": 186,
+      "h": 9,
+      "label": "LOGISTICS BAY // 36-SLOT"
+    },
+    {
+      "id": "player_inv",
+      "type": "player_inventory",
+      "x": 24,
+      "y": 104,
+      "w": 162,
+      "h": 76
+    }
+  ]
+}

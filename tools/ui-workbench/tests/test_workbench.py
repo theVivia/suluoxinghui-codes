@@ -28,10 +28,10 @@ from generator.java_codegen import (
 
 
 class BlueprintAndLinterTests(unittest.TestCase):
-    def test_all_33_mk1_mk5_presets_have_zero_lint_errors(self) -> None:
+    def test_all_36_presets_have_zero_lint_errors(self) -> None:
         bp_dir = ROOT / "blueprints"
         files = sorted(bp_dir.glob("*.json"))
-        self.assertGreaterEqual(len(files), 33, f"Expected >= 33 blueprints, got {len(files)}")
+        self.assertGreaterEqual(len(files), 36, f"Expected >= 36 blueprints, got {len(files)}")
         for f in files:
             bp = json.loads(f.read_text(encoding="utf-8"))
             issues = lint_blueprint(bp)
@@ -89,10 +89,16 @@ class TextureAndJavaCodegenTests(unittest.TestCase):
             self.assertEqual(screen.count("{"), screen.count("}"))
             self.assertIn("extends UegMachineScreen.TelemetrySource", screen)
             self.assertIn("renderUegTooltips", screen)
+            self.assertNotIn("J/t", screen)
+            self.assertNotIn("J/T", screen)
             if bp["meta"]["id"] == "wind_generator":
                 self.assertIn("AERO TURBINE", screen)
             if bp["meta"]["id"] == "crusher_mk5":
                 self.assertIn("data.laneProgress(6)", screen)
+            if bp["meta"]["id"] == "centrifuge":
+                self.assertIn("SLOT_OUT_1_X", spec)
+            if bp["meta"]["id"] == "fuel_assembler":
+                self.assertIn("SLOT_IN_1_X", spec)
 
 
 class WorkbenchHttpApiTests(unittest.TestCase):
@@ -138,7 +144,7 @@ class WorkbenchHttpApiTests(unittest.TestCase):
 
         with urllib.request.urlopen(f"{self.base}/api/config") as r:
             cfg = json.loads(r.read().decode("utf-8"))
-        self.assertGreaterEqual(len(cfg["blueprints"]), 33)
+        self.assertGreaterEqual(len(cfg["blueprints"]), 36)
         self.assertGreaterEqual(len(cfg["archetypes"]), 10)
 
         bp = cfg["blueprints"][0]

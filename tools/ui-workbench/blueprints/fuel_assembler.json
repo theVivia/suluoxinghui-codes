@@ -1,0 +1,256 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "id": "fuel_assembler",
+    "name_zh": "燃料棒组装机",
+    "code": "FUELASM-01",
+    "theme": "e2_electric",
+    "era_badge": "E2 // FUELASM",
+    "serial": "UEG-FA2-35",
+    "description": "E2 核电燃料棒组装机（2 进 1 出：浓缩铀 + 铁锭 -> 燃料棒，400 E/t）",
+    "width": 210,
+    "height": 184
+  },
+  "motion": {
+    "boot": {
+      "mode": "scan_reveal",
+      "duration_ms": 280,
+      "easing": "ease_out_expo",
+      "bracket_lock_flash": true
+    },
+    "ambient": {
+      "scanline_enabled": true,
+      "scanline_speed_px_s": 22.0,
+      "scanline_alpha": 0.13,
+      "grid_breathe_alpha": 0.05
+    },
+    "flow": {
+      "pulse_period_ms": 1050,
+      "chevron_step_ms": 150,
+      "energy_wave_speed": 1.8,
+      "fluid_wave_speed": 2.2
+    },
+    "beacon": {
+      "idle_period_ms": 2300,
+      "active_period_ms": 1050,
+      "alert_period_ms": 480
+    },
+    "hover": {
+      "reticle_enabled": true,
+      "reticle_expand_px": 2,
+      "tooltip_accent_bar": true
+    }
+  },
+  "simulation": {
+    "status": "active",
+    "progress": 0.72,
+    "progress_2": 0.0,
+    "energy": 0.78,
+    "energy_max": 100000,
+    "fluid": 0.0,
+    "fluid_max": 8000,
+    "burn": 0.0,
+    "power_rate": 400,
+    "altitude_y": 64
+  },
+  "widgets": [
+    {
+      "id": "assembler_panel",
+      "type": "panel",
+      "x": 14,
+      "y": 27,
+      "w": 146,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "FUEL ROD ASSEMBLER"
+    },
+    {
+      "id": "conduit_top",
+      "type": "conduit",
+      "x": 40,
+      "y": 45,
+      "w": 10,
+      "h": 9,
+      "points": [
+        [
+          40,
+          45
+        ],
+        [
+          46,
+          45
+        ],
+        [
+          46,
+          53
+        ]
+      ]
+    },
+    {
+      "id": "conduit_bot",
+      "type": "conduit",
+      "x": 40,
+      "y": 53,
+      "w": 10,
+      "h": 17,
+      "points": [
+        [
+          40,
+          69
+        ],
+        [
+          46,
+          69
+        ],
+        [
+          46,
+          53
+        ]
+      ]
+    },
+    {
+      "id": "conduit_out",
+      "type": "conduit",
+      "x": 46,
+      "y": 53,
+      "w": 76,
+      "h": 2,
+      "points": [
+        [
+          46,
+          53
+        ],
+        [
+          122,
+          53
+        ]
+      ]
+    },
+    {
+      "id": "slot_in_0",
+      "type": "slot",
+      "x": 22,
+      "y": 36,
+      "w": 18,
+      "h": 18,
+      "slot_index": 0,
+      "role": "input",
+      "label": "U235"
+    },
+    {
+      "id": "slot_in_1",
+      "type": "slot",
+      "x": 22,
+      "y": 60,
+      "w": 18,
+      "h": 18,
+      "slot_index": 1,
+      "role": "input",
+      "label": "CLAD"
+    },
+    {
+      "id": "progress_asm",
+      "type": "progress",
+      "x": 52,
+      "y": 45,
+      "w": 62,
+      "h": 16,
+      "style": "alloy_merge",
+      "bind": "progress"
+    },
+    {
+      "id": "slot_out_0",
+      "type": "slot",
+      "x": 122,
+      "y": 44,
+      "w": 18,
+      "h": 18,
+      "slot_index": 2,
+      "role": "output",
+      "label": "ROD"
+    },
+    {
+      "id": "telemetry_asm",
+      "type": "telemetry_text",
+      "x": 52,
+      "y": 68,
+      "w": 100,
+      "h": 8,
+      "align": "right",
+      "format": "ASM {progress_pct}%",
+      "tone": "accent",
+      "bind": "progress"
+    },
+    {
+      "id": "telemetry_pwr",
+      "type": "telemetry_text",
+      "x": 52,
+      "y": 77,
+      "w": 100,
+      "h": 8,
+      "align": "right",
+      "format": "{power_rate} E/t",
+      "tone": "muted",
+      "bind": "power_rate"
+    },
+    {
+      "id": "power_panel",
+      "type": "panel",
+      "x": 164,
+      "y": 27,
+      "w": 32,
+      "h": 62,
+      "chamfer": 3,
+      "brackets": true,
+      "label": "PWR"
+    },
+    {
+      "id": "energy_main",
+      "type": "energy_bar",
+      "x": 171,
+      "y": 38,
+      "w": 14,
+      "h": 38,
+      "bind": "energy"
+    },
+    {
+      "id": "energy_pct",
+      "type": "telemetry_text",
+      "x": 165,
+      "y": 79,
+      "w": 30,
+      "h": 7,
+      "align": "center",
+      "format": "{energy_pct}%",
+      "tone": "accent",
+      "bind": "energy"
+    },
+    {
+      "id": "status_beacon",
+      "type": "status_beacon",
+      "x": 176,
+      "y": 7,
+      "w": 22,
+      "h": 9,
+      "bind": "status"
+    },
+    {
+      "id": "logistics_divider",
+      "type": "divider_band",
+      "x": 12,
+      "y": 93,
+      "w": 186,
+      "h": 9,
+      "label": "LOGISTICS BAY // 36-SLOT"
+    },
+    {
+      "id": "player_inv",
+      "type": "player_inventory",
+      "x": 24,
+      "y": 104,
+      "w": 162,
+      "h": 76
+    }
+  ]
+}

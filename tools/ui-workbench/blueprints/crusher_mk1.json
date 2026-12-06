@@ -7,7 +7,7 @@
     "theme": "e1_industrial",
     "era_badge": "E1 // MK.I",
     "serial": "UEG-CR1-01",
-    "description": "E1 粉碎机 Mk.I（1 并行，80 J/t）",
+    "description": "E1 粉碎机 Mk.I（1 并行，80 E/t）",
     "width": 210,
     "height": 184
   },
@@ -145,7 +145,7 @@
       "w": 62,
       "h": 8,
       "align": "right",
-      "format": "{power_rate} J/T",
+      "format": "{power_rate} E/t",
       "tone": "muted",
       "bind": "power_rate"
     },

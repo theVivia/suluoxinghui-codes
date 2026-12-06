@@ -293,7 +293,7 @@ def _single_lane_electric_machine(
             "w": 62,
             "h": 8,
             "align": "right",
-            "format": "{power_rate} J/T",
+            "format": "{power_rate} E/t",
             "tone": "muted",
             "bind": "power_rate",
         },
@@ -364,7 +364,7 @@ def _dual_lane_machine(
             "w": 134,
             "h": 7,
             "align": "center",
-            "format": "2-LANE // {power_rate} J/T",
+            "format": "2-LANE // {power_rate} E/t",
             "tone": "muted",
             "bind": "power_rate",
         },
@@ -613,7 +613,7 @@ def _alloy_smelter_machine(tier: int, power_rate: int) -> Dict[str, Any]:
             "w": 134,
             "h": 7,
             "align": "center",
-            "format": "{power_rate} J/T",
+            "format": "{power_rate} E/t",
             "tone": "muted",
             "bind": "power_rate",
         })
@@ -627,7 +627,7 @@ def _alloy_smelter_machine(tier: int, power_rate: int) -> Dict[str, Any]:
         theme=ts["theme"],
         era_badge=ts["era_badge"],
         serial=f"UEG-AS{tier}-{tier:02d}",
-        description=f"E{tier} 合金冶炼炉 {ts['roman']}（{n_inputs} 原料汇流合成，{power_rate:,} J/t）",
+        description=f"E{tier} 合金冶炼炉 {ts['roman']}（{n_inputs} 原料汇流合成，{power_rate:,} E/t）",
         boot_mode=ts["boot_mode"],
         widgets=widgets,
         sim_defaults={
@@ -669,7 +669,7 @@ def build_all_presets() -> List[Dict[str, Any]]:
             mid = f"{fam_id}_mk{tier}"
             code = f"{code_prefix}-MK{tier}"
             serial = f"UEG-{ser_prefix}{tier}-{tier:02d}"
-            desc = f"E{tier} {fam_zh} {roman}（{lanes} 并行，{pwr:,} J/t）"
+            desc = f"E{tier} {fam_zh} {roman}（{lanes} 并行，{pwr:,} E/t）"
 
             if lanes == 1:
                 presets.append(_single_lane_electric_machine(
@@ -730,7 +730,7 @@ def build_all_presets() -> List[Dict[str, Any]]:
             bay_title=f"ARC SMELTING // MK.{tier}",
             metric_fmt=fmt,
             power_rate=pwr,
-            description=f"E{tier} 高速电炉 {roman}（{pwr:,} J/t）",
+            description=f"E{tier} 高速电炉 {roman}（{pwr:,} E/t）",
             waveform_mode="electric",
         ))
 
@@ -749,7 +749,7 @@ def build_all_presets() -> List[Dict[str, Any]]:
         serial="UEG-TG1-31",
         theme="e2_electric",
         era_badge="E1 // THERM",
-        description="火力发电机（燃烧燃料产电 120 J/t，容量 30,000 E；对应现有 furnace_generator）",
+        description="火力发电机（燃烧燃料产电 120 E/t，容量 30,000 E；对应现有 furnace_generator）",
         boot_mode="scan_reveal",
         widgets=[
             {"id": "chamber_panel", "type": "panel", "x": 14, "y": 27, "w": 146, "h": 62, "chamfer": 3, "brackets": True, "label": "COMBUSTION CHAMBER"},
@@ -760,7 +760,7 @@ def build_all_presets() -> List[Dict[str, Any]]:
             {"id": "hazard_burn", "type": "hazard_strip", "x": 20, "y": 79, "w": 62, "h": 5, "period": 6, "stripe_w": 3},
             {"id": "burn_val", "type": "telemetry_text", "x": 26, "y": 65, "w": 56, "h": 8, "format": "BURN {burn_pct}%", "tone": "warn", "bind": "burn"},
             {"id": "energy_val", "type": "telemetry_text", "x": 86, "y": 66, "w": 70, "h": 8, "align": "right", "format": "{energy_now}/{energy_max} E", "tone": "accent", "bind": "energy"},
-            {"id": "rate_val", "type": "telemetry_text", "x": 86, "y": 76, "w": 70, "h": 8, "align": "right", "format": "+{power_rate} J/T", "tone": "muted", "bind": "power_rate"},
+            {"id": "rate_val", "type": "telemetry_text", "x": 86, "y": 76, "w": 70, "h": 8, "align": "right", "format": "+{power_rate} E/t", "tone": "muted", "bind": "power_rate"},
         ] + _energy_bay_widgets(),
         sim_defaults={
             "status": "active",
@@ -794,7 +794,7 @@ def build_all_presets() -> List[Dict[str, Any]]:
             {"id": "steam_val", "type": "telemetry_text", "x": 18, "y": 80, "w": 44, "h": 7, "format": "{fluid_mb} MB", "tone": "accent", "bind": "fluid"},
             {"id": "progress_turbine", "type": "progress", "x": 78, "y": 39, "w": 74, "h": 14, "style": "chevron_arrow", "bind": "fluid"},
             {"id": "wave_turbine", "type": "waveform", "x": 78, "y": 56, "w": 74, "h": 18, "bind": "fluid", "mode": "electric"},
-            {"id": "out_rate", "type": "telemetry_text", "x": 78, "y": 77, "w": 74, "h": 8, "align": "center", "format": "OUT +{power_rate} J/T", "tone": "accent", "bind": "power_rate"},
+            {"id": "out_rate", "type": "telemetry_text", "x": 78, "y": 77, "w": 74, "h": 8, "align": "center", "format": "OUT +{power_rate} E/t", "tone": "accent", "bind": "power_rate"},
         ] + _energy_bay_widgets(),
         sim_defaults={
             "status": "active",
@@ -827,7 +827,7 @@ def build_all_presets() -> List[Dict[str, Any]]:
             {"id": "alt_lbl", "type": "telemetry_text", "x": 110, "y": 39, "w": 46, "h": 7, "format": "ALTITUDE", "tone": "muted"},
             {"id": "alt_val", "type": "telemetry_text", "x": 110, "y": 48, "w": 46, "h": 8, "format": "Y = {altitude_y}", "tone": "accent", "bind": "altitude_y"},
             {"id": "eff_lbl", "type": "telemetry_text", "x": 110, "y": 60, "w": 46, "h": 7, "format": "OUTPUT", "tone": "muted"},
-            {"id": "eff_val", "type": "telemetry_text", "x": 110, "y": 69, "w": 46, "h": 8, "format": "+{power_rate} J/T", "tone": "accent", "bind": "power_rate"},
+            {"id": "eff_val", "type": "telemetry_text", "x": 110, "y": 69, "w": 46, "h": 8, "format": "+{power_rate} E/t", "tone": "accent", "bind": "power_rate"},
         ] + _energy_bay_widgets(),
         sim_defaults={
             "status": "active",
@@ -840,6 +840,116 @@ def build_all_presets() -> List[Dict[str, Any]]:
             "burn": 0.0,
             "power_rate": 165,
             "altitude_y": 192,
+        },
+    ))
+
+    # 8. E2 核电链（3 台：离心机 / 燃料棒组装机 / 裂变反应堆控制器）
+    # 8a. 离心机（1 进 2 出：铀粉 -> 浓缩铀 + 贫铀）
+    presets.append(_base_blueprint(
+        machine_id="centrifuge",
+        name_zh="离心机",
+        code="CENTRIF-01",
+        serial="UEG-CT2-34",
+        theme="e2_electric",
+        era_badge="E2 // CENTRIF",
+        description="E2 核电同位素离心机（1 进 2 出：4 铀粉 -> 浓缩铀 + 贫铀，1,000 E/t）",
+        boot_mode="telemetry_lock",
+        widgets=[
+            {"id": "centrifuge_panel", "type": "panel", "x": 14, "y": 27, "w": 146, "h": 62, "chamfer": 3, "brackets": True, "label": "ISOTOPE CENTRIFUGE"},
+            {"id": "conduit_in", "type": "conduit", "x": 42, "y": 53, "w": 66, "h": 2, "points": [[42, 53], [108, 53]]},
+            {"id": "conduit_split_top", "type": "conduit", "x": 108, "y": 45, "w": 10, "h": 9, "points": [[108, 53], [108, 45], [118, 45]]},
+            {"id": "conduit_split_bot", "type": "conduit", "x": 108, "y": 53, "w": 10, "h": 17, "points": [[108, 53], [108, 69], [118, 69]]},
+            {"id": "slot_in_0", "type": "slot", "x": 22, "y": 44, "w": 18, "h": 18, "slot_index": 0, "role": "input", "label": "RAW"},
+            {"id": "progress_centrifuge", "type": "progress", "x": 46, "y": 45, "w": 58, "h": 16, "style": "gear_mesh", "bind": "progress"},
+            {"id": "slot_out_0", "type": "slot", "x": 118, "y": 36, "w": 18, "h": 18, "slot_index": 1, "role": "output", "label": "U235"},
+            {"id": "slot_out_1", "type": "slot", "x": 118, "y": 60, "w": 18, "h": 18, "slot_index": 2, "role": "output", "label": "U238"},
+            {"id": "wave_rpm", "type": "waveform", "x": 20, "y": 68, "w": 46, "h": 16, "bind": "progress", "mode": "mechanical"},
+            {"id": "telemetry_rpm", "type": "telemetry_text", "x": 68, "y": 68, "w": 44, "h": 8, "align": "right", "format": "RPM {progress_pct}%", "tone": "accent", "bind": "progress"},
+            {"id": "telemetry_pwr", "type": "telemetry_text", "x": 68, "y": 77, "w": 44, "h": 8, "align": "right", "format": "{power_rate} E/t", "tone": "muted", "bind": "power_rate"},
+        ] + _energy_bay_widgets(),
+        sim_defaults={
+            "status": "active",
+            "progress": 0.66,
+            "progress_2": 0.0,
+            "energy": 0.82,
+            "energy_max": 100_000,
+            "fluid": 0.0,
+            "fluid_max": 8000,
+            "burn": 0.0,
+            "power_rate": 1000,
+            "altitude_y": 64,
+        },
+    ))
+
+    # 8b. 燃料棒组装机（2 进 1 出：浓缩铀 + 铁锭 -> 燃料棒）
+    presets.append(_base_blueprint(
+        machine_id="fuel_assembler",
+        name_zh="燃料棒组装机",
+        code="FUELASM-01",
+        serial="UEG-FA2-35",
+        theme="e2_electric",
+        era_badge="E2 // FUELASM",
+        description="E2 核电燃料棒组装机（2 进 1 出：浓缩铀 + 铁锭 -> 燃料棒，400 E/t）",
+        boot_mode="scan_reveal",
+        widgets=[
+            {"id": "assembler_panel", "type": "panel", "x": 14, "y": 27, "w": 146, "h": 62, "chamfer": 3, "brackets": True, "label": "FUEL ROD ASSEMBLER"},
+            {"id": "conduit_top", "type": "conduit", "x": 40, "y": 45, "w": 10, "h": 9, "points": [[40, 45], [46, 45], [46, 53]]},
+            {"id": "conduit_bot", "type": "conduit", "x": 40, "y": 53, "w": 10, "h": 17, "points": [[40, 69], [46, 69], [46, 53]]},
+            {"id": "conduit_out", "type": "conduit", "x": 46, "y": 53, "w": 76, "h": 2, "points": [[46, 53], [122, 53]]},
+            {"id": "slot_in_0", "type": "slot", "x": 22, "y": 36, "w": 18, "h": 18, "slot_index": 0, "role": "input", "label": "U235"},
+            {"id": "slot_in_1", "type": "slot", "x": 22, "y": 60, "w": 18, "h": 18, "slot_index": 1, "role": "input", "label": "CLAD"},
+            {"id": "progress_asm", "type": "progress", "x": 52, "y": 45, "w": 62, "h": 16, "style": "alloy_merge", "bind": "progress"},
+            {"id": "slot_out_0", "type": "slot", "x": 122, "y": 44, "w": 18, "h": 18, "slot_index": 2, "role": "output", "label": "ROD"},
+            {"id": "telemetry_asm", "type": "telemetry_text", "x": 52, "y": 68, "w": 100, "h": 8, "align": "right", "format": "ASM {progress_pct}%", "tone": "accent", "bind": "progress"},
+            {"id": "telemetry_pwr", "type": "telemetry_text", "x": 52, "y": 77, "w": 100, "h": 8, "align": "right", "format": "{power_rate} E/t", "tone": "muted", "bind": "power_rate"},
+        ] + _energy_bay_widgets(),
+        sim_defaults={
+            "status": "active",
+            "progress": 0.72,
+            "progress_2": 0.0,
+            "energy": 0.78,
+            "energy_max": 100_000,
+            "fluid": 0.0,
+            "fluid_max": 8000,
+            "burn": 0.0,
+            "power_rate": 400,
+            "altitude_y": 64,
+        },
+    ))
+
+    # 8c. 裂变反应堆控制器（多方块主控台：堆芯中子通量示波器 + 燃料进度 + 热量柱 + SCRAM 急停区）
+    presets.append(_base_blueprint(
+        machine_id="fission_reactor_controller",
+        name_zh="裂变反应堆控制器",
+        code="REACTOR-01",
+        serial="UEG-FR2-36",
+        theme="e2_electric",
+        era_badge="E2 // FISSION",
+        description="E2 核裂变多方块反应堆主控台（结构诊断 + 燃料燃耗 + 堆芯热量监控 + SCRAM 紧急停堆）",
+        boot_mode="center_expand",
+        widgets=[
+            {"id": "core_panel", "type": "panel", "x": 14, "y": 27, "w": 146, "h": 62, "chamfer": 3, "brackets": True, "label": "FISSION CORE // CTRL"},
+            {"id": "heat_panel", "type": "panel", "x": 164, "y": 27, "w": 32, "h": 62, "chamfer": 3, "brackets": True, "label": "HEAT"},
+            {"id": "struct_val", "type": "telemetry_text", "x": 20, "y": 36, "w": 74, "h": 7, "align": "left", "format": "CORE: ONLINE", "tone": "accent"},
+            {"id": "out_val", "type": "telemetry_text", "x": 96, "y": 36, "w": 58, "h": 7, "align": "right", "format": "+{power_rate} E/t", "tone": "accent", "bind": "power_rate"},
+            {"id": "wave_flux", "type": "waveform", "x": 20, "y": 46, "w": 58, "h": 18, "bind": "burn", "mode": "electric"},
+            {"id": "progress_fuel", "type": "progress", "x": 82, "y": 46, "w": 72, "h": 11, "style": "furnace_heat", "bind": "burn"},
+            {"id": "fuel_val", "type": "telemetry_text", "x": 82, "y": 58, "w": 72, "h": 7, "align": "right", "format": "FUEL {burn_pct}%", "tone": "muted", "bind": "burn"},
+            {"id": "scram_frame", "type": "hazard_strip", "x": 20, "y": 68, "w": 134, "h": 16, "period": 8, "stripe_w": 3},
+            {"id": "heat_bar", "type": "energy_bar", "x": 171, "y": 38, "w": 14, "h": 38, "bind": "energy"},
+            {"id": "heat_pct", "type": "telemetry_text", "x": 165, "y": 79, "w": 30, "h": 7, "align": "center", "format": "{energy_pct}%", "tone": "warn", "bind": "energy"},
+        ],
+        sim_defaults={
+            "status": "active",
+            "progress": 0.75,
+            "progress_2": 0.0,
+            "energy": 0.36,
+            "energy_max": 10_000,
+            "fluid": 0.80,
+            "fluid_max": 8000,
+            "burn": 0.72,
+            "power_rate": 2000,
+            "altitude_y": 64,
         },
     ))
 

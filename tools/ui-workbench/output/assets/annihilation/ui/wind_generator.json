@@ -123,7 +123,7 @@
       "y": 69,
       "w": 46,
       "h": 8,
-      "format": "+{power_rate} J/T",
+      "format": "+{power_rate} E/t",
       "tone": "accent",
       "bind": "power_rate"
     },

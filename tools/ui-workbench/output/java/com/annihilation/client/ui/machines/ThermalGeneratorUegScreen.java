@@ -43,7 +43,7 @@ public class ThermalGeneratorUegScreen<T extends ScreenHandler> extends UegMachi
         UegPrimitives.drawWaveform(context, left + 108, top + 41, 46, 20, data.burnRatio(), "electric", this.theme);
         UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("BURN {burn_pct}%"), left + 26, top + 65, 56, "left", this.theme.statusWarn());
         UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("{energy_now}/{energy_max} E"), left + 86, top + 66, 70, "right", this.theme.accentPrimary());
-        UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("+{power_rate} J/T"), left + 86, top + 76, 70, "right", this.theme.textSecondary());
+        UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("+{power_rate} E/t"), left + 86, top + 76, 70, "right", this.theme.textSecondary());
         UegPrimitives.drawSegmentedEnergyBar(context, left + 171, top + 38, 14, 38, data.energyRatio(), this.theme, this.motion);
         UegPrimitives.drawTelemetryText(context, this.textRenderer, data.format("{energy_pct}%"), left + 165, top + 79, 30, "center", this.theme.accentPrimary());
         UegPrimitives.drawStatusBeacon(context, left + 176, top + 7, 22, 9, data.status(), this.theme, this.motion);
@@ -62,7 +62,7 @@ public class ThermalGeneratorUegScreen<T extends ScreenHandler> extends UegMachi
             UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY, this.width, this.height, this.theme, List.of(
                     Text.literal("POWER CORE // 储能监控"),
                     Text.literal(data.format("{energy_now} / {energy_max} E ({energy_pct}%)")),
-                    Text.literal(data.format("RATE: {power_rate} J/t"))
+                    Text.literal(data.format("RATE: {power_rate} E/t"))
             ));
             return;
         }
