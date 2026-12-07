@@ -149,47 +149,47 @@ def make_animated_strip(frames: list[Image.Image], path: pathlib.Path, frametime
 
 
 ELEMENT_GLYPHS: dict[str, tuple[tuple[int, int, int], list[str]]] = {
-    "pyro": ((255, 108, 44), [
+    "pyro": ((255, 48, 0), [
         "....x...", "...xx...", "..xxxx..", "..x..x..",
         ".xx..xx.", ".x.xx.x.", "..xxxx..", "...xx...",
     ]),
-    "cryo": ((112, 232, 255), [
+    "cryo": ((200, 255, 253), [
         "...xx...", "x..xx..x", ".x.xx.x.", "..xxxx..",
         "..xxxx..", ".x.xx.x.", "x..xx..x", "...xx...",
     ]),
-    "hydro": ((58, 156, 255), [
+    "hydro": ((49, 81, 219), [
         "...xx...", "...xx...", "..xxxx..", ".xxxxxx.",
         ".xx..xx.", ".xxxxxx.", "..xxxx..", "...xx...",
     ]),
-    "electro": ((204, 118, 255), [
+    "electro": ((222, 0, 255), [
         "....xxx.", "...xxx..", "..xxx...", ".xxxxxx.",
         "...xxx..", "..xxx...", ".xxx....", ".xx.....",
     ]),
-    "anemo": ((86, 240, 196), [
+    "anemo": ((178, 255, 234), [
         "..xxxxx.", ".xx...x.", "....xx..", ".xxxxxx.",
         "xx......", ".xxxxxx.", ".....xx.", "..xxxx..",
     ]),
-    "geo": ((242, 192, 74), [
+    "geo": ((255, 222, 0), [
         "..xxxx..", ".xxxxxx.", "xxx..xxx", "xx.xx.xx",
         "xx.xx.xx", "xxx..xxx", ".xxxxxx.", "..xxxx..",
     ]),
-    "dendro": ((118, 226, 72), [
+    "dendro": ((65, 107, 34), [
         "....xxx.", "..xxxxx.", ".xxx.xx.", ".xx.xxx.",
         "..xxxx..", "...xx...", "..xx....", ".xx.....",
     ]),
-    "optico": ((255, 246, 178), [
+    "optico": ((255, 255, 255), [
         "...xx...", "x..xx..x", "..xxxx..", "xxxxxxxx",
         "xxxxxxxx", "..xxxx..", "x..xx..x", "...xx...",
     ]),
-    "birtho": ((86, 248, 138), [
+    "birtho": ((101, 255, 112), [
         "..xxxx..", ".xx..xx.", "xx.xx.xx", "xx.xx.xx",
         ".xx..xx.", "...xx...", "..xxxx..", "...xx...",
     ]),
-    "deatho": ((166, 128, 198), [
+    "deatho": ((121, 97, 82), [
         "..xxxx..", ".xxxxxx.", "xx.xx.xx", "xxxxxxxx",
         ".xxxxxx.", "..x.x.x.", "..x.x.x.", "........",
     ]),
-    "voido": ((178, 76, 255), [
+    "voido": ((210, 216, 238), [
         "..xxxx..", ".xx..xx.", "xx.xx.xx", "x.x..x.x",
         "x.x..x.x", "xx.xx.xx", ".xx..xx.", "..xxxx..",
     ]),

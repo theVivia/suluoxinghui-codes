@@ -74,18 +74,18 @@ UEG_DECOR_CATALOG: list[tuple[str, str, str, str, str, str, tuple[int, int, int]
     ("ueg_spot_floodlight", "UEG 博物馆轨道聚光射灯", "UEG Track Spotlight", "博物馆轨道聚光投射灯", "model3d", "spot_floodlight", (255, 236, 184), True, False, "lamp"),
     ("ueg_beacon_bollard", "UEG 迎宾广场发光地桩灯", "UEG Plaza Beacon Bollard", "迎宾广场与停机坪矮柱地灯", "model3d", "beacon_bollard", (112, 234, 252), True, False, "lamp"),
 
-    # ===== C. 11 元素全息博物馆徽章壁砖 (11) =====
-    ("ueg_emblem_pyro", "UEG 炽火元素徽章砖", "UEG Pyro Emblem Tile", "炽火本征元素发光博物馆徽章砖", "cube", "emblem_pyro", (245, 108, 48), True, False, "deepslate"),
-    ("ueg_emblem_cryo", "UEG 极冰元素徽章砖", "UEG Cryo Emblem Tile", "极冰本征元素发光博物馆徽章砖", "cube", "emblem_cryo", (118, 224, 255), True, False, "deepslate"),
-    ("ueg_emblem_hydro", "UEG 沧水元素徽章砖", "UEG Hydro Emblem Tile", "沧水本征元素发光博物馆徽章砖", "cube", "emblem_hydro", (56, 148, 248), True, False, "deepslate"),
-    ("ueg_emblem_electro", "UEG 奔雷元素徽章砖", "UEG Electro Emblem Tile", "奔雷本征元素发光博物馆徽章砖", "cube", "emblem_electro", (196, 112, 255), True, False, "deepslate"),
-    ("ueg_emblem_anemo", "UEG 罡风元素徽章砖", "UEG Anemo Emblem Tile", "罡风本征元素发光博物馆徽章砖", "cube", "emblem_anemo", (82, 232, 188), True, False, "deepslate"),
-    ("ueg_emblem_geo", "UEG 厚岩元素徽章砖", "UEG Geo Emblem Tile", "厚岩本征元素发光博物馆徽章砖", "cube", "emblem_geo", (236, 186, 76), True, False, "deepslate"),
-    ("ueg_emblem_dendro", "UEG 青木元素徽章砖", "UEG Dendro Emblem Tile", "青木本征元素发光博物馆徽章砖", "cube", "emblem_dendro", (114, 218, 72), True, False, "deepslate"),
-    ("ueg_emblem_optico", "UEG 辉光元素徽章砖", "UEG Optico Emblem Tile", "辉光本征元素发光博物馆徽章砖", "cube", "emblem_optico", (255, 244, 178), True, False, "deepslate"),
-    ("ueg_emblem_birtho", "UEG 生相元素徽章砖", "UEG Birtho Emblem Tile", "生相本征元素发光博物馆徽章砖", "cube", "emblem_birtho", (88, 245, 134), True, False, "deepslate"),
-    ("ueg_emblem_deatho", "UEG 凋相元素徽章砖", "UEG Deatho Emblem Tile", "凋相本征元素发光博物馆徽章砖", "cube", "emblem_deatho", (142, 116, 172), True, False, "deepslate"),
-    ("ueg_emblem_voido", "UEG 虚空元素徽章砖", "UEG Voido Emblem Tile", "虚空本征元素发光博物馆徽章砖", "cube", "emblem_voido", (166, 72, 248), True, False, "deepslate"),
+    # ===== C. 11 元素全息博物馆徽章壁砖 (11：火/冰/水/雷/风/地/木/光/生/凋/空) =====
+    ("ueg_emblem_pyro", "UEG 火元素徽章砖", "UEG Pyro Emblem Tile", "火本征元素发光博物馆徽章砖", "cube", "emblem_pyro", (255, 48, 0), True, False, "deepslate"),
+    ("ueg_emblem_cryo", "UEG 冰元素徽章砖", "UEG Cryo Emblem Tile", "冰本征元素发光博物馆徽章砖", "cube", "emblem_cryo", (200, 255, 253), True, False, "deepslate"),
+    ("ueg_emblem_hydro", "UEG 水元素徽章砖", "UEG Hydro Emblem Tile", "水本征元素发光博物馆徽章砖", "cube", "emblem_hydro", (49, 81, 219), True, False, "deepslate"),
+    ("ueg_emblem_electro", "UEG 雷元素徽章砖", "UEG Electro Emblem Tile", "雷本征元素发光博物馆徽章砖", "cube", "emblem_electro", (222, 0, 255), True, False, "deepslate"),
+    ("ueg_emblem_anemo", "UEG 风元素徽章砖", "UEG Anemo Emblem Tile", "风本征元素发光博物馆徽章砖", "cube", "emblem_anemo", (178, 255, 234), True, False, "deepslate"),
+    ("ueg_emblem_geo", "UEG 地元素徽章砖", "UEG Geo Emblem Tile", "地本征元素发光博物馆徽章砖", "cube", "emblem_geo", (255, 222, 0), True, False, "deepslate"),
+    ("ueg_emblem_dendro", "UEG 木元素徽章砖", "UEG Dendro Emblem Tile", "木本征元素发光博物馆徽章砖", "cube", "emblem_dendro", (65, 107, 34), True, False, "deepslate"),
+    ("ueg_emblem_optico", "UEG 光元素徽章砖", "UEG Optico Emblem Tile", "光本征元素发光博物馆徽章砖", "cube", "emblem_optico", (255, 255, 255), True, False, "deepslate"),
+    ("ueg_emblem_birtho", "UEG 生元素徽章砖", "UEG Birtho Emblem Tile", "生本征元素发光博物馆徽章砖", "cube", "emblem_birtho", (101, 255, 112), True, False, "deepslate"),
+    ("ueg_emblem_deatho", "UEG 凋元素徽章砖", "UEG Deatho Emblem Tile", "凋本征元素发光博物馆徽章砖", "cube", "emblem_deatho", (121, 97, 82), True, False, "deepslate"),
+    ("ueg_emblem_voido", "UEG 空元素徽章砖", "UEG Voido Emblem Tile", "空本征元素发光博物馆徽章砖", "cube", "emblem_voido", (190, 196, 224), True, False, "deepslate"),
 
     # ===== D. 科研实验室、量子超算与重工医疗 3D 家具 (30) =====
     ("ueg_console_desk", "UEG 全息科研主控台", "UEG Holographic Console Desk", "倾斜双屏全息科研主控操作台", "model3d", "console_desk", (68, 178, 212), True, False, "iron"),

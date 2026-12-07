@@ -303,18 +303,18 @@ public final class UegDecorBlocks {
         UEG_BEACON_BOLLARD = regCutout("ueg_beacon_bollard",
                 new UegDecorBlock.DirectionalModelBlock("迎宾广场与停机坪矮柱地灯", 5, 0, 5, 11, 13, 11, lamp(13).nonOpaque()));
 
-        /* ===== C. 11 元素全息博物馆徽章壁砖 (11) ===== */
-        UEG_EMBLEM_PYRO = reg("ueg_emblem_pyro", new UegDecorBlock.FullBlock("炽火本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 11)));
-        UEG_EMBLEM_CRYO = reg("ueg_emblem_cryo", new UegDecorBlock.FullBlock("极冰本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 11)));
-        UEG_EMBLEM_HYDRO = reg("ueg_emblem_hydro", new UegDecorBlock.FullBlock("沧水本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 11)));
-        UEG_EMBLEM_ELECTRO = reg("ueg_emblem_electro", new UegDecorBlock.FullBlock("奔雷本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 11)));
-        UEG_EMBLEM_ANEMO = reg("ueg_emblem_anemo", new UegDecorBlock.FullBlock("罡风本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 11)));
-        UEG_EMBLEM_GEO = reg("ueg_emblem_geo", new UegDecorBlock.FullBlock("厚岩本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 11)));
-        UEG_EMBLEM_DENDRO = reg("ueg_emblem_dendro", new UegDecorBlock.FullBlock("青木本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 11)));
-        UEG_EMBLEM_OPTICO = reg("ueg_emblem_optico", new UegDecorBlock.FullBlock("辉光本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 12)));
-        UEG_EMBLEM_BIRTHO = reg("ueg_emblem_birtho", new UegDecorBlock.FullBlock("生相本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 11)));
-        UEG_EMBLEM_DEATHO = reg("ueg_emblem_deatho", new UegDecorBlock.FullBlock("凋相本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 10)));
-        UEG_EMBLEM_VOIDO = reg("ueg_emblem_voido", new UegDecorBlock.FullBlock("虚空本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 12)));
+        /* ===== C. 11 元素全息博物馆徽章壁砖 (11：火/冰/水/雷/风/地/木/光/生/凋/空) ===== */
+        UEG_EMBLEM_PYRO = reg("ueg_emblem_pyro", new UegDecorBlock.FullBlock("火本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 11)));
+        UEG_EMBLEM_CRYO = reg("ueg_emblem_cryo", new UegDecorBlock.FullBlock("冰本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 11)));
+        UEG_EMBLEM_HYDRO = reg("ueg_emblem_hydro", new UegDecorBlock.FullBlock("水本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 11)));
+        UEG_EMBLEM_ELECTRO = reg("ueg_emblem_electro", new UegDecorBlock.FullBlock("雷本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 11)));
+        UEG_EMBLEM_ANEMO = reg("ueg_emblem_anemo", new UegDecorBlock.FullBlock("风本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 11)));
+        UEG_EMBLEM_GEO = reg("ueg_emblem_geo", new UegDecorBlock.FullBlock("地本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 11)));
+        UEG_EMBLEM_DENDRO = reg("ueg_emblem_dendro", new UegDecorBlock.FullBlock("木本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 11)));
+        UEG_EMBLEM_OPTICO = reg("ueg_emblem_optico", new UegDecorBlock.FullBlock("光本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 12)));
+        UEG_EMBLEM_BIRTHO = reg("ueg_emblem_birtho", new UegDecorBlock.FullBlock("生本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 11)));
+        UEG_EMBLEM_DEATHO = reg("ueg_emblem_deatho", new UegDecorBlock.FullBlock("凋本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 10)));
+        UEG_EMBLEM_VOIDO = reg("ueg_emblem_voido", new UegDecorBlock.FullBlock("空本征元素发光博物馆徽章砖", metal(3.2f, 16.0f).luminance(s -> 12)));
 
         /* ===== D. 科研实验室、量子超算与重工医疗 3D 家具 (30) ===== */
         UEG_CONSOLE_DESK = regCutout("ueg_console_desk",
