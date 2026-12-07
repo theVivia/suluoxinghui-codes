@@ -11,6 +11,7 @@ import com.annihilation.aether.registry.AetherEntities;
 import com.annihilation.aether.registry.AetherFluids;
 import com.annihilation.aether.registry.AetherItems;
 import com.annihilation.aether.registry.AetherSounds;
+import com.annihilation.aether.research.ResearchProgressState;
 import com.annihilation.registry.ModFluids;
 import com.annihilation.registry.ModItems;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
@@ -90,6 +91,7 @@ public class AetherMachineBlockEntity extends BlockEntity
     private final DefaultedList<ItemStack> items = DefaultedList.ofSize(INVENTORY_SIZE, ItemStack.EMPTY);
     private long energy;
     private int progress;
+    private int currentTargetTicks;
     private int statusCode; // 0=IDLE, 1=ACTIVE, 2=WARN/QUENCH, 3=SKY_BLOCKED, 4=STABILIZED
     private int burnRemaining;
     private int burnTotal;
@@ -134,7 +136,7 @@ public class AetherMachineBlockEntity extends BlockEntity
                 case 6 -> (int) ((cap >>> 32) & 0xFFFFL);
                 case 7 -> (int) ((cap >>> 48) & 0xFFFFL);
                 case 8 -> progress;
-                case 9 -> kind.processTicks();
+                case 9 -> currentTargetTicks > 0 ? currentTargetTicks : kind.processTicks();
                 case 10 -> (int) (inputTank.amount / DROPLETS_PER_MB);
                 case 11 -> (int) (outputTank.amount / DROPLETS_PER_MB);
                 case 12 -> encodeFluid(inputTank.variant.getFluid());
@@ -235,8 +237,8 @@ public class AetherMachineBlockEntity extends BlockEntity
 
     private void playWorkingAmbience(ServerWorld world, BlockPos pos) {
         net.minecraft.sound.SoundEvent sound = switch (kind) {
-            case INDUSTRIAL_ELECTROLYZER -> AetherSounds.MACHINE_ELECTROLYZER_HUM;
-            case CHEMICAL_LEACHING_REACTOR, MIXER_SETTLER_BANK, ELEMENT_PURIFIER -> AetherSounds.MACHINE_CHEMICAL_BUBBLE;
+            case INDUSTRIAL_ELECTROLYZER, DATA_RESEARCH_TERMINAL -> AetherSounds.MACHINE_ELECTROLYZER_HUM;
+            case WET_ACID_SYNTHESIZER, CHEMICAL_LEACHING_REACTOR, MIXER_SETTLER_BANK, ELEMENT_PURIFIER -> AetherSounds.MACHINE_CHEMICAL_BUBBLE;
             case CRYOGENIC_DISTILLATION_COLUMN, SUPERCRITICAL_LYOPHILIZER -> AetherSounds.MACHINE_CRYO_HISS;
             case HIP_ELEMENT_COMPRESSOR, MATTER_COMPRESSOR, SINGULARITY_PRESS -> AetherSounds.MACHINE_PRESS_THUMP;
             case CZOCHRALSKI_PULLER, AETHER_PHASE_REACTOR, ANTIMATTER_COLLECTOR, ANNIHILATION_CHAMBER,
@@ -475,7 +477,7 @@ public class AetherMachineBlockEntity extends BlockEntity
             return false;
         }
 
-        long cost = kind.energyPerTick();
+        long cost = computeEffectiveEnergyCost();
         if (energy < cost) {
             statusCode = 0;
             return false;
@@ -488,6 +490,7 @@ public class AetherMachineBlockEntity extends BlockEntity
         }
 
         int targetTicks = computeEffectiveTicks(world, pos);
+        currentTargetTicks = targetTicks;
         if (progress >= targetTicks) {
             executeRecipeFinish(world, pos);
             progress = 0;
@@ -496,12 +499,59 @@ public class AetherMachineBlockEntity extends BlockEntity
         return true;
     }
 
+    private long computeEffectiveEnergyCost() {
+        if (kind == AetherMachineKind.DATA_RESEARCH_TERMINAL
+                && items.get(SLOT_IN_0).isOf(AetherItems.POD_BOOT_DISC)) {
+            return 0L; // 休眠舱启动光盘 0 耗电破译，保证开局第一天零发电也能启动 E1 蓝图
+        }
+        return kind.energyPerTick();
+    }
+
     private int computeEffectiveTicks(ServerWorld world, BlockPos pos) {
         if (kind == AetherMachineKind.SINGULARITY_PRESS) {
             int stabilizers = countNearbyBlocks(world, pos, AetherBlocks.SINGULARITY_STABILIZER);
             return Math.max(40, kind.processTicks() - stabilizers * 25);
         }
+        if (kind == AetherMachineKind.DATA_RESEARCH_TERMINAL) {
+            ItemStack s0 = items.get(SLOT_IN_0);
+            int base = s0.isOf(AetherItems.POD_BOOT_DISC) ? 120
+                    : (s0.getItem() instanceof SanctumMasteryChipItem ? 60 : kind.processTicks());
+            double speed = computeModuleSpeedMultiplier(items.get(SLOT_IN_2));
+            return Math.max(20, (int) Math.round(base / speed));
+        }
         return kind.processTicks();
+    }
+
+    private static int computeModuleMaxEra(ItemStack cat) {
+        if (cat.isOf(AetherItems.COMPUTE_MODULE_T4)) return 6;
+        if (cat.isOf(AetherItems.COMPUTE_MODULE_T3)) return 4;
+        if (cat.isOf(AetherItems.COMPUTE_MODULE_T2)) return 3;
+        if (cat.isOf(AetherItems.COMPUTE_MODULE_T1)) return 2;
+        return 1;
+    }
+
+    private static double computeModuleSpeedMultiplier(ItemStack cat) {
+        if (cat.isOf(AetherItems.COMPUTE_MODULE_T4)) return 8.0;
+        if (cat.isOf(AetherItems.COMPUTE_MODULE_T3)) return 4.0;
+        if (cat.isOf(AetherItems.COMPUTE_MODULE_T2)) return 2.5;
+        if (cat.isOf(AetherItems.COMPUTE_MODULE_T1)) return 1.5;
+        return 1.0;
+    }
+
+    private static int researchSampleTargetEra(ItemStack sample) {
+        if (sample.isEmpty()) return 0;
+        if (sample.isOf(AetherItems.POD_BOOT_DISC)) return 1;
+        if (sample.isOf(ModItems.STEEL_CASING) || sample.isOf(ModItems.STEEL_INGOT)
+                || sample.isOf(ModItems.THUNDERVEIN_ALLOY_CASING) || sample.isOf(ModItems.THUNDERVEIN_ALLOY_INGOT)
+                || sample.isOf(AetherItems.UEG_LORE_CHIP_2)) return 2;
+        if (sample.isOf(ModItems.DUSKSHADE_ALLOY_CASING) || sample.isOf(ModItems.DUSKSHADE_ALLOY_INGOT)
+                || sample.isOf(ModItems.ENRICHED_URANIUM) || sample.isOf(AetherItems.UEG_LORE_CHIP_3)) return 3;
+        if (sample.isOf(AetherItems.STARHEART_ALLOY_CASING) || sample.isOf(ModItems.STARHEART_ALLOY_INGOT)
+                || sample.isOf(AetherItems.AETHER_INGOT) || sample.isOf(AetherItems.UEG_LORE_CHIP_4)) return 4;
+        if (sample.isOf(AetherItems.VOIDREACH_ALLOY_CASING) || sample.isOf(ModItems.VOIDREACH_ALLOY_INGOT)
+                || sample.isOf(AetherItems.ANNIHILATION_ALLOY_CASING) || sample.isOf(ModItems.ANNIHILATION_INGOT)
+                || sample.isOf(ModItems.ANNIHILATION_SINGULARITY) || sample.isOf(AetherItems.ROGUE_PHASE_CORE)) return 6;
+        return 0;
     }
 
     private boolean tickWorldGeneBank(ServerWorld world, BlockPos pos) {
@@ -561,7 +611,7 @@ public class AetherMachineBlockEntity extends BlockEntity
                 }
                 yield false;
             }
-            case CHEMICAL_LEACHING_REACTOR -> {
+            case WET_ACID_SYNTHESIZER -> {
                 // 1) 接触法浓硫酸: sulfur_dust + pressurized_o2_cell + 500mB Water -> sulfuric_acid_cell + 500mB H2SO4
                 if (s0.isOf(AetherItems.SULFUR_DUST) && s1.isOf(AetherItems.PRESSURIZED_O2_CELL)
                         && hasTankMb(inputTank, Fluids.WATER, 500)) {
@@ -572,7 +622,7 @@ public class AetherMachineBlockEntity extends BlockEntity
                     yield canOutput(SLOT_OUT_0, new ItemStack(AetherItems.AHF_ACID_CELL))
                             && canOutput(SLOT_OUT_1, new ItemStack(AetherItems.GYPSUM_SLAG));
                 }
-                // 3) 六氟化铀气化: 2 uranium_dust + ahf_acid_cell -> 2 uf6_gas_cell
+                // 3) 六氟化铀气化: 2 uranium_dust + ahf_acid_cell + empty_gas_cell -> 2 uf6_gas_cell
                 if (s0.isOf(ModItems.URANIUM_DUST) && s0.getCount() >= 2 && s1.isOf(AetherItems.AHF_ACID_CELL)
                         && s2.isOf(AetherItems.EMPTY_GAS_CELL)) {
                     yield canOutput(SLOT_OUT_0, new ItemStack(AetherItems.UF6_GAS_CELL, 2));
@@ -590,23 +640,44 @@ public class AetherMachineBlockEntity extends BlockEntity
                 if (s0.isOf(ModItems.COAL_DUST) && s1.isOf(AetherItems.CAUSTIC_SODA) && s2.isOf(AetherItems.SULFURIC_ACID_CELL)) {
                     yield canOutput(SLOT_OUT_0, new ItemStack(AetherItems.P507_EXTRACTANT_CELL));
                 }
-                // 7) 固相元素高温酸浸得 PLS 母液 (火/雷/地)
+                yield false;
+            }
+            case CHEMICAL_LEACHING_REACTOR -> {
+                // 1) 固相元素高温酸浸得 PLS 母液 (火/雷/地)
                 if (s0.getItem() instanceof ElementMaterialItem em && em.grade() == PurityGrade.CRUDE
                         && em.element().route() == ElementType.ProcessRoute.HYDROMETALLURGY_SX && s0.getCount() >= 2
                         && (s1.isOf(AetherItems.SULFURIC_ACID_CELL) || s1.isOf(AetherItems.AHF_ACID_CELL))) {
                     yield canOutput(SLOT_OUT_0, new ItemStack(AetherItems.leachLiquor(em.element()), 2))
                             && canOutput(SLOT_OUT_1, new ItemStack(AetherItems.EMPTY_GAS_CELL));
                 }
-                // 8) 富集尾渣酸解回收伴生硫与锂
+                // 2) 富集尾渣酸解回收伴生硫与锂
                 if (s0.isOf(AetherItems.POLYMORPHIC_TAILINGS) && s0.getCount() >= 4 && s1.isOf(AetherItems.SULFURIC_ACID_CELL)) {
                     yield canOutput(SLOT_OUT_0, new ItemStack(AetherItems.SULFUR_DUST, 2))
                             && canOutput(SLOT_OUT_1, new ItemStack(ModItems.LITHIUM_DUST, 1));
                 }
-                // 9) PUREX 核乏燃料棒湿法酸解：乏燃料棒 + 浓硫酸/AHF -> 2×贫铀 + 回收空燃料棒外壳！
+                // 3) PUREX 核乏燃料棒湿法酸解：乏燃料棒 + 浓硫酸/AHF -> 2×贫铀 + 回收空燃料棒外壳！
                 if (s0.isOf(ModItems.SPENT_FUEL_ROD)
                         && (s1.isOf(AetherItems.SULFURIC_ACID_CELL) || s1.isOf(AetherItems.AHF_ACID_CELL))) {
                     yield canOutput(SLOT_OUT_0, new ItemStack(ModItems.DEPLETED_URANIUM, 2))
                             && canOutput(SLOT_OUT_1, new ItemStack(ModItems.EMPTY_FUEL_ROD, 1));
+                }
+                yield false;
+            }
+            case DATA_RESEARCH_TERMINAL -> {
+                ResearchProgressState state = ResearchProgressState.get(world);
+                if (s0.isOf(AetherItems.POD_BOOT_DISC)) {
+                    yield canOutput(SLOT_OUT_0, new ItemStack(AetherItems.UEG_LORE_CHIP_1));
+                }
+                if (s0.getItem() instanceof SanctumMasteryChipItem chip) {
+                    yield !state.isElementUnlocked(chip.element()) || state.getMaxUnlockedEra() < 3;
+                }
+                if (s0.isOf(AetherItems.PHASE_ENGINE_SCRAP)) {
+                    yield canOutput(SLOT_OUT_0, new ItemStack(AetherItems.AETHER_DUST, 1));
+                }
+                int targetEra = researchSampleTargetEra(s0);
+                if (targetEra >= 2) {
+                    int capEra = computeModuleMaxEra(s2);
+                    yield targetEra <= capEra && !state.isEraUnlocked(targetEra);
                 }
                 yield false;
             }
@@ -668,9 +739,9 @@ public class AetherMachineBlockEntity extends BlockEntity
             case SUPERCRITICAL_LYOPHILIZER -> {
                 if (s0.getItem() instanceof ElementMaterialItem em && em.grade() == PurityGrade.CRUDE
                         && em.element().route() == ElementType.ProcessRoute.SUPERCRITICAL_BIO) {
-                    boolean solventOk = em.element().eraTier() <= 4
-                            ? (hasTankMb(inputTank, ModFluids.COOLANT, 200) || hasTankMb(inputTank, AetherFluids.LIQUID_AETHER, 150))
-                            : hasTankMb(inputTank, AetherFluids.LIQUID_AETHER, 200);
+                    // 元素平等原则：冷却液与液态以太均可精炼木/生/凋全生物相
+                    boolean solventOk = hasTankMb(inputTank, ModFluids.COOLANT, 200)
+                            || hasTankMb(inputTank, AetherFluids.LIQUID_AETHER, 150);
                     yield solventOk && canOutput(SLOT_OUT_0, new ItemStack(AetherItems.refined(em.element()), 2));
                 }
                 yield false;
@@ -761,7 +832,7 @@ public class AetherMachineBlockEntity extends BlockEntity
                     pushOutput(SLOT_OUT_0, new ItemStack(ModItems.ALUMINIUM_INGOT, 2));
                 }
             }
-            case CHEMICAL_LEACHING_REACTOR -> {
+            case WET_ACID_SYNTHESIZER -> {
                 if (s0.isOf(AetherItems.SULFUR_DUST)) {
                     s0.decrement(1);
                     s1.decrement(1);
@@ -794,7 +865,10 @@ public class AetherMachineBlockEntity extends BlockEntity
                     s2.decrement(1);
                     pushOutput(SLOT_OUT_0, new ItemStack(AetherItems.P507_EXTRACTANT_CELL, 1));
                     insertTankMb(outputTank, AetherFluids.P507_EXTRACTANT, 500);
-                } else if (s0.getItem() instanceof ElementMaterialItem em) {
+                }
+            }
+            case CHEMICAL_LEACHING_REACTOR -> {
+                if (s0.getItem() instanceof ElementMaterialItem em) {
                     s0.decrement(2);
                     s1.decrement(1);
                     pushOutput(SLOT_OUT_0, new ItemStack(AetherItems.leachLiquor(em.element()), 2));
@@ -811,22 +885,72 @@ public class AetherMachineBlockEntity extends BlockEntity
                     pushOutput(SLOT_OUT_1, new ItemStack(ModItems.EMPTY_FUEL_ROD, 1));
                 }
             }
+            case DATA_RESEARCH_TERMINAL -> {
+                ResearchProgressState state = ResearchProgressState.get(world);
+                String unlockBanner = null;
+                if (s0.isOf(AetherItems.POD_BOOT_DISC)) {
+                    s0.decrement(1);
+                    state.unlockEra(1);
+                    pushOutput(SLOT_OUT_0, new ItemStack(AetherItems.UEG_LORE_CHIP_1, 1));
+                    unlockBanner = "E1 工业启蒙蓝图包（并导出 01 号黑匣子）";
+                } else if (s0.getItem() instanceof SanctumMasteryChipItem chip) {
+                    // 统御芯片为定标模具，破译不消耗！
+                    state.unlockEra(Math.max(state.getMaxUnlockedEra(), 3));
+                    state.unlockElement(chip.element());
+                    unlockBanner = "本征元素【" + chip.element().nameZh() + "】精炼、压块与神兵蓝图";
+                } else if (s0.isOf(AetherItems.PHASE_ENGINE_SCRAP)) {
+                    s0.decrement(1);
+                    pushOutput(SLOT_OUT_0, new ItemStack(AetherItems.AETHER_DUST, 1));
+                    ElementType unlockedEl = null;
+                    for (ElementType el : ElementType.VALUES) {
+                        if (!state.isElementUnlocked(el)) {
+                            state.unlockElement(el);
+                            unlockedEl = el;
+                            break;
+                        }
+                    }
+                    if (unlockedEl != null) {
+                        unlockBanner = "残片还原：本征元素【" + unlockedEl.nameZh() + "】应用蓝图";
+                    } else {
+                        state.unlockEra(Math.min(6, state.getMaxUnlockedEra() + 1));
+                        unlockBanner = "残片推演：当前最高纪元提升至 E" + state.getMaxUnlockedEra();
+                    }
+                } else {
+                    int targetEra = researchSampleTargetEra(s0);
+                    if (targetEra >= 2) {
+                        s0.decrement(1);
+                        state.unlockEra(targetEra);
+                        unlockBanner = "E" + targetEra + " 纪元全套工艺蓝图";
+                    }
+                }
+                if (unlockBanner != null) {
+                    statusCode = 4;
+                    state.broadcast(world.getServer());
+                    world.playSound(null, pos, AetherSounds.UI_RESEARCH_UNLOCK, SoundCategory.BLOCKS, 0.9f, 1.0f);
+                    world.spawnParticles(ParticleTypes.END_ROD,
+                            pos.getX() + 0.5, pos.getY() + 1.15, pos.getZ() + 0.5, 16, 0.35, 0.25, 0.35, 0.04);
+                    for (ServerPlayerEntity sp : world.getServer().getPlayerManager().getPlayerList()) {
+                        sp.sendMessage(Text.literal("✦ [UEG 数据衍化算力终端] 蓝图破译完成：" + unlockBanner)
+                                .formatted(Formatting.AQUA, Formatting.BOLD), false);
+                    }
+                }
+            }
             case ELEMENT_PURIFIER -> {
                 int tier = solventTier();
                 s0.decrement(1);
                 drainTankMb(inputTank, 250);
                 float[] spec = BiomeAbundanceEngine.computeSpectrum(world, pos);
-                int maxEra = tier == 1 ? 3 : (tier == 2 ? 4 : 5);
-                ElementType chosen = null;
-                // 若第 1 槽装有对应元素《统御定标芯片》且本地丰度 >= 1.5%，定向分子筛锁相抽吸！
+                // 元素平等原则：不按溶剂封锁元素等阶，全 11 种本征元素均按当地真实地貌光谱平等抽吸；
+                // 溶剂仅决定单次捕集效率倍率（水=1×, 冷却液=2×, 液态以太=4×）。
+                int maxEra = 5;
+                ElementType chosen;
                 if (s1.getItem() instanceof SanctumMasteryChipItem chip
-                        && chip.element().eraTier() <= maxEra
                         && spec[chip.element().ordinal()] >= 0.015f) {
                     chosen = chip.element();
                 } else {
                     chosen = BiomeAbundanceEngine.sampleElement(spec, maxEra, world.random);
                 }
-                int count = tier + 1; // 水=2, 冷却液=3, 液态以太=4
+                int count = tier == 1 ? 1 : (tier == 2 ? 2 : 4);
                 ItemStack out0 = items.get(SLOT_OUT_0);
                 ItemStack prod = new ItemStack(AetherItems.crude(chosen), count);
                 if (out0.isEmpty() || out0.isOf(prod.getItem())) {
@@ -1027,13 +1151,16 @@ public class AetherMachineBlockEntity extends BlockEntity
 
     private static boolean isValidCladdingForEra(ItemStack stack, int era) {
         if (stack.isEmpty()) return false;
-        return switch (era) {
-            case 3 -> stack.isOf(ModItems.ALUMINIUM_PLATE) || stack.isOf(ModItems.STARHEART_ALLOY_PLATE)
-                    || stack.isOf(ModItems.VOIDREACH_ALLOY_PLATE) || stack.isOf(AetherItems.AETHER_PLATE);
-            case 4 -> stack.isOf(ModItems.TUNGSTEN_PLATE) || stack.isOf(ModItems.VOIDREACH_ALLOY_PLATE)
-                    || stack.isOf(AetherItems.AETHER_PLATE);
-            default -> stack.isOf(AetherItems.AETHER_PLATE) || stack.isOf(ModItems.ANNIHILATION_ALLOY_PLATE);
-        };
+        // 元素平等原则：任意现代工业级金属/合金包壳板均可完成热等静压致密烧结
+        return stack.isOf(ModItems.STEEL_PLATE)
+                || stack.isOf(ModItems.ALUMINIUM_PLATE)
+                || stack.isOf(ModItems.TUNGSTEN_PLATE)
+                || stack.isOf(ModItems.THUNDERVEIN_ALLOY_PLATE)
+                || stack.isOf(ModItems.DUSKSHADE_ALLOY_PLATE)
+                || stack.isOf(ModItems.STARHEART_ALLOY_PLATE)
+                || stack.isOf(ModItems.VOIDREACH_ALLOY_PLATE)
+                || stack.isOf(ModItems.ANNIHILATION_ALLOY_PLATE)
+                || stack.isOf(AetherItems.AETHER_PLATE);
     }
 
     private static ItemStack matchDualElementSynthesis(ItemStack a, ItemStack b) {

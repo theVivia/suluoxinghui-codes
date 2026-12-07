@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "meta": {
     "id": "mixer_settler_bank",
-    "name_zh": "P507 逆流串级萃取箱",
+    "name_zh": "逆流萃取箱",
     "code": "P507-SX04",
     "theme": "e3_nuclear",
     "era_badge": "E3 // SX",
     "serial": "UEG-SX3-04",
-    "description": "P507 逆流串级萃取箱（UEG 210×184 统一终端）",
+    "description": "逆流萃取箱（UEG 210×184 统一终端）",
     "width": 210,
     "height": 184
   },
@@ -94,7 +94,7 @@
       "h": 62,
       "chamfer": 3,
       "brackets": true,
-      "label": "P507 EXTRACT"
+      "label": "COUNTER SX"
     },
     {
       "id": "conduit_in",

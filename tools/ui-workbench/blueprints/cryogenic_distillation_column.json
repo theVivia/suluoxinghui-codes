@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "meta": {
     "id": "cryogenic_distillation_column",
-    "name_zh": "林德双塔深冷精馏塔",
-    "code": "LINDE-ASU",
+    "name_zh": "深冷精馏塔",
+    "code": "CRYO-ASU",
     "theme": "e3_nuclear",
     "era_badge": "E3 // CRYO",
     "serial": "UEG-AS3-05",
-    "description": "林德双塔深冷精馏塔（UEG 210×184 统一终端）",
+    "description": "深冷精馏塔（UEG 210×184 统一终端）",
     "width": 210,
     "height": 184
   },
@@ -94,7 +94,7 @@
       "h": 62,
       "chamfer": 3,
       "brackets": true,
-      "label": "LINDE -180C"
+      "label": "CRYO -180C"
     },
     {
       "id": "conduit_in",

@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "meta": {
     "id": "industrial_electrolyzer",
-    "name_zh": "工业氯碱与炼铝电解槽",
+    "name_zh": "工业电解槽",
     "code": "ELECTRO-01",
     "theme": "e2_electric",
     "era_badge": "E2 // CHEM",
     "serial": "UEG-CH2-01",
-    "description": "工业氯碱与炼铝电解槽（UEG 210×184 统一终端）",
+    "description": "工业电解槽（UEG 210×184 统一终端）",
     "width": 210,
     "height": 184
   },
@@ -94,7 +94,7 @@
       "h": 62,
       "chamfer": 3,
       "brackets": true,
-      "label": "CHLOR-ALKALI"
+      "label": "ELECTROLYZER"
     },
     {
       "id": "conduit_in",

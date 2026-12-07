@@ -7,7 +7,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
 
 /**
- * 全模组 12 套专属工业机器、魔导神兵、元素反应与亚空间生物音效注册表。
+ * 全模组 16 套专属工业机器、UI 全息交互、魔导神兵、元素反应与亚空间生物音效注册表。
  */
 public final class AetherSounds {
 
@@ -23,6 +23,10 @@ public final class AetherSounds {
     public static final SoundEvent WEAPON_ANNIHILATION_ERASE = reg("weapon_annihilation_erase");
     public static final SoundEvent REACTION_TRIGGER = reg("reaction_trigger");
     public static final SoundEvent ENTITY_VOIDSPAWN_SCREECH = reg("entity_voidspawn_screech");
+    public static final SoundEvent UI_OPEN_BOOT = reg("ui_open_boot");
+    public static final SoundEvent UI_CLOSE_SHUT = reg("ui_close_shut");
+    public static final SoundEvent UI_CLICK_BLIP = reg("ui_click_blip");
+    public static final SoundEvent UI_RESEARCH_UNLOCK = reg("ui_research_unlock");
 
     private static SoundEvent reg(String path) {
         Identifier id = Annihilation.id(path);

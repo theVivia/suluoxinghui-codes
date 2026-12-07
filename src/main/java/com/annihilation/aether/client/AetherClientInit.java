@@ -15,7 +15,11 @@ import com.annihilation.aether.client.render.VoidspawnEntityRenderer;
 import com.annihilation.aether.registry.AetherBlocks;
 import com.annihilation.aether.registry.AetherEntities;
 import com.annihilation.aether.registry.AetherFluids;
+import com.annihilation.aether.research.ClientResearchCache;
+import com.annihilation.aether.research.ResearchSyncPayload;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
@@ -28,6 +32,11 @@ public final class AetherClientInit {
     public static void initClient() {
         HandledScreens.register(AetherBlocks.AETHER_MACHINE_SCREEN_HANDLER, AetherMachineUegScreen::new);
         AetherTooltipRegistry.register();
+        VanillaUegOverlay.register();
+
+        ClientPlayNetworking.registerGlobalReceiver(ResearchSyncPayload.ID, (payload, context) ->
+                context.client().execute(() -> ClientResearchCache.update(payload.maxUnlockedEra(), payload.elementMask())));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientResearchCache.reset());
 
         // 4 种现代化工与高维流体半透明着色渲染（液态以太采用原设星钢靛蓝 #63688F）
         FluidRenderHandlerRegistry.INSTANCE.register(

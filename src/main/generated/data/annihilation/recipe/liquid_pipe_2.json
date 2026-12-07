@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CGC",
+    "GPG",
+    "CGC"
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:thundervein_alloy_plate"
+    },
+    "G": {
+      "item": "annihilation:thundervein_alloy_glass_pane"
+    },
+    "P": {
+      "item": "annihilation:liquid_pipe_1"
+    }
+  },
+  "result": {
+    "id": "annihilation:liquid_pipe_2",
+    "count": 16
+  }
+}

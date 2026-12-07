@@ -8,16 +8,16 @@
   ],
   "key": {
     "P": {
-      "item": "annihilation:duskshade_alloy_plate"
+      "item": "annihilation:thundervein_alloy_plate"
     },
     "G": {
-      "item": "annihilation:duskshade_alloy_gear"
+      "item": "annihilation:thundervein_alloy_gear"
     },
     "D": {
       "item": "annihilation:nickel_coil"
     },
     "C": {
-      "item": "annihilation:duskshade_alloy_casing"
+      "item": "annihilation:thundervein_alloy_casing"
     },
     "K": {
       "item": "minecraft:hopper"

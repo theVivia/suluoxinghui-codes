@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "annihilation:block/data_research_terminal_top",
+    "bottom": "annihilation:block/data_research_terminal_bottom",
+    "side": "annihilation:block/data_research_terminal_side",
+    "front": "annihilation:block/data_research_terminal_front"
+  }
+}

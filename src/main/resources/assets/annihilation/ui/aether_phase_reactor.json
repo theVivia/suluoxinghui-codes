@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "meta": {
     "id": "aether_phase_reactor",
-    "name_zh": "以太相位虹吸与潘宁阱",
+    "name_zh": "以太相位反应塔",
     "code": "AETHER-09",
     "theme": "e4_fusion",
     "era_badge": "E4 // AETH",
     "serial": "UEG-AE4-09",
-    "description": "以太相位虹吸与潘宁阱（UEG 210×184 统一终端）",
+    "description": "以太相位反应塔（UEG 210×184 统一终端）",
     "width": 210,
     "height": 184
   },

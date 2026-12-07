@@ -26,10 +26,10 @@ public enum ElementType {
     VOIDO("voido", "空", "Voido", 5, ProcessRoute.PENNING_TRAP, 0xFF42424A, 0xFFFFFFFF);
 
     public enum ProcessRoute {
-        CRYOGENIC_ASU("林德双塔深冷精馏"),
-        HYDROMETALLURGY_SX("湿法酸浸与P507串级萃取"),
-        CZOCHRALSKI_CRYSTAL("悬浮区熔与柴氏单晶提拉"),
-        SUPERCRITICAL_BIO("超临界萃取与真空升华冻干"),
+        CRYOGENIC_ASU("深冷精馏"),
+        HYDROMETALLURGY_SX("湿法酸浸与逆流萃取"),
+        CZOCHRALSKI_CRYSTAL("单晶拉制"),
+        SUPERCRITICAL_BIO("超临界真空冻干"),
         PENNING_TRAP("潘宁超导电磁离子阱");
 
         private final String labelZh;

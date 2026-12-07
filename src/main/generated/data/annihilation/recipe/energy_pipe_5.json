@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CWC",
+    "WPW",
+    "CWC"
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:voidreach_alloy_plate"
+    },
+    "W": {
+      "item": "annihilation:voidreach_alloy_coil"
+    },
+    "P": {
+      "item": "annihilation:energy_pipe_4"
+    }
+  },
+  "result": {
+    "id": "annihilation:energy_pipe_5",
+    "count": 16
+  }
+}

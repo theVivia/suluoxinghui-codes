@@ -40,11 +40,19 @@ def collect_registered_ids():
     mi = (ROOT / "src/main/java/com/annihilation/registry/ModItems.java").read_text(encoding="utf-8")
     for m in re.finditer(r'register\("([a-z0-9_]+)"', mi):
         items.add(m.group(1))
-    # ModBlocks
+    # ModBlocks (普通方块 + PipeType.java 动态注册的 30 种管道)
     mb = (ROOT / "src/main/java/com/annihilation/registry/ModBlocks.java").read_text(encoding="utf-8")
     for m in re.finditer(r'registerBlock\("([a-z0-9_]+)"', mb):
         blocks.add(m.group(1))
         items.add(m.group(1))
+    pt = (ROOT / "src/main/java/com/annihilation/Block/Machines/PipeType.java").read_text(encoding="utf-8")
+    for m in re.finditer(r'[A-Z_]+\("([a-z_]+)"\)', pt):
+        ptype_id = m.group(1)
+        min_t = 4 if (ptype_id == "fluid" or ptype_id.endswith("_conductive")) else 1
+        for tier in range(min_t, 6):
+            pid = f"{ptype_id}_pipe_{tier}"
+            blocks.add(pid)
+            items.add(pid)
     blocks.add("coolant_fluid")
     # ModMachines
     mm = (ROOT / "src/main/java/com/annihilation/registry/ModMachines.java").read_text(encoding="utf-8")
@@ -52,8 +60,9 @@ def collect_registered_ids():
         blocks.add(m.group(1))
         items.add(m.group(1))
 
-    # AetherItems & AetherBlocks
-    from generate_aether_dlc_assets import ELEMENTS, MACHINES
+    # AetherItems & AetherBlocks (含 v5.4 新增 2 台机器与 5 件算力物品)
+    from generate_aether_dlc_assets import ELEMENTS
+    from generate_aether_ui_blueprints import AETHER_BLUEPRINTS
     ai = (ROOT / "src/main/java/com/annihilation/aether/registry/AetherItems.java").read_text(encoding="utf-8")
     aether_items = set()
     for m in re.finditer(r'reg(?:Chem|Combat)\("([a-z0-9_]+)"', ai):
@@ -76,7 +85,7 @@ def collect_registered_ids():
     for el_id, *_ in ELEMENTS:
         aether_blocks.add(f"sanctum_core_{el_id}")
         aether_block_items.add(f"sanctum_core_{el_id}")
-    for mid, *_ in MACHINES:
+    for mid, *_ in AETHER_BLUEPRINTS:
         aether_blocks.add(mid)
         aether_block_items.add(mid)
 
@@ -204,8 +213,10 @@ def main():
                     if cid not in valid_full_ids:
                         errors.append(f"Unknown advancement criterion item {cid} in {af.name}")
 
-    # 4. 审计 17 台机器官方 UEG 底图/JSON、6 大生物贴图与原版 Geo、12 套 OGG 音频与项目大纲
-    from generate_aether_dlc_assets import MACHINES
+    # 4. 审计 19 台机器官方 UEG 底图/JSON、6 大生物贴图与原版 Geo、16 套 OGG 音频、30 细管 multipart、原版 UEG 重绘 GUI
+    from generate_aether_ui_blueprints import AETHER_BLUEPRINTS
+    from generate_v54_unified import PIPE_SPECS
+    mc_res = ROOT / "src" / "main" / "resources" / "assets" / "minecraft"
     required_files = [
         ROOT / "docs/PROJECT_OUTLINE.md",
         RES_ASSETS / "geo/aether_devourer.geo.json",
@@ -223,17 +234,34 @@ def main():
         RES_ASSETS / "textures/models/armor/annihilation_layer_1.png",
         RES_ASSETS / "textures/models/armor/annihilation_layer_2.png",
         RES_ASSETS / "sounds.json",
+        mc_res / "textures/gui/container/crafting_table.png",
+        mc_res / "textures/gui/container/furnace.png",
+        mc_res / "textures/gui/container/blast_furnace.png",
+        mc_res / "textures/gui/container/smoker.png",
+        mc_res / "textures/gui/container/generic_54.png",
+        mc_res / "textures/gui/container/inventory.png",
+        mc_res / "textures/gui/container/anvil.png",
+        mc_res / "textures/gui/container/brewing_stand.png",
+        mc_res / "textures/gui/sprites/hud/hotbar.png",
+        mc_res / "textures/gui/sprites/hud/hotbar_selection.png",
     ]
     for snd in (
         "aether_pulse", "machine_electrolyzer_hum", "machine_chemical_bubble",
         "machine_cryo_hiss", "machine_press_thump", "machine_collider_charge",
         "machine_void_genesis", "weapon_blade_slash", "weapon_railbow_fire",
         "weapon_annihilation_erase", "reaction_trigger", "entity_voidspawn_screech",
+        "ui_open_boot", "ui_close_shut", "ui_click_blip", "ui_research_unlock",
     ):
         required_files.append(RES_ASSETS / f"sounds/{snd}.ogg")
-    for mid, *_ in MACHINES:
+    for mid, *_ in AETHER_BLUEPRINTS:
         required_files.append(RES_ASSETS / f"textures/gui/machines/{mid}.png")
         required_files.append(RES_ASSETS / f"ui/{mid}.json")
+    for pid, *_ in PIPE_SPECS:
+        required_files.append(GEN_ASSETS / f"blockstates/{pid}.json")
+        required_files.append(GEN_ASSETS / f"models/block/{pid}_core.json")
+        required_files.append(GEN_ASSETS / f"models/block/{pid}_arm.json")
+        required_files.append(GEN_ASSETS / f"models/item/{pid}.json")
+        required_files.append(GEN_DATA / f"loot_table/blocks/{pid}.json")
     for rf in required_files:
         if not rf.exists() or rf.stat().st_size < 64:
             errors.append(f"Missing or empty critical asset: {rf}")
@@ -254,7 +282,7 @@ def main():
             print("  -", e)
         sys.exit(1)
 
-    print(f"[PASS] {len(aether_items)} Aether items, {len(aether_blocks)} Aether blocks, {recipe_count} total recipes, {len(adv_files)} advancements, 17 UEG UIs, 6 entities (with 592x592 original Devourer Geo), 12 OGG sounds & {len(all_items)} tooltips ALL VERIFIED CLEAN!")
+    print(f"[PASS] {len(aether_items)} Aether items, {len(aether_blocks)} Aether blocks, 30 slim pipes, 5 alloy glass panes, {recipe_count} total recipes, {len(adv_files)} advancements, {len(AETHER_BLUEPRINTS)} UEG UIs, 8 vanilla UEG GUIs + HUD, 6 entities (with 592x592 original Devourer Geo), 16 OGG sounds & {len(all_items)} tooltips ALL VERIFIED CLEAN!")
 
 
 if __name__ == "__main__":

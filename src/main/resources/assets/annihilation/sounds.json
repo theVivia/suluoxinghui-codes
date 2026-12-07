@@ -70,5 +70,29 @@
     "sounds": [
       "annihilation:entity_voidspawn_screech"
     ]
+  },
+  "ui_open_boot": {
+    "subtitle": "subtitles.annihilation.ui_open_boot",
+    "sounds": [
+      "annihilation:ui_open_boot"
+    ]
+  },
+  "ui_close_shut": {
+    "subtitle": "subtitles.annihilation.ui_close_shut",
+    "sounds": [
+      "annihilation:ui_close_shut"
+    ]
+  },
+  "ui_click_blip": {
+    "subtitle": "subtitles.annihilation.ui_click_blip",
+    "sounds": [
+      "annihilation:ui_click_blip"
+    ]
+  },
+  "ui_research_unlock": {
+    "subtitle": "subtitles.annihilation.ui_research_unlock",
+    "sounds": [
+      "annihilation:ui_research_unlock"
+    ]
   }
 }

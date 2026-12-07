@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CGC",
+    "GPG",
+    "CGC"
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:duskshade_alloy_plate"
+    },
+    "G": {
+      "item": "annihilation:duskshade_alloy_plate"
+    },
+    "P": {
+      "item": "annihilation:gas_pipe_2"
+    }
+  },
+  "result": {
+    "id": "annihilation:gas_pipe_3",
+    "count": 16
+  }
+}

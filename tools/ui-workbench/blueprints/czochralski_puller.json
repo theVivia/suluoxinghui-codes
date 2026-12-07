@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "meta": {
     "id": "czochralski_puller",
-    "name_zh": "柴氏悬浮区熔单晶炉",
+    "name_zh": "单晶拉制炉",
     "code": "CZ-9N-06",
     "theme": "e4_fusion",
     "era_badge": "E4 // CZ-9N",
     "serial": "UEG-CZ4-06",
-    "description": "柴氏悬浮区熔单晶炉（UEG 210×184 统一终端）",
+    "description": "单晶拉制炉（UEG 210×184 统一终端）",
     "width": 210,
     "height": 184
   },
@@ -94,7 +94,7 @@
       "h": 62,
       "chamfer": 3,
       "brackets": true,
-      "label": "CZ CRYSTAL"
+      "label": "SINGLE CRYS"
     },
     {
       "id": "conduit_in",

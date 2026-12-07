@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CWC",
+    "W W",
+    "CWC"
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:steel_plate"
+    },
+    "W": {
+      "item": "annihilation:iron_coil"
+    }
+  },
+  "result": {
+    "id": "annihilation:energy_pipe_1",
+    "count": 16
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CGC",
+    "GPG",
+    "CGC"
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:starheart_alloy_plate"
+    },
+    "G": {
+      "item": "annihilation:starheart_alloy_glass_pane"
+    },
+    "P": {
+      "item": "annihilation:liquid_pipe_3"
+    }
+  },
+  "result": {
+    "id": "annihilation:liquid_pipe_4",
+    "count": 16
+  }
+}

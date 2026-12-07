@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "annihilation:block/fluid_conductive_pipe_5"
+  }
+}

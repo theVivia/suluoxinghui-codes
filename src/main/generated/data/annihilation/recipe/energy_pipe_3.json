@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CWC",
+    "WPW",
+    "CWC"
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:duskshade_alloy_plate"
+    },
+    "W": {
+      "item": "annihilation:duskshade_alloy_coil"
+    },
+    "P": {
+      "item": "annihilation:energy_pipe_2"
+    }
+  },
+  "result": {
+    "id": "annihilation:energy_pipe_3",
+    "count": 16
+  }
+}

@@ -43,7 +43,8 @@ public class AetherMachineUegScreen extends UegMachineScreen<AetherMachineScreen
 
     private static UegTheme themeFor(AetherMachineKind kind) {
         return switch (kind) {
-            case INDUSTRIAL_ELECTROLYZER, CHEMICAL_LEACHING_REACTOR -> UegTheme.E2_ELECTRIC;
+            case INDUSTRIAL_ELECTROLYZER, WET_ACID_SYNTHESIZER, CHEMICAL_LEACHING_REACTOR,
+                 DATA_RESEARCH_TERMINAL -> UegTheme.E2_ELECTRIC;
             case ELEMENT_PURIFIER, MIXER_SETTLER_BANK, CRYOGENIC_DISTILLATION_COLUMN,
                  MATTER_COMPRESSOR, TOKAMAK_FUSION_REACTOR -> UegTheme.E3_NUCLEAR;
             case CZOCHRALSKI_PULLER, SUPERCRITICAL_LYOPHILIZER, HIP_ELEMENT_COMPRESSOR,
@@ -55,7 +56,7 @@ public class AetherMachineUegScreen extends UegMachineScreen<AetherMachineScreen
 
     private static UegMotion.Spec motionFor(AetherMachineKind kind) {
         UegMotion.BootMode mode = switch (kind) {
-            case ELEMENT_PURIFIER, CZOCHRALSKI_PULLER, SUPERCRITICAL_LYOPHILIZER,
+            case DATA_RESEARCH_TERMINAL, ELEMENT_PURIFIER, CZOCHRALSKI_PULLER, SUPERCRITICAL_LYOPHILIZER,
                  ANTIMATTER_COLLECTOR, WORLD_GENE_BANK -> UegMotion.BootMode.TELEMETRY_LOCK;
             case HIP_ELEMENT_COMPRESSOR, AETHER_PHASE_REACTOR, ANNIHILATION_CHAMBER,
                  SINGULARITY_PRESS, VOID_CREATION_FURNACE,
@@ -211,7 +212,7 @@ public class AetherMachineUegScreen extends UegMachineScreen<AetherMachineScreen
                 specLines.add(Text.literal(String.format("• [%s · E%d] %5.1f%%", el.nameZh(), el.eraTier(), pct))
                         .styled(s -> s.withColor(el.primaryColor())));
             }
-            specLines.add(Text.literal("溶剂门限: 水(E3) / 冷却液(E4) / 液态以太(全11相)"));
+            specLines.add(Text.literal("元素平等: 全11相按地貌抽取 | 倍率: 水1× / 冷却液2× / 以太4×"));
             UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY, this.width, this.height, this.theme, specLines);
         }
     }

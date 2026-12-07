@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CGC",
+    "G G",
+    "CGC"
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:steel_plate"
+    },
+    "G": {
+      "item": "annihilation:steel_plate"
+    }
+  },
+  "result": {
+    "id": "annihilation:gas_pipe_1",
+    "count": 16
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "annihilation:block/wet_acid_synthesizer_top",
+    "bottom": "annihilation:block/wet_acid_synthesizer_bottom",
+    "side": "annihilation:block/wet_acid_synthesizer_side",
+    "front": "annihilation:block/wet_acid_synthesizer_front"
+  }
+}

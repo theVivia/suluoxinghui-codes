@@ -34,14 +34,9 @@ public final class BiomeAbundanceEngine {
      */
     public static float[] computeSpectrum(ServerWorld world, BlockPos pos) {
         float[] w = new float[ElementType.VALUES.length];
-        // 背景宇宙本底丰度
+        // 背景宇宙本底丰度（元素平等原则：全部 11 种本征元素享有均等宇宙本底，仅随当地真实地貌/天象分化）
         for (int i = 0; i < w.length; i++) {
-            ElementType el = ElementType.VALUES[i];
-            w[i] = switch (el.eraTier()) {
-                case 3 -> 2.5f;
-                case 4 -> 1.4f;
-                default -> 0.55f;
-            };
+            w[i] = 1.5f;
         }
 
         // 1. 检测是否处于上古 11 元素分研遗迹高纯共振场内

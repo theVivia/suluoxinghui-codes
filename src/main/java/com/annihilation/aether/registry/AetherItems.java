@@ -97,58 +97,68 @@ public final class AetherItems {
     public static final Item ROGUE_PHASE_CORE = new Item(new Item.Settings().maxCount(16).fireproof().rarity(Rarity.EPIC));
     public static final Item WORLD_GENE_SEED = new Item(new Item.Settings().maxCount(16).fireproof().rarity(Rarity.EPIC));
 
+    /* ===== 5b. 《UEG 数据衍化算力终端》启动光盘与 4 档可升级算力配件 ===== */
+    public static final Item POD_BOOT_DISC = new Item(new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON));
+    public static final Item COMPUTE_MODULE_T1 = new Item(new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON));
+    public static final Item COMPUTE_MODULE_T2 = new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE));
+    public static final Item COMPUTE_MODULE_T3 = new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE));
+    public static final Item COMPUTE_MODULE_T4 = new Item(new Item.Settings().maxCount(1).rarity(Rarity.EPIC));
+
     public static final Item UEG_LORE_CHIP_1 = new UegLoreLogItem(1,
-            "黄金纪元 · 以太相位引擎与地球联邦",
+            "镜像宇宙假说 · 物质界、能量界与以太媒介",
             List.of(
-                    "[联邦科学院档案 A-01] 当人类首次从亚空间真空涨落中虹吸出『液态以太』，能源危机在一夜间终结。",
-                    "需切记：以太并非物质元素，而是凌驾于十一种本征物相之上的高维激发本源。",
-                    "我们在全球极端群系建立了十一座元素分研院，将深冷空分、湿法萃取与柴氏单晶推向了 9N 极限。"
+                    "[UEG 宇宙学档案 A-01] 我们所栖居的「物质宇宙」之外，存在一片以纯能量法则构筑的镜像「能量宇宙」。",
+                    "『以太』并非任何一种普通元素，而是贯穿双宇宙连接通道的跨维基础媒介——在物质界显现为高能激发源，在对岸则凝结为实体物质。",
+                    "十一大本征元素天生平等共存于世界各处；区分文明层级的从不是元素高低，而是解析、提纯并约束它们的应用技术。"
             ), new Item.Settings());
     public static final Item UEG_LORE_CHIP_2 = new UegLoreLogItem(2,
-            "混乱纪元 · 失控主机与噬元灾变",
+            "黄金时代 · 双界沙漏引擎的诞生",
             List.of(
-                    "[紧急事故报告 B-19] 中央零号『以太相位引擎』在全功率自催化增殖时遭遇冷却剂断流。",
-                    "失超撕裂了现实维度，亚空间畸变体『噬元生物』涌入厂区啃食电网，而引擎主机自我演化成了四环巨构【以太吞噬者】。",
-                    "以太神教将其奉为神罚，而统一共合体决定启动最后的『世界基因库』封存协议。"
+                    "[联邦能源署档案 B-04] 依靠深冷精馏、湿法酸浸与单晶拉制构建的精密管网，前文明在连接点上架设了【以太相位引擎】。",
+                    "它像一只完美的双界沙漏：温和地从能量宇宙虹吸以太，支撑起覆盖全星球的近无限洁净电网。",
+                    "然而，学术界发出警告：空间对以太密度的承载存在绝对上限——「空间以太奇变阈值」。"
             ), new Item.Settings());
     public static final Item UEG_LORE_CHIP_3 = new UegLoreLogItem(3,
-            "新纪元 · 十一份统御芯片与五十五相反应",
+            "沙漏翻面 · 奇变阈值与以太吞噬者",
             List.of(
-                    "[总工程师留言 C-07] 为防止吞噬者夺取高纯本征块，我将十一枚《统御定标芯片》锁进了各地分研院的防卫构装体核心。",
-                    "若后来者重建了氯碱、酸浸、深冷精馏与超临界冻干管网，请切勿将『木/生/凋』投入高温电炉——那只会烧成废灰！",
-                    "唯有集齐统御芯片在 EC 热等静压机中压制本征块，铸造 33 把元素神兵触发 55 种异相反应，方能击碎吞噬者的相位防护协议！"
+                    "[绝密事故黑匣子 C-19] 贪婪的无节制虹吸终于击穿了「空间以太奇变阈值」。通道没有闭合，而是像失衡的沙漏猛然翻面！",
+                    "原本向外吐出以太的引擎反转成了只吃不吐的恐怖奇点，在能量潮汐中自我畸变为四环巨构——【以太吞噬者】。",
+                    "它开始疯狂倒吸物质宇宙的一切电力、热能与元素结构，并从裂隙里甩出啃食电网的亚空间畸变体『噬元生物』。"
             ), new Item.Settings());
     public static final Item UEG_LORE_CHIP_4 = new UegLoreLogItem(4,
-            "末法世代 · 正反物质对撞与『不存在』之剑",
+            "失落终局 · 休眠舱火种与重启光盘",
             List.of(
-                    "[绝密蓝图 D-00 · 湮灭计划] 即便拥有以太与十一元素，想要彻底终结吞噬者，仍需触碰宇宙终极法则——",
-                    "在 Y>=128 高空捕集反物质，于四座磁约束环与奇点稳定器拱卫下同物质团对撞凝结『湮灭物质』，再以生灭媒质将其坍缩为【湮灭奇点】！",
-                    "当你用奇点铸出超模《湮灭合金》，击败以太吞噬者夺回火种，请点亮【世界基因库】与【空元造物炉】，替我们看一眼重启后的蓝天。"
+                    "[休眠舱日志 D-00 · BAD ENDING] 前文明倾尽最后一座世界基因库的算力，也未能合上撕裂的双界连接点。",
+                    "在电网彻底熄灭前，总工程师把你——最后的火种——封入休眠舱，并在舱内留下一台基础版【UEG 数据衍化算力终端】与一枚《启动光盘》。",
+                    "你醒来时一切工业蓝图都已加密休眠；重燃火电与核裂变、升级算力配件，才能一步步把失落的技术树重新演算出来。"
             ), new Item.Settings());
     public static final Item UEG_LORE_CHIP_5 = new UegLoreLogItem(5,
-            "阶梯密钥 · 六代合金机壳的封印铁律",
+            "合金阶梯 · 能源驱动新材的工业铁律",
             List.of(
-                    "[工程院标准规范 E-05] 为什么每一代机器都必须先锻造上一代合金外壳？",
-                    "从『钢外壳 → 雷纹外壳 → 暮影外壳 → 星核外壳 → 虚界外壳 → 湮灭外壳』，每一层壳体都是为禁锢更高能级相变而设计的法拉第-重子屏蔽笼。",
-                    "强行用低阶外壳承载高维以太或反物质，只会在微秒内发生晶格蒸散——合金外壳，就是文明攀登下一纪元的物理钥匙。"
+                    "[工业院规范 E-05] 合金限制时代，能源限制合金。火电起步，跨入 E2 雷纹合金后即可率先建立【核裂变电站】托起整座化工厂；",
+                    "从钢外壳 → 雷纹外壳 → 暮影外壳 → 恒星外壳 → 虚界外壳 → 湮灭外壳，每一代壳体都对应更庞大的发电量与更精密的管网吞吐。",
+                    "合理布设物品、流体、能量与导能复合管道，是把零散单机蜕变为全自动工业基地的唯一途径。"
             ), new Item.Settings());
     public static final Item UEG_LORE_CHIP_6 = new UegLoreLogItem(6,
-            "核化闭环 · 裂变超频与 PUREX 衰变收割",
+            "十一圣所 · 平等元素的破盾协议",
             List.of(
-                    "[核燃料后处理日志 F-11] 不要丢弃裂变堆烧完的『乏燃料棒』！将其投入衬铅酸浸釜再进 P507 萃取箱，可闭环再生浓缩铀并提取核衰变副产物『凋』相精炼晶粉。",
-                    "更惊人的发现是：把液态以太注入裂变堆冷却端口，不仅散热翻倍，还会使裂变堆进入『以太超频 2×』态——旧时代的核电站，足以点亮星际聚变！"
+                    "[分研院备忘 F-11] 十一座元素遗迹平等散落在冰原、雨林、海洋、高空与深渊，各由一名本征守卫者看守《统御定标芯片》。",
+                    "将芯片送入【UEG 数据衍化算力终端】可极速破译对应分支，也可直接作为 EC 热等静压机的定标模具（不消耗），压制本征压块。",
+                    "唯有掌握 11 种平等元素的复合神兵与 55 种异相反应，才能击穿【以太吞噬者】的多层跨维护盾。"
             ), new Item.Settings());
     public static final Item UEG_LORE_CHIP_7 = new UegLoreLogItem(7,
-            "创世级联 · 托卡马克与湮灭发电核",
+            "核聚变与正反物质 · 封堵连接点的终极能源",
             List.of(
-                    "[能源司绝密档案 G-09] 空元造物炉每秒吞噬 1 亿 E，常规核电杯水车薪。",
-                    "深冷精馏副产的『氘』与锂增殖『氚』点亮 50万 E/t 的【托卡马克聚变堆】，供能高空反物质捕集；再将物质团、反物质团乃至湮灭奇点送入【正反物质湮灭发电核】，直接释放 2.5亿 E/t 霍金辐射级功率！"
+                    "[能源司档案 G-09] 想要永久封堵撕裂的双界连接点，单靠裂变远远不够。",
+                    "用深冷精馏副产的『氘』与锂增殖『氚』点亮 E3【托卡马克聚变堆】，再在 Y>=128 高空捕集反物质、以磁约束环压制【湮灭奇点】，",
+                    "借由 2.5亿 E/t 的【湮灭发电核】与超模《湮灭合金》，你将握有把翻面沙漏强行掰回正轨的绝对力量。"
             ), new Item.Settings());
     public static final Item UEG_LORE_CHIP_8 = new UegLoreLogItem(8,
-            "灾变生态 · 失落地球的六大异变体图鉴",
+            "封堵彼岸 · 世界基因库与新纪元",
             List.of(
-                    "[生态观测站终章 H-99] 大灾变让轨道以太阵列碎裂，催生出六种与工业能源共生的异变体：",
-                    "啃食电网的『噬元生物』、高空反物质带的『相位织网水母』、矿脉地热的『熔核锻造傀儡』、核废土的『衰变辐射畸变体』、守卫遗迹的『防卫构装体』——以及一切的源头：四环巨构『以太吞噬者』。"
+                    "[终章日志 H-99] 击败四环巨构【以太吞噬者】、夺回《失控相位核心》的那一刻，双界连接点终于停止倒吸，被永久封堵。",
+                    "将你从吞噬者核心提取的火种注入【世界基因库】与【空元造物炉】，让荒芜的地表重新覆满绿意。",
+                    "前文明没能走完的结局，由你亲手画上了句号。"
             ), new Item.Settings());
 
     /* ===== 6. 11 大本征元素 1N -> 3N -> 5N/9N -> 本征压块 + 遗迹硬门禁芯片 ===== */
@@ -237,6 +247,12 @@ public final class AetherItems {
         regChem("aether_coil", AETHER_COIL);
         regChem("rogue_phase_core", ROGUE_PHASE_CORE);
         regChem("world_gene_seed", WORLD_GENE_SEED);
+
+        regChem("pod_boot_disc", POD_BOOT_DISC);
+        regChem("compute_module_t1", COMPUTE_MODULE_T1);
+        regChem("compute_module_t2", COMPUTE_MODULE_T2);
+        regChem("compute_module_t3", COMPUTE_MODULE_T3);
+        regChem("compute_module_t4", COMPUTE_MODULE_T4);
 
         regChem("ueg_lore_chip_1", UEG_LORE_CHIP_1);
         regChem("ueg_lore_chip_2", UEG_LORE_CHIP_2);

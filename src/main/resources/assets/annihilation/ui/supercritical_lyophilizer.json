@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "meta": {
     "id": "supercritical_lyophilizer",
-    "name_zh": "超临界萃取与真空冻干机",
+    "name_zh": "超临界真空冻干机",
     "code": "SFE-LYO07",
     "theme": "e4_fusion",
     "era_badge": "E4 // SFE",
     "serial": "UEG-SF4-07",
-    "description": "超临界萃取与真空冻干机（UEG 210×184 统一终端）",
+    "description": "超临界真空冻干机（UEG 210×184 统一终端）",
     "width": 210,
     "height": 184
   },

@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "meta": {
     "id": "chemical_leaching_reactor",
-    "name_zh": "衬铅湿法酸浸与氟化釜",
-    "code": "LEACH-02",
+    "name_zh": "酸浸反应釜",
+    "code": "LEACH-02B",
     "theme": "e2_electric",
-    "era_badge": "E2 // ACID",
-    "serial": "UEG-CH2-02",
-    "description": "衬铅湿法酸浸与氟化釜（UEG 210×184 统一终端）",
+    "era_badge": "E2 // LEACH",
+    "serial": "UEG-CH2-02B",
+    "description": "酸浸反应釜（UEG 210×184 统一终端）",
     "width": 210,
     "height": 184
   },

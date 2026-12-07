@@ -27,6 +27,8 @@ public final class ModBlocks {
     /* 所有方块与对应 BlockItem，供数据生成（战利品表 / 模型 / 标签）遍历 */
     public static final java.util.List<Block> BLOCKS = new java.util.ArrayList<>();
     public static final java.util.List<Item> BLOCK_ITEMS = new java.util.ArrayList<>();
+    public static final java.util.List<Block> PIPE_BLOCKS = new java.util.ArrayList<>();
+    public static final java.util.List<Item> PIPE_ITEMS = new java.util.ArrayList<>();
     /** 已注册的方块数量（方块与 BlockItem 同 id，数量一致）。 */
     public static int registeredCount() {
         return registeredCount;
@@ -161,6 +163,21 @@ public final class ModBlocks {
         registerBlock("duskshade_alloy_block", DUSKSHADE_ALLOY_BLOCK);
         registerBlock("starheart_alloy_block", STARHEART_ALLOY_BLOCK);
         registerBlock("voidreach_alloy_block", VOIDREACH_ALLOY_BLOCK);
+
+        for (com.annihilation.Block.Machines.PipeType type : com.annihilation.Block.Machines.PipeType.values()) {
+            for (int tier = 1; tier <= 5; tier++) {
+                if (type.onlyHighTier() && tier < 4) {
+                    continue;
+                }
+                String name = type.id() + "_pipe_" + tier;
+                Block block = new com.annihilation.Block.Machines.PipeBlock(
+                        AbstractBlock.Settings.create().strength(1.5f, 6.0f).requiresTool(),
+                        type, tier);
+                registerBlock(name, block);
+                PIPE_BLOCKS.add(block);
+                PIPE_ITEMS.add(block.asItem());
+            }
+        }
     }
 
     /**

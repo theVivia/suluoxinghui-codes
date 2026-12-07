@@ -1,12 +1,20 @@
 package com.annihilation.client.ui;
 
+import com.annihilation.aether.registry.AetherSounds;
+import com.annihilation.aether.research.ClientResearchCache;
+import com.annihilation.aether.research.MachineRecipeCatalog;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.ItemStack;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
+
+import java.util.List;
 
 /**
  * 流浪地球 / UEG 风格机器界面通用基类（Minecraft 1.21.1 Fabric）。
@@ -70,6 +78,17 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
     private boolean bootedOnce = false;
     private long frameNowMs;
 
+    // 右侧可折叠【科技配方书/蓝图抽屉】状态
+    private static final int DRAWER_TAB_W = 18;
+    private static final int DRAWER_TAB_H = 44;
+    private static final int DRAWER_W = 122;
+    private static final int CARDS_PER_PAGE = 2;
+    private boolean drawerOpen = false;
+    private long drawerAnimStartMs = 0L;
+    private int drawerPage = 0;
+    private List<MachineRecipeCatalog.RecipeCard> cachedRecipes = List.of();
+    private ItemStack hoveredDrawerStack = ItemStack.EMPTY;
+
     protected UegMachineScreen(
             T handler,
             PlayerInventory inventory,
@@ -91,13 +110,245 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
     @Override
     protected void init() {
         super.init();
+        this.cachedRecipes = MachineRecipeCatalog.recipesFor(resolveMachineId());
+        this.drawerPage = 0;
         if (!this.bootedOnce) {
             this.motion.triggerBoot();
             this.bootedOnce = true;
+            playUegUiSound(AetherSounds.UI_OPEN_BOOT, 0.45f, 1.0f);
         }
         // UEG 顶栏由程序化底图与遥测组件绘制，隐藏原版左上/背包灰字避免重叠
         this.titleX = -10000;
         this.playerInventoryTitleX = -10000;
+    }
+
+    @Override
+    public void close() {
+        playUegUiSound(AetherSounds.UI_CLOSE_SHUT, 0.35f, 1.0f);
+        super.close();
+    }
+
+    /** 从 58+ 台机器的底图路径自动提取机器 ID（无需逐一改动全部 Screen 子类） */
+    protected String resolveMachineId() {
+        if (this.backgroundTexture == null) {
+            return "";
+        }
+        String p = this.backgroundTexture.getPath();
+        int slash = p.lastIndexOf('/');
+        if (slash >= 0) {
+            p = p.substring(slash + 1);
+        }
+        if (p.endsWith(".png")) {
+            p = p.substring(0, p.length() - 4);
+        }
+        return p;
+    }
+
+    private static void playUegUiSound(net.minecraft.sound.SoundEvent sound, float volume, float pitch) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc != null && mc.getSoundManager() != null) {
+            mc.getSoundManager().play(PositionedSoundInstance.master(sound, pitch, volume));
+        }
+    }
+
+    private float drawerSlide01(long nowMs) {
+        float t = Math.min(1.0f, Math.max(0.0f, (nowMs - this.drawerAnimStartMs) / 180.0f));
+        float eased = 1.0f - (1.0f - t) * (1.0f - t) * (1.0f - t);
+        return this.drawerOpen ? eased : (1.0f - eased);
+    }
+
+    private int drawerHeight() {
+        return Math.min(168, this.backgroundHeight - 8);
+    }
+
+    private int drawerTotalPages() {
+        return Math.max(1, (this.cachedRecipes.size() + CARDS_PER_PAGE - 1) / CARDS_PER_PAGE);
+    }
+
+    @Override
+    protected boolean isClickOutsideBounds(double mouseX, double mouseY, int left, int top, int button) {
+        if (!this.cachedRecipes.isEmpty()) {
+            int tabX = left + this.backgroundWidth;
+            int tabY = top + 22;
+            if (mouseX >= tabX && mouseX <= tabX + DRAWER_TAB_W + (this.drawerOpen ? DRAWER_W + 4 : 0)
+                    && mouseY >= top && mouseY <= top + this.backgroundHeight) {
+                return false;
+            }
+            if (mouseX >= tabX && mouseX <= tabX + DRAWER_TAB_W && mouseY >= tabY && mouseY <= tabY + DRAWER_TAB_H) {
+                return false;
+            }
+        }
+        return super.isClickOutsideBounds(mouseX, mouseY, left, top, button);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && !this.cachedRecipes.isEmpty()) {
+            int slidePx = Math.round(DRAWER_W * drawerSlide01(Util.getMeasuringTimeMs()));
+            int tabX = this.x + this.backgroundWidth + (slidePx > 0 ? slidePx + 2 : 0);
+            int tabY = this.y + 22;
+            if (mouseX >= tabX && mouseX <= tabX + DRAWER_TAB_W && mouseY >= tabY && mouseY <= tabY + DRAWER_TAB_H) {
+                this.drawerOpen = !this.drawerOpen;
+                this.drawerAnimStartMs = Util.getMeasuringTimeMs();
+                playUegUiSound(AetherSounds.UI_CLICK_BLIP, 0.5f, this.drawerOpen ? 1.15f : 0.9f);
+                return true;
+            }
+            if (this.drawerOpen && slidePx >= DRAWER_W - 4) {
+                int dx = this.x + this.backgroundWidth + 2;
+                int dy = this.y + 4;
+                int dh = drawerHeight();
+                int footY = dy + dh - 17;
+                // 上一页 ◀
+                if (mouseX >= dx + 6 && mouseX <= dx + 26 && mouseY >= footY && mouseY <= footY + 13) {
+                    if (this.drawerPage > 0) {
+                        this.drawerPage--;
+                        playUegUiSound(AetherSounds.UI_CLICK_BLIP, 0.45f, 1.05f);
+                    }
+                    return true;
+                }
+                // 下一页 ▶
+                if (mouseX >= dx + DRAWER_W - 26 && mouseX <= dx + DRAWER_W - 6 && mouseY >= footY && mouseY <= footY + 13) {
+                    if (this.drawerPage + 1 < drawerTotalPages()) {
+                        this.drawerPage++;
+                        playUegUiSound(AetherSounds.UI_CLICK_BLIP, 0.45f, 1.15f);
+                    }
+                    return true;
+                }
+                if (mouseX >= dx && mouseX <= dx + DRAWER_W && mouseY >= dy && mouseY <= dy + dh) {
+                    return true;
+                }
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private void renderBlueprintDrawer(DrawContext context, int left, int top, int mouseX, int mouseY, long nowMs) {
+        this.hoveredDrawerStack = ItemStack.EMPTY;
+        if (this.cachedRecipes.isEmpty() || this.textRenderer == null) {
+            return;
+        }
+        float slide = drawerSlide01(nowMs);
+        int visW = Math.round(DRAWER_W * slide);
+        int dy = top + 4;
+        int dh = drawerHeight();
+        int dx = left + this.backgroundWidth + 2;
+
+        // 1. 右侧折叠标签按钮 [蓝图]
+        int tabX = left + this.backgroundWidth + (visW > 0 ? visW + 2 : 0);
+        int tabY = top + 22;
+        boolean tabHover = UegPrimitives.isInside(mouseX, mouseY, tabX, tabY, DRAWER_TAB_W, DRAWER_TAB_H);
+        context.fill(tabX, tabY, tabX + DRAWER_TAB_W, tabY + DRAWER_TAB_H, this.theme.borderDim());
+        context.fill(tabX + 1, tabY + 1, tabX + DRAWER_TAB_W - 1, tabY + DRAWER_TAB_H - 1,
+                tabHover ? this.theme.bgSubpanel() : this.theme.bgOuter());
+        context.fill(tabX + DRAWER_TAB_W - 2, tabY + 2, tabX + DRAWER_TAB_W - 1, tabY + DRAWER_TAB_H - 2,
+                this.drawerOpen ? this.theme.accentSecondary() : this.theme.accentPrimary());
+        context.drawText(this.textRenderer, Text.literal("蓝"), tabX + 4, tabY + 8, this.theme.textPrimary(), true);
+        context.drawText(this.textRenderer, Text.literal("图"), tabX + 4, tabY + 20, this.theme.textPrimary(), true);
+        context.drawText(this.textRenderer, Text.literal(this.drawerOpen ? "◀" : "▶"),
+                tabX + 6, tabY + 32, this.theme.accentPrimary(), false);
+
+        if (visW < 18) {
+            return;
+        }
+
+        // 2. 展开后的蓝图抽屉主体
+        context.fill(dx, dy, dx + visW, dy + dh, this.theme.borderDim());
+        context.fill(dx + 1, dy + 1, dx + visW - 1, dy + dh - 1, this.theme.bgOuter());
+        context.fill(dx + 2, dy, dx + visW - 2, dy + 1, this.theme.accentPrimary());
+
+        if (visW < DRAWER_W - 8) {
+            return;
+        }
+
+        // 顶栏标题 + 算力破译等级
+        String statusStr = ClientResearchCache.isCreativeBypass()
+                ? "蓝图库 · 创造全解"
+                : "蓝图库 · E" + ClientResearchCache.getMaxUnlockedEra() + " | " + ClientResearchCache.unlockedElementCount() + "/11";
+        context.fill(dx + 2, dy + 2, dx + DRAWER_W - 2, dy + 16, this.theme.bgPanel());
+        context.drawText(this.textRenderer, Text.literal(statusStr), dx + 6, dy + 5, this.theme.accentPrimary(), true);
+
+        // 配方卡片区（每页 2 张）
+        int startIdx = this.drawerPage * CARDS_PER_PAGE;
+        int cardY = dy + 20;
+        int cardH = 61;
+        for (int i = 0; i < CARDS_PER_PAGE; i++) {
+            int idx = startIdx + i;
+            if (idx >= this.cachedRecipes.size()) {
+                break;
+            }
+            MachineRecipeCatalog.RecipeCard c = this.cachedRecipes.get(idx);
+            boolean unlocked = ClientResearchCache.isUnlocked(c.requiredEra(), c.requiredElement());
+            int cy = cardY + i * (cardH + 4);
+
+            context.fill(dx + 4, cy, dx + DRAWER_W - 4, cy + cardH,
+                    unlocked ? this.theme.borderMid() : 0xFF5A2525);
+            context.fill(dx + 5, cy + 1, dx + DRAWER_W - 5, cy + cardH - 1,
+                    unlocked ? this.theme.bgSubpanel() : 0xFF1A1014);
+
+            if (!unlocked) {
+                // 加密锁状态
+                context.fill(dx + 5, cy + 1, dx + DRAWER_W - 5, cy + 3, 0xFFE05252);
+                context.drawText(this.textRenderer, Text.literal("[ENCRYPTED]"),
+                        dx + 10, cy + 10, 0xFFFF7070, true);
+                String req = c.requiredElement() != null
+                        ? "需破译 E" + c.requiredEra() + " + 【" + c.requiredElement().nameZh() + "】芯片"
+                        : "需在算力终端破译 E" + c.requiredEra();
+                context.drawText(this.textRenderer, Text.literal(req),
+                        dx + 8, cy + 25, 0xFFD9A6A6, false);
+                context.drawText(this.textRenderer, Text.literal("装对应算力配件推演"),
+                        dx + 8, cy + 40, 0xFF8C7A80, false);
+            } else {
+                // 明文解锁状态：顶部流体/功耗提示 + 物品输入 -> 输出真实图标 + 中文说明
+                context.fill(dx + 5, cy + 1, dx + DRAWER_W - 5, cy + 2, this.theme.accentSecondary());
+                context.drawText(this.textRenderer, Text.literal(c.fluidHint()),
+                        dx + 8, cy + 5, this.theme.accentPrimary(), false);
+
+                int ix = dx + 8;
+                int iy = cy + 17;
+                for (int k = 0; k < Math.min(3, c.inputs().size()); k++) {
+                    ItemStack st = c.inputs().get(k);
+                    drawDrawerItem(context, st, ix + k * 18, iy, mouseX, mouseY);
+                }
+                int arrowX = dx + 64;
+                context.drawText(this.textRenderer, Text.literal("→"), arrowX, iy + 4, this.theme.accentSecondary(), true);
+
+                int ox = dx + 76;
+                for (int k = 0; k < Math.min(2, c.outputs().size()); k++) {
+                    ItemStack st = c.outputs().get(k);
+                    drawDrawerItem(context, st, ox + k * 18, iy, mouseX, mouseY);
+                }
+                context.drawText(this.textRenderer, Text.literal(c.note()),
+                        dx + 8, cy + 44, this.theme.textSecondary(), false);
+            }
+        }
+
+        // 底部翻页栏
+        int footY = dy + dh - 17;
+        int totalPages = drawerTotalPages();
+        context.fill(dx + 6, footY, dx + 26, footY + 13, this.theme.bgPanel());
+        context.drawText(this.textRenderer, Text.literal("◀"), dx + 13, footY + 3,
+                this.drawerPage > 0 ? this.theme.accentPrimary() : this.theme.borderDim(), false);
+
+        String pageStr = (this.drawerPage + 1) + " / " + totalPages;
+        int pw = this.textRenderer.getWidth(pageStr);
+        context.drawText(this.textRenderer, Text.literal(pageStr),
+                dx + (DRAWER_W - pw) / 2, footY + 3, this.theme.textPrimary(), false);
+
+        context.fill(dx + DRAWER_W - 26, footY, dx + DRAWER_W - 6, footY + 13, this.theme.bgPanel());
+        context.drawText(this.textRenderer, Text.literal("▶"), dx + DRAWER_W - 19, footY + 3,
+                this.drawerPage + 1 < totalPages ? this.theme.accentPrimary() : this.theme.borderDim(), false);
+    }
+
+    private void drawDrawerItem(DrawContext context, ItemStack stack, int x, int y, int mouseX, int mouseY) {
+        if (stack == null || stack.isEmpty()) {
+            return;
+        }
+        context.fill(x - 1, y - 1, x + 17, y + 17, 0x66101B26);
+        context.drawItem(stack, x, y);
+        context.drawItemInSlot(this.textRenderer, stack, x, y);
+        if (mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 16) {
+            this.hoveredDrawerStack = stack;
+        }
     }
 
     @Override
@@ -276,11 +527,16 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
         }
 
         renderBootOverlay(context, this.x, this.y, nowMs);
+        renderBlueprintDrawer(context, this.x, this.y, mouseX, mouseY, nowMs);
 
         if (!booting) {
-            drawMouseoverTooltip(context, mouseX, mouseY);
-            if (this.focusedSlot == null && this.handler.getCursorStack().isEmpty()) {
-                renderUegTooltips(context, this.x, this.y, mouseX, mouseY);
+            if (!this.hoveredDrawerStack.isEmpty()) {
+                context.drawItemTooltip(this.textRenderer, this.hoveredDrawerStack, mouseX, mouseY);
+            } else {
+                drawMouseoverTooltip(context, mouseX, mouseY);
+                if (this.focusedSlot == null && this.handler.getCursorStack().isEmpty()) {
+                    renderUegTooltips(context, this.x, this.y, mouseX, mouseY);
+                }
             }
         }
     }
