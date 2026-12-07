@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:electric_furnace_mk5",
+  "ingredients": [
+    {
+      "item": "minecraft:copper_ore"
+    }
+  ],
+  "output": {
+    "id": "minecraft:copper_ingot",
+    "count": 1
+  }
+}

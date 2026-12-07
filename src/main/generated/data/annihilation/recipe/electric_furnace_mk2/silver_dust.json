@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:electric_furnace_mk2",
+  "ingredients": [
+    {
+      "item": "annihilation:silver_dust"
+    }
+  ],
+  "output": {
+    "id": "annihilation:silver_ingot",
+    "count": 1
+  }
+}

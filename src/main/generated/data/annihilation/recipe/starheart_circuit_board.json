@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR",
+    "CPC",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "annihilation:copper_coil"
+    },
+    "P": {
+      "item": "annihilation:starheart_alloy_plate"
+    }
+  },
+  "result": {
+    "id": "annihilation:starheart_circuit_board",
+    "count": 1
+  }
+}

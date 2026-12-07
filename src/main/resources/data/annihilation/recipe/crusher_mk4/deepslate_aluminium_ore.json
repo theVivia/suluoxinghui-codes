@@ -5,6 +5,9 @@
       "item": "annihilation:deepslate_aluminium_ore"
     }
   ],
+  "counts": [
+    1
+  ],
   "output": {
     "id": "annihilation:aluminium_dust",
     "count": 2

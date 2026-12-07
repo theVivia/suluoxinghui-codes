@@ -5,6 +5,9 @@
       "item": "annihilation:deepslate_lead_ore"
     }
   ],
+  "counts": [
+    1
+  ],
   "output": {
     "id": "annihilation:lead_dust",
     "count": 2

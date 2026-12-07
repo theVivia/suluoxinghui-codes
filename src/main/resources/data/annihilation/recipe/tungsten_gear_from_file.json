@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:tungsten_ingot"
+    },
+    {
+      "item": "annihilation:file"
+    }
+  ],
+  "result": {
+    "id": "annihilation:tungsten_gear",
+    "count": 1
+  }
+}

@@ -5,6 +5,9 @@
       "item": "annihilation:deepslate_tungsten_ore"
     }
   ],
+  "counts": [
+    1
+  ],
   "output": {
     "id": "annihilation:tungsten_dust",
     "count": 2

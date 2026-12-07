@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BAB",
+    "PCP",
+    "GFG"
+  ],
+  "key": {
+    "B": {
+      "item": "annihilation:voidreach_circuit_board"
+    },
+    "A": {
+      "item": "annihilation:voidreach_alloy_gear"
+    },
+    "P": {
+      "item": "annihilation:lead_plate"
+    },
+    "C": {
+      "item": "annihilation:voidreach_alloy_casing"
+    },
+    "G": {
+      "item": "annihilation:nickel_gear"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    }
+  },
+  "result": {
+    "id": "annihilation:electric_furnace_mk5",
+    "count": 1
+  }
+}

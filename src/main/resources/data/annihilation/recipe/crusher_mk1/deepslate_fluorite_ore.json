@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:crusher_mk1",
+  "ingredients": [
+    {
+      "item": "annihilation:deepslate_fluorite_ore"
+    }
+  ],
+  "counts": [
+    1
+  ],
+  "output": {
+    "id": "annihilation:fluorite_dust",
+    "count": 2
+  }
+}

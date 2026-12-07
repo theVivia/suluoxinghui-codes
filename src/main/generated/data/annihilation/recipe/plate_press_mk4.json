@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BAB",
+    "PCP",
+    "GTG"
+  ],
+  "key": {
+    "B": {
+      "item": "annihilation:starheart_circuit_board"
+    },
+    "A": {
+      "item": "annihilation:starheart_alloy_gear"
+    },
+    "P": {
+      "item": "annihilation:iron_plate"
+    },
+    "C": {
+      "item": "annihilation:starheart_alloy_casing"
+    },
+    "G": {
+      "item": "annihilation:steel_gear"
+    },
+    "T": {
+      "item": "annihilation:forging_hammer"
+    }
+  },
+  "result": {
+    "id": "annihilation:plate_press_mk4",
+    "count": 1
+  }
+}

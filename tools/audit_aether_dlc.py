@@ -342,6 +342,17 @@ def main():
         required_files.append(GEN_DATA / f"loot_table/blocks/{pid}.json")
         required_files.append(RES_ASSETS / f"textures/block/{pid}.png")
         required_files.append(RES_ASSETS / f"textures/block/{pid}.png.mcmeta")
+    for cb in (
+        "basic_circuit_board", "thundervein_circuit_board", "duskshade_circuit_board",
+        "starheart_circuit_board", "voidreach_circuit_board", "annihilation_circuit_board",
+    ):
+        required_files.append(GEN_ASSETS / f"models/item/{cb}.json")
+        required_files.append(RES_ASSETS / f"textures/item/{cb}.png")
+    gen_r_rel = {p.relative_to(GEN_DATA / "recipe").as_posix() for p in (GEN_DATA / "recipe").rglob("*.json")}
+    res_r_rel = {p.relative_to(RES_DATA / "recipe").as_posix() for p in (RES_DATA / "recipe").rglob("*.json")}
+    shadow_r = sorted(gen_r_rel & res_r_rel)
+    if shadow_r:
+        errors.append(f"Shadowing duplicate recipe paths ({len(shadow_r)}): {shadow_r[:8]}")
     required_files.append(RES_ASSETS / "ui/tech_tree.json")
     required_files.append(ROOT / "docs/tech-tree/index.html")
     for rf in required_files:

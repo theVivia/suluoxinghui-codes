@@ -5,6 +5,9 @@
       "item": "annihilation:deepslate_nickel_ore"
     }
   ],
+  "counts": [
+    1
+  ],
   "output": {
     "id": "annihilation:nickel_dust",
     "count": 2

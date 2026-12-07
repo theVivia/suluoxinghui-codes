@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR",
+    "CPC",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "annihilation:copper_coil"
+    },
+    "P": {
+      "item": "annihilation:duskshade_alloy_plate"
+    }
+  },
+  "result": {
+    "id": "annihilation:duskshade_circuit_board",
+    "count": 1
+  }
+}

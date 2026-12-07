@@ -5,6 +5,9 @@
       "item": "annihilation:deepslate_silver_ore"
     }
   ],
+  "counts": [
+    1
+  ],
   "output": {
     "id": "annihilation:silver_dust",
     "count": 2

@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:crusher_mk5",
+  "ingredients": [
+    {
+      "item": "minecraft:deepslate_gold_ore"
+    }
+  ],
+  "output": {
+    "id": "annihilation:gold_dust",
+    "count": 2
+  }
+}

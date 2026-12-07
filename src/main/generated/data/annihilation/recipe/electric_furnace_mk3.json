@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BAB",
+    "PCP",
+    "GFG"
+  ],
+  "key": {
+    "B": {
+      "item": "annihilation:duskshade_circuit_board"
+    },
+    "A": {
+      "item": "annihilation:duskshade_alloy_gear"
+    },
+    "P": {
+      "item": "annihilation:lead_plate"
+    },
+    "C": {
+      "item": "annihilation:duskshade_alloy_casing"
+    },
+    "G": {
+      "item": "annihilation:nickel_gear"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    }
+  },
+  "result": {
+    "id": "annihilation:electric_furnace_mk3",
+    "count": 1
+  }
+}

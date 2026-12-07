@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PBP",
+    "GSG",
+    "PBP"
+  ],
+  "key": {
+    "P": {
+      "item": "annihilation:voidreach_alloy_plate"
+    },
+    "B": {
+      "item": "annihilation:voidreach_circuit_board"
+    },
+    "G": {
+      "item": "annihilation:voidreach_alloy_gear"
+    },
+    "S": {
+      "item": "annihilation:starheart_alloy_casing"
+    }
+  },
+  "result": {
+    "id": "annihilation:voidreach_alloy_casing",
+    "count": 2
+  }
+}

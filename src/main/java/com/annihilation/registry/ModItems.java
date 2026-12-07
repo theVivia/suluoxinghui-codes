@@ -5,6 +5,7 @@ import com.annihilation.item.CraftingToolItem;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.util.Rarity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -143,11 +144,20 @@ public final class ModItems {
 
     public static final Item THUNDERVEIN_ALLOY_CASING = new Item(new Item.Settings());
     public static final Item DUSKSHADE_ALLOY_CASING = new Item(new Item.Settings());
+    public static final Item STARHEART_ALLOY_CASING = new Item(new Item.Settings().rarity(Rarity.UNCOMMON));
+    public static final Item VOIDREACH_ALLOY_CASING = new Item(new Item.Settings().rarity(Rarity.RARE));
+    public static final Item ANNIHILATION_ALLOY_CASING = new Item(new Item.Settings().rarity(Rarity.EPIC));
     public static final Item THUNDERVEIN_ALLOY_GLASS_PANE = new Item(new Item.Settings());
     public static final Item DUSKSHADE_ALLOY_GLASS_PANE = new Item(new Item.Settings());
     public static final Item STARHEART_ALLOY_GLASS_PANE = new Item(new Item.Settings());
     public static final Item VOIDREACH_ALLOY_GLASS_PANE = new Item(new Item.Settings());
     public static final Item ANNIHILATION_ALLOY_GLASS_PANE = new Item(new Item.Settings());
+    public static final Item BASIC_CIRCUIT_BOARD = new Item(new Item.Settings());
+    public static final Item THUNDERVEIN_CIRCUIT_BOARD = new Item(new Item.Settings());
+    public static final Item DUSKSHADE_CIRCUIT_BOARD = new Item(new Item.Settings().rarity(Rarity.UNCOMMON));
+    public static final Item STARHEART_CIRCUIT_BOARD = new Item(new Item.Settings().rarity(Rarity.UNCOMMON));
+    public static final Item VOIDREACH_CIRCUIT_BOARD = new Item(new Item.Settings().rarity(Rarity.RARE));
+    public static final Item ANNIHILATION_CIRCUIT_BOARD = new Item(new Item.Settings().rarity(Rarity.EPIC));
 
     public static final Item DEPLETED_URANIUM = new Item(new Item.Settings());
 
@@ -199,8 +209,6 @@ public final class ModItems {
 
     public static final Item TUNGSTEN_PLATE = new Item(new Item.Settings());
 
-    public static final Item LITHIUM_PLATE = new Item(new Item.Settings());
-
     public static final Item STEEL_PLATE = new Item(new Item.Settings());
 
     public static final Item THUNDERVEIN_ALLOY_PLATE = new Item(new Item.Settings());
@@ -237,8 +245,6 @@ public final class ModItems {
 
     public static final Item TUNGSTEN_GEAR = new Item(new Item.Settings());
 
-    public static final Item LITHIUM_GEAR = new Item(new Item.Settings());
-
     public static final Item STEEL_GEAR = new Item(new Item.Settings());
 
     public static final Item THUNDERVEIN_ALLOY_GEAR = new Item(new Item.Settings());
@@ -272,8 +278,6 @@ public final class ModItems {
     public static final Item CHROMIUM_COIL = new Item(new Item.Settings());
 
     public static final Item TUNGSTEN_COIL = new Item(new Item.Settings());
-
-    public static final Item LITHIUM_COIL = new Item(new Item.Settings());
 
     public static final Item STEEL_COIL = new Item(new Item.Settings());
 
@@ -357,12 +361,21 @@ public final class ModItems {
         register("spent_fuel_rod", SPENT_FUEL_ROD, MATERIALS_ENTRIES);
         register("steel_casing", STEEL_CASING, MATERIALS_ENTRIES);
         register("thundervein_alloy_casing", THUNDERVEIN_ALLOY_CASING, MATERIALS_ENTRIES);
-    register("duskshade_alloy_casing", DUSKSHADE_ALLOY_CASING, MATERIALS_ENTRIES);
+        register("duskshade_alloy_casing", DUSKSHADE_ALLOY_CASING, MATERIALS_ENTRIES);
+        register("starheart_alloy_casing", STARHEART_ALLOY_CASING, MATERIALS_ENTRIES);
+        register("voidreach_alloy_casing", VOIDREACH_ALLOY_CASING, MATERIALS_ENTRIES);
+        register("annihilation_alloy_casing", ANNIHILATION_ALLOY_CASING, MATERIALS_ENTRIES);
         register("thundervein_alloy_glass_pane", THUNDERVEIN_ALLOY_GLASS_PANE, MATERIALS_ENTRIES);
         register("duskshade_alloy_glass_pane", DUSKSHADE_ALLOY_GLASS_PANE, MATERIALS_ENTRIES);
         register("starheart_alloy_glass_pane", STARHEART_ALLOY_GLASS_PANE, MATERIALS_ENTRIES);
         register("voidreach_alloy_glass_pane", VOIDREACH_ALLOY_GLASS_PANE, MATERIALS_ENTRIES);
         register("annihilation_alloy_glass_pane", ANNIHILATION_ALLOY_GLASS_PANE, MATERIALS_ENTRIES);
+        register("basic_circuit_board", BASIC_CIRCUIT_BOARD, MATERIALS_ENTRIES);
+        register("thundervein_circuit_board", THUNDERVEIN_CIRCUIT_BOARD, MATERIALS_ENTRIES);
+        register("duskshade_circuit_board", DUSKSHADE_CIRCUIT_BOARD, MATERIALS_ENTRIES);
+        register("starheart_circuit_board", STARHEART_CIRCUIT_BOARD, MATERIALS_ENTRIES);
+        register("voidreach_circuit_board", VOIDREACH_CIRCUIT_BOARD, MATERIALS_ENTRIES);
+        register("annihilation_circuit_board", ANNIHILATION_CIRCUIT_BOARD, MATERIALS_ENTRIES);
         register("depleted_uranium", DEPLETED_URANIUM, MATERIALS_ENTRIES);
         register("lithium_dust", LITHIUM_DUST, MATERIALS_ENTRIES);
         register("steel_dust", STEEL_DUST, MATERIALS_ENTRIES);
@@ -387,7 +400,6 @@ public final class ModItems {
         register("cobalt_plate", COBALT_PLATE, MATERIALS_ENTRIES);
         register("chromium_plate", CHROMIUM_PLATE, MATERIALS_ENTRIES);
         register("tungsten_plate", TUNGSTEN_PLATE, MATERIALS_ENTRIES);
-        register("lithium_plate", LITHIUM_PLATE, MATERIALS_ENTRIES);
         register("steel_plate", STEEL_PLATE, MATERIALS_ENTRIES);
         register("thundervein_alloy_plate", THUNDERVEIN_ALLOY_PLATE, MATERIALS_ENTRIES);
         register("duskshade_alloy_plate", DUSKSHADE_ALLOY_PLATE, MATERIALS_ENTRIES);
@@ -405,7 +417,6 @@ public final class ModItems {
         register("cobalt_gear", COBALT_GEAR, MATERIALS_ENTRIES);
         register("chromium_gear", CHROMIUM_GEAR, MATERIALS_ENTRIES);
         register("tungsten_gear", TUNGSTEN_GEAR, MATERIALS_ENTRIES);
-        register("lithium_gear", LITHIUM_GEAR, MATERIALS_ENTRIES);
         register("steel_gear", STEEL_GEAR, MATERIALS_ENTRIES);
         register("thundervein_alloy_gear", THUNDERVEIN_ALLOY_GEAR, MATERIALS_ENTRIES);
         register("duskshade_alloy_gear", DUSKSHADE_ALLOY_GEAR, MATERIALS_ENTRIES);
@@ -423,7 +434,6 @@ public final class ModItems {
         register("cobalt_coil", COBALT_COIL, MATERIALS_ENTRIES);
         register("chromium_coil", CHROMIUM_COIL, MATERIALS_ENTRIES);
         register("tungsten_coil", TUNGSTEN_COIL, MATERIALS_ENTRIES);
-        register("lithium_coil", LITHIUM_COIL, MATERIALS_ENTRIES);
         register("steel_coil", STEEL_COIL, MATERIALS_ENTRIES);
         register("thundervein_alloy_coil", THUNDERVEIN_ALLOY_COIL, MATERIALS_ENTRIES);
         register("duskshade_alloy_coil", DUSKSHADE_ALLOY_COIL, MATERIALS_ENTRIES);

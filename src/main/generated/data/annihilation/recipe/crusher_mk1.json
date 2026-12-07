@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BAB",
+    "PCP",
+    "GAG"
+  ],
+  "key": {
+    "B": {
+      "item": "annihilation:basic_circuit_board"
+    },
+    "P": {
+      "item": "annihilation:steel_plate"
+    },
+    "C": {
+      "item": "annihilation:steel_casing"
+    },
+    "G": {
+      "item": "annihilation:tungsten_gear"
+    },
+    "A": {
+      "item": "annihilation:steel_gear"
+    }
+  },
+  "result": {
+    "id": "annihilation:crusher_mk1",
+    "count": 1
+  }
+}

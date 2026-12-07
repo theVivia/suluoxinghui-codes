@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:crusher_mk5",
+  "ingredients": [
+    {
+      "item": "annihilation:uranium_ore"
+    }
+  ],
+  "output": {
+    "id": "annihilation:uranium_dust",
+    "count": 2
+  }
+}

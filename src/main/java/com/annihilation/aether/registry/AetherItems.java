@@ -83,10 +83,10 @@ public final class AetherItems {
     public static final Item WARP_PRISM = new Item(new Item.Settings().rarity(Rarity.EPIC));
     public static final Item DUALITY_CATALYST = new Item(new Item.Settings().rarity(Rarity.EPIC));
 
-    /* ===== 5. 以太高维本源金属系、高阶阶梯机壳、终局核心与 UEG 纪元黑匣子 (19) ===== */
-    public static final Item STARHEART_ALLOY_CASING = new Item(new Item.Settings().rarity(Rarity.UNCOMMON));
-    public static final Item VOIDREACH_ALLOY_CASING = new Item(new Item.Settings().rarity(Rarity.RARE));
-    public static final Item ANNIHILATION_ALLOY_CASING = new Item(new Item.Settings().rarity(Rarity.EPIC));
+    /* ===== 5. 以太高维本源金属系、高阶阶梯机壳（复用 ModItems 单一注册防重名）、终局核心与 UEG 纪元黑匣子 (19) ===== */
+    public static final Item STARHEART_ALLOY_CASING = com.annihilation.registry.ModItems.STARHEART_ALLOY_CASING;
+    public static final Item VOIDREACH_ALLOY_CASING = com.annihilation.registry.ModItems.VOIDREACH_ALLOY_CASING;
+    public static final Item ANNIHILATION_ALLOY_CASING = com.annihilation.registry.ModItems.ANNIHILATION_ALLOY_CASING;
 
     public static final Item PHASE_ENGINE_SCRAP = new Item(new Item.Settings().rarity(Rarity.UNCOMMON));
     public static final Item AETHER_DUST = new Item(new Item.Settings().rarity(Rarity.RARE));
@@ -235,9 +235,7 @@ public final class AetherItems {
         regChem("warp_prism", WARP_PRISM);
         regChem("duality_catalyst", DUALITY_CATALYST);
 
-        regChem("starheart_alloy_casing", STARHEART_ALLOY_CASING);
-        regChem("voidreach_alloy_casing", VOIDREACH_ALLOY_CASING);
-        regChem("annihilation_alloy_casing", ANNIHILATION_ALLOY_CASING);
+        // starheart / voidreach / annihilation_alloy_casing 已统一归口 ModItems.register() 注册，避免重名崩溃
 
         regChem("phase_engine_scrap", PHASE_ENGINE_SCRAP);
         regChem("aether_dust", AETHER_DUST);

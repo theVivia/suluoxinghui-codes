@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:crusher_mk2",
+  "ingredients": [
+    {
+      "item": "annihilation:lead_ore"
+    }
+  ],
+  "output": {
+    "id": "annihilation:lead_dust",
+    "count": 2
+  }
+}
