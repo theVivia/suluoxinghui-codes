@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:crusher_mk2",
+  "ingredients": [
+    {
+      "item": "annihilation:deepslate_silver_ore"
+    }
+  ],
+  "output": {
+    "id": "annihilation:silver_dust",
+    "count": 2
+  }
+}

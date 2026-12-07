@@ -96,6 +96,17 @@
     "annihilation:gas_conductive_pipe_4",
     "annihilation:gas_conductive_pipe_5",
     "annihilation:fluid_conductive_pipe_4",
-    "annihilation:fluid_conductive_pipe_5"
+    "annihilation:fluid_conductive_pipe_5",
+    "annihilation:deepslate_tin_ore",
+    "annihilation:deepslate_silver_ore",
+    "annihilation:deepslate_aluminium_ore",
+    "annihilation:deepslate_lead_ore",
+    "annihilation:deepslate_nickel_ore",
+    "annihilation:deepslate_cobalt_ore",
+    "annihilation:deepslate_chromium_ore",
+    "annihilation:deepslate_tungsten_ore",
+    "annihilation:deepslate_uranium_ore",
+    "annihilation:deepslate_fluorite_ore",
+    "annihilation:deepslate_lithium_ore"
   ]
 }

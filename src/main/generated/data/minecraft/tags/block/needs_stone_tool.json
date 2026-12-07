@@ -3,6 +3,8 @@
     "annihilation:tin_ore",
     "annihilation:aluminium_ore",
     "annihilation:tin_block",
-    "annihilation:aluminium_block"
+    "annihilation:aluminium_block",
+    "annihilation:deepslate_tin_ore",
+    "annihilation:deepslate_aluminium_ore"
   ]
 }

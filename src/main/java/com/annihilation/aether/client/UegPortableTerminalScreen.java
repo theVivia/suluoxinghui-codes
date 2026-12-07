@@ -288,10 +288,16 @@ public class UegPortableTerminalScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        // 阻止 MC 1.21.1 Screen.render() 二次绘制原版/网格背景盖住终端面板
+    }
+
+    @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         this.hoveredStack = ItemStack.EMPTY;
         this.hoveredClickableItem = null;
-        this.renderBackground(context, mouseX, mouseY, delta);
+        // 单层深空半透明暗幕（清晰无模糊，绝不盖住前景终端）
+        context.fill(0, 0, this.width, this.height, 0xB8050A12);
 
         int left = (this.width - PANEL_W) / 2;
         int top = (this.height - PANEL_H) / 2;

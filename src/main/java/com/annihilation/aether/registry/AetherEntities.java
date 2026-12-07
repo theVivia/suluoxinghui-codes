@@ -39,9 +39,9 @@ public final class AetherEntities {
             Registries.ENTITY_TYPE,
             Annihilation.id("aether_devourer"),
             EntityType.Builder.create(AetherDevourerEntity::new, SpawnGroup.MONSTER)
-                    .dimensions(3.2f, 3.4f)
+                    .dimensions(4.8f, 5.2f)
                     .makeFireImmune()
-                    .maxTrackingRange(16)
+                    .maxTrackingRange(24)
                     .build("aether_devourer"));
 
     public static final EntityType<PhaseJellyEntity> PHASE_JELLY = Registry.register(

@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:crusher_mk4",
+  "ingredients": [
+    {
+      "item": "annihilation:deepslate_cobalt_ore"
+    }
+  ],
+  "output": {
+    "id": "annihilation:cobalt_dust",
+    "count": 2
+  }
+}

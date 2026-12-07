@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ZH_PATH = ROOT / "src/main/generated/assets/annihilation/lang/zh_cn.json"
+EN_PATH = ROOT / "src/main/generated/assets/annihilation/lang/en_us.json"
 
 # 仅对 8 枚黑匣子和极少数终局核心保留 1 行精简风味短句
 KEEP_LORE_IDS = {
@@ -61,6 +62,59 @@ EXACT_TOOLTIPS = {
     "voidreach_alloy_casing": "E5 机壳 · 解锁湮灭与 T5 管网",
     "annihilation_alloy_casing": "E6 机壳 · 终局巨构核心外壳",
     "annihilation_sword": "终局武装 · 无视护甲真伤 / 右键坍缩",
+    "annihilation_helmet": "E6 终局头盔 · 夜视与免疫负面效果",
+    "annihilation_chestplate": "E6 终局胸甲 · 创造飞行与能量护盾",
+    "annihilation_leggings": "E6 终局护腿 · 高速机动与抗冲击",
+    "annihilation_boots": "E6 终局战靴 · 免摔落与反重力跳跃",
+    "annihilation_singularity": "E5-E6 终局核 · 压制神兵并激活 Boss 祭坛",
+    "antimatter_clump": "E4 高空 Y≥128 捕集 · 对撞产湮灭粒",
+    "mass_clump": "E3 重子压缩块 · 与反物质对撞发电/产粒",
+    "aqua_regia_etchant": "双元光刻蚀刻液 · 晶圆蚀刻催化耗材",
+    "baryon_confinement_lining": "重子磁约束衬套 · 高空反物质捕集器模具",
+    "stellar_first_wall": "抗中子恒星第一壁 · 聚变堆高阶结构材",
+    "warp_prism": "亚空间折跃棱镜 · 湮灭合金与高维光学件",
+    "duality_catalyst": "生灭双极媒质 · 视界奇点压制机触媒",
+    "brine_salt": "工业卤盐 · 进电解槽制盐酸与烧碱",
+    "caustic_soda": "工业烧碱 · 沸石分子筛与 P507 原料",
+    "gypsum_slag": "氟石膏副渣 · 离心回收萤石粉",
+    "centrifuge": "E2 工业离心机 · 铀浓缩/UF6/提盐提硫",
+    "coolant_processor": "E2 冷却液加工器 · 萤石粉 + 纯水制冷却液",
+    "fuel_assembler": "E2 燃料组装机 · 空棒 + 浓缩铀装填燃料棒",
+    "furnace_generator": "E1 火力发电机 · 烧固体燃料起步发电",
+    "reactor_casing": "E2 裂变反应堆外壳 · 搭建多方块核电站",
+    "reactor_energy_port": "E2 裂变能量输出口 · 接能量管对外供电",
+    "reactor_fuel_port": "E2 裂变燃料输入口 · 投入核燃料棒发电",
+    "reactor_waste_port": "E2 裂变废料排出口 · 导出乏燃料棒供酸解",
+    "coolant_port": "E2 裂变冷却液接口 · 通入冷却液或液态以太",
+    "depleted_uranium": "贫铀副产 · 进逆流萃取箱再生浓缩铀与凋相",
+    "enriched_uranium": "浓缩铀 · 装填核燃料棒与暮影合金原料",
+    "empty_fuel_rod": "空核燃料棒 · 进燃料组装机装填浓缩铀",
+    "fuel_rod": "单芯核燃料棒 · 放入裂变反应堆燃烧发电",
+    "six_fuel_rod": "六联高密燃料棒 · 裂变堆高功率核心燃料",
+    "spent_fuel_rod": "乏核燃料棒 · 进酸浸釜 PUREX 回收空棒与贫铀",
+    "forging_hammer": "E1 手工锻造锤 · 早期锤制基础金属零件",
+    "infinite_coolant": "创造/测试无限冷却液源 · 自动向邻格供液",
+    "infinite_energy": "创造/测试无限能源块 · 六面满载供电",
+    "infinite_water": "创造/测试无限水源 · 自动向邻格供纯水",
+    "silicon_wafer": "9N 单晶硅晶圆 · 单晶炉光相与晶圆蚀刻原料",
+    "etched_phase_wafer": "高维相位晶圆 · 相位电路与以太锭关键组件",
+    "phase_circuit": "高维相位集成电路 · E4-E6 核心控制板",
+    "phase_engine_scrap": "上古相位残骸 · 算力解码或以太塔虹吸增殖",
+    "rogue_phase_core": "以太吞噬者掉落 · 铸造空元造物炉核心",
+    "world_gene_seed": "以太吞噬者掉落 · 启动世界基因库复苏星球",
+    "steel_bars": "工业钢栏杆 · 工厂管廊与安全护栏构件",
+    "energy_recovery_interface": "高维能量回收接口 · 电网回流组件",
+    "energy_recovery_protocol": "能量回收协议模组 · 提升能源回收效率",
+    "energy_recovery_transmission": "能量回收传输节点 · 远程电力回传组件",
+    "raw_silicon_boule": "9N 单晶硅棒 · 切割为单晶硅晶圆",
+    "superconducting_coil": "冰雷超导线圈 · 聚变/空相磁阱不消耗模具",
+    "thermal_generator": "E1 火力发电机 · 烧煤炭等燃料六面输出电力",
+    "steam_generator": "E1 蒸汽发电机 · 工业中继发电设备",
+    "fission_reactor_controller": "E2 核裂变主控 · 配冷却液与燃料棒大功率发电",
+    "sulfur_dust": "工业硫粉 · 湿法制酸釜合成浓硫酸原料",
+    "aether_dust": "以太粉尘 · 冶炼以太锭与高级相位材料",
+    "aether_ingot": "以太相位锭 · E4-E6 高维机器与装备核心",
+    "aether_crystal_block": "以太晶块 · Boss 召唤祭坛高阶底座方块",
 }
 
 
@@ -144,18 +198,19 @@ def concise_tooltip(item_id: str, old_val: str) -> str:
         mk = item_id[-1]
         return f"E{mk} 工业加工机 · 右侧点蓝图查配方"
 
-    # 其余兜底：清符号并截断到精简短句（≤ 20 字）
+    # 其余兜底：清符号并提取完整短句（绝不硬切加省略号）
     clean = strip_noise_brackets(old_val)
-    clean = re.split(r"[。！？|；]", clean)[0].strip()
-    if len(clean) > 22:
-        clean = clean[:20] + "…"
-    return clean
+    clean = re.sub(r"^\[[^\]]+\]\s*", "", clean)
+    clean = re.split(r"[。！？|；—]", clean)[0].strip()
+    clean = clean.rstrip("….")
+    return clean if clean else "UEG 工业组件"
 
 
 def main():
     zh = json.loads(ZH_PATH.read_text(encoding="utf-8"))
+    en = json.loads(EN_PATH.read_text(encoding="utf-8"))
     new_zh = {}
-    removed_lore = 0
+    removed_lore_zh = 0
 
     for k, v in zh.items():
         if not isinstance(v, str):
@@ -165,11 +220,11 @@ def main():
         if k.startswith("tooltip.annihilation.") and k.endswith(".lore"):
             iid = k[len("tooltip.annihilation."):-len(".lore")]
             if iid not in KEEP_LORE_IDS:
-                removed_lore += 1
+                removed_lore_zh += 1
                 continue
             new_zh[k] = strip_noise_brackets(v)
             continue
-        # 2) Tooltip 统一精简为短行
+        # 2) Tooltip 统一精简为完整短行
         if k.startswith("tooltip.annihilation."):
             iid = k[len("tooltip.annihilation."):]
             new_zh[k] = concise_tooltip(iid, v)
@@ -177,12 +232,37 @@ def main():
         # 3) 物品名、方块名、成就名等去除多余书名号
         new_zh[k] = strip_noise_brackets(v)
 
+    # 同步补齐所有新注册的 11 种深板岩矿石 Tooltip
+    for metal in ("tin", "silver", "aluminium", "lead", "nickel", "cobalt", "chromium", "tungsten", "uranium", "fluorite", "lithium"):
+        key = f"tooltip.annihilation.deepslate_{metal}_ore"
+        new_zh[key] = "深层工业矿石 · 粉碎机双倍得粉"
+
+    # 同步清理 en_us.json 中的全部冗余 .lore，彻底杜绝中文环境下英文回退！
+    new_en = {}
+    removed_lore_en = 0
+    for k, v in en.items():
+        if k.startswith("tooltip.annihilation.") and k.endswith(".lore"):
+            iid = k[len("tooltip.annihilation."):-len(".lore")]
+            if iid not in KEEP_LORE_IDS:
+                removed_lore_en += 1
+                continue
+        new_en[k] = v
+
     ZH_PATH.write_text(json.dumps(new_zh, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    EN_PATH.write_text(json.dumps(new_en, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
     tips = [v for k, v in new_zh.items() if k.startswith("tooltip.annihilation.") and not k.endswith(".lore")]
     avg_len = sum(len(x) for x in tips) / max(1, len(tips))
     max_len = max((len(x) for x in tips), default=0)
     guillemets = sum(1 for v in new_zh.values() if isinstance(v, str) and ("《" in v or "》" in v))
-    print(f"[v5.4.2] Text polished: removed {removed_lore} filler .lore, {len(tips)} tooltips avg={avg_len:.1f} chars (max={max_len}), remaining 《》={guillemets}")
+    ellipses = [k for k, v in new_zh.items() if isinstance(v, str) and ("…" in v or "..." in v)]
+    orphan_en_lore = [k for k in new_en if k.startswith("tooltip.annihilation.") and k.endswith(".lore") and k not in new_zh]
+    print(f"[v5.4.3] Text polished: removed {removed_lore_zh} zh / {removed_lore_en} en filler .lore, "
+          f"{len(tips)} tooltips avg={avg_len:.1f} chars (max={max_len}), 《》={guillemets}, …={len(ellipses)}, orphan_en_lore={len(orphan_en_lore)}")
+    if ellipses:
+        raise SystemExit(f"Ellipsis still found in zh_cn.json: {ellipses[:10]}")
+    if orphan_en_lore:
+        raise SystemExit(f"Orphan English .lore keys found: {orphan_en_lore[:10]}")
 
 
 if __name__ == "__main__":

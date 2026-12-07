@@ -12,6 +12,7 @@ import com.annihilation.aether.client.render.SanctumGuardianEntityModel;
 import com.annihilation.aether.client.render.SanctumGuardianEntityRenderer;
 import com.annihilation.aether.client.render.VoidspawnEntityModel;
 import com.annihilation.aether.client.render.VoidspawnEntityRenderer;
+import com.annihilation.aether.network.ElementVisualPayload;
 import com.annihilation.aether.registry.AetherBlocks;
 import com.annihilation.aether.registry.AetherEntities;
 import com.annihilation.aether.registry.AetherFluids;
@@ -38,6 +39,7 @@ public final class AetherClientInit {
         HandledScreens.register(AetherBlocks.AETHER_MACHINE_SCREEN_HANDLER, AetherMachineUegScreen::new);
         AetherTooltipRegistry.register();
         VanillaUegOverlay.register();
+        ElementOverheadRenderer.register();
 
         KeyBinding openTerminalKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.annihilation.open_terminal",
@@ -55,7 +57,12 @@ public final class AetherClientInit {
 
         ClientPlayNetworking.registerGlobalReceiver(ResearchSyncPayload.ID, (payload, context) ->
                 context.client().execute(() -> ClientResearchCache.update(payload.maxUnlockedEra(), payload.elementMask())));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientResearchCache.reset());
+        ClientPlayNetworking.registerGlobalReceiver(ElementVisualPayload.ID, (payload, context) ->
+                context.client().execute(() -> ElementOverheadRenderer.handlePayload(payload)));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            ClientResearchCache.reset();
+            ElementOverheadRenderer.clear();
+        });
 
         // 4 种现代化工与高维流体半透明着色渲染（液态以太采用原设星钢靛蓝 #63688F）
         FluidRenderHandlerRegistry.INSTANCE.register(

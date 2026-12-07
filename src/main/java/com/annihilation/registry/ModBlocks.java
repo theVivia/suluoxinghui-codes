@@ -3,6 +3,7 @@ package com.annihilation.registry;
 import com.annihilation.Annihilation;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
+import net.minecraft.block.MapColor;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
@@ -60,6 +61,19 @@ public final class ModBlocks {
     public static final Block FLUORITE_ORE = metalBlock(3.0f, 3.0f);
 
     public static final Block LITHIUM_ORE = metalBlock(3.0f, 3.0f);
+
+    // 深板岩矿物（11 种与普通矿石一一对应，适配 Y<0 深层矿脉）
+    public static final Block DEEPSLATE_TIN_ORE = deepslateOreBlock(4.5f, 3.0f);
+    public static final Block DEEPSLATE_SILVER_ORE = deepslateOreBlock(4.5f, 3.0f);
+    public static final Block DEEPSLATE_ALUMINIUM_ORE = deepslateOreBlock(4.5f, 3.0f);
+    public static final Block DEEPSLATE_LEAD_ORE = deepslateOreBlock(5.0f, 3.0f);
+    public static final Block DEEPSLATE_NICKEL_ORE = deepslateOreBlock(5.0f, 3.0f);
+    public static final Block DEEPSLATE_COBALT_ORE = deepslateOreBlock(5.0f, 3.0f);
+    public static final Block DEEPSLATE_CHROMIUM_ORE = deepslateOreBlock(5.0f, 3.0f);
+    public static final Block DEEPSLATE_TUNGSTEN_ORE = deepslateOreBlock(6.0f, 6.0f);
+    public static final Block DEEPSLATE_URANIUM_ORE = deepslateOreBlock(5.0f, 3.0f);
+    public static final Block DEEPSLATE_FLUORITE_ORE = deepslateOreBlock(4.5f, 3.0f);
+    public static final Block DEEPSLATE_LITHIUM_ORE = deepslateOreBlock(4.5f, 3.0f);
 
     //金属块
     public static final Block TIN_BLOCK = metalBlock(2.0f, 4.0f);
@@ -140,6 +154,18 @@ public final class ModBlocks {
         registeredCount++;
         registerBlock("lithium_ore", LITHIUM_ORE);
 
+        registerBlock("deepslate_tin_ore", DEEPSLATE_TIN_ORE);
+        registerBlock("deepslate_silver_ore", DEEPSLATE_SILVER_ORE);
+        registerBlock("deepslate_aluminium_ore", DEEPSLATE_ALUMINIUM_ORE);
+        registerBlock("deepslate_lead_ore", DEEPSLATE_LEAD_ORE);
+        registerBlock("deepslate_nickel_ore", DEEPSLATE_NICKEL_ORE);
+        registerBlock("deepslate_cobalt_ore", DEEPSLATE_COBALT_ORE);
+        registerBlock("deepslate_chromium_ore", DEEPSLATE_CHROMIUM_ORE);
+        registerBlock("deepslate_tungsten_ore", DEEPSLATE_TUNGSTEN_ORE);
+        registerBlock("deepslate_uranium_ore", DEEPSLATE_URANIUM_ORE);
+        registerBlock("deepslate_fluorite_ore", DEEPSLATE_FLUORITE_ORE);
+        registerBlock("deepslate_lithium_ore", DEEPSLATE_LITHIUM_ORE);
+
         registerBlock("tin_block", TIN_BLOCK);
         registerBlock("silver_block", SILVER_BLOCK);
         registerBlock("aluminium_block", ALUMINIUM_BLOCK);
@@ -187,6 +213,14 @@ public final class ModBlocks {
      */
     private static Block metalBlock(float hardness, float resistance) {
         return new Block(AbstractBlock.Settings.create()
+                .strength(hardness, resistance)
+                .requiresTool());
+    }
+
+    private static Block deepslateOreBlock(float hardness, float resistance) {
+        return new Block(AbstractBlock.Settings.create()
+                .mapColor(MapColor.DEEPSLATE_GRAY)
+                .sounds(BlockSoundGroup.DEEPSLATE)
                 .strength(hardness, resistance)
                 .requiresTool());
     }

@@ -2,6 +2,7 @@ package com.annihilation.aether.research;
 
 import com.annihilation.aether.core.ElementType;
 import com.annihilation.aether.registry.AetherItems;
+import com.annihilation.registry.ModBlocks;
 import com.annihilation.registry.ModItems;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -99,8 +100,8 @@ public final class MachineRecipeCatalog {
         if (mid.equals("centrifuge")) return idx == 0 ? "输入槽 [I1]" : "输出槽 [O" + idx + "]";
         if (mid.equals("fuel_assembler")) {
             return switch (idx) {
-                case 0 -> "核料槽 [I1]";
-                case 1 -> "空棒槽 [I2]";
+                case 0 -> "空棒槽 [I1]";
+                case 1 -> "核料槽 [I2]";
                 default -> "输出槽 [O1]";
             };
         }
@@ -439,19 +440,35 @@ public final class MachineRecipeCatalog {
         if (machineId.equals("centrifuge")) {
             return List.of(
                     card("铀粉离心浓缩", 2, null,
-                            List.of(in("I1", ModItems.URANIUM_DUST, 4)),
-                            List.of(out("O1", ModItems.ENRICHED_URANIUM, 1), out("O2", ModItems.DEPLETED_URANIUM, 3)),
-                            "", "", "⚡ E2 离心 · 10s", "分离出浓缩铀与贫铀"),
+                            List.of(in("I1", ModItems.URANIUM_DUST, 2)),
+                            List.of(out("O1", ModItems.ENRICHED_URANIUM, 1), out("O2", ModItems.DEPLETED_URANIUM, 1)),
+                            "", "", "⚡ 1k E/t · 10s", "100% 稳定分出 1 浓缩铀 + 1 贫铀"),
                     card("UF6 气相高效浓缩", 2, null,
-                            List.of(in("I1", AetherItems.UF6_GAS_CELL, 2)),
-                            List.of(out("O1", ModItems.ENRICHED_URANIUM, 1), out("O2", AetherItems.EMPTY_GAS_CELL, 2)),
-                            "", "", "⚡ E2 离心 · 10s", "双倍产率并回收空钢瓶")
+                            List.of(in("I1", AetherItems.UF6_GAS_CELL, 1)),
+                            List.of(out("O1", ModItems.ENRICHED_URANIUM, 3), out("O2", AetherItems.EMPTY_GAS_CELL, 1)),
+                            "", "", "⚡ 1k E/t · 10s", "3× 浓缩铀产率并回收空钢瓶"),
+                    card("沙子离心提工业卤盐", 2, null,
+                            List.of(in("I1", Items.SAND, 4)),
+                            List.of(out("O1", AetherItems.BRINE_SALT, 2)),
+                            "", "", "⚡ 1k E/t · 10s", "氯碱电解制盐酸与烧碱原料"),
+                    card("煤粉离心提工业硫粉", 2, null,
+                            List.of(in("I1", ModItems.COAL_DUST, 2)),
+                            List.of(out("O1", AetherItems.SULFUR_DUST, 1)),
+                            "", "", "⚡ 1k E/t · 10s", "湿法制酸釜合成浓硫酸原料"),
+                    card("石膏废渣回收萤石粉", 2, null,
+                            List.of(in("I1", AetherItems.GYPSUM_SLAG, 2)),
+                            List.of(out("O1", ModItems.FLUORITE_DUST, 1)),
+                            "", "", "⚡ 1k E/t · 10s", "回收萤石循环制氢氟酸与冷却液"),
+                    card("多相尾渣提取钨粉", 3, null,
+                            List.of(in("I1", AetherItems.POLYMORPHIC_TAILINGS, 4)),
+                            List.of(out("O1", ModItems.TUNGSTEN_DUST, 1)),
+                            "", "", "⚡ 1k E/t · 10s", "EP 塔尾渣高价值重金属回收")
             );
         }
         if (machineId.equals("fuel_assembler")) {
             return List.of(
                     card("核燃料棒装配", 2, null,
-                            List.of(in("I1", ModItems.ENRICHED_URANIUM, 1), in("I2", ModItems.EMPTY_FUEL_ROD, 1)),
+                            List.of(in("I1", ModItems.EMPTY_FUEL_ROD, 1), in("I2", ModItems.ENRICHED_URANIUM, 1)),
                             List.of(out("O1", ModItems.FUEL_ROD, 1)),
                             "", "", "⚡ E2 装配 · 5.0s", "装入裂变反应堆燃料口发电")
             );
@@ -470,59 +487,62 @@ public final class MachineRecipeCatalog {
         }
         if (machineId.startsWith("alloy_smelter")) {
             return List.of(
-                    card("E1 冶炼钢锭", 1, null,
-                            List.of(in("I1", Items.IRON_INGOT, 1), in("I2", ModItems.COAL_DUST, 1)),
-                            List.of(out("O1", ModItems.STEEL_INGOT, 1)), "", "", "⚡ 合金炉 · 10s", "合成钢外壳的起点"),
-                    card("E2 冶炼雷纹合金", 2, null,
-                            List.of(in("I1", ModItems.COPPER_DUST, 1), in("I2", ModItems.TIN_DUST, 1), in("I3", Items.REDSTONE, 1)),
-                            List.of(out("O1", ModItems.THUNDERVEIN_ALLOY_INGOT, 1)), "", "", "⚡ 合金炉 · 10s", "解锁 E2 核电与化工产线"),
-                    card("E3 冶炼暮影合金", 3, null,
-                            List.of(in("I1", ModItems.TUNGSTEN_INGOT, 1), in("I2", ModItems.STEEL_INGOT, 1), in("I3", ModItems.ENRICHED_URANIUM, 1)),
-                            List.of(out("O1", ModItems.DUSKSHADE_ALLOY_INGOT, 1)), "", "", "⚡ 合金炉 · 10s", "解锁 E3 聚变与元素精炼"),
-                    card("E4 冶炼恒星合金", 4, null,
-                            List.of(in("I1", ModItems.DUSKSHADE_ALLOY_INGOT, 1), in("I2", AetherItems.AETHER_INGOT, 1)),
-                            List.of(out("O1", ModItems.STARHEART_ALLOY_INGOT, 1)), "", "", "⚡ 合金炉 · 10s", "解锁 E4 高维设备与导能管"),
-                    card("E5 冶炼虚界合金", 5, null,
-                            List.of(in("I1", ModItems.STARHEART_ALLOY_INGOT, 1), in("I2", ModItems.ANNIHILATION_INGOT, 1)),
-                            List.of(out("O1", ModItems.VOIDREACH_ALLOY_INGOT, 1)), "", "", "⚡ 合金炉 · 10s", "解锁 E5 湮灭奇点与 T5 管网")
+                    card("Mk.1 雷纹合金冶炼", 2, null,
+                            List.of(in("I1", Items.COPPER_INGOT, 3), in("I2", ModItems.TIN_INGOT, 3), in("I3", Items.REDSTONE_BLOCK, 1)),
+                            List.of(out("O1", ModItems.THUNDERVEIN_ALLOY_INGOT, 1)), "", "", "⚡ Mk.1+ 合金炉", "注：钢锭由铁锭直接熔炼获得"),
+                    card("Mk.2 暮影合金(常规)", 3, null,
+                            List.of(in("I1", ModItems.THUNDERVEIN_ALLOY_INGOT, 1), in("I2", ModItems.LEAD_INGOT, 3), in("I3", ModItems.NICKEL_INGOT, 3), in("I4", Items.GLOWSTONE_DUST, 3)),
+                            List.of(out("O1", ModItems.DUSKSHADE_ALLOY_INGOT, 1)), "", "", "⚡ Mk.2+ 合金炉", "另有萤石酸法配方：2铅+2镍+2萤石→2锭"),
+                    card("Mk.3 恒星合金(元素2×)", 4, null,
+                            List.of(in("I1", ModItems.DUSKSHADE_ALLOY_INGOT, 1), in("I2", ModItems.ALUMINIUM_INGOT, 3), in("I3", ModItems.SILVER_INGOT, 3), in("I4", AetherItems.compact(ElementType.PYRO), 1), in("I5", AetherItems.compact(ElementType.CRYO), 1)),
+                            List.of(out("O1", ModItems.STARHEART_ALLOY_INGOT, 2)), "", "", "⚡ Mk.3+ 合金炉", "也可 3金锭+1下界之星 替代火/冰结晶"),
+                    card("Mk.4 以太锭冶炼", 4, null,
+                            List.of(in("I1", AetherItems.AETHER_DUST, 2), in("I2", ModItems.STARHEART_ALLOY_INGOT, 1), in("I3", ModItems.FLUORITE_DUST, 2), in("I4", AetherItems.ETCHED_PHASE_WAFER, 1)),
+                            List.of(out("O1", AetherItems.AETHER_INGOT, 2)), "", "", "⚡ Mk.4+ 合金炉", "高维以太装备与终局合金原料"),
+                    card("Mk.4 虚界合金冶炼", 5, null,
+                            List.of(in("I1", ModItems.STARHEART_ALLOY_INGOT, 1), in("I2", ModItems.TUNGSTEN_INGOT, 3), in("I3", ModItems.CHROMIUM_INGOT, 3), in("I4", ModItems.LITHIUM_INGOT, 3), in("I5", ModItems.COBALT_INGOT, 3), in("I6", ModItems.ANTIMATTER_CLUMP, 1)),
+                            List.of(out("O1", ModItems.VOIDREACH_ALLOY_INGOT, 1)), "", "", "⚡ Mk.4+ 合金炉", "需 Mk.4 六槽合金炉"),
+                    card("Mk.5 湮灭合金冶炼", 5, null,
+                            List.of(in("I1", ModItems.ANNIHILATION_SINGULARITY, 1), in("I2", ModItems.VOIDREACH_ALLOY_INGOT, 1), in("I3", ModItems.TUNGSTEN_INGOT, 3), in("I4", AetherItems.AETHER_INGOT, 1), in("I5", AetherItems.compact(ElementType.VOIDO), 1), in("I6", AetherItems.WARP_PRISM, 1), in("I7", AetherItems.SUPERCONDUCTING_COIL, 1)),
+                            List.of(out("O1", ModItems.ANNIHILATION_ALLOY, 2)), "", "", "⚡ Mk.5 七槽合金炉", "终局最高阶合金材料")
             );
         }
         if (machineId.startsWith("crusher")) {
             return List.of(
-                    card("矿石双倍粉碎增产", 1, null,
-                            List.of(in("I1", Items.RAW_IRON, 1)),
-                            List.of(out("O1", ModItems.IRON_DUST, 2)), "", "", "⚡ 粉碎机 · 4.0s", "全模组粗矿/原矿双倍得粉"),
-                    card("煤炭/萤石/铀矿制粉", 1, null,
+                    card("原矿/深板岩矿双倍制粉", 1, null,
+                            List.of(in("I1", Items.IRON_ORE, 1)),
+                            List.of(out("O1", ModItems.IRON_DUST, 2)), "", "", "⚡ 粉碎机 · 双倍", "全模组原矿与深板岩矿双倍得粉"),
+                    card("煤炭与石英制粉", 1, null,
                             List.of(in("I1", Items.COAL, 1)),
-                            List.of(out("O1", ModItems.COAL_DUST, 1)), "", "", "⚡ 粉碎机 · 4.0s", "供应合金炉与制酸釜原料")
+                            List.of(out("O1", ModItems.COAL_DUST, 1)), "", "", "⚡ 粉碎机", "下界石英同样可粉碎为石英粉")
             );
         }
         if (machineId.startsWith("plate_press")) {
             return List.of(
-                    card("工业金属辊压制板", 1, null,
-                            List.of(in("I1", ModItems.STEEL_INGOT, 1)),
-                            List.of(out("O1", ModItems.STEEL_PLATE, 1)), "", "", "⚡ 压板机 · 2.0s", "1 锭压制 1 板，各代合金通用")
+                    card("金属块压制工业板", 1, null,
+                            List.of(in("I1", ModBlocks.STEEL_BLOCK.asItem(), 1)),
+                            List.of(out("O1", ModItems.STEEL_PLATE, 1)), "", "", "⚡ 压板机", "1 金属块 → 1 金属板（各代合金通用）")
             );
         }
         if (machineId.startsWith("gear_cutter")) {
             return List.of(
-                    card("精密金属切齿", 1, null,
-                            List.of(in("I1", ModItems.STEEL_PLATE, 4)),
-                            List.of(out("O1", ModItems.STEEL_GEAR, 1)), "", "", "⚡ 切齿机 · 4.0s", "4 板加工 1 齿轮，各代合金通用")
+                    card("金属锭精密切齿", 1, null,
+                            List.of(in("I1", ModItems.STEEL_INGOT, 1)),
+                            List.of(out("O1", ModItems.STEEL_GEAR, 1)), "", "", "⚡ 切齿机", "1 金属锭 → 1 金属齿轮（各代合金通用）")
             );
         }
         if (machineId.startsWith("coil_former")) {
             return List.of(
-                    card("电磁线圈高速绕制", 1, null,
-                            List.of(in("I1", Items.COPPER_INGOT, 4)),
-                            List.of(out("O1", ModItems.COPPER_COIL, 1)), "", "", "⚡ 绕线机 · 3.0s", "4 锭绕制 1 线圈，各代合金通用")
+                    card("金属粒绕制电磁线圈", 1, null,
+                            List.of(in("I1", ModItems.COPPER_NUGGET, 1)),
+                            List.of(out("O1", ModItems.COPPER_COIL, 1)), "", "", "⚡ 绕线机", "1 金属粒 → 1 电磁线圈（各代合金通用）")
             );
         }
         if (machineId.startsWith("electric_furnace")) {
             return List.of(
-                    card("高速电热烧结", 1, null,
-                            List.of(in("I1", ModItems.IRON_DUST, 1)),
-                            List.of(out("O1", Items.IRON_INGOT, 1)), "", "", "⚡ 电炉 · 0.05~5s", "兼容全部原版熔炉配方"),
+                    card("铁锭高速炼钢", 1, null,
+                            List.of(in("I1", Items.IRON_INGOT, 1)),
+                            List.of(out("O1", ModItems.STEEL_INGOT, 1)), "", "", "⚡ 电炉 / 熔炉", "兼容全部原版熔炉与金属粉烧锭"),
                     card("⚠ 热敏元素碳化警告", 3, null,
                             List.of(in("I1", AetherItems.crude(ElementType.DENDRO), 1)),
                             List.of(out("O1", AetherItems.CARBON_ASH_SLAG, 1)), "", "", "⚠ 严禁进电炉", "木/生/凋必须走超临界真空冻干机！")

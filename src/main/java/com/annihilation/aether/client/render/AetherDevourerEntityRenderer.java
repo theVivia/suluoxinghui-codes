@@ -23,7 +23,7 @@ public class AetherDevourerEntityRenderer extends MobEntityRenderer<AetherDevour
     public static final Identifier TEXTURE = Annihilation.id("textures/entity/aether_devourer.png");
 
     public AetherDevourerEntityRenderer(EntityRendererFactory.Context context) {
-        super(context, new AetherDevourerEntityModel(context.getPart(AetherDevourerEntityModel.LAYER)), 1.6f);
+        super(context, new AetherDevourerEntityModel(context.getPart(AetherDevourerEntityModel.LAYER)), 3.2f);
     }
 
     @Override
@@ -37,18 +37,21 @@ public class AetherDevourerEntityRenderer extends MobEntityRenderer<AetherDevour
 
         float time = entity.age + tickDelta;
         boolean broken = entity.isShieldBroken();
-        float speed = broken ? 0.08f : 1.0f;
-        float bob = MathHelper.sin(time * 0.06f) * 0.22f;
+        int phase = entity.getPhase();
+        float phaseBoost = (phase >= 3) ? 1.95f : (phase == 2 ? 1.45f : 1.0f);
+        float speed = broken ? 0.08f : phaseBoost;
+        float bob = MathHelper.sin(time * 0.055f) * 0.34f;
         int overlay = getOverlay(entity, getAnimationCounter(entity, tickDelta));
 
-        // 平时忠实呈现作者 592×592 原图色泽，护盾破碎时叠加过载赤红警示染色，核心轻染当前相位护盾元素色
-        int baseTint = broken ? 0xFFFF8894 : 0xFFFFFFFF;
-        int coreTint = broken ? 0xFFFF3A4E : blendWhite(entity.getShieldElement().primaryColor(), 0.35f);
+        // 平时忠实呈现作者 592×592 原图色泽，护盾破碎时叠加过载赤红警示染色，三阶段核心高亮狂暴紫红
+        int baseTint = broken ? 0xFFFF8894 : (phase >= 3 ? 0xFFFFD8EC : 0xFFFFFFFF);
+        int coreTint = broken ? 0xFFFF3A4E : blendWhite(entity.getShieldElement().primaryColor(), phase >= 3 ? 0.55f : 0.35f);
 
         matrices.push();
-        matrices.translate(0.0, 2.35 + bob, 0.0);
+        matrices.translate(0.0, 3.65 + bob, 0.0);
+        matrices.scale(2.2f, 2.2f, 2.2f);
         if (broken) {
-            matrices.translate(MathHelper.sin(time * 1.9f) * 0.08f, 0.0, MathHelper.cos(time * 2.1f) * 0.08f);
+            matrices.translate(MathHelper.sin(time * 1.9f) * 0.06f, 0.0, MathHelper.cos(time * 2.1f) * 0.06f);
         }
 
         VertexConsumer vc = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEXTURE));

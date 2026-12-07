@@ -2,6 +2,7 @@ package com.annihilation.aether;
 
 import com.annihilation.aether.core.ElementReactionEngine;
 import com.annihilation.aether.machine.AetherMachineKind;
+import com.annihilation.aether.network.ElementVisualPayload;
 import com.annihilation.aether.registry.AetherBlocks;
 import com.annihilation.aether.registry.AetherEntities;
 import com.annihilation.aether.registry.AetherFluids;
@@ -34,6 +35,7 @@ public final class AetherInit {
         AetherWorldgen.register();
 
         PayloadTypeRegistry.playS2C().register(ResearchSyncPayload.ID, ResearchSyncPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(ElementVisualPayload.ID, ElementVisualPayload.CODEC);
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayerEntity player = handler.player;

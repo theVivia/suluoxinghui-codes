@@ -3,8 +3,10 @@ package com.annihilation.aether.entity;
 import com.annihilation.aether.core.ElementReaction;
 import com.annihilation.aether.core.ElementReactionEngine;
 import com.annihilation.aether.core.ElementType;
+import com.annihilation.aether.registry.AetherEntities;
 import com.annihilation.aether.registry.AetherItems;
 import com.annihilation.aether.registry.AetherSounds;
+import com.annihilation.aether.weapon.AetherChargeHelper;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -53,8 +55,10 @@ public class AetherDevourerEntity extends HostileEntity implements ElementReacti
             DataTracker.registerData(AetherDevourerEntity.class, TrackedDataHandlerRegistry.FLOAT);
     private static final TrackedData<Integer> STUN_TICKS =
             DataTracker.registerData(AetherDevourerEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final TrackedData<Integer> PHASE =
+            DataTracker.registerData(AetherDevourerEntity.class, TrackedDataHandlerRegistry.INTEGER);
 
-    public static final float MAX_SHIELD = 180.0f;
+    public static final float MAX_SHIELD = 320.0f;
 
     private final ServerBossBar bossBar = new ServerBossBar(
             Text.literal("以太吞噬者"),
@@ -63,19 +67,19 @@ public class AetherDevourerEntity extends HostileEntity implements ElementReacti
 
     public AetherDevourerEntity(EntityType<? extends HostileEntity> entityType, World world) {
         super(entityType, world);
-        this.experiencePoints = 2500;
+        this.experiencePoints = 8000;
         this.setNoGravity(true);
     }
 
     public static DefaultAttributeContainer.Builder createAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 1200.0)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.32)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 24.0)
-                .add(EntityAttributes.GENERIC_ARMOR, 20.0)
-                .add(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, 12.0)
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 3600.0)
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.34)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 32.0)
+                .add(EntityAttributes.GENERIC_ARMOR, 28.0)
+                .add(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, 18.0)
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 64.0);
+                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 80.0);
     }
 
     @Override
@@ -84,6 +88,11 @@ public class AetherDevourerEntity extends HostileEntity implements ElementReacti
         builder.add(SHIELD_ELEMENT_ORD, ElementType.VOIDO.ordinal());
         builder.add(PHASE_SHIELD, MAX_SHIELD);
         builder.add(STUN_TICKS, 0);
+        builder.add(PHASE, 1);
+    }
+
+    public int getPhase() {
+        return this.dataTracker.get(PHASE);
     }
 
     public ElementType getShieldElement() {
@@ -115,6 +124,8 @@ public class AetherDevourerEntity extends HostileEntity implements ElementReacti
     public void tick() {
         super.tick();
         if (this.getWorld() instanceof ServerWorld sw) {
+            checkPhaseTransitions(sw);
+            int phase = getPhase();
             int stun = getStunTicks();
             if (stun > 0) {
                 this.dataTracker.set(STUN_TICKS, stun - 1);
@@ -124,60 +135,179 @@ public class AetherDevourerEntity extends HostileEntity implements ElementReacti
                     int nextOrd = (this.dataTracker.get(SHIELD_ELEMENT_ORD) + 1 + this.random.nextInt(10)) % ElementType.VALUES.length;
                     this.dataTracker.set(SHIELD_ELEMENT_ORD, nextOrd);
                     this.dataTracker.set(PHASE_SHIELD, MAX_SHIELD);
-                    sw.playSound(null, this.getBlockPos(), AetherSounds.AETHER_PULSE, SoundCategory.HOSTILE, 2.0f, 0.9f);
+                    sw.playSound(null, this.getBlockPos(), AetherSounds.AETHER_PULSE, SoundCategory.HOSTILE, 2.2f, 0.85f);
                 }
             } else {
-                // 悬浮追击与四环天体射线轰击
+                // 三阶段护盾缓速自愈，迫使玩家持续制造双元素反应破盾
+                if (phase >= 3 && this.age % 20 == 0 && getPhaseShield() < MAX_SHIELD) {
+                    this.dataTracker.set(PHASE_SHIELD, Math.min(MAX_SHIELD, getPhaseShield() + 4.0f));
+                }
+
+                // 高空悬浮追击与巨构压迫感
                 LivingEntity target = this.getTarget();
                 if (target != null && target.isAlive()) {
-                    double desiredY = target.getY() + 2.6 + Math.sin(this.age * 0.08) * 0.8;
+                    double desiredY = target.getY() + 4.6 + Math.sin(this.age * 0.07) * 1.1;
                     Vec3d delta = new Vec3d(
                             target.getX() - this.getX(),
                             desiredY - this.getY(),
                             target.getZ() - this.getZ());
                     double len = delta.length();
-                    if (len > 3.5) {
-                        Vec3d step = delta.normalize().multiply(0.18);
-                        this.setVelocity(this.getVelocity().multiply(0.75).add(step));
+                    double horizSpeed = (phase >= 3) ? 0.24 : (phase == 2 ? 0.20 : 0.17);
+                    if (len > 5.0) {
+                        Vec3d step = delta.normalize().multiply(horizSpeed);
+                        this.setVelocity(this.getVelocity().multiply(0.76).add(step));
                     } else {
-                        this.setVelocity(this.getVelocity().multiply(0.7).add(0, (desiredY - this.getY()) * 0.1, 0));
+                        this.setVelocity(this.getVelocity().multiply(0.72).add(0, (desiredY - this.getY()) * 0.1, 0));
                     }
 
-                    // 每 50 tick 发射一次当前护盾元素的高能天体轨道束
-                    if (this.age % 50 == 0) {
-                        sw.playSound(null, this.getBlockPos(), AetherSounds.AETHER_PULSE, SoundCategory.HOSTILE, 1.5f, 1.25f);
-                        ElementType el = getShieldElement();
-                        Vec3d from = this.getPos().add(0, 1.4, 0);
-                        Vec3d to = new Vec3d(target.getX(), target.getBodyY(0.5), target.getZ());
-                        for (int i = 0; i <= 16; i++) {
-                            Vec3d p = from.lerp(to, i / 16.0);
-                            sw.spawnParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 2, 0.08, 0.08, 0.08, 0.01);
+                    // 1) 高能天体轨道束（按阶段提速：45t -> 35t -> 26t）
+                    int beamCd = (phase >= 3) ? 26 : (phase == 2 ? 35 : 45);
+                    if (this.age % beamCd == 0) {
+                        fireOrbitalBeam(sw, target, phase >= 3 ? 24.0f : (phase == 2 ? 20.0f : 16.0f));
+                        if (phase >= 3) {
+                            // 三阶段双束追击其他附近玩家
+                            for (ServerPlayerEntity other : sw.getPlayers(p -> p.isAlive() && !p.isSpectator()
+                                    && p != target && p.squaredDistanceTo(this) <= 36.0 * 36.0)) {
+                                fireOrbitalBeam(sw, other, 18.0f);
+                                break;
+                            }
                         }
-                        target.damage(sw.getDamageSources().indirectMagic(this, this), 16.0f);
-                        ElementReactionEngine.applyElementHit(sw, this, target, el, 16.0f);
+                    }
+
+                    // 2) 引力奇点虹吸（每 180 tick 牵引 24m 内玩家并抽取武器 2,000 E 能量）
+                    if (this.age % 180 == 60) {
+                        sw.playSound(null, this.getBlockPos(), AetherSounds.AETHER_PULSE, SoundCategory.HOSTILE, 2.0f, 0.55f);
+                        sw.spawnParticles(ParticleTypes.PORTAL, this.getX(), this.getBodyY(0.5), this.getZ(), 70, 3.0, 2.0, 3.0, 0.6);
+                        for (ServerPlayerEntity sp : sw.getPlayers(p -> p.isAlive() && !p.isCreative() && !p.isSpectator()
+                                && p.squaredDistanceTo(this) <= 24.0 * 24.0)) {
+                            Vec3d pull = this.getPos().add(0, 2.0, 0).subtract(sp.getPos()).normalize().multiply(0.65);
+                            sp.addVelocity(pull.x, 0.22, pull.z);
+                            sp.velocityModified = true;
+                            ItemStack main = sp.getMainHandStack();
+                            long curE = AetherChargeHelper.getEnergy(main);
+                            if (curE > 0) {
+                                AetherChargeHelper.setEnergy(main, Math.max(0L, curE - 2_000L), Math.max(curE, 100_000L));
+                            }
+                        }
+                    }
+
+                    // 3) 召唤噬元生物卫队（每 240 tick，周围少于 4 只时补充 2 只）
+                    if (this.age % 240 == 120) {
+                        int nearbySpawns = sw.getEntitiesByClass(VoidspawnEntity.class, this.getBoundingBox().expand(28.0), LivingEntity::isAlive).size();
+                        if (nearbySpawns < 4) {
+                            for (int k = 0; k < 2; k++) {
+                                VoidspawnEntity minion = AetherEntities.VOIDSPAWN.create(sw);
+                                if (minion != null) {
+                                    double ang = this.random.nextDouble() * Math.PI * 2.0;
+                                    minion.refreshPositionAndAngles(
+                                            this.getX() + Math.cos(ang) * 4.5,
+                                            this.getY() + 1.5,
+                                            this.getZ() + Math.sin(ang) * 4.5,
+                                            0.0f, 0.0f);
+                                    minion.setTarget(target);
+                                    sw.spawnEntity(minion);
+                                }
+                            }
+                        }
+                    }
+
+                    // 4) 二/三阶段高空相位光柱轰炸（每 110 tick 在目标周围落下 3 道相位光柱）
+                    if (phase >= 2 && this.age % 110 == 30) {
+                        for (int k = 0; k < 3; k++) {
+                            double px = target.getX() + (this.random.nextDouble() - 0.5) * 9.0;
+                            double pz = target.getZ() + (this.random.nextDouble() - 0.5) * 9.0;
+                            double py = target.getY();
+                            for (int h = 0; h < 12; h++) {
+                                sw.spawnParticles(ParticleTypes.END_ROD, px, py + h * 0.9, pz, 4, 0.25, 0.15, 0.25, 0.02);
+                            }
+                            sw.spawnParticles(ParticleTypes.EXPLOSION, px, py + 0.5, pz, 2, 0.6, 0.4, 0.6, 0.02);
+                            for (LivingEntity victim : sw.getEntitiesByClass(LivingEntity.class,
+                                    new net.minecraft.util.math.Box(px - 2.6, py - 1.5, pz - 2.6, px + 2.6, py + 4.5, pz + 2.6),
+                                    e -> e.isAlive() && e != this && !(e instanceof VoidspawnEntity))) {
+                                victim.damage(sw.getDamageSources().indirectMagic(this, this), 18.0f);
+                            }
+                        }
+                        sw.playSound(null, target.getBlockPos(), SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.HOSTILE, 1.4f, 1.3f);
+                    }
+
+                    // 5) 三阶段视界音爆冲击（每 140 tick）
+                    if (phase >= 3 && this.age % 140 == 70) {
+                        sw.playSound(null, this.getBlockPos(), SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.HOSTILE, 2.2f, 0.85f);
+                        Vec3d from = this.getPos().add(0, 2.6, 0);
+                        Vec3d to = new Vec3d(target.getX(), target.getBodyY(0.5), target.getZ());
+                        for (int i = 1; i <= 14; i++) {
+                            Vec3d p = from.lerp(to, i / 14.0);
+                            sw.spawnParticles(ParticleTypes.SONIC_BOOM, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+                        }
+                        target.damage(sw.getDamageSources().sonicBoom(this), 22.0f);
                     }
                 }
             }
 
             if (this.age % 5 == 0) {
                 sw.spawnParticles(ParticleTypes.REVERSE_PORTAL,
-                        this.getX(), this.getBodyY(0.5), this.getZ(), 6, 1.1, 1.1, 1.1, 0.06);
+                        this.getX(), this.getBodyY(0.5), this.getZ(), 10, 2.0, 2.0, 2.0, 0.08);
                 updateBossBar();
             }
         }
     }
 
+    private void checkPhaseTransitions(ServerWorld sw) {
+        float hpRatio = this.getHealth() / this.getMaxHealth();
+        int cur = getPhase();
+        if (cur == 1 && hpRatio <= 0.60f) {
+            this.dataTracker.set(PHASE, 2);
+            this.dataTracker.set(STUN_TICKS, 0);
+            this.dataTracker.set(PHASE_SHIELD, MAX_SHIELD);
+            triggerShockwave(sw, 18.0, 22.0f, "★ 以太吞噬者进入【二阶段 · 沙漏翻面过载】，相位护盾已重置！");
+        } else if (cur < 3 && hpRatio <= 0.25f) {
+            this.dataTracker.set(PHASE, 3);
+            this.dataTracker.set(STUN_TICKS, 0);
+            this.dataTracker.set(PHASE_SHIELD, MAX_SHIELD);
+            triggerShockwave(sw, 22.0, 28.0f, "★ 以太吞噬者进入【终局三阶段 · 视界坍缩狂暴】，双束与护盾自愈启动！");
+        }
+    }
+
+    private void triggerShockwave(ServerWorld sw, double radius, float dmg, String announcement) {
+        sw.playSound(null, this.getBlockPos(), SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.HOSTILE, 2.8f, 0.65f);
+        sw.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, this.getX(), this.getBodyY(0.5), this.getZ(), 4, 2.0, 2.0, 2.0, 0.0);
+        for (ServerPlayerEntity sp : this.bossBar.getPlayers()) {
+            sp.sendMessage(Text.literal(announcement).formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD), false);
+        }
+        for (LivingEntity victim : sw.getEntitiesByClass(LivingEntity.class, this.getBoundingBox().expand(radius),
+                e -> e.isAlive() && e != this && !(e instanceof VoidspawnEntity))) {
+            victim.damage(sw.getDamageSources().indirectMagic(this, this), dmg);
+            Vec3d push = victim.getPos().subtract(this.getPos()).normalize().multiply(1.35);
+            victim.addVelocity(push.x, 0.55, push.z);
+            victim.velocityModified = true;
+        }
+    }
+
+    private void fireOrbitalBeam(ServerWorld sw, LivingEntity target, float dmg) {
+        sw.playSound(null, this.getBlockPos(), AetherSounds.AETHER_PULSE, SoundCategory.HOSTILE, 1.6f, 1.2f);
+        ElementType el = getShieldElement();
+        Vec3d from = this.getPos().add(0, 2.8, 0);
+        Vec3d to = new Vec3d(target.getX(), target.getBodyY(0.5), target.getZ());
+        for (int i = 0; i <= 20; i++) {
+            Vec3d p = from.lerp(to, i / 20.0);
+            sw.spawnParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 2, 0.1, 0.1, 0.1, 0.01);
+        }
+        target.damage(sw.getDamageSources().indirectMagic(this, this), dmg);
+        ElementReactionEngine.applyElementHit(sw, this, target, el, dmg);
+    }
+
     private void updateBossBar() {
         this.bossBar.setPercent(this.getHealth() / this.getMaxHealth());
+        String pTag = "P" + getPhase() + " · ";
         if (isShieldBroken()) {
             this.bossBar.setColor(BossBar.Color.RED);
-            this.bossBar.setName(Text.literal("⚡ 以太吞噬者 【四环过载停摆 · 弱点暴露 " + (getStunTicks() / 20 + 1) + "s】")
+            this.bossBar.setName(Text.literal("⚡ " + pTag + "以太吞噬者【四环停摆 · 弱点暴露 " + (getStunTicks() / 20 + 1) + "s】")
                     .formatted(Formatting.RED, Formatting.BOLD));
         } else {
-            this.bossBar.setColor(BossBar.Color.PURPLE);
+            this.bossBar.setColor(getPhase() >= 3 ? BossBar.Color.PINK : BossBar.Color.PURPLE);
             ElementType el = getShieldElement();
             int pct = Math.round(getPhaseShield() * 100.0f / MAX_SHIELD);
-            this.bossBar.setName(Text.literal("◈ 以太吞噬者 · 相位防护协议 [" + el.nameZh() + "相护盾 " + pct + "%]")
+            this.bossBar.setName(Text.literal("◈ " + pTag + "以太吞噬者 · " + el.nameZh() + "相护盾 " + pct + "%")
                     .formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD));
         }
     }
@@ -185,12 +315,12 @@ public class AetherDevourerEntity extends HostileEntity implements ElementReacti
     @Override
     public boolean damage(DamageSource source, float amount) {
         if (!this.getWorld().isClient() && !isShieldBroken()) {
-            // 唯有 outOfWorld（湮灭之剑奇点真伤）或元素反应可高效削减护盾，普通物理攻击减免 88%
+            // 护盾期间常规攻击减免 95%，唯有双元素反应或湮灭奇点真伤可高效破盾
             if (!source.isOf(net.minecraft.entity.damage.DamageTypes.OUT_OF_WORLD)) {
-                amount *= 0.12f;
+                amount *= 0.05f;
             }
         } else if (!this.getWorld().isClient() && isShieldBroken()) {
-            amount *= 2.25f;
+            amount *= 2.2f;
         }
         return super.damage(source, amount);
     }
@@ -198,36 +328,36 @@ public class AetherDevourerEntity extends HostileEntity implements ElementReacti
     @Override
     public float onElementalEvent(ElementType incoming, ElementReaction reaction, LivingEntity attacker, float baseDamage) {
         if (isShieldBroken()) {
-            return 2.5f;
+            return 2.2f;
         }
         ElementType current = getShieldElement();
         if (incoming == current && reaction == null) {
-            this.dataTracker.set(PHASE_SHIELD, Math.min(MAX_SHIELD, getPhaseShield() + 18.0f));
+            this.dataTracker.set(PHASE_SHIELD, Math.min(MAX_SHIELD, getPhaseShield() + 24.0f));
             return 0.0f;
         }
 
-        float shred = 12.0f;
+        float shred = 10.0f;
         if (reaction != null) {
             shred = switch (reaction.archetype()) {
-                case BREACH, COLLAPSE -> 75.0f;
-                case BLAST -> 52.0f;
-                default -> 40.0f;
+                case BREACH, COLLAPSE -> 72.0f;
+                case BLAST -> 50.0f;
+                default -> 38.0f;
             };
         }
         float next = Math.max(0.0f, getPhaseShield() - shred);
         this.dataTracker.set(PHASE_SHIELD, next);
         if (next <= 0.01f) {
-            this.dataTracker.set(STUN_TICKS, 160);
+            this.dataTracker.set(STUN_TICKS, 140);
             if (this.getWorld() instanceof ServerWorld sw) {
-                sw.playSound(null, this.getBlockPos(), SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.HOSTILE, 2.0f, 0.8f);
-                sw.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, this.getX(), this.getBodyY(0.5), this.getZ(), 2, 0.5, 0.5, 0.5, 0.0);
+                sw.playSound(null, this.getBlockPos(), SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.HOSTILE, 2.2f, 0.78f);
+                sw.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, this.getX(), this.getBodyY(0.5), this.getZ(), 3, 1.0, 1.0, 1.0, 0.0);
                 for (ServerPlayerEntity sp : this.bossBar.getPlayers()) {
-                    sp.sendMessage(Text.literal("★ 相位护盾击碎！以太吞噬者四环停摆 8 秒，全力倾泻火力！")
-                            .formatted(Formatting.GOLD, Formatting.BOLD), true);
+                    sp.sendMessage(Text.literal("★ 相位护盾击碎！以太吞噬者四环停摆 7 秒，全力输出！")
+                            .formatted(Formatting.GOLD, Formatting.BOLD), false);
                 }
             }
             updateBossBar();
-            return 2.5f;
+            return 2.2f;
         }
         updateBossBar();
         return 1.2f;
@@ -262,6 +392,7 @@ public class AetherDevourerEntity extends HostileEntity implements ElementReacti
         nbt.putInt("ShieldElementOrd", this.dataTracker.get(SHIELD_ELEMENT_ORD));
         nbt.putFloat("PhaseShield", getPhaseShield());
         nbt.putInt("StunTicks", getStunTicks());
+        nbt.putInt("BossPhase", getPhase());
     }
 
     @Override
@@ -275,6 +406,9 @@ public class AetherDevourerEntity extends HostileEntity implements ElementReacti
         }
         if (nbt.contains("StunTicks")) {
             this.dataTracker.set(STUN_TICKS, nbt.getInt("StunTicks"));
+        }
+        if (nbt.contains("BossPhase")) {
+            this.dataTracker.set(PHASE, Math.max(1, Math.min(3, nbt.getInt("BossPhase"))));
         }
     }
 

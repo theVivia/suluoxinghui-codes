@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:crusher_mk3",
+  "ingredients": [
+    {
+      "item": "annihilation:deepslate_nickel_ore"
+    }
+  ],
+  "output": {
+    "id": "annihilation:nickel_dust",
+    "count": 2
+  }
+}

@@ -272,7 +272,29 @@ public class SimpleMachineBlockEntity extends BlockEntity
                 && (!output.isOf(result.getItem()) || output.getCount() + result.getCount() > output.getMaxCount())) {
             return null;
         }
+        // 离心机副产槽 [O2] 空间预检，确保贫铀与空钢瓶稳定落槽不丢失
+        if (kind == MachineKind.CENTRIFUGE && !inputSlots.isEmpty()) {
+            ItemStack byp = centrifugeByproductFor(getStack(inputSlots.get(0)));
+            if (!byp.isEmpty()) {
+                ItemStack slot2 = getStack(2);
+                if (!slot2.isEmpty()
+                        && (!slot2.isOf(byp.getItem()) || slot2.getCount() + byp.getCount() > slot2.getMaxCount())) {
+                    return null;
+                }
+            }
+        }
         return new Job(outputSlot, result, inputSlots, recipe.counts());
+    }
+
+    private static ItemStack centrifugeByproductFor(ItemStack input) {
+        if (input.isEmpty()) return ItemStack.EMPTY;
+        if (input.isOf(com.annihilation.registry.ModItems.URANIUM_DUST)) {
+            return new ItemStack(com.annihilation.registry.ModItems.DEPLETED_URANIUM, 1);
+        }
+        if (input.isOf(com.annihilation.aether.registry.AetherItems.UF6_GAS_CELL)) {
+            return new ItemStack(com.annihilation.aether.registry.AetherItems.EMPTY_GAS_CELL, 1);
+        }
+        return ItemStack.EMPTY;
     }
 
     private boolean isElectricFurnace() {
@@ -284,6 +306,10 @@ public class SimpleMachineBlockEntity extends BlockEntity
     }
 
     private void process(Job job) {
+        ItemStack primaryInputSnapshot = job.inputSlots().isEmpty()
+                ? ItemStack.EMPTY
+                : getStack(job.inputSlots().get(0)).copy();
+
         for (int i = 0; i < job.inputSlots().size(); i++) {
             int slot = job.inputSlots().get(i);
             int count = job.counts().get(i);
@@ -299,13 +325,16 @@ public class SimpleMachineBlockEntity extends BlockEntity
         } else {
             output.increment(job.result().getCount());
         }
-        if (kind == MachineKind.CENTRIFUGE && world != null && world.random.nextFloat() < 0.05f) {
-            ItemStack waste = getStack(2);
-            if (waste.isEmpty()) {
-                setStack(2, new ItemStack(com.annihilation.registry.ModItems.DEPLETED_URANIUM));
-            } else if (waste.isOf(com.annihilation.registry.ModItems.DEPLETED_URANIUM)
-                    && waste.getCount() < waste.getMaxCount()) {
-                waste.increment(1);
+        if (kind == MachineKind.CENTRIFUGE) {
+            ItemStack byproduct = centrifugeByproductFor(primaryInputSnapshot);
+            if (!byproduct.isEmpty()) {
+                ItemStack slot2 = getStack(2);
+                if (slot2.isEmpty()) {
+                    setStack(2, byproduct);
+                } else if (slot2.isOf(byproduct.getItem())
+                        && slot2.getCount() + byproduct.getCount() <= slot2.getMaxCount()) {
+                    slot2.increment(byproduct.getCount());
+                }
             }
         }
         markDirty();

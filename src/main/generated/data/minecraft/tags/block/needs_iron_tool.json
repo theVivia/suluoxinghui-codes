@@ -14,6 +14,14 @@
     "annihilation:steel_block",
     "annihilation:cobalt_ore",
     "annihilation:cobalt_block",
-    "annihilation:fluorite_ore"
+    "annihilation:fluorite_ore",
+    "annihilation:deepslate_silver_ore",
+    "annihilation:deepslate_lead_ore",
+    "annihilation:deepslate_nickel_ore",
+    "annihilation:deepslate_cobalt_ore",
+    "annihilation:deepslate_chromium_ore",
+    "annihilation:deepslate_uranium_ore",
+    "annihilation:deepslate_fluorite_ore",
+    "annihilation:deepslate_lithium_ore"
   ]
 }

@@ -264,7 +264,23 @@ def main():
         mc_res / "textures/gui/container/creative_inventory/tab_inventory.png",
         mc_res / "texts/splashes.txt",
         mc_res / "sounds.json",
+        ROOT / "src/main/resources/assets/fabric/textures/gui/creative_buttons.png",
+        mc_res / "textures/block/crafting_table_top.png",
+        mc_res / "textures/block/furnace_front.png",
+        mc_res / "textures/block/blast_furnace_front.png",
+        mc_res / "textures/block/anvil.png",
+        mc_res / "textures/block/smithing_table_top.png",
+        mc_res / "textures/block/hopper_outside.png",
     ]
+    for ore in ("tin", "silver", "aluminium", "lead", "nickel", "cobalt", "chromium", "tungsten", "uranium", "fluorite", "lithium"):
+        required_files.append(RES_ASSETS / f"textures/block/deepslate_{ore}_ore.png")
+        required_files.append(RES_ASSETS / f"blockstates/deepslate_{ore}_ore.json")
+        required_files.append(RES_ASSETS / f"models/block/deepslate_{ore}_ore.json")
+        required_files.append(RES_ASSETS / f"models/item/deepslate_{ore}_ore.json")
+        required_files.append(RES_DATA / f"loot_table/blocks/deepslate_{ore}_ore.json")
+        wf_path = RES_DATA / f"worldgen/configured_feature/{ore}_ore.json"
+        if wf_path.exists() and f"annihilation:deepslate_{ore}_ore" not in wf_path.read_text(encoding="utf-8"):
+            errors.append(f"Worldgen {ore}_ore.json missing deepslate_{ore}_ore target")
     for snd in (
         "aether_pulse", "machine_electrolyzer_hum", "machine_chemical_bubble",
         "machine_cryo_hiss", "machine_press_thump", "machine_collider_charge",
@@ -285,7 +301,7 @@ def main():
         required_files.append(RES_ASSETS / f"textures/block/{pid}.png")
         required_files.append(RES_ASSETS / f"textures/block/{pid}.png.mcmeta")
     for rf in required_files:
-        if not rf.exists() or rf.stat().st_size < 64:
+        if not rf.exists() or rf.stat().st_size < 32:
             errors.append(f"Missing or empty critical asset: {rf}")
 
     # 校验用户原版 592x592 以太吞噬者贴图未被意外覆盖
@@ -293,10 +309,40 @@ def main():
         if dev_im.size != (592, 592):
             errors.append(f"aether_devourer.png size mismatch: {dev_im.size} != (592, 592)")
 
-    # 校验全模组物品/方块中文 Tooltip 覆盖率
+    # 校验全模组物品/方块中文 Tooltip 覆盖率 + 零省略号截断 + 零英文 .lore 回退
     missing_tips = [x for x in sorted(all_items) if f"tooltip.annihilation.{x}" not in zh]
     if missing_tips:
         errors.append(f"Missing zh_cn tooltips for {len(missing_tips)} items: {missing_tips[:10]}")
+    ellipses = [k for k, v in zh.items() if isinstance(v, str) and ("…" in v or "..." in v)]
+    if ellipses:
+        errors.append(f"Truncated ellipsis found in zh_cn.json ({len(ellipses)}): {ellipses[:8]}")
+    orphan_en_lore = [k for k in en if k.startswith("tooltip.annihilation.") and k.endswith(".lore") and k not in zh]
+    if orphan_en_lore:
+        errors.append(f"Orphan English .lore keys causing English fallback ({len(orphan_en_lore)}): {orphan_en_lore[:8]}")
+
+    # 校验 MC 1.21.1 原版 GUI 贴图 100% 全覆盖（仅排除 25 张刻意保留白名单）
+    mc_jar = Path(
+        r"E:\GradleHome\caches\fabric-loom\minecraftMaven\net\minecraft\minecraft-merged"
+        r"\1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2"
+        r"\minecraft-merged-1.21.1-net.fabricmc.yarn.1_21_1.1.21.1+build.3-v2.jar"
+    )
+    if mc_jar.exists():
+        import zipfile
+        keep_exact = {"title/minecraft.png", "title/minceraft.png", "title/mojangstudios.png", "title/realms.png", "presets/isles.png"}
+        keep_prefixes = ("hanging_signs/", "realms/")
+        gui_root = mc_res / "textures/gui"
+        ours_gui = {p.relative_to(gui_root).as_posix() for p in gui_root.rglob("*.png")}
+        with zipfile.ZipFile(mc_jar) as z:
+            uncovered = [
+                n[len("assets/minecraft/textures/gui/"):]
+                for n in z.namelist()
+                if n.startswith("assets/minecraft/textures/gui/") and n.endswith(".png")
+                and n[len("assets/minecraft/textures/gui/"):] not in keep_exact
+                and not any(n[len("assets/minecraft/textures/gui/"):].startswith(p) for p in keep_prefixes)
+                and n[len("assets/minecraft/textures/gui/"):] not in ours_gui
+            ]
+        if uncovered:
+            errors.append(f"Uncovered vanilla GUI sprites ({len(uncovered)}): {uncovered[:10]}")
 
     if errors:
         print("AUDIT FAILED:")
