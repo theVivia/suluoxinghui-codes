@@ -583,19 +583,62 @@ def generate_casing_ladder_and_all_machine_recipes():
     )
 
     # --- 3.4 新增 2 台发电巨构 + 更新高阶新机器外壳严格走钥匙链 ---
-    # 托卡马克氘氚聚变发电堆（E3/E4 核心产能 500k~1M E/t）
+    # 托卡马克氘氚聚变发电堆（E3/E4 核心产能 500k~1M E/t — E3 阶段即可真实合成！）
     write_json(
         rec_dir / "tokamak_fusion_reactor.json",
         shaped(
-            ["WSW", "ECE", "WMW"],
+            ["PDP", "ECE", "PBP"],
             {
-                "W": "annihilation:stellar_first_wall",
-                "S": "annihilation:superconducting_coil",
+                "P": "annihilation:duskshade_alloy_plate",
+                "D": "annihilation:coolant_bucket",
                 "E": "annihilation:duskshade_alloy_coil",
                 "C": "annihilation:duskshade_alloy_casing",
-                "M": "annihilation:magnetic_confinement_ring",
+                "B": "annihilation:tungsten_plate",
             },
             "annihilation:tokamak_fusion_reactor",
+        ),
+    )
+    # 无限液态以太源（E4 后期可合成：自动向相邻裂变堆与化工塔泵送液态以太！）
+    write_json(
+        rec_dir / "infinite_aether.json",
+        shaped(
+            ["ALA", "SCS", "ALA"],
+            {
+                "A": "annihilation:aether_crystal_block",
+                "L": "annihilation:liquid_aether_bucket",
+                "S": "annihilation:superconducting_coil",
+                "C": "annihilation:starheart_alloy_casing",
+            },
+            "annihilation:infinite_aether",
+        ),
+    )
+    # 修正重子物质压缩机（E3 真实可造，不提前锁 E4 星心板）
+    write_json(
+        gen_rec_dir / "matter_compressor.json",
+        shaped(
+            ["PPP", "GCG", "PIB"],
+            {
+                "P": "annihilation:duskshade_alloy_plate",
+                "G": "annihilation:duskshade_alloy_gear",
+                "C": "annihilation:duskshade_alloy_casing",
+                "I": "minecraft:piston",
+                "B": "minecraft:iron_block",
+            },
+            "annihilation:matter_compressor",
+        ),
+    )
+    # 修正超导磁约束环（E4 后期可造，消除与虚界合金之间的循环死锁！）
+    write_json(
+        gen_rec_dir / "magnetic_confinement_ring.json",
+        shaped(
+            ["TSW", "SPT", "WST"],
+            {
+                "T": "annihilation:tungsten_plate",
+                "W": "annihilation:tungsten_plate",
+                "S": "annihilation:superconducting_coil",
+                "P": "annihilation:starheart_alloy_plate",
+            },
+            "annihilation:magnetic_confinement_ring",
         ),
     )
     # 正反物质湮灭发电核（E5/E6 终局产能 10M~250M E/t，真正养活 100M E/t 空元造物炉！）
@@ -613,12 +656,12 @@ def generate_casing_ladder_and_all_machine_recipes():
             "annihilation:annihilation_power_core",
         ),
     )
-    # 升级高阶化工/奇点/E6 机器使用对应阶梯外壳（覆盖旧配方）
+    # 升级高阶化工/奇点/E6 机器使用对应阶梯外壳（严格消除鸡生蛋循环死锁！）
     for mid, casing, p1, p2, p3 in [
-        ("czochralski_puller", "annihilation:starheart_alloy_casing", "annihilation:starheart_alloy_plate", "annihilation:etched_phase_wafer", "annihilation:starheart_alloy_coil"),
+        ("czochralski_puller", "annihilation:starheart_alloy_casing", "annihilation:starheart_alloy_plate", "minecraft:glass", "annihilation:starheart_alloy_coil"),
         ("supercritical_lyophilizer", "annihilation:starheart_alloy_casing", "annihilation:starheart_alloy_plate", "annihilation:coolant_bucket", "annihilation:tungsten_gear"),
         ("hip_element_compressor", "annihilation:starheart_alloy_casing", "annihilation:tungsten_plate", "minecraft:anvil", "annihilation:starheart_alloy_gear"),
-        ("aether_phase_reactor", "annihilation:starheart_alloy_casing", "annihilation:aether_plate", "annihilation:superconducting_coil", "annihilation:liquid_aether_bucket"),
+        ("aether_phase_reactor", "annihilation:starheart_alloy_casing", "annihilation:starheart_alloy_plate", "annihilation:phase_engine_scrap", "annihilation:starheart_alloy_coil"),
         ("antimatter_collector", "annihilation:starheart_alloy_casing", "annihilation:baryon_confinement_lining", "annihilation:starheart_alloy_coil", "annihilation:superconducting_coil"),
         ("annihilation_chamber", "annihilation:voidreach_alloy_casing", "annihilation:voidreach_alloy_plate", "annihilation:magnetic_confinement_ring", "annihilation:stellar_first_wall"),
         ("singularity_press", "annihilation:voidreach_alloy_casing", "annihilation:voidreach_alloy_plate", "annihilation:singularity_stabilizer", "annihilation:duality_catalyst"),

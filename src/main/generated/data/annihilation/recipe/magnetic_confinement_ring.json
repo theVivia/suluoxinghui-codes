@@ -2,23 +2,26 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "WCW",
-    "CSC",
-    "WCW"
+    "TSW",
+    "SPT",
+    "WST"
   ],
   "key": {
+    "T": {
+      "item": "annihilation:tungsten_plate"
+    },
     "W": {
       "item": "annihilation:tungsten_plate"
     },
-    "C": {
+    "S": {
       "item": "annihilation:superconducting_coil"
     },
-    "S": {
-      "item": "annihilation:voidreach_alloy_plate"
+    "P": {
+      "item": "annihilation:starheart_alloy_plate"
     }
   },
   "result": {
     "id": "annihilation:magnetic_confinement_ring",
-    "count": 2
+    "count": 1
   }
 }

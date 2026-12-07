@@ -2,24 +2,24 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "SPS",
+    "PPP",
     "GCG",
-    "SIS"
+    "PIB"
   ],
   "key": {
-    "S": {
-      "item": "annihilation:starheart_alloy_plate"
-    },
     "P": {
-      "item": "minecraft:piston"
+      "item": "annihilation:duskshade_alloy_plate"
     },
     "G": {
-      "item": "annihilation:starheart_alloy_gear"
+      "item": "annihilation:duskshade_alloy_gear"
     },
     "C": {
       "item": "annihilation:duskshade_alloy_casing"
     },
     "I": {
+      "item": "minecraft:piston"
+    },
+    "B": {
       "item": "minecraft:iron_block"
     }
   },

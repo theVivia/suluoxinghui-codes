@@ -8,13 +8,13 @@
   ],
   "key": {
     "A": {
-      "item": "annihilation:aether_plate"
+      "item": "annihilation:starheart_alloy_plate"
     },
     "B": {
-      "item": "annihilation:superconducting_coil"
+      "item": "annihilation:phase_engine_scrap"
     },
     "D": {
-      "item": "annihilation:liquid_aether_bucket"
+      "item": "annihilation:starheart_alloy_coil"
     },
     "C": {
       "item": "annihilation:starheart_alloy_casing"

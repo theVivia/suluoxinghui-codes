@@ -2,16 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "WSW",
+    "PDP",
     "ECE",
-    "WMW"
+    "PBP"
   ],
   "key": {
-    "W": {
-      "item": "annihilation:stellar_first_wall"
+    "P": {
+      "item": "annihilation:duskshade_alloy_plate"
     },
-    "S": {
-      "item": "annihilation:superconducting_coil"
+    "D": {
+      "item": "annihilation:coolant_bucket"
     },
     "E": {
       "item": "annihilation:duskshade_alloy_coil"
@@ -19,8 +19,8 @@
     "C": {
       "item": "annihilation:duskshade_alloy_casing"
     },
-    "M": {
-      "item": "annihilation:magnetic_confinement_ring"
+    "B": {
+      "item": "annihilation:tungsten_plate"
     }
   },
   "result": {
