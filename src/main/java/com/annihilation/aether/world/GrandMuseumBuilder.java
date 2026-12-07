@@ -22,21 +22,44 @@ import java.util.List;
  */
 public final class GrandMuseumBuilder {
 
+    public static String instituteTitleZh(ElementType el) {
+        return switch (el) {
+            case PYRO -> "UEG [火相] 恒星托卡马克聚变分研院";
+            case HYDRO -> "UEG [水相] 潮汐水文穹顶分研院";
+            case CRYO -> "UEG [冰相] 极地六角冰晶棱镜分研院";
+            case ELECTRO -> "UEG [雷相] 双子特斯拉脉冲阵列分研院";
+            case ANEMO -> "UEG [风相] 涡轮风洞翼帆观测分研院";
+            case GEO -> "UEG [地相] 阶梯巨石深钻要塞分研院";
+            case DENDRO -> "UEG [木相] 螺旋生态温室世界树分研院";
+            case OPTICO -> "UEG [光相] 黄金日晷镜阵光棱分研院";
+            case BIRTHO -> "UEG [生相] 双螺旋基因方舟摇篮分研院";
+            case DEATHO -> "UEG [凋相] 黑曜石衰变石棺隔离陵殿";
+            case VOIDO -> "UEG [空相] 悬浮环轨潘宁阱星环分研院";
+        };
+    }
+
     public static void enqueueElementInstitute(ServerWorld world, BlockPos center, ElementType el, boolean isRestoration) {
-        UegStructureLoader.Blueprint bp = UegStructureLoader.load("element_institute");
+        UegStructureLoader.Blueprint bespoke = UegStructureLoader.load("institute_" + el.id());
+        boolean usingBespoke = bespoke != null;
+        UegStructureLoader.Blueprint bp = usingBespoke ? bespoke : UegStructureLoader.load("element_institute");
         if (bp == null) return;
 
-        int rot = el.ordinal() % 4;
+        int rot = usingBespoke ? 0 : (el.ordinal() % 4);
         List<MonumentBuildQueue.Primitive> ops = new ArrayList<>(32);
 
-        // 1. 精准建筑轮廓贴地基座裙边（仅在建筑地面实心块正下方补足玄武岩基座，避开地下双层金库 r<=23 且不挖周边山体！）
-        ops.add(new UegStructureLoader.FoundationSkirtPrimitive(bp, center, rot, 23, 18));
+        // 1. 贴地玄武岩地基裙边（以太彼岸浮空分研院 OPTICO / VOIDO 跳过贴地裙边，保持悬空星环美感）
+        boolean isFloatingAether = world.getRegistryKey().equals(AetherDimensions.AETHER_REALM);
+        if (!isFloatingAether) {
+            ops.add(new UegStructureLoader.FoundationSkirtPrimitive(bp, center, rot, 23, 18));
+        }
 
         // 2. 流式展开 3D 审图定稿建筑蓝图（structure_void 自动跳过外部自然地形，显式结构空气强制占有清空一切自然土石/树叶/流体！）
         ops.add(new UegStructureLoader.BlueprintStreamPrimitive(bp, center, rot, el, false));
 
-        // 3. 在中央穹顶挑空区 (Y+13..Y+29) 叠加该元素专属大型悬浮艺术雕塑！
-        appendElementCenterpieceSculpture(ops, center, el);
+        // 3. 仅回退旧模板时叠加通用悬浮雕塑；11 座专属蓝图已自带独一无二的建筑地标与内景核心
+        if (!usingBespoke) {
+            appendElementCenterpieceSculpture(ops, center, el);
+        }
 
         // 4. 博物馆文物展柜与科研补给箱（灾后恢复模式 isRestoration=true 时不重复生成，彻底防刷宝！）
         if (!isRestoration) {
@@ -64,7 +87,7 @@ public final class GrandMuseumBuilder {
         }
 
         MonumentBuildQueue.enqueue(new MonumentBuildQueue.BuildTask(
-                world, "UEG [" + el.nameZh() + "相] 超级分研院与科学博物馆 (169×159)", center, ops));
+                world, instituteTitleZh(el), center, ops));
     }
 
     public static void enqueueHourglassNexusCitadel(ServerWorld world, BlockPos center, boolean isRestoration) {

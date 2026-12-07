@@ -78,7 +78,7 @@ public class UniqueMonumentsState extends PersistentState {
             int mz = (int) Math.round(Math.sin(ang) * dist);
             records.put("sanctum_" + el.id(), new MonumentRecord(
                     "sanctum_" + el.id(),
-                    "UEG [" + el.nameZh() + "相] 超级分研院",
+                    GrandMuseumBuilder.instituteTitleZh(el),
                     World.OVERWORLD.getValue().toString(),
                     mx, 72, mz, false, el.ordinal()
             ));
@@ -93,7 +93,7 @@ public class UniqueMonumentsState extends PersistentState {
             int mz = wasteOffsets[i][1] + rng.nextInt(140) - 70;
             records.put("sanctum_" + el.id(), new MonumentRecord(
                     "sanctum_" + el.id(),
-                    "UEG [" + el.nameZh() + "相] 超级分研院",
+                    GrandMuseumBuilder.instituteTitleZh(el),
                     AetherDimensions.WASTELAND_REMNANT.getValue().toString(),
                     mx, 74, mz, false, el.ordinal()
             ));
@@ -108,7 +108,7 @@ public class UniqueMonumentsState extends PersistentState {
             int mz = aetherOffsets[i][1] + rng.nextInt(100) - 50;
             records.put("sanctum_" + el.id(), new MonumentRecord(
                     "sanctum_" + el.id(),
-                    "UEG [" + el.nameZh() + "相] 超级分研院",
+                    GrandMuseumBuilder.instituteTitleZh(el),
                     AetherDimensions.AETHER_REALM.getValue().toString(),
                     mx, 100, mz, false, el.ordinal()
             ));
