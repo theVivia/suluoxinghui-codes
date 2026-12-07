@@ -2,9 +2,12 @@ package com.annihilation.aether.registry;
 
 import com.annihilation.Annihilation;
 import com.annihilation.aether.block.AetherAltarCoreBlock;
+import com.annihilation.aether.block.DimensionalGateBlock;
 import com.annihilation.aether.block.InfiniteAetherBlock;
+import com.annihilation.aether.block.MonumentRestorationBeaconBlock;
 import com.annihilation.aether.block.SanctumCoreBlock;
 import com.annihilation.aether.block.TooltipStructureBlock;
+import com.annihilation.aether.world.AetherDimensions;
 import com.annihilation.aether.core.BiomeAbundanceEngine;
 import com.annihilation.aether.core.ElementType;
 import com.annihilation.aether.machine.AetherMachineBlock;
@@ -71,6 +74,17 @@ public final class AetherBlocks {
     public static final Block AETHER_ALTAR_CORE = new AetherAltarCoreBlock(
             AbstractBlock.Settings.create().strength(12.0f, 1200.0f).requiresTool().sounds(BlockSoundGroup.NETHERITE));
 
+    public static final Block WASTELAND_GATE_CONTROLLER = new DimensionalGateBlock(
+            AetherDimensions.WASTELAND_REMNANT, "核废土旧世", "E2",
+            AbstractBlock.Settings.create().strength(6.0f, 60.0f).requiresTool().sounds(BlockSoundGroup.METAL));
+
+    public static final Block AETHER_REALM_GATE_CONTROLLER = new DimensionalGateBlock(
+            AetherDimensions.AETHER_REALM, "能量界·以太彼岸", "E4",
+            AbstractBlock.Settings.create().strength(8.0f, 120.0f).requiresTool().sounds(BlockSoundGroup.METAL));
+
+    public static final Block MONUMENT_RESTORATION_BEACON = new MonumentRestorationBeaconBlock(
+            AbstractBlock.Settings.create().strength(8.0f, 120.0f).requiresTool().sounds(BlockSoundGroup.METAL));
+
     /* ===== 3. 11 座上古元素分研谐振锚点 ===== */
     public static final Map<ElementType, Block> SANCTUM_CORES = new EnumMap<>(ElementType.class);
 
@@ -100,6 +114,9 @@ public final class AetherBlocks {
         regMachineTabBlock("singularity_stabilizer", SINGULARITY_STABILIZER);
         regMachineTabBlock("infinite_aether", INFINITE_AETHER);
         regDecoBlock("aether_altar_core", AETHER_ALTAR_CORE);
+        regMachineTabBlock("wasteland_gate_controller", WASTELAND_GATE_CONTROLLER);
+        regMachineTabBlock("aether_realm_gate_controller", AETHER_REALM_GATE_CONTROLLER);
+        regMachineTabBlock("monument_restoration_beacon", MONUMENT_RESTORATION_BEACON);
 
         for (ElementType el : ElementType.VALUES) {
             Block core = new SanctumCoreBlock(el,

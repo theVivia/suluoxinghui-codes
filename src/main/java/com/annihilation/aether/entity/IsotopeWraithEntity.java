@@ -68,12 +68,20 @@ public class IsotopeWraithEntity extends HostileEntity implements ElementReactio
             if (this.age % 7 == 0) {
                 sw.spawnParticles(ParticleTypes.SCULK_SOUL, this.getX(), this.getBodyY(0.55), this.getZ(), 2, 0.35, 0.4, 0.35, 0.02);
             }
-            if (this.age % 75 == 0 && this.getTarget() != null && this.squaredDistanceTo(this.getTarget()) < 48.0) {
-                sw.playSound(null, this.getBlockPos(), AetherSounds.ENTITY_VOIDSPAWN_SCREECH, SoundCategory.HOSTILE, 0.8f, 1.4f);
-                for (PlayerEntity p : sw.getEntitiesByClass(PlayerEntity.class, this.getBoundingBox().expand(5.5), LivingEntity::isAlive)) {
-                    p.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 80, 1));
-                    ElementReactionEngine.applyElementHit(sw, this, p, ElementType.DEATHO, 8.0f);
+            LivingEntity target = this.getTarget();
+            if (this.age % 75 == 0 && target != null && target.isAlive() && this.squaredDistanceTo(target) < 256.0) {
+                sw.playSound(null, this.getBlockPos(), AetherSounds.ENTITY_VOIDSPAWN_SCREECH, SoundCategory.HOSTILE, 0.85f, 1.35f);
+                // 发射 16m 远程切伦科夫同位素衰变射线
+                net.minecraft.util.math.Vec3d from = this.getPos().add(0, 1.3, 0);
+                net.minecraft.util.math.Vec3d to = new net.minecraft.util.math.Vec3d(target.getX(), target.getBodyY(0.5), target.getZ());
+                for (int i = 0; i <= 14; i++) {
+                    net.minecraft.util.math.Vec3d p = from.lerp(to, i / 14.0);
+                    sw.spawnParticles(ParticleTypes.SCULK_SOUL, p.x, p.y, p.z, 1, 0.06, 0.06, 0.06, 0.01);
                 }
+                target.damage(sw.getDamageSources().wither(), 8.5f);
+                target.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 80, 1));
+                target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 80, 0));
+                ElementReactionEngine.applyElementHit(sw, this, target, ElementType.DEATHO, 8.5f);
             }
         }
     }

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "annihilation:block/aether_realm_gate_controller"
+  }
+}

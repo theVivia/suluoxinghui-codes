@@ -2,6 +2,7 @@ package com.annihilation.aether.client;
 
 import com.annihilation.aether.core.ElementType;
 import com.annihilation.aether.network.ElementVisualPayload;
+import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
@@ -41,7 +42,8 @@ public final class ElementOverheadRenderer {
     private static final CopyOnWriteArrayList<FloatingPopup> POPUPS = new CopyOnWriteArrayList<>();
 
     public static void register() {
-        WorldRenderEvents.AFTER_ENTITIES.register(ElementOverheadRenderer::renderWorld);
+        // 挂载到 AFTER_TRANSLUCENT 并关闭深度测试，确保 3D 文字 100% 鲜艳高亮、不被巨型碰撞箱/模型挡成灰色
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(ElementOverheadRenderer::renderWorld);
     }
 
     public static void clear() {
@@ -74,119 +76,127 @@ public final class ElementOverheadRenderer {
             return;
         }
         MatrixStack matrices = ctx.matrixStack();
-        VertexConsumerProvider consumers = ctx.consumers();
         Camera camera = ctx.camera();
-        if (matrices == null || consumers == null || camera == null) {
+        if (matrices == null || camera == null) {
             return;
         }
+        VertexConsumerProvider.Immediate immediate = mc.getBufferBuilders().getEntityVertexConsumers();
 
         TextRenderer tr = mc.textRenderer;
         Vec3d camPos = camera.getPos();
         float tickDelta = ctx.tickCounter().getTickDelta(false);
         long now = Util.getMeasuringTimeMs();
 
-        // 1. 渲染所有带有元素附着印记的生物头顶徽章
-        if (!MARKS.isEmpty()) {
-            Iterator<Int2ObjectOpenHashMap.Entry<ActiveMark>> it = MARKS.int2ObjectEntrySet().fastIterator();
-            while (it.hasNext()) {
-                var entry = it.next();
-                ActiveMark mark = entry.getValue();
-                long elapsed = now - mark.startMs();
-                if (elapsed >= mark.durationMs()) {
-                    it.remove();
-                    continue;
+        // 关闭深度测试与深度写入，以 NORMAL 实色层立即提交，杜绝 SEE_THROUGH 变灰与模型遮挡！
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        try {
+            // 1. 渲染所有带有元素附着印记的生物头顶徽章
+            if (!MARKS.isEmpty()) {
+                Iterator<Int2ObjectOpenHashMap.Entry<ActiveMark>> it = MARKS.int2ObjectEntrySet().fastIterator();
+                while (it.hasNext()) {
+                    var entry = it.next();
+                    ActiveMark mark = entry.getValue();
+                    long elapsed = now - mark.startMs();
+                    if (elapsed >= mark.durationMs()) {
+                        it.remove();
+                        continue;
+                    }
+                    Entity entity = world.getEntityById(entry.getIntKey());
+                    if (entity == null || !entity.isAlive() || entity.isRemoved()) {
+                        it.remove();
+                        continue;
+                    }
+                    double ex = MathHelper.lerp(tickDelta, entity.prevX, entity.getX());
+                    double extraH = entity.getHeight() > 5.0f ? 1.45 : 0.65;
+                    double ey = MathHelper.lerp(tickDelta, entity.prevY, entity.getY()) + entity.getHeight() + extraH;
+                    double ez = MathHelper.lerp(tickDelta, entity.prevZ, entity.getZ());
+                    double distSq = camPos.squaredDistanceTo(ex, ey, ez);
+                    if (distSq > 96.0 * 96.0) {
+                        continue;
+                    }
+
+                    float frac = MathHelper.clamp(1.0f - (float) elapsed / (float) mark.durationMs(), 0.0f, 1.0f);
+                    boolean blinkDim = (mark.durationMs() - elapsed) < 1200L && ((now / 120L) % 2L == 0L);
+
+                    ElementType el = mark.element();
+                    int primaryRgb = el.primaryColor() & 0xFFFFFF;
+                    int alpha = blinkDim ? 0xB8 : 0xFF;
+                    int color = (alpha << 24) | primaryRgb;
+
+                    String badge = elementGlyph(el) + " " + el.nameZh();
+                    int bars = Math.max(1, Math.round(frac * 6));
+                    String gauge = "━".repeat(bars) + "┄".repeat(6 - bars);
+
+                    matrices.push();
+                    matrices.translate(ex - camPos.x, ey - camPos.y, ez - camPos.z);
+                    matrices.multiply(camera.getRotation());
+                    float scale = (entity.getHeight() > 5.0f) ? 0.062f : (entity.getHeight() > 3.0f ? 0.044f : 0.030f);
+                    matrices.scale(scale, -scale, scale);
+
+                    Matrix4f mat = matrices.peek().getPositionMatrix();
+                    int bg = 0xCC060D16;
+
+                    Text badgeText = Text.literal(badge);
+                    float bx = -tr.getWidth(badgeText) / 2.0f;
+                    tr.draw(badgeText, bx, -11.0f, color, true, mat, immediate,
+                            TextRenderer.TextLayerType.NORMAL, bg, LightmapTextureManager.MAX_LIGHT_COORDINATE);
+
+                    Text gaugeText = Text.literal(gauge);
+                    float gx = -tr.getWidth(gaugeText) / 2.0f;
+                    tr.draw(gaugeText, gx, -1.0f, color, false, mat, immediate,
+                            TextRenderer.TextLayerType.NORMAL, 0x99040910, LightmapTextureManager.MAX_LIGHT_COORDINATE);
+
+                    matrices.pop();
                 }
-                Entity entity = world.getEntityById(entry.getIntKey());
-                if (entity == null || !entity.isAlive() || entity.isRemoved()) {
-                    it.remove();
-                    continue;
-                }
-                double ex = MathHelper.lerp(tickDelta, entity.prevX, entity.getX());
-                double ey = MathHelper.lerp(tickDelta, entity.prevY, entity.getY()) + entity.getHeight() + 0.56;
-                double ez = MathHelper.lerp(tickDelta, entity.prevZ, entity.getZ());
-                double distSq = camPos.squaredDistanceTo(ex, ey, ez);
-                if (distSq > 48.0 * 48.0) {
-                    continue;
-                }
-
-                float frac = MathHelper.clamp(1.0f - (float) elapsed / (float) mark.durationMs(), 0.0f, 1.0f);
-                // 临近过期（剩余 < 1.2s）闪烁提醒
-                boolean blinkDim = (mark.durationMs() - elapsed) < 1200L && ((now / 120L) % 2L == 0L);
-
-                ElementType el = mark.element();
-                int primaryRgb = el.primaryColor() & 0xFFFFFF;
-                int alpha = blinkDim ? 0x90 : 0xFF;
-                int color = (alpha << 24) | primaryRgb;
-
-                String badge = elementGlyph(el) + " " + el.nameZh();
-                int bars = Math.max(1, Math.round(frac * 6));
-                String gauge = "━".repeat(bars) + "┄".repeat(6 - bars);
-
-                matrices.push();
-                matrices.translate(ex - camPos.x, ey - camPos.y, ez - camPos.z);
-                matrices.multiply(camera.getRotation());
-                float scale = (entity.getHeight() > 3.0f) ? 0.042f : 0.028f;
-                matrices.scale(scale, -scale, scale);
-
-                Matrix4f mat = matrices.peek().getPositionMatrix();
-                int bg = 0xB8060D16;
-
-                Text badgeText = Text.literal(badge);
-                float bx = -tr.getWidth(badgeText) / 2.0f;
-                tr.draw(badgeText, bx, -11.0f, color, true, mat, consumers,
-                        TextRenderer.TextLayerType.SEE_THROUGH, bg, LightmapTextureManager.MAX_LIGHT_COORDINATE);
-
-                Text gaugeText = Text.literal(gauge);
-                float gx = -tr.getWidth(gaugeText) / 2.0f;
-                tr.draw(gaugeText, gx, -1.0f, color, false, mat, consumers,
-                        TextRenderer.TextLayerType.SEE_THROUGH, 0x70040910, LightmapTextureManager.MAX_LIGHT_COORDINATE);
-
-                matrices.pop();
             }
-        }
 
-        // 2. 渲染双元素反应 3D 上浮飘字（反应名 + 伤害 + 效果）
-        if (!POPUPS.isEmpty()) {
-            for (FloatingPopup pop : POPUPS) {
-                long elapsed = now - pop.spawnMs();
-                if (elapsed >= POPUP_LIFETIME_MS) {
-                    POPUPS.remove(pop);
-                    continue;
+            // 2. 渲染双元素反应 3D 上浮飘字（反应名 + 伤害 + 效果）
+            if (!POPUPS.isEmpty()) {
+                for (FloatingPopup pop : POPUPS) {
+                    long elapsed = now - pop.spawnMs();
+                    if (elapsed >= POPUP_LIFETIME_MS) {
+                        POPUPS.remove(pop);
+                        continue;
+                    }
+                    double distSq = camPos.squaredDistanceTo(pop.x(), pop.y(), pop.z());
+                    if (distSq > 96.0 * 96.0) {
+                        continue;
+                    }
+                    float t = (float) elapsed / (float) POPUP_LIFETIME_MS;
+                    double riseY = (1.0 - Math.pow(1.0 - t, 2.2)) * 1.45;
+
+                    float popScale;
+                    if (t < 0.14f) {
+                        popScale = 0.65f + 0.65f * (t / 0.14f);
+                    } else if (t < 0.30f) {
+                        popScale = 1.30f - 0.25f * ((t - 0.14f) / 0.16f);
+                    } else {
+                        popScale = 1.05f;
+                    }
+                    float alphaF = (t > 0.68f) ? MathHelper.clamp(1.0f - (t - 0.68f) / 0.32f, 0.08f, 1.0f) : 1.0f;
+                    int a = Math.max(24, (int) (alphaF * 255.0f));
+                    int textColor = (a << 24) | (pop.color() & 0xFFFFFF);
+                    int bgColor = ((int) (alphaF * 0xB8) << 24) | 0x050B14;
+
+                    matrices.push();
+                    matrices.translate(pop.x() - camPos.x, pop.y() + riseY - camPos.y, pop.z() - camPos.z);
+                    matrices.multiply(camera.getRotation());
+                    float sc = 0.038f * popScale;
+                    matrices.scale(sc, -sc, sc);
+
+                    Matrix4f mat = matrices.peek().getPositionMatrix();
+                    Text txt = Text.literal(pop.text());
+                    float tx = -tr.getWidth(txt) / 2.0f;
+                    tr.draw(txt, tx, -4.0f, textColor, true, mat, immediate,
+                            TextRenderer.TextLayerType.NORMAL, bgColor, LightmapTextureManager.MAX_LIGHT_COORDINATE);
+                    matrices.pop();
                 }
-                double distSq = camPos.squaredDistanceTo(pop.x(), pop.y(), pop.z());
-                if (distSq > 56.0 * 56.0) {
-                    continue;
-                }
-                float t = (float) elapsed / (float) POPUP_LIFETIME_MS;
-                double riseY = (1.0 - Math.pow(1.0 - t, 2.2)) * 1.35;
-
-                // 弹入缩放 + 柔和淡出
-                float popScale;
-                if (t < 0.14f) {
-                    popScale = 0.65f + 0.65f * (t / 0.14f);
-                } else if (t < 0.30f) {
-                    popScale = 1.30f - 0.25f * ((t - 0.14f) / 0.16f);
-                } else {
-                    popScale = 1.05f;
-                }
-                float alphaF = (t > 0.68f) ? MathHelper.clamp(1.0f - (t - 0.68f) / 0.32f, 0.05f, 1.0f) : 1.0f;
-                int a = Math.max(16, (int) (alphaF * 255.0f));
-                int textColor = (a << 24) | (pop.color() & 0xFFFFFF);
-                int bgColor = ((int) (alphaF * 0x98) << 24) | 0x050B14;
-
-                matrices.push();
-                matrices.translate(pop.x() - camPos.x, pop.y() + riseY - camPos.y, pop.z() - camPos.z);
-                matrices.multiply(camera.getRotation());
-                float sc = 0.034f * popScale;
-                matrices.scale(sc, -sc, sc);
-
-                Matrix4f mat = matrices.peek().getPositionMatrix();
-                Text txt = Text.literal(pop.text());
-                float tx = -tr.getWidth(txt) / 2.0f;
-                tr.draw(txt, tx, -4.0f, textColor, true, mat, consumers,
-                        TextRenderer.TextLayerType.SEE_THROUGH, bgColor, LightmapTextureManager.MAX_LIGHT_COORDINATE);
-                matrices.pop();
             }
+            immediate.draw();
+        } finally {
+            RenderSystem.depthMask(true);
+            RenderSystem.enableDepthTest();
         }
     }
 

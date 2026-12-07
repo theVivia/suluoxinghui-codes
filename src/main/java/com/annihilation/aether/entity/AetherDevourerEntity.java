@@ -58,7 +58,7 @@ public class AetherDevourerEntity extends HostileEntity implements ElementReacti
     private static final TrackedData<Integer> PHASE =
             DataTracker.registerData(AetherDevourerEntity.class, TrackedDataHandlerRegistry.INTEGER);
 
-    public static final float MAX_SHIELD = 320.0f;
+    public static final float MAX_SHIELD = 360.0f;
 
     private final ServerBossBar bossBar = new ServerBossBar(
             Text.literal("以太吞噬者"),
@@ -67,19 +67,19 @@ public class AetherDevourerEntity extends HostileEntity implements ElementReacti
 
     public AetherDevourerEntity(EntityType<? extends HostileEntity> entityType, World world) {
         super(entityType, world);
-        this.experiencePoints = 8000;
+        this.experiencePoints = 12000;
         this.setNoGravity(true);
     }
 
     public static DefaultAttributeContainer.Builder createAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 3600.0)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.34)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 32.0)
-                .add(EntityAttributes.GENERIC_ARMOR, 28.0)
-                .add(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, 18.0)
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 4200.0)
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.36)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 36.0)
+                .add(EntityAttributes.GENERIC_ARMOR, 30.0)
+                .add(EntityAttributes.GENERIC_ARMOR_TOUGHNESS, 20.0)
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 80.0);
+                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 112.0);
     }
 
     @Override
@@ -143,17 +143,17 @@ public class AetherDevourerEntity extends HostileEntity implements ElementReacti
                     this.dataTracker.set(PHASE_SHIELD, Math.min(MAX_SHIELD, getPhaseShield() + 4.0f));
                 }
 
-                // 高空悬浮追击与巨构压迫感
+                // 超巨构高空悬浮压迫追击
                 LivingEntity target = this.getTarget();
                 if (target != null && target.isAlive()) {
-                    double desiredY = target.getY() + 4.6 + Math.sin(this.age * 0.07) * 1.1;
+                    double desiredY = target.getY() + 7.2 + Math.sin(this.age * 0.06) * 1.5;
                     Vec3d delta = new Vec3d(
                             target.getX() - this.getX(),
                             desiredY - this.getY(),
                             target.getZ() - this.getZ());
                     double len = delta.length();
-                    double horizSpeed = (phase >= 3) ? 0.24 : (phase == 2 ? 0.20 : 0.17);
-                    if (len > 5.0) {
+                    double horizSpeed = (phase >= 3) ? 0.25 : (phase == 2 ? 0.21 : 0.18);
+                    if (len > 8.0) {
                         Vec3d step = delta.normalize().multiply(horizSpeed);
                         this.setVelocity(this.getVelocity().multiply(0.76).add(step));
                     } else {
@@ -284,13 +284,13 @@ public class AetherDevourerEntity extends HostileEntity implements ElementReacti
     }
 
     private void fireOrbitalBeam(ServerWorld sw, LivingEntity target, float dmg) {
-        sw.playSound(null, this.getBlockPos(), AetherSounds.AETHER_PULSE, SoundCategory.HOSTILE, 1.6f, 1.2f);
+        sw.playSound(null, this.getBlockPos(), AetherSounds.AETHER_PULSE, SoundCategory.HOSTILE, 1.8f, 1.15f);
         ElementType el = getShieldElement();
-        Vec3d from = this.getPos().add(0, 2.8, 0);
+        Vec3d from = this.getPos().add(0, 5.2, 0);
         Vec3d to = new Vec3d(target.getX(), target.getBodyY(0.5), target.getZ());
-        for (int i = 0; i <= 20; i++) {
-            Vec3d p = from.lerp(to, i / 20.0);
-            sw.spawnParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 2, 0.1, 0.1, 0.1, 0.01);
+        for (int i = 0; i <= 26; i++) {
+            Vec3d p = from.lerp(to, i / 26.0);
+            sw.spawnParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 3, 0.14, 0.14, 0.14, 0.01);
         }
         target.damage(sw.getDamageSources().indirectMagic(this, this), dmg);
         ElementReactionEngine.applyElementHit(sw, this, target, el, dmg);

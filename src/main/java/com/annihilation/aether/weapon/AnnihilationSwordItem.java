@@ -9,6 +9,7 @@ import net.minecraft.component.type.UnbreakableComponent;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.particle.ParticleTypes;
@@ -16,12 +17,14 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import team.reborn.energy.api.EnergyStorage;
 
 import java.util.List;
 
@@ -52,6 +55,29 @@ public class AnnihilationSwordItem extends SwordItem implements PoweredCombatIte
     @Override
     public long maxEnergyCapacity() {
         return CAPACITY_E;
+    }
+
+    @Override
+    public ActionResult useOnBlock(ItemUsageContext context) {
+        PlayerEntity player = context.getPlayer();
+        if (player != null && player.isSneaking() && !context.getWorld().isClient()) {
+            EnergyStorage storage = EnergyRecoveryCoreItem.findEnergyAt(
+                    context.getWorld(), context.getBlockPos(), context.getSide());
+            if (storage != null) {
+                ItemStack stack = context.getStack();
+                long got = EnergyRecoveryCoreItem.pullFromStorage(
+                        storage, CAPACITY_E - AetherChargeHelper.getEnergy(stack));
+                if (got > 0) {
+                    AetherChargeHelper.addEnergy(stack, got, CAPACITY_E);
+                    context.getWorld().playSound(null, context.getBlockPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT,
+                            SoundCategory.PLAYERS, 0.8f, 1.55f);
+                    player.sendMessage(Text.literal("⚡ 湮灭之剑已充能 +" + got + " E (" + AetherChargeHelper.getEnergy(stack) + " / " + CAPACITY_E + " E)")
+                            .formatted(Formatting.LIGHT_PURPLE), true);
+                    return ActionResult.SUCCESS;
+                }
+            }
+        }
+        return ActionResult.PASS;
     }
 
     @Override

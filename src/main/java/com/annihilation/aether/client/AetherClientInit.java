@@ -13,6 +13,7 @@ import com.annihilation.aether.client.render.SanctumGuardianEntityRenderer;
 import com.annihilation.aether.client.render.VoidspawnEntityModel;
 import com.annihilation.aether.client.render.VoidspawnEntityRenderer;
 import com.annihilation.aether.network.ElementVisualPayload;
+import com.annihilation.aether.network.MonumentSyncPayload;
 import com.annihilation.aether.registry.AetherBlocks;
 import com.annihilation.aether.registry.AetherEntities;
 import com.annihilation.aether.registry.AetherFluids;
@@ -59,9 +60,12 @@ public final class AetherClientInit {
                 context.client().execute(() -> ClientResearchCache.update(payload.maxUnlockedEra(), payload.elementMask())));
         ClientPlayNetworking.registerGlobalReceiver(ElementVisualPayload.ID, (payload, context) ->
                 context.client().execute(() -> ElementOverheadRenderer.handlePayload(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(MonumentSyncPayload.ID, (payload, context) ->
+                context.client().execute(() -> ClientMonumentCache.update(payload.entries())));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             ClientResearchCache.reset();
             ElementOverheadRenderer.clear();
+            ClientMonumentCache.reset();
         });
 
         // 4 种现代化工与高维流体半透明着色渲染（液态以太采用原设星钢靛蓝 #63688F）

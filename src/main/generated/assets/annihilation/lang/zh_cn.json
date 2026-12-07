@@ -909,5 +909,13 @@
   "tooltip.annihilation.deepslate_tungsten_ore": "深层工业矿石 · 粉碎机双倍得粉",
   "tooltip.annihilation.deepslate_uranium_ore": "深层工业矿石 · 粉碎机双倍得粉",
   "tooltip.annihilation.deepslate_fluorite_ore": "深层工业矿石 · 粉碎机双倍得粉",
-  "tooltip.annihilation.deepslate_lithium_ore": "深层工业矿石 · 粉碎机双倍得粉"
+  "tooltip.annihilation.deepslate_lithium_ore": "深层工业矿石 · 粉碎机双倍得粉",
+  "block.annihilation.wasteland_gate_controller": "旧世焦土折跃门",
+  "tooltip.annihilation.wasteland_gate_controller": "E2 折跃门 · 右键往返「主世界 ⇄ 核废土旧世」",
+  "block.annihilation.aether_realm_gate_controller": "以太彼岸相位门",
+  "tooltip.annihilation.aether_realm_gate_controller": "E4 折跃门 · 右键往返「主世界 ⇄ 能量界·以太彼岸」",
+  "biome.annihilation.irradiated_wasteland": "核废土旧世荒原",
+  "biome.annihilation.aether_expanse": "能量界·以太星海",
+  "block.annihilation.monument_restoration_beacon": "UEG 遗迹重构信标",
+  "tooltip.annihilation.monument_restoration_beacon": "防坏档应急重构 · 放于原遗迹 180 格内并带齐跨维物料激活"
 }

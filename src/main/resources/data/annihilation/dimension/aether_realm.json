@@ -1,0 +1,11 @@
+{
+  "type": "annihilation:aether_realm",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "minecraft:floating_islands",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "annihilation:aether_expanse"
+    }
+  }
+}

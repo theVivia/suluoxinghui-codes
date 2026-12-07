@@ -8,6 +8,7 @@ import net.minecraft.component.type.UnbreakableComponent;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.particle.ParticleTypes;
@@ -15,6 +16,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
@@ -22,6 +24,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import team.reborn.energy.api.EnergyStorage;
 
 import java.util.List;
 
@@ -56,6 +59,29 @@ public class ElementalBladeItem extends SwordItem implements PoweredCombatItem {
     @Override
     public long maxEnergyCapacity() {
         return energyCapacity;
+    }
+
+    @Override
+    public ActionResult useOnBlock(ItemUsageContext context) {
+        PlayerEntity player = context.getPlayer();
+        if (player != null && player.isSneaking() && !context.getWorld().isClient()) {
+            EnergyStorage storage = EnergyRecoveryCoreItem.findEnergyAt(
+                    context.getWorld(), context.getBlockPos(), context.getSide());
+            if (storage != null) {
+                ItemStack stack = context.getStack();
+                long got = EnergyRecoveryCoreItem.pullFromStorage(
+                        storage, energyCapacity - AetherChargeHelper.getEnergy(stack));
+                if (got > 0) {
+                    AetherChargeHelper.addEnergy(stack, got, energyCapacity);
+                    context.getWorld().playSound(null, context.getBlockPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT,
+                            SoundCategory.PLAYERS, 0.7f, 1.45f);
+                    player.sendMessage(Text.literal("⚡ 战刃电容已充能 +" + got + " E (" + AetherChargeHelper.getEnergy(stack) + " / " + energyCapacity + " E)")
+                            .formatted(Formatting.AQUA), true);
+                    return ActionResult.SUCCESS;
+                }
+            }
+        }
+        return ActionResult.PASS;
     }
 
     @Override

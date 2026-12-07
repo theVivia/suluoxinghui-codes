@@ -107,6 +107,9 @@
     "annihilation:deepslate_tungsten_ore",
     "annihilation:deepslate_uranium_ore",
     "annihilation:deepslate_fluorite_ore",
-    "annihilation:deepslate_lithium_ore"
+    "annihilation:deepslate_lithium_ore",
+    "annihilation:wasteland_gate_controller",
+    "annihilation:aether_realm_gate_controller",
+    "annihilation:monument_restoration_beacon"
   ]
 }

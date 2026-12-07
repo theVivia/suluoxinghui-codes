@@ -23,7 +23,7 @@ public class AetherDevourerEntityRenderer extends MobEntityRenderer<AetherDevour
     public static final Identifier TEXTURE = Annihilation.id("textures/entity/aether_devourer.png");
 
     public AetherDevourerEntityRenderer(EntityRendererFactory.Context context) {
-        super(context, new AetherDevourerEntityModel(context.getPart(AetherDevourerEntityModel.LAYER)), 3.2f);
+        super(context, new AetherDevourerEntityModel(context.getPart(AetherDevourerEntityModel.LAYER)), 5.5f);
     }
 
     @Override
@@ -48,8 +48,8 @@ public class AetherDevourerEntityRenderer extends MobEntityRenderer<AetherDevour
         int coreTint = broken ? 0xFFFF3A4E : blendWhite(entity.getShieldElement().primaryColor(), phase >= 3 ? 0.55f : 0.35f);
 
         matrices.push();
-        matrices.translate(0.0, 3.65 + bob, 0.0);
-        matrices.scale(2.2f, 2.2f, 2.2f);
+        matrices.translate(0.0, 7.4 + bob * 1.8f, 0.0);
+        matrices.scale(4.5f, 4.5f, 4.5f);
         if (broken) {
             matrices.translate(MathHelper.sin(time * 1.9f) * 0.06f, 0.0, MathHelper.cos(time * 2.1f) * 0.06f);
         }

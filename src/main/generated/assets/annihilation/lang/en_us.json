@@ -855,5 +855,10 @@
   "block.annihilation.deepslate_tungsten_ore": "Deepslate Tungsten Ore",
   "block.annihilation.deepslate_uranium_ore": "Deepslate Uranium Ore",
   "block.annihilation.deepslate_fluorite_ore": "Deepslate Fluorite Ore",
-  "block.annihilation.deepslate_lithium_ore": "Deepslate Lithium Ore"
+  "block.annihilation.deepslate_lithium_ore": "Deepslate Lithium Ore",
+  "block.annihilation.wasteland_gate_controller": "Wasteland Remnant Gate",
+  "block.annihilation.aether_realm_gate_controller": "Aether Realm Phase Gate",
+  "biome.annihilation.irradiated_wasteland": "Irradiated Wasteland",
+  "biome.annihilation.aether_expanse": "Aether Expanse",
+  "block.annihilation.monument_restoration_beacon": "UEG Monument Restoration Beacon"
 }

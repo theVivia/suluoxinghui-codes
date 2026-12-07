@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PFP",
+    "GCG",
+    "PFP"
+  ],
+  "key": {
+    "P": {
+      "item": "annihilation:thundervein_alloy_plate"
+    },
+    "F": {
+      "item": "annihilation:fluorite_dust"
+    },
+    "G": {
+      "item": "annihilation:thundervein_alloy_gear"
+    },
+    "C": {
+      "item": "annihilation:thundervein_alloy_casing"
+    }
+  },
+  "result": {
+    "id": "annihilation:wasteland_gate_controller",
+    "count": 1
+  }
+}

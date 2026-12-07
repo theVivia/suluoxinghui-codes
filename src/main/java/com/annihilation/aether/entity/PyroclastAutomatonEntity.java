@@ -70,10 +70,13 @@ public class PyroclastAutomatonEntity extends HostileEntity implements ElementRe
             if (this.age % 90 == 0 && this.getTarget() != null && this.squaredDistanceTo(this.getTarget()) < 30.0) {
                 sw.playSound(null, this.getBlockPos(), AetherSounds.MACHINE_PRESS_THUMP, SoundCategory.HOSTILE, 1.3f, 0.75f);
                 sw.spawnParticles(ParticleTypes.LAVA, this.getX(), this.getY() + 0.4, this.getZ(), 18, 2.2, 0.2, 2.2, 0.08);
-                for (PlayerEntity p : sw.getEntitiesByClass(PlayerEntity.class, this.getBoundingBox().expand(4.2), LivingEntity::isAlive)) {
-                    p.damage(sw.getDamageSources().mobAttack(this), 9.0f);
+                for (PlayerEntity p : sw.getEntitiesByClass(PlayerEntity.class, this.getBoundingBox().expand(5.2), LivingEntity::isAlive)) {
+                    p.damage(sw.getDamageSources().mobAttack(this), 11.0f);
                     p.setOnFireFor(4);
-                    ElementReactionEngine.applyElementHit(sw, this, p, ElementType.PYRO, 9.0f);
+                    net.minecraft.util.math.Vec3d push = p.getPos().subtract(this.getPos()).normalize().multiply(0.85);
+                    p.addVelocity(push.x, 0.38, push.z);
+                    p.velocityModified = true;
+                    ElementReactionEngine.applyElementHit(sw, this, p, ElementType.PYRO, 11.0f);
                 }
             }
         }

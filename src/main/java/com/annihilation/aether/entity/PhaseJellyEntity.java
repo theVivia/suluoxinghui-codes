@@ -57,6 +57,7 @@ public class PhaseJellyEntity extends HostileEntity implements ElementReactionEn
     @Override
     public void tick() {
         super.tick();
+        if (blinkCooldown > 0) blinkCooldown--;
         if (this.getWorld() instanceof ServerWorld sw) {
             LivingEntity target = this.getTarget();
             if (target != null && target.isAlive()) {
@@ -86,8 +87,27 @@ public class PhaseJellyEntity extends HostileEntity implements ElementReactionEn
         }
     }
 
+    private int blinkCooldown = 0;
+
+    @Override
+    public boolean damage(DamageSource source, float amount) {
+        boolean ok = super.damage(source, amount);
+        if (ok && !this.getWorld().isClient() && blinkCooldown <= 0 && this.random.nextFloat() < 0.30f && this.getWorld() instanceof ServerWorld sw) {
+            // 受击相位瞬移规避并留下炫光残影
+            blinkCooldown = 50;
+            double nx = this.getX() + (this.random.nextDouble() - 0.5) * 8.0;
+            double ny = this.getY() + 1.2 + this.random.nextDouble() * 2.5;
+            double nz = this.getZ() + (this.random.nextDouble() - 0.5) * 8.0;
+            sw.spawnParticles(ParticleTypes.END_ROD, this.getX(), this.getBodyY(0.5), this.getZ(), 16, 0.5, 0.5, 0.5, 0.08);
+            this.requestTeleport(nx, ny, nz);
+            sw.playSound(null, this.getBlockPos(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.HOSTILE, 0.8f, 1.6f);
+        }
+        return ok;
+    }
+
     @Override
     public float onElementalEvent(ElementType incoming, ElementReaction reaction, LivingEntity attacker, float baseDamage) {
+        if (blinkCooldown > 0) blinkCooldown--;
         return (incoming == ElementType.GEO || reaction != null) ? 1.5f : 1.0f;
     }
 

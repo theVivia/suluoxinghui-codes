@@ -76,11 +76,13 @@ def collect_registered_ids():
     aether_blocks = {
         "liquid_aether_block", "sulfuric_acid_block", "hydrofluoric_acid_block", "p507_extractant_block",
         "aether_crystal_block", "magnetic_confinement_ring", "singularity_stabilizer",
-        "infinite_aether", "aether_altar_core"
+        "infinite_aether", "aether_altar_core",
+        "wasteland_gate_controller", "aether_realm_gate_controller", "monument_restoration_beacon"
     }
     aether_block_items = {
         "aether_crystal_block", "magnetic_confinement_ring", "singularity_stabilizer",
-        "infinite_aether", "aether_altar_core"
+        "infinite_aether", "aether_altar_core",
+        "wasteland_gate_controller", "aether_realm_gate_controller", "monument_restoration_beacon"
     }
     for el_id, *_ in ELEMENTS:
         aether_blocks.add(f"sanctum_core_{el_id}")
@@ -265,6 +267,13 @@ def main():
         mc_res / "texts/splashes.txt",
         mc_res / "sounds.json",
         ROOT / "src/main/resources/assets/fabric/textures/gui/creative_buttons.png",
+        RES_ASSETS / "textures/gui/ueg_creative_buttons.png",
+        RES_DATA / "dimension_type/wasteland_remnant.json",
+        RES_DATA / "dimension/wasteland_remnant.json",
+        RES_DATA / "worldgen/biome/irradiated_wasteland.json",
+        RES_DATA / "dimension_type/aether_realm.json",
+        RES_DATA / "dimension/aether_realm.json",
+        RES_DATA / "worldgen/biome/aether_expanse.json",
         mc_res / "textures/block/crafting_table_top.png",
         mc_res / "textures/block/furnace_front.png",
         mc_res / "textures/block/blast_furnace_front.png",

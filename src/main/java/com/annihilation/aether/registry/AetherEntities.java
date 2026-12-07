@@ -30,18 +30,18 @@ public final class AetherEntities {
             Registries.ENTITY_TYPE,
             Annihilation.id("sanctum_guardian"),
             EntityType.Builder.create(SanctumGuardianEntity::new, SpawnGroup.MONSTER)
-                    .dimensions(1.2f, 2.65f)
+                    .dimensions(1.8f, 3.8f)
                     .makeFireImmune()
-                    .maxTrackingRange(10)
+                    .maxTrackingRange(16)
                     .build("sanctum_guardian"));
 
     public static final EntityType<AetherDevourerEntity> AETHER_DEVOURER = Registry.register(
             Registries.ENTITY_TYPE,
             Annihilation.id("aether_devourer"),
             EntityType.Builder.create(AetherDevourerEntity::new, SpawnGroup.MONSTER)
-                    .dimensions(4.8f, 5.2f)
+                    .dimensions(7.2f, 7.6f)
                     .makeFireImmune()
-                    .maxTrackingRange(24)
+                    .maxTrackingRange(40)
                     .build("aether_devourer"));
 
     public static final EntityType<PhaseJellyEntity> PHASE_JELLY = Registry.register(
@@ -56,9 +56,9 @@ public final class AetherEntities {
             Registries.ENTITY_TYPE,
             Annihilation.id("pyroclast_automaton"),
             EntityType.Builder.create(PyroclastAutomatonEntity::new, SpawnGroup.MONSTER)
-                    .dimensions(1.25f, 2.35f)
+                    .dimensions(1.5f, 2.8f)
                     .makeFireImmune()
-                    .maxTrackingRange(10)
+                    .maxTrackingRange(12)
                     .build("pyroclast_automaton"));
 
     public static final EntityType<IsotopeWraithEntity> ISOTOPE_WRAITH = Registry.register(
