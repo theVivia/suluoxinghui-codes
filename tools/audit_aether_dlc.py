@@ -274,6 +274,8 @@ def main():
         RES_DATA / "dimension_type/aether_realm.json",
         RES_DATA / "dimension/aether_realm.json",
         RES_DATA / "worldgen/biome/aether_expanse.json",
+        RES_DATA / "monuments/element_institute.uegstruct",
+        RES_DATA / "monuments/hourglass_nexus.uegstruct",
         mc_res / "textures/block/crafting_table_top.png",
         mc_res / "textures/block/furnace_front.png",
         mc_res / "textures/block/blast_furnace_front.png",
