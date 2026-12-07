@@ -9,6 +9,10 @@ import com.annihilation.aether.block.SanctumCoreBlock;
 import com.annihilation.aether.block.TooltipStructureBlock;
 import com.annihilation.aether.block.UegChargingDockBlock;
 import com.annihilation.aether.block.UegChargingDockBlockEntity;
+import com.annihilation.aether.wire.UegPowerPylonBlock;
+import com.annihilation.aether.wire.UegPowerPylonBlockEntity;
+import com.annihilation.aether.wire.UegRelayPostBlock;
+import com.annihilation.aether.wire.UegRelayPostBlockEntity;
 import com.annihilation.aether.world.AetherDimensions;
 import com.annihilation.aether.core.BiomeAbundanceEngine;
 import com.annihilation.aether.core.ElementType;
@@ -90,6 +94,12 @@ public final class AetherBlocks {
     public static final Block UEG_CHARGING_DOCK = new UegChargingDockBlock(
             AbstractBlock.Settings.create().strength(4.5f, 30.0f).requiresTool().sounds(BlockSoundGroup.METAL));
 
+    public static final Block UEG_POWER_PYLON = new UegPowerPylonBlock(
+            AbstractBlock.Settings.create().strength(4.0f, 30.0f).requiresTool().sounds(BlockSoundGroup.METAL));
+
+    public static final Block UEG_RELAY_POST = new UegRelayPostBlock(
+            AbstractBlock.Settings.create().strength(3.0f, 18.0f).requiresTool().sounds(BlockSoundGroup.METAL));
+
     /* ===== 3. 11 座上古元素分研谐振锚点 ===== */
     public static final Map<ElementType, Block> SANCTUM_CORES = new EnumMap<>(ElementType.class);
 
@@ -99,6 +109,8 @@ public final class AetherBlocks {
     public static BlockEntityType<AetherMachineBlockEntity> AETHER_MACHINE_BLOCK_ENTITY;
     public static BlockEntityType<com.annihilation.aether.block.InfiniteAetherBlockEntity> INFINITE_AETHER_BLOCK_ENTITY;
     public static BlockEntityType<UegChargingDockBlockEntity> UEG_CHARGING_DOCK_BLOCK_ENTITY;
+    public static BlockEntityType<UegPowerPylonBlockEntity> UEG_POWER_PYLON_BLOCK_ENTITY;
+    public static BlockEntityType<UegRelayPostBlockEntity> UEG_RELAY_POST_BLOCK_ENTITY;
     public static ExtendedScreenHandlerType<AetherMachineScreenHandler, AetherMachineData> AETHER_MACHINE_SCREEN_HANDLER;
 
     public static void register() {
@@ -124,6 +136,8 @@ public final class AetherBlocks {
         regMachineTabBlock("aether_realm_gate_controller", AETHER_REALM_GATE_CONTROLLER);
         regMachineTabBlock("monument_restoration_beacon", MONUMENT_RESTORATION_BEACON);
         regMachineTabBlock("ueg_charging_dock", UEG_CHARGING_DOCK);
+        regMachineTabBlock("ueg_power_pylon", UEG_POWER_PYLON);
+        regMachineTabBlock("ueg_relay_post", UEG_RELAY_POST);
 
         for (ElementType el : ElementType.VALUES) {
             Block core = new SanctumCoreBlock(el,
@@ -164,6 +178,22 @@ public final class AetherBlocks {
                         UEG_CHARGING_DOCK
                 ).build());
 
+        UEG_POWER_PYLON_BLOCK_ENTITY = Registry.register(
+                Registries.BLOCK_ENTITY_TYPE,
+                Annihilation.id("ueg_power_pylon"),
+                FabricBlockEntityTypeBuilder.create(
+                        UegPowerPylonBlockEntity::new,
+                        UEG_POWER_PYLON
+                ).build());
+
+        UEG_RELAY_POST_BLOCK_ENTITY = Registry.register(
+                Registries.BLOCK_ENTITY_TYPE,
+                Annihilation.id("ueg_relay_post"),
+                FabricBlockEntityTypeBuilder.create(
+                        UegRelayPostBlockEntity::new,
+                        UEG_RELAY_POST
+                ).build());
+
         AETHER_MACHINE_SCREEN_HANDLER = Registry.register(
                 Registries.SCREEN_HANDLER,
                 Annihilation.id("aether_machine"),
@@ -172,12 +202,20 @@ public final class AetherBlocks {
         // 注册 EnergyStorage.SIDED 与 FluidStorage.SIDED
         EnergyStorage.SIDED.registerForBlockEntity((be, dir) -> be, AETHER_MACHINE_BLOCK_ENTITY);
         EnergyStorage.SIDED.registerForBlockEntity((be, dir) -> be.energy, UEG_CHARGING_DOCK_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((be, dir) -> be.energy, UEG_POWER_PYLON_BLOCK_ENTITY);
         FluidStorage.SIDED.registerForBlockEntity((be, dir) -> {
             if (dir == Direction.DOWN) {
                 return be.outputTank;
             }
-            return be.inputTank;
+            if (dir == Direction.UP) {
+                return be.inputTank;
+            }
+            return new net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedStorage<>(List.of(
+                    net.fabricmc.fabric.api.transfer.v1.storage.base.FilteringStorage.insertOnlyOf(be.inputTank),
+                    net.fabricmc.fabric.api.transfer.v1.storage.base.FilteringStorage.extractOnlyOf(be.outputTank)
+            ));
         }, AETHER_MACHINE_BLOCK_ENTITY);
+        FluidStorage.SIDED.registerForBlockEntity((be, dir) -> be.fluidStorage, INFINITE_AETHER_BLOCK_ENTITY);
 
         // 挂载 BiomeAbundanceEngine 遗迹谐振锚点扫描回调：12m 内存在对应 SanctumCoreBlock 即激活 85% 特富集！
         BiomeAbundanceEngine.setAnchorResolver((world, pos) -> {

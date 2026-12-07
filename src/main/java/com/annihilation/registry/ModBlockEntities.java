@@ -252,12 +252,29 @@ public final class ModBlockEntities {
                         ? blockEntity : null,
                 PIPE_BLOCK_ENTITY);
         net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.registerForBlockEntity(
-                (blockEntity, direction) -> direction == net.minecraft.util.math.Direction.UP
-                        ? blockEntity.waterTank : blockEntity.coolantTank,
+                (blockEntity, direction) -> {
+                    if (direction == net.minecraft.util.math.Direction.UP) {
+                        return blockEntity.waterTank;
+                    }
+                    if (direction == net.minecraft.util.math.Direction.DOWN) {
+                        return blockEntity.coolantTank;
+                    }
+                    // 侧面同时支持入水与抽出冷却液，彻底修复侧面贴无尽水源/流体管无法注水的问题
+                    return new net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedStorage<>(java.util.List.of(
+                            net.fabricmc.fabric.api.transfer.v1.storage.base.FilteringStorage.insertOnlyOf(blockEntity.waterTank),
+                            net.fabricmc.fabric.api.transfer.v1.storage.base.FilteringStorage.extractOnlyOf(blockEntity.coolantTank)
+                    ));
+                },
                 COOLANT_PROCESSOR_BLOCK_ENTITY);
         net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.registerForBlockEntity(
                 (blockEntity, direction) -> blockEntity.storage,
                 COOLANT_PORT_BLOCK_ENTITY);
+        net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.registerForBlockEntity(
+                (blockEntity, direction) -> blockEntity.fluidStorage,
+                INFINITE_WATER_BLOCK_ENTITY);
+        net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage.SIDED.registerForBlockEntity(
+                (blockEntity, direction) -> blockEntity.fluidStorage,
+                INFINITE_COOLANT_BLOCK_ENTITY);
         EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, CRUSHER_MK2_BLOCK_ENTITY);
         EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, CRUSHER_MK3_BLOCK_ENTITY);
         EnergyStorage.SIDED.registerForBlockEntity((blockEntity, direction) -> blockEntity, CRUSHER_MK4_BLOCK_ENTITY);

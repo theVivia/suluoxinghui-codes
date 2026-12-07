@@ -246,6 +246,9 @@
     "annihilation:ueg_hourglass_emblem_tile",
     "annihilation:ueg_hangar_beacon_pad",
     "annihilation:ueg_shuttle_cockpit_seat",
-    "annihilation:ueg_aether_chandelier"
+    "annihilation:ueg_aether_chandelier",
+    "annihilation:ueg_charging_dock",
+    "annihilation:ueg_power_pylon",
+    "annihilation:ueg_relay_post"
   ]
 }

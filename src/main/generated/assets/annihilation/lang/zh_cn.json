@@ -1081,5 +1081,14 @@
   "item.annihilation.annihilation_circuit_board": "湮灭电路板",
   "tooltip.annihilation.annihilation_circuit_board": "E6 湮灭控板 · 用于终局湮灭合金外壳",
   "block.annihilation.ueg_charging_dock": "UEG 通用能量充能底座",
-  "tooltip.annihilation.ueg_charging_dock": "E1 通用充能座 · 站立无线快充全背包 / 右键放武器挂机充"
+  "tooltip.annihilation.ueg_charging_dock": "E1 通用充能座 · 站立无线快充全背包 / 右键放武器挂机充",
+  "block.annihilation.ueg_power_pylon": "UEG 输电中继塔",
+  "block.annihilation.ueg_relay_post": "UEG 绝缘接线柱",
+  "item.annihilation.ueg_wire_spool": "UEG 超导拉线卷轴",
+  "tooltip.annihilation.ueg_power_pylon": "架空电网中继塔 · 最多挂接 8 条 32m 超导导线，通电后无线覆盖半径 8 格全系机器与充能底座；空手右键切换全息范围圈",
+  "tooltip.annihilation.ueg_power_pylon.lore": "UEG 工业园区架空主干网节点，单塔即可点亮整片产线。",
+  "tooltip.annihilation.ueg_relay_post": "六向贴附绝缘接线柱 · 可贴墙/屋顶/机器表面自动桥接电力，最多挂接 4 条 32m 架空导线",
+  "tooltip.annihilation.ueg_relay_post.lore": "适合厂房高空穿墙转角与机顶出线。",
+  "tooltip.annihilation.ueg_wire_spool": "架空超导拉线工具 · 右键起止电力节点拉线（每 8m 耗 1×金属/合金线圈，拆除原数退还）；手持自动显化中继塔 8m 全息供电环",
+  "tooltip.annihilation.ueg_wire_spool.lore": "内置物理悬链张力传感器，拉线过长或线圈不足时即时红光告警。"
 }

@@ -1,5 +1,6 @@
 package com.annihilation.aether.block;
 
+import com.annihilation.Block.Machines.Entity.InfiniteFluidStorage;
 import com.annihilation.aether.registry.AetherBlocks;
 import com.annihilation.aether.registry.AetherFluids;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
@@ -16,17 +17,18 @@ import net.minecraft.world.World;
 
 /**
  * 与现有 InfiniteCoolantBlockEntity 完全同构：
- * 每 20 tick 自动向相邻流体储罐（含裂变堆冷却液端口 CoolantPort 与 EP/冻干/虹吸塔）泵送 1,000 mB 液态以太，
- * 实现裂变堆 2× 超级散热与 2× 发电超频无缝直连！
+ * 每 4 tick 自动向相邻流体储罐/管道泵送液态以太，并开放六面无限 FluidStorage。
  */
 public class InfiniteAetherBlockEntity extends BlockEntity {
+
+    public final InfiniteFluidStorage fluidStorage = new InfiniteFluidStorage(AetherFluids.LIQUID_AETHER);
 
     public InfiniteAetherBlockEntity(BlockPos pos, BlockState state) {
         super(AetherBlocks.INFINITE_AETHER_BLOCK_ENTITY, pos, state);
     }
 
     public void tick(World world, BlockPos pos) {
-        if (world.isClient() || world.getTime() % 20 != 0) {
+        if (world.isClient() || world.getTime() % 4 != 0) {
             return;
         }
         FluidVariant aether = FluidVariant.of(AetherFluids.LIQUID_AETHER);

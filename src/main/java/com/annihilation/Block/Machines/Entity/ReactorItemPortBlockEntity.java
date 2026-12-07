@@ -11,7 +11,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
-import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryWrapper;
@@ -20,9 +20,13 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import org.jetbrains.annotations.Nullable;
 
-public class ReactorItemPortBlockEntity extends BlockEntity implements Inventory,
+public class ReactorItemPortBlockEntity extends BlockEntity implements SidedInventory,
         ExtendedScreenHandlerFactory<ReactorPortData> {
+
+    private static final int[] ALL_SLOTS = {0};
 
     private final DefaultedList<ItemStack> items = DefaultedList.ofSize(1, ItemStack.EMPTY);
 
@@ -65,6 +69,21 @@ public class ReactorItemPortBlockEntity extends BlockEntity implements Inventory
             markDirty();
         }
         return remaining == 0;
+    }
+
+    @Override
+    public int[] getAvailableSlots(Direction side) {
+        return ALL_SLOTS;
+    }
+
+    @Override
+    public boolean canInsert(int slot, ItemStack stack, @Nullable Direction dir) {
+        return !isOutput() && (stack.isOf(ModItems.FUEL_ROD) || stack.isOf(ModItems.SIX_FUEL_ROD));
+    }
+
+    @Override
+    public boolean canExtract(int slot, ItemStack stack, Direction dir) {
+        return isOutput();
     }
 
     @Override

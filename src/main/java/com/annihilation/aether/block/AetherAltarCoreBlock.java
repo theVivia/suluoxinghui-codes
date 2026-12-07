@@ -45,9 +45,8 @@ public class AetherAltarCoreBlock extends Block {
     protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
                                              PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (!stack.isOf(ModItems.ANNIHILATION_SINGULARITY)) {
-            if (!world.isClient()) {
-                player.sendMessage(Text.literal("◈ 终局召唤仅接受【湮灭奇点】激活，且需完整露天 5×5 奇点祭坛")
-                        .formatted(Formatting.LIGHT_PURPLE), true);
+            if (hand != Hand.MAIN_HAND) {
+                return ItemActionResult.CONSUME;
             }
             return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -58,7 +57,7 @@ public class AetherAltarCoreBlock extends Block {
             String error = validateAltarStructure(sw, pos);
             if (error != null) {
                 player.sendMessage(Text.literal("⚠ 祭坛校验未通过：" + error).formatted(Formatting.RED), false);
-                return ItemActionResult.FAIL;
+                return ItemActionResult.CONSUME;
             }
             if (!player.isCreative()) {
                 stack.decrement(1);
@@ -76,9 +75,9 @@ public class AetherAltarCoreBlock extends Block {
                 player.sendMessage(Text.literal("★ 沙漏连接点撕裂 —— 终局巨构【以太吞噬者】已降临现实维度！")
                         .formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD), false);
             }
-            return ItemActionResult.SUCCESS;
+            return ItemActionResult.CONSUME;
         }
-        return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return ItemActionResult.CONSUME;
     }
 
     @Override
@@ -92,7 +91,7 @@ public class AetherAltarCoreBlock extends Block {
                 player.sendMessage(Text.literal("⚠ " + err).formatted(Formatting.GOLD), false);
             }
         }
-        return ActionResult.SUCCESS;
+        return ActionResult.success(world.isClient());
     }
 
     private String validateAltarStructure(ServerWorld world, BlockPos corePos) {

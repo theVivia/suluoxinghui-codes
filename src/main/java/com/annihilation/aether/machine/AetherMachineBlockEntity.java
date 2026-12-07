@@ -650,8 +650,9 @@ public class AetherMachineBlockEntity extends BlockEntity
                     yield canOutput(SLOT_OUT_0, new ItemStack(AetherItems.leachLiquor(em.element()), 2))
                             && canOutput(SLOT_OUT_1, new ItemStack(AetherItems.EMPTY_GAS_CELL));
                 }
-                // 2) 富集尾渣酸解回收伴生硫与锂
-                if (s0.isOf(AetherItems.POLYMORPHIC_TAILINGS) && s0.getCount() >= 4 && s1.isOf(AetherItems.SULFURIC_ACID_CELL)) {
+                // 2) 富集尾渣酸解回收伴生硫与锂（兼容浓硫酸与无水氢氟酸瓶）
+                if (s0.isOf(AetherItems.POLYMORPHIC_TAILINGS) && s0.getCount() >= 4
+                        && (s1.isOf(AetherItems.SULFURIC_ACID_CELL) || s1.isOf(AetherItems.AHF_ACID_CELL))) {
                     yield canOutput(SLOT_OUT_0, new ItemStack(AetherItems.SULFUR_DUST, 2))
                             && canOutput(SLOT_OUT_1, new ItemStack(ModItems.LITHIUM_DUST, 1));
                 }
@@ -689,10 +690,16 @@ public class AetherMachineBlockEntity extends BlockEntity
                 if (maxTier == 0) {
                     yield false;
                 }
-                // 检查输出槽是否有空位
+                // 检查输出槽空间：若有定标芯片则校验该芯片对应产物能否入槽
+                int expectedCount = maxTier == 1 ? 1 : (maxTier == 2 ? 2 : 4);
                 ItemStack out0 = items.get(SLOT_OUT_0);
-                yield (out0.isEmpty() || out0.getCount() <= 60)
-                        && canOutput(SLOT_OUT_1, new ItemStack(AetherItems.POLYMORPHIC_TAILINGS));
+                boolean out0Ok;
+                if (s1.getItem() instanceof SanctumMasteryChipItem chip) {
+                    out0Ok = canOutput(SLOT_OUT_0, new ItemStack(AetherItems.crude(chip.element()), expectedCount));
+                } else {
+                    out0Ok = out0.isEmpty() || out0.getCount() + expectedCount <= out0.getMaxCount();
+                }
+                yield out0Ok && canOutput(SLOT_OUT_1, new ItemStack(AetherItems.POLYMORPHIC_TAILINGS));
             }
             case MIXER_SETTLER_BANK -> {
                 if (s0.getItem() instanceof ElementMaterialItem em && em.grade() == PurityGrade.GRADE_3N
@@ -952,9 +959,20 @@ public class AetherMachineBlockEntity extends BlockEntity
                 }
                 int count = tier == 1 ? 1 : (tier == 2 ? 2 : 4);
                 ItemStack out0 = items.get(SLOT_OUT_0);
+                // 若主输出槽已有本地地貌可采集的同种元素且未插其他芯片，优先续采同类以便堆叠；若不兼容则不吞物直接上方弹出
+                if (!(s1.getItem() instanceof SanctumMasteryChipItem)
+                        && !out0.isEmpty()
+                        && out0.getItem() instanceof ElementMaterialItem existingEm
+                        && existingEm.grade() == PurityGrade.CRUDE
+                        && spec[existingEm.element().ordinal()] >= 0.015f
+                        && out0.getCount() + count <= out0.getMaxCount()) {
+                    chosen = existingEm.element();
+                }
                 ItemStack prod = new ItemStack(AetherItems.crude(chosen), count);
-                if (out0.isEmpty() || out0.isOf(prod.getItem())) {
+                if (canOutput(SLOT_OUT_0, prod)) {
                     pushOutput(SLOT_OUT_0, prod);
+                } else {
+                    net.minecraft.util.ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, prod);
                 }
                 pushOutput(SLOT_OUT_1, new ItemStack(AetherItems.POLYMORPHIC_TAILINGS, 1));
             }
@@ -1013,7 +1031,8 @@ public class AetherMachineBlockEntity extends BlockEntity
             case SUPERCRITICAL_LYOPHILIZER -> {
                 ElementMaterialItem em = (ElementMaterialItem) s0.getItem();
                 s0.decrement(1);
-                drainTankMb(inputTank, 200);
+                long drainMb = inputTank.variant.isOf(AetherFluids.LIQUID_AETHER) ? 150L : 200L;
+                drainTankMb(inputTank, drainMb);
                 pushOutput(SLOT_OUT_0, new ItemStack(AetherItems.refined(em.element()), 2));
             }
             case HIP_ELEMENT_COMPRESSOR -> {
@@ -1071,7 +1090,8 @@ public class AetherMachineBlockEntity extends BlockEntity
             case ANNIHILATION_CHAMBER -> {
                 s0.decrement(1);
                 s1.decrement(1);
-                drainTankMb(inputTank, 250);
+                long drainMb = inputTank.variant.isOf(Fluids.WATER) ? 500L : 250L;
+                drainTankMb(inputTank, drainMb);
                 int rings = countNearbyBlocks(world, pos, AetherBlocks.MAGNETIC_CONFINEMENT_RING);
                 int stabilizers = countNearbyBlocks(world, pos, AetherBlocks.SINGULARITY_STABILIZER);
                 float failChance = Math.max(0.0f, 1.0f - rings * 0.25f);

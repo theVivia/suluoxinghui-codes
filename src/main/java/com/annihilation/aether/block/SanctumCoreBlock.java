@@ -18,6 +18,8 @@ import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Hand;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -51,6 +53,15 @@ public class SanctumCoreBlock extends Block {
     }
 
     @Override
+    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
+                                             PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (hand != Hand.MAIN_HAND) {
+            return ItemActionResult.CONSUME;
+        }
+        return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world.isClient()) {
             return ActionResult.SUCCESS;
@@ -70,15 +81,15 @@ public class SanctumCoreBlock extends Block {
                             pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, 36, 0.8, 1.0, 0.8, 0.12);
                     player.sendMessage(Text.literal("⚠ 上古联邦 [" + element.nameZh() + "相] 分研防卫协议已触发！击败构装体夺取统御芯片！")
                             .formatted(Formatting.GOLD, Formatting.BOLD), true);
-                    return ActionResult.SUCCESS;
+                    return ActionResult.CONSUME;
                 }
             } else {
                 player.sendMessage(Text.literal("◈ [" + element.nameZh() + "相] 分研谐振锚点稳定运行中（周围 12m 内 EP 捕集丰度锁定 85%+；潜行右键可再次召唤守卫）")
                         .styled(s -> s.withColor(element.primaryColor())), true);
-                return ActionResult.SUCCESS;
+                return ActionResult.CONSUME;
             }
         }
-        return ActionResult.PASS;
+        return ActionResult.CONSUME;
     }
 
     @Override

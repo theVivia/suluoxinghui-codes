@@ -78,13 +78,13 @@ def collect_registered_ids():
         "aether_crystal_block", "magnetic_confinement_ring", "singularity_stabilizer",
         "infinite_aether", "aether_altar_core",
         "wasteland_gate_controller", "aether_realm_gate_controller", "monument_restoration_beacon",
-        "ueg_charging_dock"
+        "ueg_charging_dock", "ueg_power_pylon", "ueg_relay_post"
     }
     aether_block_items = {
         "aether_crystal_block", "magnetic_confinement_ring", "singularity_stabilizer",
         "infinite_aether", "aether_altar_core",
         "wasteland_gate_controller", "aether_realm_gate_controller", "monument_restoration_beacon",
-        "ueg_charging_dock"
+        "ueg_charging_dock", "ueg_power_pylon", "ueg_relay_post"
     }
     for el_id, *_ in ELEMENTS:
         aether_blocks.add(f"sanctum_core_{el_id}")

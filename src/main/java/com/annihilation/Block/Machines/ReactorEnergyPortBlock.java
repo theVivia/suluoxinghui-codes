@@ -1,6 +1,7 @@
 package com.annihilation.Block.Machines;
 
 import com.annihilation.Block.Machines.Entity.ReactorEnergyPortBlockEntity;
+import com.annihilation.aether.wire.WireInteractions;
 import com.annihilation.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.BlockRenderType;
@@ -10,7 +11,10 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -35,11 +39,23 @@ public class ReactorEnergyPortBlock extends BlockWithEntity {
     }
 
     @Override
+    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
+                                             PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (WireInteractions.isWireSpool(stack)) {
+            return WireInteractions.handleUseOnNode(stack, world, pos, player, hand);
+        }
+        if (hand != Hand.MAIN_HAND) {
+            return ItemActionResult.CONSUME;
+        }
+        return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (!world.isClient() && world.getBlockEntity(pos) instanceof ReactorEnergyPortBlockEntity port) {
             player.openHandledScreen(port);
         }
-        return ActionResult.SUCCESS;
+        return ActionResult.success(world.isClient());
     }
 
     @Nullable

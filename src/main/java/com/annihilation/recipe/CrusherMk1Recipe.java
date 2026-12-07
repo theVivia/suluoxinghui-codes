@@ -33,6 +33,15 @@ public class CrusherMk1Recipe implements Recipe<MachineRecipeInput>, MachineReci
     }
 
     @Override
+    public DefaultedList<Ingredient> getIngredients() {
+        DefaultedList<Ingredient> list = DefaultedList.ofSize(repiceItems.size(), Ingredient.EMPTY);
+        for (int i = 0; i < repiceItems.size(); i++) {
+            list.set(i, repiceItems.get(i));
+        }
+        return list;
+    }
+
+    @Override
     public List<Integer> counts() {
         return Collections.nCopies(repiceItems.size(), 1);
     }

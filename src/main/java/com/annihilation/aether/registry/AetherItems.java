@@ -13,6 +13,8 @@ import com.annihilation.aether.weapon.ElementalArtifactItem;
 import com.annihilation.aether.weapon.ElementalBladeItem;
 import com.annihilation.aether.weapon.ElementalRailbowItem;
 import com.annihilation.aether.weapon.EnergyRecoveryCoreItem;
+import com.annihilation.aether.wire.UegWireSpoolItem;
+import com.annihilation.registry.ModMachines;
 import com.annihilation.registry.ModItems;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
@@ -176,6 +178,7 @@ public final class AetherItems {
     public static Item ENERGY_RECOVERY_INTERFACE;
     public static Item ENERGY_RECOVERY_PROTOCOL;
     public static Item ENERGY_RECOVERY_TRANSMISSION;
+    public static Item UEG_WIRE_SPOOL;
 
     public static Item ANNIHILATION_SWORD;
     public static Item ANNIHILATION_HELMET;
@@ -301,6 +304,10 @@ public final class AetherItems {
                 new EnergyRecoveryCoreItem(2, 10_000_000L, new Item.Settings().rarity(Rarity.RARE)));
         ENERGY_RECOVERY_TRANSMISSION = regCombat("energy_recovery_transmission",
                 new EnergyRecoveryCoreItem(3, 100_000_000L, new Item.Settings().rarity(Rarity.EPIC)));
+
+        // 终末地式高空架空输电拉线卷轴（同时加入机器标签页方便配塔使用）
+        UEG_WIRE_SPOOL = regChem("ueg_wire_spool", new UegWireSpoolItem(new Item.Settings().rarity(Rarity.UNCOMMON)));
+        ModMachines.MACHINE_ITEMS.add(UEG_WIRE_SPOOL);
 
         // 11 × 3 = 33 把元素神兵
         for (ElementType el : ElementType.VALUES) {

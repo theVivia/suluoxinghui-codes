@@ -32,13 +32,7 @@ public class FuelAssemblerRecipe implements Recipe<MachineRecipeInput>, MachineR
 
     @Override
     public boolean matches(MachineRecipeInput input, World world) {
-        for (int i = 0; i < items.size(); i++) {
-            if (!items.get(i).test(input.getStackInSlot(i))
-                    || input.getStackInSlot(i).getCount() < counts.get(i)) {
-                return false;
-            }
-        }
-        return true;
+        return RecipeSlotMatcher.matches(items, counts, input);
     }
 
     @Override

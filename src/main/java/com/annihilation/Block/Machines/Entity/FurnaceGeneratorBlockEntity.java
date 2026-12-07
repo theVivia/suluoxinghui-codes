@@ -98,10 +98,15 @@ public class FurnaceGeneratorBlockEntity extends BlockEntity implements Extended
         return this.inventory;
     }
 
-    // 限制漏斗/管道只能往燃料槽塞燃料
+    // 限制漏斗/管道只能往燃料槽塞燃料，绝不反抽燃料
     @Override
     public boolean canInsert(int slot, ItemStack stack, @Nullable Direction side) {
         return slot == FUEL_SLOT && FuelRegistry.INSTANCE.get(stack.getItem()) != null;
+    }
+
+    @Override
+    public boolean canExtract(int slot, ItemStack stack, Direction side) {
+        return false;
     }
 
     @Override
@@ -187,7 +192,7 @@ public class FurnaceGeneratorBlockEntity extends BlockEntity implements Extended
                 continue;
             }
             try (Transaction transaction = Transaction.openOuter()) {
-                long moved = EnergyStorageUtil.move(this, target, 1_000, transaction);
+                long moved = EnergyStorageUtil.move(this, target, 4_000, transaction);
                 if (moved > 0) {
                     transaction.commit();
                     dirty = true;

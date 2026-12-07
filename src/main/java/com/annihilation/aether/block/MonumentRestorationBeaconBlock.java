@@ -24,6 +24,8 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.Hand;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -49,20 +51,29 @@ public class MonumentRestorationBeaconBlock extends Block {
     }
 
     @Override
+    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
+                                             PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (hand != Hand.MAIN_HAND) {
+            return ItemActionResult.CONSUME;
+        }
+        return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world.isClient() || !(world instanceof ServerWorld sw) || !(player instanceof ServerPlayerEntity sp)) {
             return ActionResult.SUCCESS;
         }
         if (MonumentBuildQueue.hasPendingTasks()) {
             sp.sendMessage(Text.literal("◈ 当前已有巨构正在空间投影建造中，请稍候片刻再启动重构。").formatted(Formatting.YELLOW), false);
-            return ActionResult.FAIL;
+            return ActionResult.CONSUME;
         }
         UniqueMonumentsState monState = UniqueMonumentsState.get(sw.getServer());
         UniqueMonumentsState.MonumentRecord nearest = monState.findNearestInDimension(sw, pos, 180.0);
         if (nearest == null) {
             sp.sendMessage(Text.literal("⚠ 周围 180 格内未探测到本维度的唯一遗迹原始锚点！请打开随身终端 [星图] 确认原坐标后携带信标前往。")
                     .formatted(Formatting.RED), false);
-            return ActionResult.FAIL;
+            return ActionResult.CONSUME;
         }
 
         List<Cost> costs = restorationCostsFor(nearest);
@@ -81,7 +92,7 @@ public class MonumentRestorationBeaconBlock extends Block {
                         .formatted(Formatting.GOLD), false);
                 sp.sendMessage(Text.literal("  提示：请前往核废土旧世与能量界·以太彼岸采集高阶矿产与残片补齐。")
                         .formatted(Formatting.GRAY), false);
-                return ActionResult.FAIL;
+                return ActionResult.CONSUME;
             }
             for (Cost c : costs) {
                 consumeItem(sp, c.item, c.count);
@@ -97,7 +108,7 @@ public class MonumentRestorationBeaconBlock extends Block {
                 120, 2.5, 2.5, 2.5, 0.25);
         sp.sendMessage(Text.literal("★ 跨维物料校验通过！正在空间重构唯一巨构：【" + nearest.nameZh + "】（不重复生成文物箱）")
                 .formatted(Formatting.AQUA, Formatting.BOLD), false);
-        return ActionResult.SUCCESS;
+        return ActionResult.CONSUME;
     }
 
     private static List<Cost> restorationCostsFor(UniqueMonumentsState.MonumentRecord rec) {

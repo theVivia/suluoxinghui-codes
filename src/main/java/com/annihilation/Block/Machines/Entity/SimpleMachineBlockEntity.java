@@ -7,10 +7,14 @@ import com.annihilation.inventory.ImplementedInventory;
 import com.annihilation.recipe.MachineRecipeInput;
 import com.annihilation.recipe.MachineRecipeView;
 import com.annihilation.recipe.ModRecipeType;
+import com.annihilation.recipe.RecipeSlotMatcher;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
+import net.minecraft.recipe.Recipe;
 import net.minecraft.util.math.Direction;
+import org.jetbrains.annotations.Nullable;
 import team.reborn.energy.api.EnergyStorage;
 import team.reborn.energy.api.EnergyStorageUtil;
 import net.minecraft.block.BlockState;
@@ -93,21 +97,49 @@ public class SimpleMachineBlockEntity extends BlockEntity
         return kind.capacity();
     }
 
+    private final SnapshotParticipant<Long> energySnapshot = new SnapshotParticipant<>() {
+        @Override
+        protected Long createSnapshot() {
+            return energy;
+        }
+
+        @Override
+        protected void readSnapshot(Long snapshot) {
+            energy = snapshot;
+        }
+
+        @Override
+        protected void onFinalCommit() {
+            markDirty();
+        }
+    };
+
     @Override
     public long insert(long maxAmount, TransactionContext transaction) {
+        if (maxAmount <= 0) {
+            return 0;
+        }
         long inserted = Math.min(maxAmount, getCapacity() - energy);
         if (inserted <= 0) {
             return 0;
         }
+        energySnapshot.updateSnapshots(transaction);
         energy += inserted;
-        markDirty();
-        transaction.addCloseCallback((ctx, result) -> {
-            if (!result.wasCommitted()) {
-                energy -= inserted;
-                markDirty();
-            }
-        });
         return inserted;
+    }
+
+    private boolean isOutputSlot(int slot) {
+        return kind.outputSlots().contains(slot);
+    }
+
+    @Override
+    public boolean canInsert(int slot, ItemStack stack, @Nullable Direction side) {
+        return !isOutputSlot(slot);
+    }
+
+    @Override
+    public boolean canExtract(int slot, ItemStack stack, Direction side) {
+        return isOutputSlot(slot);
     }
 
     @Override
@@ -283,7 +315,21 @@ public class SimpleMachineBlockEntity extends BlockEntity
                 }
             }
         }
-        return new Job(outputSlot, result, inputSlots, recipe.counts());
+        List<Integer> matchedCounts;
+        if (found.get().value() instanceof Recipe<?> rawRecipe && inputSlots.size() > 1) {
+            int[] deductions = RecipeSlotMatcher.matchSlotDeductions(
+                    rawRecipe.getIngredients(), recipe.counts(), new MachineRecipeInput(stacks));
+            if (deductions == null) {
+                return null;
+            }
+            matchedCounts = new ArrayList<>(deductions.length);
+            for (int d : deductions) {
+                matchedCounts.add(d);
+            }
+        } else {
+            matchedCounts = recipe.counts();
+        }
+        return new Job(outputSlot, result, inputSlots, matchedCounts);
     }
 
     private static ItemStack centrifugeByproductFor(ItemStack input) {
@@ -312,7 +358,10 @@ public class SimpleMachineBlockEntity extends BlockEntity
 
         for (int i = 0; i < job.inputSlots().size(); i++) {
             int slot = job.inputSlots().get(i);
-            int count = job.counts().get(i);
+            int count = i < job.counts().size() ? job.counts().get(i) : 0;
+            if (count <= 0) {
+                continue;
+            }
             ItemStack stack = getStack(slot);
             stack.decrement(count);
             if (stack.isEmpty()) {

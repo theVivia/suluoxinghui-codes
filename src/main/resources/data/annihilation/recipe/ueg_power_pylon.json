@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CRC",
+    " I ",
+    "III"
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:copper_coil"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "annihilation:ueg_power_pylon",
+    "count": 2
+  }
+}

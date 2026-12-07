@@ -14,6 +14,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.hit.BlockHitResult;
@@ -23,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * 无限液态以太源（与 InfiniteCoolantBlock 完全同构）：
- * - 每 20 tick 向相邻裂变堆冷却液端口/化工机器自动注入 1,000 mB 液态以太；
+ * - 每 4 tick 向相邻裂变堆冷却液端口/流体管道/化工机器自动注入液态以太，并开放六面无限 FluidStorage；
  * - 支持空桶右键直接装取液态以太桶。
  */
 public class InfiniteAetherBlock extends BlockWithEntity {
@@ -71,8 +74,20 @@ public class InfiniteAetherBlock extends BlockWithEntity {
                 }
                 world.playSound(null, pos, SoundEvents.ITEM_BUCKET_FILL, SoundCategory.BLOCKS, 1.0f, 1.2f);
             }
-            return ItemActionResult.SUCCESS;
+            return ItemActionResult.success(world.isClient());
         }
         return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    @Override
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+        if (player.getMainHandStack().isEmpty()) {
+            if (!world.isClient()) {
+                player.sendMessage(Text.literal("✦ 无限以太源运行中 · 六面自动供液 / 支持流体管道直连抽取 / 空桶右键取液")
+                        .formatted(Formatting.LIGHT_PURPLE), true);
+            }
+            return ActionResult.success(world.isClient());
+        }
+        return ActionResult.PASS;
     }
 }

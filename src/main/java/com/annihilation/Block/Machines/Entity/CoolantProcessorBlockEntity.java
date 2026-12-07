@@ -12,12 +12,13 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleVariantStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
-import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryWrapper;
@@ -28,10 +29,11 @@ import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 import team.reborn.energy.api.EnergyStorage;
 import team.reborn.energy.api.EnergyStorageUtil;
 
-public class CoolantProcessorBlockEntity extends BlockEntity implements Inventory,
+public class CoolantProcessorBlockEntity extends BlockEntity implements SidedInventory,
         EnergyStorage, ExtendedScreenHandlerFactory<CoolantProcessorData> {
 
     public static final long ENERGY_CAPACITY = 100_000;
@@ -88,7 +90,7 @@ public class CoolantProcessorBlockEntity extends BlockEntity implements Inventor
             return;
         }
         pullEnergy(world, pos);
-        if (progress > 0 || canStart()) {
+        if (canStart()) {
             if (energy < ENERGY_PER_TICK) {
                 return;
             }
@@ -98,6 +100,9 @@ public class CoolantProcessorBlockEntity extends BlockEntity implements Inventor
                 finishOperation();
                 progress = 0;
             }
+            markDirty();
+        } else if (progress > 0) {
+            progress = 0;
             markDirty();
         }
     }
@@ -169,21 +174,52 @@ public class CoolantProcessorBlockEntity extends BlockEntity implements Inventor
         return progress;
     }
 
+    private final SnapshotParticipant<Long> energySnapshot = new SnapshotParticipant<>() {
+        @Override
+        protected Long createSnapshot() {
+            return energy;
+        }
+
+        @Override
+        protected void readSnapshot(Long snapshot) {
+            energy = snapshot;
+        }
+
+        @Override
+        protected void onFinalCommit() {
+            markDirty();
+        }
+    };
+
     @Override
     public long insert(long maxAmount, TransactionContext transaction) {
+        if (maxAmount <= 0) {
+            return 0;
+        }
         long inserted = Math.min(maxAmount, ENERGY_CAPACITY - energy);
         if (inserted <= 0) {
             return 0;
         }
+        energySnapshot.updateSnapshots(transaction);
         energy += inserted;
-        markDirty();
-        transaction.addCloseCallback((ctx, result) -> {
-            if (!result.wasCommitted()) {
-                energy -= inserted;
-                markDirty();
-            }
-        });
         return inserted;
+    }
+
+    private static final int[] ALL_SLOTS = {0};
+
+    @Override
+    public int[] getAvailableSlots(Direction side) {
+        return ALL_SLOTS;
+    }
+
+    @Override
+    public boolean canInsert(int slot, ItemStack stack, @Nullable Direction dir) {
+        return slot == 0 && stack.isOf(ModItems.FLUORITE_DUST);
+    }
+
+    @Override
+    public boolean canExtract(int slot, ItemStack stack, Direction dir) {
+        return false;
     }
 
     @Override

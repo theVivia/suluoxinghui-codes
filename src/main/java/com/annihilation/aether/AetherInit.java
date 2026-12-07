@@ -13,9 +13,13 @@ import com.annihilation.aether.research.ResearchProgressState;
 import com.annihilation.aether.research.ResearchSyncPayload;
 import com.annihilation.aether.weapon.AetherChargeHelper;
 import com.annihilation.aether.weapon.AnnihilationArmorItem;
+import com.annihilation.aether.wire.UegWireSpoolItem;
+import com.annihilation.aether.wire.WireNetworkState;
+import com.annihilation.aether.wire.WireNetworkSyncPayload;
 import com.annihilation.aether.world.AetherWorldgen;
 import com.annihilation.aether.world.MonumentBuildQueue;
 import com.annihilation.aether.world.UniqueMonumentsState;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -36,16 +40,19 @@ public final class AetherInit {
         AetherItems.register();
         AetherBlocks.register();
         AetherWorldgen.register();
+        UegWireSpoolItem.initInteractionHook();
 
         PayloadTypeRegistry.playS2C().register(ResearchSyncPayload.ID, ResearchSyncPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ElementVisualPayload.ID, ElementVisualPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(MonumentSyncPayload.ID, MonumentSyncPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(WireNetworkSyncPayload.ID, WireNetworkSyncPayload.CODEC);
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             ServerPlayerEntity player = handler.player;
             ResearchProgressState state = ResearchProgressState.get(player.getServerWorld());
             state.syncTo(player);
             UniqueMonumentsState.get(server).syncTo(player);
+            WireNetworkState.get(player.getServerWorld()).syncTo(player, player.getServerWorld());
 
             if (state.markStarterGranted(player.getUuid())) {
                 ItemStack terminal = new ItemStack(AetherBlocks.MACHINES.get(AetherMachineKind.DATA_RESEARCH_TERMINAL));
@@ -63,12 +70,16 @@ public final class AetherInit {
             }
         });
 
+        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) ->
+                WireNetworkState.get(destination).syncTo(player, destination));
+
         ElementReactionEngine.setChargeReceiver(AetherChargeHelper::restorePlayerWeapons);
         ServerTickEvents.END_SERVER_TICK.register(ElementReactionEngine::tick);
         ServerTickEvents.END_SERVER_TICK.register(AnnihilationArmorItem::tickServerPlayers);
         ServerTickEvents.END_SERVER_TICK.register(srv -> {
             UniqueMonumentsState.get(srv).tickServer(srv);
             MonumentBuildQueue.tick(srv);
+            WireNetworkState.tickServer(srv);
         });
     }
 

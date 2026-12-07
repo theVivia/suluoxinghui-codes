@@ -7,13 +7,18 @@ import com.annihilation.aether.weapon.PoweredCombatItem;
 import net.fabricmc.fabric.api.transfer.v1.context.ContainerItemContext;
 import net.fabricmc.fabric.api.transfer.v1.item.InventoryStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
@@ -26,6 +31,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 import team.reborn.energy.api.EnergyStorage;
 import team.reborn.energy.api.base.SimpleEnergyStorage;
 
@@ -68,13 +74,32 @@ public class UegChargingDockBlockEntity extends BlockEntity {
     public void setDockedStack(ItemStack stack) {
         this.dockedStack = stack == null ? ItemStack.EMPTY : stack;
         markDirty();
+        syncToClients();
     }
 
     public ItemStack removeDockedStack() {
         ItemStack out = this.dockedStack;
         this.dockedStack = ItemStack.EMPTY;
         markDirty();
+        syncToClients();
         return out;
+    }
+
+    public void syncToClients() {
+        if (world != null && !world.isClient()) {
+            BlockState st = getCachedState();
+            world.updateListeners(pos, st, st, Block.NOTIFY_ALL);
+        }
+    }
+
+    @Override
+    public @Nullable Packet<ClientPlayPacketListener> toUpdatePacket() {
+        return BlockEntityUpdateS2CPacket.create(this);
+    }
+
+    @Override
+    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registryLookup) {
+        return createNbt(registryLookup);
     }
 
     public static boolean isChargeable(ItemStack stack) {
@@ -126,15 +151,43 @@ public class UegChargingDockBlockEntity extends BlockEntity {
 
         boolean activeCharging = false;
 
+        // 1.5 扔入底座自动拾取：底座空闲时，每 4 tick 吸附落在底座上的 1 件可充能掉落物悬浮旋转充能
+        if (be.dockedStack.isEmpty() && (sw.getTime() & 3L) == 0L) {
+            Box dropZone = new Box(
+                    pos.getX() + 0.05, pos.getY() + 0.15, pos.getZ() + 0.05,
+                    pos.getX() + 0.95, pos.getY() + 1.15, pos.getZ() + 0.95
+            );
+            List<ItemEntity> drops = sw.getEntitiesByClass(ItemEntity.class, dropZone,
+                    e -> e.isAlive() && !e.cannotPickup() && !e.getStack().isEmpty() && isChargeable(e.getStack()));
+            if (!drops.isEmpty()) {
+                ItemEntity target = drops.get(0);
+                ItemStack stack = target.getStack();
+                ItemStack one = stack.split(1);
+                if (stack.isEmpty()) {
+                    target.discard();
+                } else {
+                    target.setStack(stack);
+                }
+                be.setDockedStack(one);
+                sw.playSound(null, pos, SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.BLOCKS, 0.65f, 1.65f);
+                sw.spawnParticles(ParticleTypes.ELECTRIC_SPARK,
+                        pos.getX() + 0.5, pos.getY() + 0.65, pos.getZ() + 0.5,
+                        10, 0.2, 0.15, 0.2, 0.03);
+            }
+        }
+
         // 2. 模式 A：给放入底座槽位的武器/核心高速充能
         if (!be.dockedStack.isEmpty() && be.energy.amount > 0) {
             long moved = be.chargeOneStack(be.dockedStack, DOCK_SLOT_RATE_PER_T);
             if (moved > 0) {
                 activeCharging = true;
+                if (sw.getTime() % 10 == 0) {
+                    be.syncToClients();
+                }
                 if (sw.getTime() % 5 == 0) {
                     sw.spawnParticles(ParticleTypes.ELECTRIC_SPARK,
-                            pos.getX() + 0.5, pos.getY() + 0.55, pos.getZ() + 0.5,
-                            4, 0.22, 0.12, 0.22, 0.02);
+                            pos.getX() + 0.5, pos.getY() + 0.72, pos.getZ() + 0.5,
+                            4, 0.22, 0.14, 0.22, 0.02);
                 }
             }
         }

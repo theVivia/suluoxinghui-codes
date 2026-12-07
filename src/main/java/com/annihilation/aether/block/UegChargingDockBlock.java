@@ -3,6 +3,7 @@ package com.annihilation.aether.block;
 import com.annihilation.aether.registry.AetherBlocks;
 import com.annihilation.aether.weapon.AetherChargeHelper;
 import com.annihilation.aether.weapon.EnergyRecoveryCoreItem;
+import com.annihilation.aether.wire.WireInteractions;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
@@ -81,6 +82,9 @@ public class UegChargingDockBlock extends BlockWithEntity {
     @Override
     protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
                                              PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (WireInteractions.isWireSpool(stack)) {
+            return WireInteractions.handleUseOnNode(stack, world, pos, player, hand);
+        }
         if (!(world.getBlockEntity(pos) instanceof UegChargingDockBlockEntity be)) {
             return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -106,6 +110,9 @@ public class UegChargingDockBlock extends BlockWithEntity {
                         .formatted(Formatting.AQUA), true);
             }
             return ItemActionResult.success(world.isClient());
+        }
+        if (hand != Hand.MAIN_HAND) {
+            return ItemActionResult.CONSUME;
         }
         return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }

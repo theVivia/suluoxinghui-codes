@@ -6,6 +6,9 @@ import com.annihilation.aether.block.DimensionalGateBlock;
 import com.annihilation.aether.block.MonumentRestorationBeaconBlock;
 import com.annihilation.aether.block.SanctumCoreBlock;
 import com.annihilation.aether.block.UegChargingDockBlock;
+import com.annihilation.aether.wire.UegPowerPylonBlock;
+import com.annihilation.aether.wire.UegRelayPostBlock;
+import com.annihilation.aether.wire.UegWireSpoolItem;
 import com.annihilation.aether.core.ElementReaction;
 import com.annihilation.aether.core.ElementType;
 import com.annihilation.aether.item.ElementMaterialItem;
@@ -527,12 +530,27 @@ public class UegPortableTerminalScreen extends Screen {
             itemUsages.add(infoCard("终局湮灭神装 · 永不磨损", target, List.of(
                     "免充能特性：穿戴永不掉耐久且无需电力，四件齐穿赋予永久创造飞行与负面效果全免疫。"
             )));
+        } else if (target instanceof UegWireSpoolItem) {
+            itemUsages.add(infoCard("高空架空超导拉线工具（需配线圈）", target, List.of(
+                    "拉线与耗材：右键任意输电塔/接线柱/发电机/机器挂线，再右键 32m 内目标通电；每 8m 跨距消耗 1×金属/合金线圈（拆除或拆塔原数退还）。",
+                    "物理与显化：自带 Verlet 绳索物理（不穿地不穿墙、受风摆动、实体碰线偏转），拖线时自动显化张力色与中继塔 8m 全息供电环。"
+            )));
         } else if (target instanceof BlockItem bi) {
             Block blk = bi.getBlock();
             if (blk instanceof UegChargingDockBlock) {
                 itemUsages.add(infoCard("双模式通用充能底座用法", target, List.of(
-                        "接电方式：六面可接能量管道或直接贴着任意发电机/裂变端口/托卡马克放置，自动拉电缓存 100M E。",
-                        "充能方式：① 站上底座自动给全背包神兵与能量核心无线快充；② 手持武器右键放入底座挂机高速充，再右键取回。"
+                        "接电方式：六面可接能量管、架空拉线、贴发电机放置，或置于输电中继塔 8m 无线覆盖场内（缓存 100M E）。",
+                        "充能方式：① 站上底座无线快充全背包武器；② 手持右键放入或直接按 Q 扔到底座上悬浮旋转充能，再右键取回。"
+                )));
+            } else if (blk instanceof UegPowerPylonBlock) {
+                itemUsages.add(infoCard("架空输电中继与 8m 无线供电场", target, List.of(
+                        "架空拉线：手持【UEG 超导拉线卷轴】右键连接塔与塔/发电机/机器，单跨 32m，单塔最多挂接 8 条导线。",
+                        "无线覆盖：通电后自动向周围半径 8 格内所有机器与充能底座无线供电；空手右键切换 8m 全息覆盖边界显化。"
+                )));
+            } else if (blk instanceof UegRelayPostBlock) {
+                itemUsages.add(infoCard("六向墙面/机器绝缘接线柱", target, List.of(
+                        "电力桥接：可贴附在发电机、机器、墙体或天花板任意面，自动桥接所依附方块的电力接口。",
+                        "走线转接：支持最多 4 条 32m 超导架空拉线，便于厂房跨区高空布线与穿墙转向。"
                 )));
             } else if (blk instanceof DimensionalGateBlock) {
                 boolean isAether = path.contains("aether_realm");
