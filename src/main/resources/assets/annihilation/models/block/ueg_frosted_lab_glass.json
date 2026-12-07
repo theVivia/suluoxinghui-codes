@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "annihilation:block/ueg_frosted_lab_glass"
+  }
+}

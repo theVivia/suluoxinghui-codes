@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "annihilation:block/ueg_bookshelf_specimens"
+    },
+    "facing=east": {
+      "model": "annihilation:block/ueg_bookshelf_specimens",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "annihilation:block/ueg_bookshelf_specimens",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "annihilation:block/ueg_bookshelf_specimens",
+      "y": 270
+    }
+  }
+}

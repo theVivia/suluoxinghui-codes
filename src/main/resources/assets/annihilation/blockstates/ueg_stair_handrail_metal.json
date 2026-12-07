@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "annihilation:block/ueg_stair_handrail_metal"
+    },
+    "facing=east": {
+      "model": "annihilation:block/ueg_stair_handrail_metal",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "annihilation:block/ueg_stair_handrail_metal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "annihilation:block/ueg_stair_handrail_metal",
+      "y": 270
+    }
+  }
+}

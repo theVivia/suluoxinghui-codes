@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "annihilation:block/ueg_glovebox_isolator"
+    },
+    "facing=east": {
+      "model": "annihilation:block/ueg_glovebox_isolator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "annihilation:block/ueg_glovebox_isolator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "annihilation:block/ueg_glovebox_isolator",
+      "y": 270
+    }
+  }
+}

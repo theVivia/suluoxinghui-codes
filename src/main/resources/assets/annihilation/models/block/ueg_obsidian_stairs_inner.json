@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "annihilation:block/ueg_obsidian_hull",
+    "top": "annihilation:block/ueg_obsidian_hull",
+    "side": "annihilation:block/ueg_obsidian_hull"
+  }
+}

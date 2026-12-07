@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "annihilation:block/ueg_ceramic_fluted_pillar_top",
+    "side": "annihilation:block/ueg_ceramic_fluted_pillar"
+  }
+}

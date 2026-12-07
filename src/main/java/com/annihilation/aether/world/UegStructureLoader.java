@@ -8,6 +8,8 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Property;
+import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -129,7 +131,7 @@ public final class UegStructureLoader {
             this.rot = rot & 3;
             this.skipAirRuns = skipAirRuns;
             this.sliceArea = (long) bp.sizeX() * (long) bp.sizeZ();
-            this.resolved = resolvePalette(bp.palette(), elementTheme);
+            this.resolved = resolvePalette(bp.palette(), elementTheme, this.rot);
         }
 
         @Override
@@ -228,25 +230,60 @@ public final class UegStructureLoader {
         return d;
     }
 
-    private static BlockState[] resolvePalette(String[] palette, @Nullable ElementType el) {
+    private static BlockRotation toBlockRotation(int rot) {
+        return switch (rot & 3) {
+            case 1 -> BlockRotation.CLOCKWISE_90;
+            case 2 -> BlockRotation.CLOCKWISE_180;
+            case 3 -> BlockRotation.COUNTERCLOCKWISE_90;
+            default -> BlockRotation.NONE;
+        };
+    }
+
+    private static BlockState[] resolvePalette(String[] palette, @Nullable ElementType el, int rot) {
+        BlockRotation blockRot = toBlockRotation(rot);
         BlockState[] out = new BlockState[palette.length];
         for (int i = 0; i < palette.length; i++) {
             String raw = palette[i];
+            BlockState st;
             if ("@accent".equals(raw)) {
-                out[i] = elementAccentBlock(el).getDefaultState();
+                st = elementAccentBlock(el).getDefaultState();
             } else if ("@glass".equals(raw)) {
-                out[i] = elementGlassBlock(el).getDefaultState();
+                st = elementGlassBlock(el).getDefaultState();
             } else if ("@core".equals(raw)) {
                 Block core = (el != null) ? AetherBlocks.SANCTUM_CORES.get(el) : AetherBlocks.AETHER_ALTAR_CORE;
-                out[i] = (core != null ? core : Blocks.SEA_LANTERN).getDefaultState();
+                st = (core != null ? core : Blocks.SEA_LANTERN).getDefaultState();
             } else {
-                String baseId = raw.contains("[") ? raw.substring(0, raw.indexOf('[')) : raw;
-                Identifier id = Identifier.tryParse(baseId);
-                Block blk = (id != null) ? Registries.BLOCK.get(id) : Blocks.AIR;
-                out[i] = blk.getDefaultState();
+                st = parseBlockState(raw);
             }
+            out[i] = (blockRot == BlockRotation.NONE) ? st : st.rotate(blockRot);
         }
         return out;
+    }
+
+    private static BlockState parseBlockState(String raw) {
+        int br = raw.indexOf('[');
+        String baseId = (br >= 0) ? raw.substring(0, br) : raw;
+        Identifier id = Identifier.tryParse(baseId);
+        Block blk = (id != null) ? Registries.BLOCK.get(id) : Blocks.AIR;
+        BlockState st = blk.getDefaultState();
+        if (br >= 0 && raw.endsWith("]")) {
+            String props = raw.substring(br + 1, raw.length() - 1);
+            for (String kv : props.split(",")) {
+                int eq = kv.indexOf('=');
+                if (eq <= 0) continue;
+                String k = kv.substring(0, eq).trim();
+                String v = kv.substring(eq + 1).trim();
+                Property<?> prop = blk.getStateManager().getProperty(k);
+                if (prop != null) {
+                    st = applyProperty(st, prop, v);
+                }
+            }
+        }
+        return st;
+    }
+
+    private static <T extends Comparable<T>> BlockState applyProperty(BlockState st, Property<T> prop, String value) {
+        return prop.parse(value).map(parsed -> st.with(prop, parsed)).orElse(st);
     }
 
     public static Block elementAccentBlock(@Nullable ElementType el) {

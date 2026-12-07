@@ -9,7 +9,12 @@ import sys
 TOOLS_DIR = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS_DIR))
 
-from voxel_studio import VoxelGrid, render_review_sheet  # noqa: E402
+from voxel_studio import VoxelGrid, render_review_sheet, render_interior_showcase  # noqa: E402
+from furnish_megastructures import (  # noqa: E402
+    furnish_element_institute,
+    furnish_hourglass_nexus,
+    verify_chest_reachability,
+)
 
 REPO = TOOLS_DIR.parent
 OUT_MONUMENTS = REPO / "src/main/resources/data/annihilation/monuments"
@@ -18,32 +23,32 @@ ARTIFACT_DIR = pathlib.Path(
 )
 
 AIR = "minecraft:air"
-DARK_TILE = "minecraft:deepslate_tiles"
-DARK_POL = "minecraft:polished_deepslate"
-DARK_BRICK = "minecraft:polished_blackstone_bricks"
-OBSIDIAN = "minecraft:obsidian"
-QUARTZ = "minecraft:smooth_quartz"
-Q_PILLAR = "minecraft:quartz_pillar"
-COPPER = "minecraft:oxidized_cut_copper"
-BRIGHT_COPPER = "minecraft:waxed_cut_copper"
-AGED_COPPER = "minecraft:waxed_exposed_cut_copper"
-C_GRATE = "minecraft:oxidized_copper_grate"
-C_BULB = "minecraft:copper_bulb"
-LIGHT = "minecraft:sea_lantern"
-END_ROD = "minecraft:end_rod"
-TINT_GLASS = "minecraft:tinted_glass"
-CYAN_GLASS = "minecraft:cyan_stained_glass"
-PURP_GLASS = "minecraft:purple_stained_glass"
-IRON_BLK = "minecraft:iron_block"
-IRON_BARS = "minecraft:iron_bars"
+DARK_TILE = "annihilation:ueg_floor_tile_dark"
+DARK_POL = "annihilation:ueg_titanium_plating"
+DARK_BRICK = "annihilation:ueg_basalt_structural_shoe"
+OBSIDIAN = "annihilation:ueg_obsidian_hull"
+QUARTZ = "annihilation:ueg_ceramic_wall"
+Q_PILLAR = "annihilation:ueg_ceramic_fluted_pillar"
+COPPER = "annihilation:ueg_oxidized_copper_pillar"
+BRIGHT_COPPER = "annihilation:ueg_copper_cladding"
+AGED_COPPER = "annihilation:ueg_copper_riveted_trim"
+C_GRATE = "annihilation:ueg_oxidized_truss"
+C_BULB = "annihilation:ueg_light_strip_amber"
+LIGHT = "annihilation:ueg_light_strip_cyan"
+END_ROD = "annihilation:ueg_neon_tube"
+TINT_GLASS = "annihilation:ueg_armored_glass"
+CYAN_GLASS = "annihilation:ueg_skylight_grid"
+PURP_GLASS = "annihilation:ueg_aether_stained_glass"
+IRON_BLK = "annihilation:ueg_titanium_ribbed"
+IRON_BARS = "annihilation:ueg_stair_handrail_metal"
 CHAIN = "minecraft:chain"
 WATER = "minecraft:water"
-BOOKSHELF = "minecraft:bookshelf"
-FURNACE = "minecraft:blast_furnace"
-CRAFT = "minecraft:crafting_table"
-ANVIL = "minecraft:anvil"
-OBSERVER = "minecraft:observer"
-LAMP = "minecraft:redstone_lamp"
+BOOKSHELF = "annihilation:ueg_data_archive_shelf"
+FURNACE = "annihilation:ueg_fume_hood"
+CRAFT = "annihilation:ueg_lab_bench"
+ANVIL = "annihilation:ueg_microscope_station"
+OBSERVER = "annihilation:ueg_server_rack"
+LAMP = "annihilation:ueg_ceiling_lamp"
 GRASS = "minecraft:grass_block"
 OAK_LOG = "minecraft:oak_log"
 OAK_LEAF = "minecraft:oak_leaves"
@@ -52,6 +57,7 @@ VOID_BLK = "annihilation:voidreach_alloy_block"
 MAG_RING = "annihilation:magnetic_confinement_ring"
 STAB = "annihilation:singularity_stabilizer"
 ALTAR_CORE = "annihilation:aether_altar_core"
+PLASMA_CORE = "annihilation:ueg_plasma_pylon_core"
 
 P_ACCENT = "@accent"
 P_GLASS = "@glass"
@@ -213,27 +219,38 @@ def draw_barrel_vault_roof(
 
 
 def draw_staircase(g: VoxelGrid, x: int, y0: int, z: int, steps: int, dx: int, dz: int, width: int = 3) -> None:
-    """Walkable grand quartz staircase with side railings."""
+    """Walkable grand ceramic staircase with true directional stairs & brushed-metal handrails."""
     px, pz = -dz, dx  # Perpendicular width axis
+    if dz < 0:
+        facing = "north"
+    elif dz > 0:
+        facing = "south"
+    elif dx > 0:
+        facing = "east"
+    else:
+        facing = "west"
+    stair_blk = f"annihilation:ueg_ceramic_stairs[facing={facing}]"
+    rail_left = f"annihilation:ueg_stair_handrail_metal[facing={'east' if dz != 0 else 'south'}]"
+    rail_right = f"annihilation:ueg_stair_handrail_metal[facing={'west' if dz != 0 else 'north'}]"
     for i in range(steps):
         sx = x + dx * i
         sz = z + dz * i
         sy = y0 + i
         for w in range(width):
             wx, wz = sx + px * w, sz + pz * w
-            g.set(wx, sy, wz, QUARTZ)
+            g.set(wx, sy, wz, stair_blk)
             g.set(wx, sy - 1, wz, DARK_BRICK)
             g.fill(wx, sy + 1, wz, wx, sy + 4, wz, AIR)
-        # Side iron rails
-        for side in (-1, width):
+        # Side handrails
+        for idx_s, side in enumerate((-1, width)):
             rx, rz = sx + px * side, sz + pz * side
             g.set(rx, sy, rz, DARK_POL)
-            g.set(rx, sy + 1, rz, IRON_BARS)
+            g.set(rx, sy + 1, rz, rail_left if idx_s == 0 else rail_right)
 
 
 def draw_vitrine(g: VoxelGrid, cx: int, y0: int, cz: int, chest_kind: int, accent_mat: str = P_ACCENT) -> None:
-    g.fill(cx - 2, y0, cz - 2, cx + 2, y0, cz + 2, QUARTZ)
-    g.fill(cx - 1, y0 + 1, cz - 1, cx + 1, y0 + 1, cz + 1, DARK_BRICK)
+    g.fill(cx - 2, y0, cz - 2, cx + 2, y0, cz + 2, "annihilation:ueg_floor_tile_light")
+    g.fill(cx - 1, y0 + 1, cz - 1, cx + 1, y0 + 1, cz + 1, "annihilation:ueg_display_pedestal")
     g.set(cx, y0 + 1, cz, LIGHT)
     g.fill(cx - 1, y0 + 2, cz - 1, cx + 1, y0 + 4, cz + 1, TINT_GLASS)
     g.fill(cx, y0 + 2, cz, cx, y0 + 4, cz, AIR)
@@ -241,7 +258,7 @@ def draw_vitrine(g: VoxelGrid, cx: int, y0: int, cz: int, chest_kind: int, accen
     g.fill(cx, y0 + 2, cz - 1, cx, y0 + 4, cz - 1, AIR)
     for ox in (-1, 1):
         for oz in (-1, 1):
-            g.fill(cx + ox, y0 + 2, cz + oz, cx + ox, y0 + 4, cz + oz, IRON_BARS)
+            g.fill(cx + ox, y0 + 2, cz + oz, cx + ox, y0 + 4, cz + oz, "annihilation:ueg_stasis_relic_case[facing=north]")
     g.fill(cx - 1, y0 + 5, cz - 1, cx + 1, y0 + 5, cz + 1, QUARTZ)
     g.set(cx, y0 + 5, cz, accent_mat)
     g.add_chest(cx, y0 + 2, cz, 0, chest_kind)
@@ -249,8 +266,8 @@ def draw_vitrine(g: VoxelGrid, cx: int, y0: int, cz: int, chest_kind: int, accen
 
 def draw_server_rack(g: VoxelGrid, x: int, y0: int, z: int, height: int = 4) -> None:
     for dy in range(height):
-        g.set(x, y0 + dy, z, OBSERVER if dy % 2 == 0 else IRON_BLK)
-    g.set(x, y0 + height, z, LAMP)
+        g.set(x, y0 + dy, z, "annihilation:ueg_server_rack[facing=south]")
+    g.set(x, y0 + height, z, "annihilation:ueg_ceiling_lamp[facing=south]")
 
 
 def draw_flying_buttress(g: VoxelGrid, cx: int, cz: int, angle_deg: float, r_outer: float, r_inner: float, y_bot: int, y_top: int) -> None:
@@ -496,7 +513,7 @@ def build_element_institute() -> VoxelGrid:
     g.fill(-6, 1, -33, 6, 12, -25, AIR)
     g.fill(-7, 13, -31, 7, 13, -30, AGED_COPPER)
 
-    # Furnish all 4 floors + central stairwell linking Floor 1 -> 2 -> 3 -> 4!
+    # Furnish all 4 floors + central stairwell linking Floor 1 -> 2 -> 3!
     for f_idx, fy in enumerate((1, 10, 19)):
         g.fill(-9, fy, -62, -9, fy + 6, -36, DARK_POL)
         g.fill(7, fy, -62, 7, fy + 6, -36, DARK_POL)
@@ -504,23 +521,11 @@ def build_element_institute() -> VoxelGrid:
         g.fill(7, fy + 2, -56, 7, fy + 5, -44, TINT_GLASS)
         g.fill(-9, fy, -40, -9, fy + 3, -38, AIR)
         g.fill(7, fy, -40, 7, fy + 3, -38, AIR)
+        g.fill(-9, fy, -59, -9, fy + 3, -57, AIR)
+        g.fill(7, fy, -59, 7, fy + 3, -57, AIR)
         # Walkable Staircase in Central Hallway
         draw_staircase(g, -2, fy, -46, steps=9, dx=0, dz=-1, width=3)
-        # Left Lab: Server Racks + Hologram Terminal
-        for rz in (-58, -52, -46):
-            draw_server_rack(g, -22, fy, rz, height=4)
-            draw_server_rack(g, -16, fy, rz, height=4)
-        # Right Lab: Fume Hoods + Lab Benches + Bookshelves + Supply Chest
-        g.fill(11, fy, -58, 19, fy, -58, QUARTZ)
-        g.fill(11, fy, -59, 19, fy, -59, DARK_POL)
-        g.fill(12, fy, -57, 18, fy, -57, AGED_COPPER)
-        g.fill(11, fy + 1, -59, 19, fy + 4, -59, DARK_BRICK)
-        g.fill(12, fy + 2, -58, 18, fy + 3, -58, TINT_GLASS)
-        g.set(13, fy + 1, -57, FURNACE)
-        g.set(15, fy + 1, -57, CRAFT)
-        g.set(17, fy + 1, -57, ANVIL)
-        g.set(15, fy + 4, -58, C_BULB)
-        g.fill(11, fy, -46, 19, fy + 3, -46, BOOKSHELF)
+        # Reserve East Lab Supply Chest (themed furniture built cleanly in furnish_element_institute)
         g.add_chest(15, fy, -52, 0, 1)
 
     # Central Hallway Illuminated Floor Inlay & Side Alcove Display Plinths in North Research HQ
@@ -614,8 +619,12 @@ def build_element_institute() -> VoxelGrid:
     # West Bridge from Rotunda
     g.fill(-40, 11, hz - 4, -26, 14, hz + 4, DARK_BRICK)
     g.fill(-40, 15, hz - 3, -25, 19, hz + 3, AIR)
-    g.fill(-40, 15, hz - 4, -26, 16, hz - 4, IRON_BARS)
-    g.fill(-40, 15, hz + 4, -26, 16, hz + 4, IRON_BARS)
+    g.fill(-40, 15, hz - 4, -26, 16, hz - 4, "annihilation:ueg_glass_railing[facing=south]")
+    g.fill(-40, 15, hz + 4, -26, 16, hz + 4, "annihilation:ueg_glass_railing[facing=north]")
+
+    # Deeply furnish all 8 interior zones & docked Orbital Shuttle!
+    furnish_element_institute(g)
+    verify_chest_reachability(g, (0, 1, 74), "element_institute")
 
     return g
 
@@ -662,7 +671,7 @@ def draw_field_pylon(g: VoxelGrid, px: int, pz: int, height: int) -> None:
         if t < 0.67:
             radius = 1 + round(1.7 * math.sin(math.pi * t / 0.67))
             g.cylinder(px, y, pz, y, radius, 0, PURP_GLASS)
-            g.set(px, y, pz, LIGHT)
+            g.set(px, y, pz, PLASMA_CORE)
 
 
 def draw_docking_wings(g: VoxelGrid) -> None:
@@ -853,12 +862,7 @@ def build_hourglass_nexus() -> VoxelGrid:
     g.cylinder(bx_c, 1, bz_c, 1, 9.0, 6.0, WATER)
     for tx_o, tz_o, th in ((0, 0, 13), (-11, -8, 10), (10, -10, 9), (-9, 10, 10), (11, 8, 9)):
         draw_custom_tree(g, bx_c + tx_o, 2, bz_c + tz_o, h=th)
-    for ang_d in (0, 60, 120, 180, 240, 300):
-        px_c = bx_c + int(round(math.cos(math.radians(ang_d)) * 17))
-        pz_c = bz_c + int(round(math.sin(math.radians(ang_d)) * 17))
-        g.fill(px_c - 1, 2, pz_c - 1, px_c + 1, 5, pz_c + 1, CYAN_GLASS)
-        g.set(px_c, 2, pz_c, LIGHT)
-        g.fill(px_c - 1, 6, pz_c - 1, px_c + 1, 6, pz_c + 1, QUARTZ)
+    # Recessed cryo-pod alcoves & oasis bridges are built cleanly in furnish_hourglass_nexus()!
     for dy in range(0, 24):
         r_d = 24.5 * math.cos((dy / 23.0) * math.pi * 0.48)
         if r_d < 3.0:
@@ -888,9 +892,7 @@ def build_hourglass_nexus() -> VoxelGrid:
     g.fill(0, 4, -96, 0, 9, -96, AETHER_BLK)
     draw_staircase(g, -18, 1, -90, steps=11, dx=0, dz=-1, width=3)
     draw_staircase(g, 16, 1, -90, steps=11, dx=0, dz=-1, width=3)
-    for rx in (-24, -20, 20, 24):
-        draw_server_rack(g, rx, 1, -106, height=5)
-        draw_server_rack(g, rx, 13, -104, height=5)
+    # Bridge interior consoles, quantum racks & 2F->3F stairs are crafted in furnish_hourglass_nexus()!
     for sx in (-16, 16):
         g.fill(sx - 1, 37, -102, sx + 1, 56, -102, QUARTZ)
         g.fill(sx, 57, -102, sx, 72, -102, END_ROD)
@@ -947,15 +949,19 @@ def build_hourglass_nexus() -> VoxelGrid:
     g.set(-50, 7, -3, LIGHT)
     g.fill(4, 5, -58, 5, 6, -46, DARK_POL)
 
+    # Deeply furnish all 5 epic districts of the Orbital Starport!
+    furnish_hourglass_nexus(g)
+    verify_chest_reachability(g, (0, 2, 112), "hourglass_nexus")
+
     return g
 
 
 def main() -> None:
-    print("[v5.6] Building UEG Element Research Institute...")
+    print("[v5.7] Building UEG Element Research Institute (136-Block Architecture & Rich Interiors)...")
     inst = build_element_institute()
     t1 = render_review_sheet(
         inst,
-        "UEG 本征元素分研院超级综合体 · 子午仪穹顶",
+        "UEG 本征元素分研院超级综合体 · v5.7 全精装定稿",
         ARTIFACT_DIR / "monument_institute_final.png",
         aerial_cam=(108, 86, 127),
         front_cam=(14, 30, 156),
@@ -968,14 +974,27 @@ def main() -> None:
         sky_top=(18, 32, 58),
         sky_bot=(48, 78, 112),
     )
+    t1_int = render_interior_showcase(
+        inst,
+        "UEG 本征元素分研院 · 室内四大功能区近景特写",
+        ARTIFACT_DIR / "monument_institute_interiors.png",
+        panels=[
+            ((28, 24, 78), (0, 2, 48), 7, "1. 南翼公共科学博物馆大厅 (接待台/11元素徽章/展柜/天体仪)"),
+            ((-36, 26, -24), (-4, 2, -52), 7, "2. 北翼 1F 精密理化与光学实验室 (通风橱/手套箱/机械臂/激光台)"),
+            ((-34, 34, -26), (-8, 11, -50), 17, "3. 北翼 2F 量子超算中心与休息吧 (倒挂金铜量子机/光纤地沟/沙发吧)"),
+            ((-30, 32, 14), (-56, 17, -10), 28, "4. 西翼高架停机坪实景穿梭机 + 航管塔台"),
+        ],
+        sky_top=(14, 24, 42),
+        sky_bot=(30, 50, 76),
+    )
     sz1 = inst.export_uegstruct(OUT_MONUMENTS / "element_institute.uegstruct")
-    print(f"  Rendered institute_final.png in {t1:.1f}s ({inst.non_air_count():,} blocks) -> element_institute.uegstruct ({sz1/1024:.1f} KB)")
+    print(f"  Institute: ext {t1:.1f}s + int {t1_int:.1f}s | {inst.non_air_count():,} blocks | {len(inst.palette)} palette states -> {sz1/1024:.1f} KB")
 
-    print("[v5.6] Building UEG Hourglass Nexus Orbital Starport...")
+    print("[v5.7] Building UEG Hourglass Nexus Orbital Starport (136-Block Architecture & Rich Interiors)...")
     nexus = build_hourglass_nexus()
     t2 = render_review_sheet(
         nexus,
-        "UEG 双界沙漏总控星港圣殿 · 磁极星门",
+        "UEG 双界沙漏总控星港圣殿 · v5.7 全精装定稿",
         ARTIFACT_DIR / "monument_nexus_final.png",
         aerial_cam=(175, 164, 198),
         front_cam=(45, 45, 227),
@@ -988,8 +1007,21 @@ def main() -> None:
         sky_top=(10, 14, 34),
         sky_bot=(26, 36, 72),
     )
+    t2_int = render_interior_showcase(
+        nexus,
+        "UEG 双界沙漏总控星港 · 四大室内圣殿近景特写",
+        ARTIFACT_DIR / "monument_nexus_interiors.png",
+        panels=[
+            ((66, 26, 32), (99, 3, 0), 8, "1. 东翼黄金纪元总博物馆 (#01-#08黑匣子/11元素墙/全息展岛)"),
+            ((-68, 28, 22), (-99, 3, -6), 8, "2. 西翼生态休眠穹顶 (12座2格休眠舱/医疗床/水培生态湖)"),
+            ((34, 26, -64), (0, 3, -94), 11, "3. 北翼 1F 轨道司令舰桥 (全息沙漏桌/星舰总舵台/作战席)"),
+            ((30, 36, -66), (0, 14, -96), 22, "4. 北翼 2F 量子算力甲板 & 参谋会议室 (倒挂量子机/白板/长桌)"),
+        ],
+        sky_top=(10, 14, 32),
+        sky_bot=(22, 34, 62),
+    )
     sz2 = nexus.export_uegstruct(OUT_MONUMENTS / "hourglass_nexus.uegstruct")
-    print(f"  Rendered nexus_final.png in {t2:.1f}s ({nexus.non_air_count():,} blocks) -> hourglass_nexus.uegstruct ({sz2/1024:.1f} KB)")
+    print(f"  Nexus: ext {t2:.1f}s + int {t2_int:.1f}s | {nexus.non_air_count():,} blocks | {len(nexus.palette)} palette states -> {sz2/1024:.1f} KB")
 
 
 if __name__ == "__main__":

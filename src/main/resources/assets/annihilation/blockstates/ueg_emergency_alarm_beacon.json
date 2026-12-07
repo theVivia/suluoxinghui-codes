@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "annihilation:block/ueg_emergency_alarm_beacon"
+    },
+    "facing=east": {
+      "model": "annihilation:block/ueg_emergency_alarm_beacon",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "annihilation:block/ueg_emergency_alarm_beacon",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "annihilation:block/ueg_emergency_alarm_beacon",
+      "y": 270
+    }
+  }
+}

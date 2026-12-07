@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "annihilation:block/ueg_centrifuge_rack"
+    },
+    "facing=east": {
+      "model": "annihilation:block/ueg_centrifuge_rack",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "annihilation:block/ueg_centrifuge_rack",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "annihilation:block/ueg_centrifuge_rack",
+      "y": 270
+    }
+  }
+}

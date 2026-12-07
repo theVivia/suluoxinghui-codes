@@ -172,6 +172,9 @@ public final class AetherBlocks {
             }
             return null;
         });
+
+        // 注册 48 种 UEG 科幻建筑与 3D 定制内饰方块（v5.7）
+        UegDecorBlocks.register();
     }
 
     private static Block regFluidBlock(String id, Block b) {

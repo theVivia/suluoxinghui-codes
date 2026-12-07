@@ -91,6 +91,17 @@ def collect_registered_ids():
         aether_blocks.add(mid)
         aether_block_items.add(mid)
 
+    # UegDecorBlocks (136 种科幻建筑与 3D 定制内饰方块)
+    from ueg_decor_catalog import ALL_UEG_DECOR_IDS
+    ud_src = (ROOT / "src/main/java/com/annihilation/aether/registry/UegDecorBlocks.java").read_text(encoding="utf-8")
+    ud_java_ids = set(re.findall(r'reg(?:Cutout|Translucent)?\("([a-z0-9_]+)"', ud_src))
+    assert ud_java_ids == set(ALL_UEG_DECOR_IDS), (
+        f"UegDecorBlocks.java vs catalog mismatch: only_java={ud_java_ids - set(ALL_UEG_DECOR_IDS)}, "
+        f"only_cat={set(ALL_UEG_DECOR_IDS) - ud_java_ids}"
+    )
+    aether_blocks |= ud_java_ids
+    aether_block_items |= ud_java_ids
+
     items |= aether_items | aether_block_items
     blocks |= aether_blocks
     return items, blocks, aether_items, aether_blocks, aether_block_items
@@ -166,10 +177,30 @@ def main():
         if f"block.annihilation.{bid}" not in en:
             errors.append(f"Missing en_us key: block.annihilation.{bid}")
         if bid in aether_block_items:
-            if not find_asset(f"models/item/{bid}.json"):
+            im_path = find_asset(f"models/item/{bid}.json")
+            if not im_path:
                 errors.append(f"Missing block item model: {bid}")
             if not (GEN_DATA / f"loot_table/blocks/{bid}.json").exists() and not (RES_DATA / f"loot_table/blocks/{bid}.json").exists():
                 errors.append(f"Missing block loot table: {bid}")
+            if bid.startswith("ueg_"):
+                bm_path = find_asset(f"models/block/{bid}.json") or find_asset(f"models/block/{bid}_post.json")
+                if not bm_path:
+                    errors.append(f"Missing ueg block model: {bid}")
+                else:
+                    bm_obj = json.loads(bm_path.read_text(encoding="utf-8"))
+                    for tval in bm_obj.get("textures", {}).values():
+                        if isinstance(tval, str) and tval.startswith("annihilation:"):
+                            tpath = tval.split(":", 1)[1]
+                            png = find_asset(f"textures/{tpath}.png")
+                            if not png:
+                                errors.append(f"Missing block texture PNG for {bid}: {tpath}.png")
+                            else:
+                                with Image.open(png) as im:
+                                    w, h = im.size
+                                    if w != 16 or (h != 16 and h % 16 != 0):
+                                        errors.append(f"Invalid block sprite size {w}x{h} on {png}")
+                                    if h > 16 and not png.with_name(png.name + ".mcmeta").exists():
+                                        errors.append(f"Animated block strip missing .mcmeta: {png}")
 
     # 3. 审计全部新增/生成的配方与进度树中的物品引用合法性
     valid_full_ids = {f"annihilation:{x}" for x in all_items} | VANILLA_ITEMS

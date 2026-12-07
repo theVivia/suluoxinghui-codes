@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "minecraft:glass"
+  },
+  "result": {
+    "id": "annihilation:ueg_curtain_wall_mullion",
+    "count": 4
+  }
+}

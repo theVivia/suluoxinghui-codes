@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "minecraft:copper_ingot"
+  },
+  "result": {
+    "id": "annihilation:ueg_particle_accelerator_ring",
+    "count": 4
+  }
+}

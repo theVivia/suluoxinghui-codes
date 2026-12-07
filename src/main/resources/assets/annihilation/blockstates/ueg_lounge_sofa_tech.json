@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "annihilation:block/ueg_lounge_sofa_tech"
+    },
+    "facing=east": {
+      "model": "annihilation:block/ueg_lounge_sofa_tech",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "annihilation:block/ueg_lounge_sofa_tech",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "annihilation:block/ueg_lounge_sofa_tech",
+      "y": 270
+    }
+  }
+}

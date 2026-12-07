@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "annihilation:block/ueg_wall_sconce_tech"
+    },
+    "facing=east": {
+      "model": "annihilation:block/ueg_wall_sconce_tech",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "annihilation:block/ueg_wall_sconce_tech",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "annihilation:block/ueg_wall_sconce_tech",
+      "y": 270
+    }
+  }
+}

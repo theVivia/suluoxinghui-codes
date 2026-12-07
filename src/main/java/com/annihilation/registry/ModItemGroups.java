@@ -59,6 +59,12 @@ public final class ModItemGroups {
             () -> new ItemStack(ModBlocks.PIPE_ITEMS.get(0)),
             ModBlocks.PIPE_ITEMS);
 
+    /* ===== UEG 建筑与内饰（48 种科幻幕墙/灯带/3D 科研与博物馆家具） ===== */
+    public static final ItemGroup ARCHITECTURE = register(
+            "architecture",
+            () -> new ItemStack(com.annihilation.aether.registry.UegDecorBlocks.UEG_ELEMENT_ORRERY),
+            com.annihilation.aether.registry.UegDecorBlocks.ARCH_ITEMS);
+
     /**
      * 显式入口：访问本类即触发静态字段初始化。
      * 调用时机必须在 ModItems / ModBlocks 注册完成之后。

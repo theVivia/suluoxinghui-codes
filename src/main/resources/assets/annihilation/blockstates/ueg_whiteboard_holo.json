@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "annihilation:block/ueg_whiteboard_holo"
+    },
+    "facing=east": {
+      "model": "annihilation:block/ueg_whiteboard_holo",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "annihilation:block/ueg_whiteboard_holo",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "annihilation:block/ueg_whiteboard_holo",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "annihilation:block/ueg_titanium_plating",
+    "top": "annihilation:block/ueg_titanium_plating",
+    "side": "annihilation:block/ueg_titanium_plating"
+  }
+}

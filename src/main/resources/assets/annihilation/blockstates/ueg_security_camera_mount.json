@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "annihilation:block/ueg_security_camera_mount"
+    },
+    "facing=east": {
+      "model": "annihilation:block/ueg_security_camera_mount",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "annihilation:block/ueg_security_camera_mount",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "annihilation:block/ueg_security_camera_mount",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "annihilation:block/ueg_ceiling_lamp"
+    },
+    "facing=east": {
+      "model": "annihilation:block/ueg_ceiling_lamp",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "annihilation:block/ueg_ceiling_lamp",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "annihilation:block/ueg_ceiling_lamp",
+      "y": 270
+    }
+  }
+}

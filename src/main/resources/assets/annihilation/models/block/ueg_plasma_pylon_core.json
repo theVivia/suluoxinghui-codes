@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "annihilation:block/ueg_plasma_pylon_core_top",
+    "side": "annihilation:block/ueg_plasma_pylon_core"
+  }
+}

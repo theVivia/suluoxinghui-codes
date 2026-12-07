@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "annihilation:block/ueg_titanium_slab"
+    },
+    "type=top": {
+      "model": "annihilation:block/ueg_titanium_slab_top"
+    },
+    "type=double": {
+      "model": "annihilation:block/ueg_titanium_plating"
+    }
+  }
+}

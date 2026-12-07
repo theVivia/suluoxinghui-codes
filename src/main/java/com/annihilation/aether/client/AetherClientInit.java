@@ -90,6 +90,14 @@ public final class AetherClientInit {
                 AetherFluids.P507_EXTRACTANT, AetherFluids.FLOWING_P507_EXTRACTANT
         );
 
+        // 48 种 UEG 建筑与 3D 装饰方块的镂空/半透明渲染层
+        for (net.minecraft.block.Block b : com.annihilation.aether.registry.UegDecorBlocks.CUTOUT_BLOCKS) {
+            BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout());
+        }
+        for (net.minecraft.block.Block b : com.annihilation.aether.registry.UegDecorBlocks.TRANSLUCENT_BLOCKS) {
+            BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getTranslucent());
+        }
+
         // 6 大独立建模生物自定义模型层与发光渲染器（含作者原版 373 立方体以太吞噬者 Geo 渲染器）
         EntityModelLayerRegistry.registerModelLayer(VoidspawnEntityModel.LAYER, VoidspawnEntityModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(SanctumGuardianEntityModel.LAYER, SanctumGuardianEntityModel::getTexturedModelData);

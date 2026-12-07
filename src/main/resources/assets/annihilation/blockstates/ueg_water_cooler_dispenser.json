@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "annihilation:block/ueg_water_cooler_dispenser"
+    },
+    "facing=east": {
+      "model": "annihilation:block/ueg_water_cooler_dispenser",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "annihilation:block/ueg_water_cooler_dispenser",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "annihilation:block/ueg_water_cooler_dispenser",
+      "y": 270
+    }
+  }
+}

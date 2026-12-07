@@ -1,0 +1,106 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "annihilation:block/ueg_mat_glass_clear",
+    "gclear": "annihilation:block/ueg_mat_glass_clear",
+    "steel": "annihilation:block/ueg_mat_steel"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        13
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        2,
+        13.8
+      ],
+      "to": [
+        16,
+        14,
+        15.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gclear"
+        },
+        "south": {
+          "texture": "#gclear"
+        },
+        "east": {
+          "texture": "#gclear"
+        },
+        "west": {
+          "texture": "#gclear"
+        },
+        "up": {
+          "texture": "#gclear"
+        },
+        "down": {
+          "texture": "#gclear"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        13.3
+      ],
+      "to": [
+        16,
+        15,
+        15.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    }
+  ]
+}

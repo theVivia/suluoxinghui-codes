@@ -88,6 +88,16 @@ BLOCK_COLORS: Dict[str, Tuple[int, int, int, float, float]] = {
     "@core": (255, 206, 62, 1.0, 0.98),
 }
 
+# Auto-register all 136 bespoke UEG architectural & 3D interior blocks from ueg_decor_catalog
+try:
+    from ueg_decor_catalog import UEG_DECOR_CATALOG as _UEG_CAT
+    for _bid, _zh, _en, _tip, _kind, _st, _rgb, _em, _tr, _rm in _UEG_CAT:
+        _alpha = 0.44 if _tr else (0.78 if _kind in ("catwalk", "model3d_noface") else 1.0)
+        _eb = 0.82 if _em else 0.0
+        BLOCK_COLORS[f"annihilation:{_bid}"] = (_rgb[0], _rgb[1], _rgb[2], _alpha, _eb)
+except Exception:
+    pass
+
 
 def lookup_block_visual(state_str: str) -> Tuple[int, int, int, float, float]:
     if state_str in BLOCK_COLORS:
@@ -151,6 +161,12 @@ class VoxelGrid:
         if xa > xb or ya > yb or za > zb:
             return None
         return xa, xb + 1, ya, yb + 1, za, zb + 1
+
+    def get(self, x: int, y: int, z: int) -> str:
+        ix, iy, iz = x - self.min_x, y - self.min_y, z - self.min_z
+        if 0 <= ix < self.sx and 0 <= iy < self.sy and 0 <= iz < self.sz:
+            return self.palette[int(self.data[iy, iz, ix])]
+        return "minecraft:air"
 
     def set(self, x: int, y: int, z: int, block: str) -> None:
         ix, iy, iz = x - self.min_x, y - self.min_y, z - self.min_z
@@ -515,6 +531,41 @@ def render_review_sheet(
     for lx, ly, txt in labels:
         draw.rectangle((lx - 4, ly - 2, lx + 380, ly + 22), fill=(6, 12, 20))
         draw.text((lx, ly), txt, fill=(235, 250, 255), font=f_lbl)
+
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out_png)
+    return time.time() - t0
+
+
+def render_interior_showcase(
+    grid: VoxelGrid,
+    title: str,
+    out_png: pathlib.Path,
+    panels: List[Tuple[Tuple[float, float, float], Tuple[float, float, float], int, str]],
+    sky_top=(12, 20, 36),
+    sky_bot=(24, 42, 66),
+) -> float:
+    """Render a 1920x1080 4-panel close-up interior cutaway review sheet for deep room inspection."""
+    t0 = time.time()
+    sheet = Image.new("RGB", (1920, 1080), (8, 13, 22))
+    draw = ImageDraw.Draw(sheet)
+    positions = [(16, 52), (968, 52), (16, 568), (968, 568)]
+    font_path = pathlib.Path(r"C:\Windows\Fonts\Noto Sans SC Bold (TrueType).otf")
+    if font_path.exists():
+        f_title = ImageFont.truetype(str(font_path), 24)
+        f_lbl = ImageFont.truetype(str(font_path), 16)
+    else:
+        f_title = ImageFont.load_default()
+        f_lbl = ImageFont.load_default()
+
+    draw.text((20, 12), f"{title}  |  室内近景四宫格精装审图", fill=(180, 245, 255), font=f_title)
+    for idx, (cam, target, cut_y, label) in enumerate(panels[:4]):
+        bx, by = positions[idx]
+        im = render_perspective_view(grid, cam, target, 936, 496, 46.0, cut_y, sky_top, sky_bot)
+        sheet.paste(im, (bx, by))
+        draw.rectangle((bx - 1, by - 1, bx + 936, by + 496), outline=(46, 212, 255))
+        draw.rectangle((bx + 6, by + 6, bx + 480, by + 30), fill=(6, 12, 20))
+        draw.text((bx + 10, by + 8), label, fill=(235, 250, 255), font=f_lbl)
 
     out_png.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out_png)
