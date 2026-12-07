@@ -46,6 +46,8 @@ BLOCK_COLORS: Dict[str, Tuple[int, int, int, float, float]] = {
     "minecraft:quartz_block": (234, 232, 226, 1.0, 0.0),
     "minecraft:iron_block": (212, 218, 224, 1.0, 0.0),
     "minecraft:oxidized_cut_copper": (82, 162, 134, 1.0, 0.0),
+    "minecraft:waxed_cut_copper": (194, 111, 77, 1.0, 0.0),
+    "minecraft:waxed_exposed_cut_copper": (156, 124, 96, 1.0, 0.0),
     "minecraft:oxidized_copper_grate": (74, 152, 126, 0.72, 0.0),
     "minecraft:copper_bulb": (196, 128, 72, 1.0, 0.45),
     "minecraft:sea_lantern": (166, 238, 244, 1.0, 0.95),
@@ -439,6 +441,10 @@ def render_floorplan(grid: VoxelGrid, y_slice: int, width: int = 940, height: in
     wl = grid.data[iy_wall]   # [sz, sx]
 
     canvas = np.full((grid.sz, grid.sx, 3), (12, 18, 28), dtype=np.float32)
+    if iy_floor > 0:
+        below = grid.data[iy_floor - 1]
+        visible_floor = (fl == 0) & (below != 0)
+        canvas[visible_floor] = rgb_lut[below[visible_floor]] * 0.54
     m_fl = fl != 0
     canvas[m_fl] = rgb_lut[fl[m_fl]] * 0.65
     m_wl = wl != 0
@@ -471,11 +477,13 @@ def render_review_sheet(
     floorplan_y: int,
     sky_top=(14, 24, 44),
     sky_bot=(34, 58, 86),
+    front_target: Tuple[float, float, float] | None = None,
+    cutaway_target: Tuple[float, float, float] | None = None,
 ) -> float:
     t0 = time.time()
     p1 = render_perspective_view(grid, aerial_cam, look_at, 936, 496, 42.0, None, sky_top, sky_bot)
-    p2 = render_perspective_view(grid, front_cam, look_at, 936, 496, 44.0, None, sky_top, sky_bot)
-    p3 = render_perspective_view(grid, cutaway_cam, look_at, 936, 496, 44.0, cutaway_y, sky_top, sky_bot)
+    p2 = render_perspective_view(grid, front_cam, front_target or look_at, 936, 496, 44.0, None, sky_top, sky_bot)
+    p3 = render_perspective_view(grid, cutaway_cam, cutaway_target or look_at, 936, 496, 44.0, cutaway_y, sky_top, sky_bot)
     p4 = render_floorplan(grid, floorplan_y, 936, 496)
 
     sheet = Image.new("RGB", (1920, 1080), (8, 13, 22))

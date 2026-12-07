@@ -1,27 +1,5 @@
 #!/usr/bin/env python3
-"""
-UEG Museum-Grade Megastructures Designer — Round 2 Architectural Masterpiece (v5.6)
------------------------------------------------------------------------------------
-Refined after visual inspection of Round 1 4-panel 3D renders:
-1. `element_institute` (~168x158x90):
-   - Replaced flat South Museum roof with stepped barrel-vault glass & quartz cathedral roof +
-     stepped monumental entrance plaza & flanking light obelisks;
-   - Added full walkable staircases linking ALL floors (South Museum, Rotunda, North 4-story HQ),
-     central museum exhibition island, laboratory fume hoods, server aisles & East turbine halls;
-   - Upgraded East Utility building with chamfered corners & rooftop condenser manifolds wrapping
-     into the 72-block hyperbolic cooling tower;
-   - Upgraded West Helipad with sculpted inverted-trapezoid nacelle + glazed Flight Control Tower.
-2. `hourglass_nexus` (~248x244x170):
-   - Replaced boxy East Golden Era Museum with chamfered stepped-vault Cathedral Archive Palace
-     with glowing interior Monument Spire & 8 dedicated #01-#08 Black-Box Halls;
-   - Reshaped North 5-Story Starship Command Bridge into chamfered prow silhouette with furnished
-     Holographic Hourglass War-Room Table, command consoles & twin staircases;
-   - Sculpted South Triumphal Skyway into graduated parabolic gateway arches (up to 24-block tall
-     grand gate) with underside anti-gravity thruster pods;
-   - Added 4 cantilevered arena viewing balconies around the 120-block astrolabe Boss ring.
-
-Exports verified `.uegstruct` compressed schematics for `UegStructureLoader`.
-"""
+"""Build the UEG element institute and orbital starport, their review cards and Java blueprints."""
 from __future__ import annotations
 
 import math
@@ -47,6 +25,8 @@ OBSIDIAN = "minecraft:obsidian"
 QUARTZ = "minecraft:smooth_quartz"
 Q_PILLAR = "minecraft:quartz_pillar"
 COPPER = "minecraft:oxidized_cut_copper"
+BRIGHT_COPPER = "minecraft:waxed_cut_copper"
+AGED_COPPER = "minecraft:waxed_exposed_cut_copper"
 C_GRATE = "minecraft:oxidized_copper_grate"
 C_BULB = "minecraft:copper_bulb"
 LIGHT = "minecraft:sea_lantern"
@@ -108,10 +88,14 @@ def draw_ribbed_building(
             for z in (z0, z1):
                 inward = 1 if z == z0 else -1
                 if is_rib:
-                    g.set(x, y, z, Q_PILLAR if (y % 4 != 0) else DARK_BRICK)
-                    g.set(x, y, z - inward, QUARTZ if (not is_accent) else accent_mat)
+                    major = (x - x0) % (2 * rib_step) == 0 or x == x1
+                    g.set(x, y, z, Q_PILLAR if major else AGED_COPPER)
+                    if major or is_spandrel:
+                        g.set(x, y, z - inward, QUARTZ if rel >= 2 else DARK_POL)
                 elif is_spandrel:
-                    g.set(x, y, z, DARK_POL if rel == 0 else (accent_mat if is_accent else QUARTZ))
+                    g.set(x, y, z, accent_mat if is_accent else DARK_POL)
+                    if is_accent:
+                        g.set(x, y, z + inward, DARK_POL)
                 else:
                     g.set(x, y, z, AIR)
                     g.set(x, y, z + inward, glass_mat)
@@ -120,10 +104,14 @@ def draw_ribbed_building(
             for x in (x0, x1):
                 inward = 1 if x == x0 else -1
                 if is_rib:
-                    g.set(x, y, z, Q_PILLAR if (y % 4 != 0) else DARK_BRICK)
-                    g.set(x - inward, y, z, QUARTZ if (not is_accent) else accent_mat)
+                    major = (z - z0) % (2 * rib_step) == 0 or z == z1
+                    g.set(x, y, z, Q_PILLAR if major else AGED_COPPER)
+                    if major or is_spandrel:
+                        g.set(x - inward, y, z, QUARTZ if rel >= 2 else DARK_POL)
                 elif is_spandrel:
-                    g.set(x, y, z, DARK_POL if rel == 0 else (accent_mat if is_accent else QUARTZ))
+                    g.set(x, y, z, accent_mat if is_accent else DARK_POL)
+                    if is_accent:
+                        g.set(x + inward, y, z, DARK_POL)
                 else:
                     g.set(x, y, z, AIR)
                     g.set(x + inward, y, z, glass_mat)
@@ -142,13 +130,12 @@ def draw_ribbed_building(
     if chamfer > 0:
         for cx_c, sx_c in ((x0, 1), (x1, -1)):
             for cz_c, sz_c in ((z0, 1), (z1, -1)):
-                for i in range(chamfer + 2):
-                    for j in range(chamfer + 2):
-                        s = i + j
-                        px, pz = cx_c + sx_c * (i - 2), cz_c + sz_c * (j - 2)
-                        if s < chamfer + 1:
+                for i in range(-2, chamfer + 3):
+                    for j in range(-2, chamfer + 3):
+                        px, pz = cx_c + sx_c * i, cz_c + sz_c * j
+                        if i + j < chamfer or (i + j == chamfer and min(i, j) < 0):
                             g.fill(px, y0, pz, px, y1 + 2, pz, AIR)
-                        elif s == chamfer + 1:
+                        elif i + j == chamfer:
                             g.fill(px, y0, pz, px, y1, pz, Q_PILLAR)
                             g.set(px, y1 + 1, pz, accent_mat)
 
@@ -175,17 +162,25 @@ def draw_barrel_vault_roof(
             if arch_y > y_base:
                 g.fill(dx_i, y_base, z0 + 1, dx_i, arch_y - 1, z1 - 1, AIR)
             for z in range(z0, z1 + 1):
-                is_rib = (z == z0 or z == z1 or (z - z0) % 6 == 0)
+                is_rib = (z == z0 or z == z1 or (z - z0) % 12 == 0)
                 is_ridge = abs(dx_i - cx) <= 1.2
                 if is_ridge:
                     blk = LIGHT if (z % 4 == 0) else QUARTZ
                 elif is_rib:
-                    blk = QUARTZ if (arch_y % 3 != 0) else DARK_BRICK
+                    blk = DARK_POL
                 else:
                     blk = glass_mat
                 g.set(dx_i, arch_y, z, blk)
                 if is_rib:
-                    g.set(dx_i, arch_y + 1, z, accent_mat if is_ridge else QUARTZ)
+                    g.set(dx_i, arch_y + 1, z, accent_mat if is_ridge else AGED_COPPER)
+                elif (z - z0) % 6 == 0:
+                    g.set(dx_i, arch_y, z, COPPER)
+                # Close the steep haunch where adjacent roof columns step several blocks.
+                if abs(norm) > 0.01:
+                    inner = max(0, abs(dx_i - cx) - 1) / half_w
+                    next_y = round(y_base + height * math.sqrt(1 - inner * inner))
+                    if next_y > arch_y + 1:
+                        g.fill(dx_i, arch_y + 1, z, dx_i, next_y, z, AGED_COPPER if is_rib else glass_mat)
             # Glazed gable end walls
             if arch_y > y_base + 1:
                 g.fill(dx_i, y_base + 1, z0, dx_i, arch_y - 1, z0, glass_mat if abs(dx_i - cx) > 2 else Q_PILLAR)
@@ -230,8 +225,10 @@ def draw_staircase(g: VoxelGrid, x: int, y0: int, z: int, steps: int, dx: int, d
             g.set(wx, sy - 1, wz, DARK_BRICK)
             g.fill(wx, sy + 1, wz, wx, sy + 4, wz, AIR)
         # Side iron rails
-        g.set(sx - px, sy + 1, sz - pz, IRON_BARS)
-        g.set(sx + px * width, sy + 1, sz + pz * width, IRON_BARS)
+        for side in (-1, width):
+            rx, rz = sx + px * side, sz + pz * side
+            g.set(rx, sy, rz, DARK_POL)
+            g.set(rx, sy + 1, rz, IRON_BARS)
 
 
 def draw_vitrine(g: VoxelGrid, cx: int, y0: int, cz: int, chest_kind: int, accent_mat: str = P_ACCENT) -> None:
@@ -240,6 +237,8 @@ def draw_vitrine(g: VoxelGrid, cx: int, y0: int, cz: int, chest_kind: int, accen
     g.set(cx, y0 + 1, cz, LIGHT)
     g.fill(cx - 1, y0 + 2, cz - 1, cx + 1, y0 + 4, cz + 1, TINT_GLASS)
     g.fill(cx, y0 + 2, cz, cx, y0 + 4, cz, AIR)
+    # The loader places a north-facing chest here. Leave an open service face and lid clearance.
+    g.fill(cx, y0 + 2, cz - 1, cx, y0 + 4, cz - 1, AIR)
     for ox in (-1, 1):
         for oz in (-1, 1):
             g.fill(cx + ox, y0 + 2, cz + oz, cx + ox, y0 + 4, cz + oz, IRON_BARS)
@@ -281,6 +280,58 @@ def draw_custom_tree(g: VoxelGrid, cx: int, y0: int, cz: int, h: int = 11) -> No
     g.set(cx, y0 + h - 2, cz, LIGHT)
 
 
+def draw_meridian_frame(g: VoxelGrid) -> None:
+    """Two copper instrument bows spring from the drum and meet above its oculus."""
+    for angle in (32, 122):
+        ca, sa = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+        for degree in range(181):
+            t = math.radians(degree)
+            radius = 32 * math.cos(t)
+            x, z = round(ca * radius), round(sa * radius)
+            y = 29 + round(36 * math.sin(t))
+            g.fill(x - 1, y - 1, z - 1, x + 1, y, z + 1, DARK_POL)
+            g.fill(x - 1, y + 1, z - 1, x + 1, y + 1, z + 1, COPPER)
+            g.set(x, y + 2, z, BRIGHT_COPPER)
+    g.cylinder(0, 65, 0, 66, 3.2, 0, AGED_COPPER)
+    g.cylinder(0, 67, 0, 67, 2.0, 0, P_ACCENT)
+
+
+def draw_institute_portico(g: VoxelGrid) -> None:
+    # Two shallow crescent basins follow the flared perimeter of the forecourt.
+    for z in range(66, 79):
+        t = (z - 66) / 12
+        edge = 22 + round(9 * math.sin(math.pi * t))
+        g.fill(-edge, -1, z, edge, 0, z, QUARTZ)
+        g.fill(-5, 0, z, 5, 0, z, DARK_POL)
+        for side in (-1, 1):
+            g.set(side * 5, 0, z, AGED_COPPER)
+            if 68 <= z <= 76:
+                g.fill(side * 8, 0, z, side * (edge - 3), 0, z, WATER)
+            g.set(side * (edge - 1), 0, z, DARK_TILE)
+    for side in (-1, 1):
+        # Copper-faced inverted knees carry the split canopy back to the museum gable.
+        for y in range(1, 25):
+            x = side * (18 - round(12 * (y / 24) ** 1.6))
+            z = 73 - y // 6
+            g.fill(x - 1, y, z - 2, x + 1, y, z + 1, DARK_POL)
+            g.fill(x - 1, y, z + 2, x + 1, y, z + 2, QUARTZ)
+            g.set(x, y, z + 3, BRIGHT_COPPER)
+        for d in range(4, 23):
+            x = side * d
+            y = 24 - (d - 4) // 2
+            lip = 75 - (d - 4) // 4
+            g.fill(x, y, 65, x, y, lip, TINT_GLASS)
+            g.fill(x, y, lip, x, y + 1, lip, AGED_COPPER)
+            g.set(x, y - 1, lip, P_ACCENT)
+        for z in (68, 74):
+            x = side * (27 if z == 74 else 25)
+            g.fill(x - 1, 1, z - 1, x + 1, 1, z + 1, DARK_POL)
+            g.set(x, 2, z, COPPER)
+            g.set(x, 3, z, LIGHT)
+    g.fill(-6, 1, 64, 6, 11, 68, AIR)
+    g.fill(-7, 12, 65, 7, 12, 66, DARK_POL)
+
+
 # ==============================================================================
 # 1. BUILD: UEG ELEMENTAL RESEARCH INSTITUTE & MUSEUM COMPLEX — ROUND 2
 # ==============================================================================
@@ -293,8 +344,6 @@ def build_element_institute() -> VoxelGrid:
     g.cylinder(0, -7, 0, -7, 19.0, 5.0, DARK_TILE)
     g.cylinder(0, -13, 0, -1, 4.5, 3.2, P_GLASS)
     g.cylinder(0, -13, 0, -1, 1.4, 0.0, LIGHT)
-    # Spiral access staircase down into the Sub-Level Vault
-    draw_staircase(g, 11, -13, -6, steps=14, dx=0, dz=1, width=3)
     for ang in (45, 135, 225, 315):
         vx = int(round(math.cos(math.radians(ang)) * 13))
         vz = int(round(math.sin(math.radians(ang)) * 13))
@@ -329,15 +378,17 @@ def build_element_institute() -> VoxelGrid:
         if r_dom < 7.0:
             break
         g.cylinder(0, y, 0, y, r_dom, r_dom - 1.5, P_GLASS)
-        if dy % 5 == 0:
-            g.cylinder(0, y, 0, y, r_dom + 0.6, r_dom - 1.6, QUARTZ)
+        if dy in (0, 11, 20):
+            g.cylinder(0, y, 0, y, r_dom + 0.6, r_dom - 1.6, COPPER)
         for k in range(8):
             ang = math.radians(k * 45.0)
             rx = int(round(math.cos(ang) * r_dom))
             rz = int(round(math.sin(ang) * r_dom))
-            g.fill(rx - 1, y, rz - 1, rx + 1, y, rz + 1, QUARTZ if dy % 3 != 0 else LIGHT)
+            g.fill(rx - 1, y, rz - 1, rx + 1, y, rz + 1, AGED_COPPER if k % 2 else QUARTZ)
     g.cylinder(0, 55, 0, 57, 9.5, 6.5, QUARTZ)
     g.cylinder(0, 56, 0, 56, 7.2, 6.0, LIGHT)
+
+    draw_meridian_frame(g)
 
     for my in (11, 22):
         g.cylinder(0, my, 0, my, 27.0, 19.5, DARK_POL)
@@ -360,12 +411,14 @@ def build_element_institute() -> VoxelGrid:
         ang = math.radians(k * 45.0)
         cx_c = int(round(math.cos(ang) * 12.2))
         cz_c = int(round(math.sin(ang) * 12.2))
-        g.fill(cx_c, 38, cz_c, cx_c, 50, cz_c, CHAIN)
+        g.fill(cx_c, 38, cz_c, cx_c, 54, cz_c, CHAIN)
 
     g.cylinder(0, 1, 0, 1, 9.5, 0.0, QUARTZ)
     g.cylinder(0, 2, 0, 2, 7.0, 0.0, DARK_BRICK)
     g.cylinder(0, 3, 0, 3, 4.5, 0.0, P_ACCENT)
     g.set(0, 4, 0, P_CORE)
+    # Cut through both basement slabs after the upper floor has been laid.
+    draw_staircase(g, 16, -13, -9, steps=14, dx=0, dz=1, width=3)
     for ox, oz in ((-7, -7), (-7, 7), (7, -7), (7, 7)):
         g.fill(ox, 1, oz, ox, 35, oz, END_ROD)
         g.fill(ox - 1, 1, oz - 1, ox + 1, 3, oz + 1, QUARTZ)
@@ -387,35 +440,32 @@ def build_element_institute() -> VoxelGrid:
     # Walkable Twin Staircases to Museum Floor 2 & 3
     draw_staircase(g, -11, 1, 40, steps=8, dx=0, dz=1, width=3)
     draw_staircase(g, 9, 9, 48, steps=8, dx=0, dz=-1, width=3)
+    # Short bridges carry the stairs across the atrium rails to each gallery.
+    g.fill(-15, 8, 47, -11, 8, 49, QUARTZ)
+    g.fill(-15, 9, 47, -11, 11, 49, AIR)
+    g.fill(9, 16, 40, 17, 16, 41, QUARTZ)
+    g.fill(9, 17, 40, 17, 19, 41, AIR)
+    g.fill(9, 8, 49, 14, 8, 50, QUARTZ)
+    g.fill(9, 9, 49, 14, 11, 50, AIR)
     # Central Ground-Floor Museum Exhibition Island (sculpted pedestal + glowing spire!)
     g.cylinder(0, 1, 47, 1, 5.5, 0.0, QUARTZ)
     g.cylinder(0, 2, 47, 2, 3.8, 0.0, DARK_BRICK)
     g.cylinder(0, 3, 47, 6, 1.5, 0.0, P_GLASS)
     g.fill(0, 3, 47, 0, 7, 47, P_ACCENT)
     g.set(0, 8, 47, LIGHT)
+    # Bench-scale spectrometer. A copper gimbal cradles the sample in the atrium void.
+    for side in (-1, 1):
+        g.fill(side * 4, 1, 46, side * 4, 6, 48, DARK_POL)
+        g.set(side * 4, 7, 47, BRIGHT_COPPER)
+    for degree in range(360):
+        t = math.radians(degree)
+        x, y = round(4 * math.cos(t)), 7 + round(4 * math.sin(t))
+        g.fill(x, y, 47, x, y + 1, 47, COPPER)
+    g.fill(0, 7, 45, 0, 7, 49, P_GLASS)
 
-    # Grand Reflecting-Pool Plaza + Stepped Futuristic Gable Portico + Flanking Light Obelisks
-    g.fill(-26, -1, 66, 26, 0, 77, QUARTZ)
-    g.fill(-22, 0, 68, -9, 0, 75, WATER)
-    g.fill(9, 0, 68, 22, 0, 75, WATER)
-    g.fill(-7, 0, 66, 7, 0, 77, DARK_TILE)
-    g.fill(-1, 0, 66, 1, 0, 77, LIGHT)
-    # Flanking Entrance Obelisk Light Pylons
-    for ox in (-24, 24):
-        g.fill(ox - 1, 1, 74, ox + 1, 12, 76, DARK_BRICK)
-        g.fill(ox, 2, 75, ox, 15, 75, QUARTZ)
-        g.set(ox, 16, 75, LIGHT)
-        g.set(ox, 10, 74, P_ACCENT)
-    for px in (-10, -6, 6, 10):
-        g.fill(px, 1, 72, px, 12, 72, Q_PILLAR)
-        g.set(px, 1, 74, LIGHT)
-    # Sculpted Stepped Cantilevered Gable Portico (y=13..18)
-    for dy_p in range(5):
-        w_p = 15 - dy_p * 2
-        g.fill(-w_p, 13 + dy_p, 66, w_p, 13 + dy_p, 75 - dy_p, QUARTZ if dy_p % 2 == 0 else DARK_BRICK)
-    g.fill(-10, 12, 67, 10, 12, 73, LIGHT)
-    g.fill(-6, 1, 64, 6, 11, 68, AIR)
+    draw_institute_portico(g)
     g.fill(-7, 1, 24, 7, 13, 32, AIR)
+    g.fill(-8, 14, 28, 8, 14, 29, AGED_COPPER)
 
     vitrine_spots = [
         (-19, 1, 38), (19, 1, 38), (-19, 1, 50), (19, 1, 50),
@@ -423,6 +473,13 @@ def build_element_institute() -> VoxelGrid:
     ]
     for vx, vy, vz in vitrine_spots:
         draw_vitrine(g, vx, vy, vz, chest_kind=0)
+    # Samples mounted against the outer gallery walls, visible above the accessible cases.
+    for side in (-1, 1):
+        for z, sample in ((38, P_GLASS), (50, COPPER), (60, P_ACCENT)):
+            x = side * 24
+            g.fill(x - 1, 1, z - 2, x + 1, 2, z + 2, DARK_POL)
+            g.fill(x, 3, z - 1, x, 3, z + 1, AGED_COPPER)
+            g.fill(x, 4, z, x, 5, z, sample)
 
     # ---------- C. North Wing: Stepped Asymmetric 4-Story Research HQ (Round 2 Furnished + Walkable!) ----------
     draw_ribbed_building(g, -33, 0, -72, 29, 9, -28, floor_h=9, rib_step=6, overhang=False, chamfer=4)
@@ -437,6 +494,7 @@ def build_element_institute() -> VoxelGrid:
     g.fill(8, 44, -44, 8, 54, -44, IRON_BARS)
     g.set(8, 55, -44, P_ACCENT)
     g.fill(-6, 1, -33, 6, 12, -25, AIR)
+    g.fill(-7, 13, -31, 7, 13, -30, AGED_COPPER)
 
     # Furnish all 4 floors + central stairwell linking Floor 1 -> 2 -> 3 -> 4!
     for f_idx, fy in enumerate((1, 10, 19)):
@@ -454,6 +512,8 @@ def build_element_institute() -> VoxelGrid:
             draw_server_rack(g, -16, fy, rz, height=4)
         # Right Lab: Fume Hoods + Lab Benches + Bookshelves + Supply Chest
         g.fill(11, fy, -58, 19, fy, -58, QUARTZ)
+        g.fill(11, fy, -59, 19, fy, -59, DARK_POL)
+        g.fill(12, fy, -57, 18, fy, -57, AGED_COPPER)
         g.fill(11, fy + 1, -59, 19, fy + 4, -59, DARK_BRICK)
         g.fill(12, fy + 2, -58, 18, fy + 3, -58, TINT_GLASS)
         g.set(13, fy + 1, -57, FURNACE)
@@ -501,18 +561,21 @@ def build_element_institute() -> VoxelGrid:
     for y in range(1, 72):
         r_out = 7.2 + 0.0048 * ((y - 45.0) ** 2)
         r_in = max(4.2, r_out - 2.2)
-        shell_blk = DARK_TILE if (y % 6 != 0) else QUARTZ
-        if y in (20, 45, 66):
+        shell_blk = DARK_TILE if y < 58 else DARK_POL
+        if y in (19, 63):
             shell_blk = P_ACCENT
         g.cylinder(tx, y, tz, y, r_out, r_in, shell_blk)
-        if y <= 68:
-            for k in range(8):
-                ang = math.radians(k * 45.0)
-                fx = int(round(tx + math.cos(ang) * (r_out + 0.6)))
-                fz = int(round(tz + math.sin(ang) * (r_out + 0.6)))
-                g.set(fx, y, fz, DARK_BRICK if y % 4 != 0 else LIGHT)
-    g.cylinder(tx, 71, tz, 72, 10.8, 8.5, QUARTZ)
-    g.cylinder(tx, 71, tz, 71, 8.6, 7.6, LIGHT)
+        # Four pairs of service risers trace the waist up to the exhaust louvers.
+        for k in range(4):
+            for offset in (-7, 7):
+                angle = math.radians(45 + k * 90 + offset)
+                fx = tx + round(math.cos(angle) * (r_out + 0.8))
+                fz = tz + round(math.sin(angle) * (r_out + 0.8))
+                g.fill(fx - 1, y, fz - 1, fx + 1, y, fz + 1, DARK_POL)
+                g.set(fx + round(math.cos(angle)), y, fz + round(math.sin(angle)), BRIGHT_COPPER)
+        if y in (59, 63, 67, 71):
+            g.cylinder(tx, y, tz, y, r_out + 2.2, r_out - 0.8, AGED_COPPER)
+    g.cylinder(tx, 72, tz, 72, 11.6, 8.0, DARK_POL)
 
     # Elevated Truss Skybridge
     g.fill(26, 10, 2, 41, 10, 14, DARK_BRICK)
@@ -524,6 +587,10 @@ def build_element_institute() -> VoxelGrid:
         g.fill(bx, 9, 2, bx, 17, 2, COPPER)
         g.fill(bx, 9, 14, bx, 17, 14, COPPER)
         g.fill(bx, 17, 2, bx, 17, 14, COPPER)
+    for x in range(27, 42):
+        y = 11 + abs((x - 27) % 10 - 5)
+        for z in (2, 14):
+            g.fill(x, y, z, x, y + 1, z, AGED_COPPER)
     g.fill(25, 11, 4, 32, 15, 12, AIR)
     g.fill(36, 11, 4, 42, 15, 12, AIR)
 
@@ -556,6 +623,72 @@ def build_element_institute() -> VoxelGrid:
 # ==============================================================================
 # 2. BUILD: UEG HOURGLASS NEXUS ORBITAL STARPORT & GRAND MUSEUM — ROUND 2
 # ==============================================================================
+def draw_field_pylon(g: VoxelGrid, px: int, pz: int, height: int) -> None:
+    """A flared magnetic yoke with a recessed emitter between two swept pole pieces."""
+    shoulder = round(height * 0.70)
+    g.cone(px, 0, pz, shoulder, 10, 5.5, DARK_BRICK, hollow_thick=2.5)
+    for y in range(shoulder + 1):
+        t = y / shoulder
+        reach = 6 + round(9 * (1 - t) ** 3)
+        for side in (-1, 1):
+            x = px + side * reach
+            g.fill(x - 2, y, pz - 3, x + 2, y, pz + 3, DARK_POL)
+            g.fill(x - 1, y, pz + 3, x + 1, y, pz + 3, AGED_COPPER)
+            if y < 16:
+                g.fill(min(x, px), y, pz - 2, max(x, px), y, pz + 2, DARK_TILE)
+        g.fill(px - 1, y, pz + round(10 - 4.5 * t), px + 1, y, pz + round(10 - 4.5 * t), VOID_BLK)
+    # Radial arms physically connect the field collar to its shaft.
+    collar = shoulder - 8
+    g.fill(px - 13, collar, pz - 1, px + 13, collar + 1, pz + 1, COPPER)
+    g.fill(px - 1, collar, pz - 13, px + 1, collar + 1, pz + 13, COPPER)
+    g.cylinder(px, collar, pz, collar + 1, 13.5, 11.8, DARK_POL)
+    g.cylinder(px, collar + 2, pz, collar + 2, 13, 11.8, AETHER_BLK)
+    g.cylinder(px, shoulder, pz, shoulder + 1, 6.2, 0, AGED_COPPER)
+    span = height - shoulder
+    for dy in range(1, span + 1):
+        t = dy / span
+        offset = round(4 + 5 * math.sin(t * math.pi) - 2 * t)
+        width = 2 if t < 0.72 else 1
+        depth = 1 + round(3 * (1 - t))
+        y = shoulder + dy
+        for side in (-1, 1):
+            # The east relay has one long pole. The west yokes enclose their emitter.
+            if px > 0 and side == 1 and t > 0.73:
+                continue
+            x = px + side * offset
+            g.fill(x - width, y, pz - depth, x + width, y, pz + depth, DARK_POL)
+            g.fill(x - width, y, pz + depth, x + width, y, pz + depth, AGED_COPPER)
+            g.fill(x - side * width, y, pz - 1, x - side * width, y, pz + 1, AETHER_BLK)
+        if t < 0.67:
+            radius = 1 + round(1.7 * math.sin(math.pi * t / 0.67))
+            g.cylinder(px, y, pz, y, radius, 0, PURP_GLASS)
+            g.set(px, y, pz, LIGHT)
+
+
+def draw_docking_wings(g: VoxelGrid) -> None:
+    """Swept landing shoulders with open truss webs between the armor and lower chord."""
+    for z in range(63, 111):
+        t = (z - 63) / 47
+        reach = 10 + round(22 * (1 - t))
+        deck = 2 + round(5 * (1 - t))
+        for side in (-1, 1):
+            g.fill(side * 8, deck, z, side * reach, deck, z, AGED_COPPER)
+            g.fill(side * 8, deck - 1, z, side * reach, deck - 1, z, DARK_POL)
+            g.set(side * reach, deck, z, QUARTZ)
+            g.set(side * (reach - 2), deck, z, BRIGHT_COPPER)
+            if reach >= 17:
+                g.set(side * 12, deck, z, DARK_TILE)
+                if (z - 63) % 12 < 7:
+                    g.fill(side * 14, deck, z, side * (reach - 3), deck, z, C_GRATE)
+            g.fill(side * 8, -2, z, side * 9, deck - 1, z, DARK_BRICK)
+            g.fill(side * (reach - 1), -3, z, side * reach, -2, z, DARK_POL)
+            web = -2 + round((deck + 1) * abs((z - 63) % 12 - 6) / 6)
+            g.fill(side * (reach - 2), web - 2, z, side * reach, web, z, COPPER)
+            if (z - 63) % 12 == 0:
+                g.fill(side * 8, -3, z, side * reach, -2, z, DARK_POL)
+                g.set(side * reach, deck, z, LIGHT)
+
+
 def build_hourglass_nexus() -> VoxelGrid:
     g = VoxelGrid(-124, -42, -124, 124, 128, 120)
 
@@ -608,33 +741,25 @@ def build_hourglass_nexus() -> VoxelGrid:
     # ---------- 2. Four Asymmetric Exoskeleton Orbital Pylons (88 / 102 / 112 / 126 tall) ----------
     pylons = [(-42, -42, 126), (42, -42, 112), (-42, 42, 102), (42, 42, 88)]
     for px, pz, ph in pylons:
-        g.cone(px, 0, pz, ph, r_bot=10.5, r_top=5.2, block=DARK_BRICK, hollow_thick=2.5)
-        for k in range(4):
-            ang = math.radians(k * 90.0 + 45.0)
-            ca, sa = math.cos(ang), math.sin(ang)
-            for y in range(0, ph - 4):
-                r_fin = (10.5 + (5.2 - 10.5) * (y / ph)) + 2.2
-                fx, fz = int(round(px + ca * r_fin)), int(round(pz + sa * r_fin))
-                g.fill(fx - 1, y, fz - 1, fx + 1, y, fz + 1, QUARTZ if y % 7 != 0 else LIGHT)
-        for hy, hr in ((int(ph * 0.52), 16.0), (int(ph * 0.78), 13.5)):
-            g.cylinder(px, hy, pz, hy + 2, hr, hr - 2.6, AETHER_BLK)
-            g.cylinder(px, hy + 1, pz, hy + 1, hr + 0.8, hr - 0.5, LIGHT)
-            g.cylinder(px, hy - 1, pz, hy + 3, hr - 1.5, hr - 2.2, CYAN_GLASS)
-        g.fill(px - 1, ph, pz - 1, px + 1, ph + 4, pz + 1, LIGHT)
+        draw_field_pylon(g, px, pz, ph)
 
     for (ax0, az0, ay0), (ax1, az1, ay1) in (
         ((-42, -42, 68), (42, -42, 68)),
         ((-42, -42, 58), (-42, 42, 58)),
         ((42, -42, 58), (42, 42, 58)),
     ):
-        for i in range(65):
-            t = i / 64.0
-            bx = int(round(ax0 + (ax1 - ax0) * t))
-            bz = int(round(az0 + (az1 - az0) * t))
-            by = int(round(ay0 + 22.0 * math.sin(t * math.pi)))
-            g.fill(bx - 1, by - 1, bz - 1, bx + 1, by + 1, bz + 1, QUARTZ if i % 4 != 0 else AETHER_BLK)
-            if i % 6 == 0:
-                g.set(bx, by + 2, bz, LIGHT)
+        for i in range(85):
+            t = i / 84
+            bx = round(ax0 + (ax1 - ax0) * t)
+            bz = round(az0 + (az1 - az0) * t)
+            rise = math.sin(t * math.pi)
+            by = round(ay0 + 18 * rise)
+            lower = round(ay0 + 10 * rise)
+            g.fill(bx - 1, by - 1, bz - 1, bx + 1, by, bz + 1, AGED_COPPER)
+            g.set(bx, by + 1, bz, COPPER)
+            g.fill(bx - 1, lower - 1, bz - 1, bx + 1, lower, bz + 1, DARK_POL)
+            web = lower + round((by - lower) * abs(i % 12 - 6) / 6)
+            g.fill(bx, web - 1, bz, bx, web + 1, bz, AETHER_BLK)
 
     # ---------- 3. East Floating Satellite: Chamfered Stepped-Vault Golden Era Grand Museum (Round 2!) ----------
     g.fill(54, 0, -6, 78, 1, 6, DARK_BRICK)
@@ -650,11 +775,29 @@ def build_hourglass_nexus() -> VoxelGrid:
         t = (bx - 56) / 21.0
         ay = int(round(-10.0 * math.sin(t * math.pi)))
         g.fill(bx, ay, -5, bx, ay + 1, 5, DARK_BRICK)
+        if bx % 4 == 0:
+            for z in (-5, 5):
+                g.fill(bx, ay, z, bx, 0, z, AGED_COPPER)
 
     # Chamfered Cathedral Archive Palace + Sweeping Barrel-Vault Skylight Roof + Central Monument Spire!
     g.cone(99, -18, 0, -1, r_bot=6.0, r_top=25.0, block=OBSIDIAN)
     draw_ribbed_building(g, 76, 0, -28, 122, 22, 28, floor_h=8, glass_mat=PURP_GLASS, accent_mat=AETHER_BLK, rib_step=6, chamfer=6)
     draw_barrel_vault_roof(g, 80, 22, -24, 118, 24, height=16, along_z=True, glass_mat=PURP_GLASS, accent_mat=AETHER_BLK)
+    # Paired archive buttresses follow the vault across the end gable and fold onto the nave.
+    for side in (-1, 1):
+        for z in (-23, -10, 10, 23):
+            for y in range(1, 35):
+                dist = 23 - round(13 * (y / 34) ** 2)
+                x = 99 + side * dist
+                g.fill(x - 1, y, z - 1, x + 1, y, z + 1, DARK_POL)
+                g.fill(x + side, y, z - 1, x + side, y, z + 1, AGED_COPPER)
+                if y in (8, 21, 32):
+                    g.set(x + side, y, z, LIGHT)
+        for y in range(1, 40):
+            x = 99 + side * (18 - round(16 * (y / 39) ** 1.6))
+            g.fill(x - 1, y, 24, x + 1, y, 28, DARK_POL)
+            g.fill(x - 1, y, 29, x + 1, y, 29, BRIGHT_COPPER)
+            g.set(x - side, y, 29, AETHER_BLK)
     # Central Golden Era Monument Spire rising inside the Museum Atrium!
     g.cylinder(99, 1, 0, 2, 6.5, 0.0, QUARTZ)
     g.cylinder(99, 3, 0, 24, 2.2, 0.0, AETHER_BLK)
@@ -666,6 +809,11 @@ def build_hourglass_nexus() -> VoxelGrid:
     g.fill(87, 9, -16, 111, 9, 16, AIR)
     g.fill(77, 17, -27, 121, 17, 27, DARK_POL)
     g.fill(85, 17, -18, 113, 17, 18, AIR)
+    # Rejoin the spire through both mezzanine openings and carry the instrument ring on spokes.
+    for y in (9, 17):
+        g.cylinder(99, y, 0, y, 2.2, 0, AETHER_BLK)
+    g.fill(94, 13, 0, 104, 13, 0, AGED_COPPER)
+    g.fill(99, 13, -5, 99, 13, 5, AGED_COPPER)
     draw_staircase(g, 88, 1, -15, steps=8, dx=0, dz=1, width=3)
     # Interior Quartz Colonnade & Star-Carpet Walkway inside East Golden Era Grand Museum
     g.fill(78, 0, -2, 118, 0, 2, QUARTZ)
@@ -676,10 +824,17 @@ def build_hourglass_nexus() -> VoxelGrid:
             g.set(cx_m, 8, cz_m, LIGHT)
             g.set(cx_m, 16, cz_m, AETHER_BLK)
     g.fill(74, 2, -5, 79, 9, 5, AIR)
+    g.fill(76, 10, -6, 77, 10, 6, AGED_COPPER)
     for idx in range(8):
         vx = 84 + (idx % 2) * 30
         vz = -20 + (idx // 2) * 13
         draw_vitrine(g, vx, 1, vz, chest_kind=10 + idx, accent_mat=AETHER_BLK)
+        # One to eight illuminated catalog ticks on the display's rear lintel.
+        g.fill(vx - 2, 4, vz + 2, vx + 2, 5, vz + 2, AGED_COPPER)
+        for i in range(idx + 1):
+            g.set(vx - 2 + i % 4, 5 - i // 4, vz + 2, LIGHT)
+        g.fill(vx - 2, 1, vz + 2, vx - 2, 4, vz + 2, DARK_POL)
+
 
     # ---------- 4. West Floating Satellite: Cryo-Pod & World Gene Biodome City ----------
     g.fill(-78, 0, -12, -54, 1, 0, DARK_BRICK)
@@ -711,6 +866,9 @@ def build_hourglass_nexus() -> VoxelGrid:
         g.cylinder(bx_c, 2 + dy, bz_c, 2 + dy, r_d, r_d - 1.2, CYAN_GLASS)
         if dy % 6 == 0:
             g.cylinder(bx_c, 2 + dy, bz_c, 2 + dy, r_d + 0.5, r_d - 1.2, QUARTZ)
+        if dy > 0:
+            previous = 24.5 * math.cos(((dy - 1) / 23) * math.pi * 0.48)
+            g.cylinder(bx_c, 1 + dy, bz_c, 1 + dy, previous, r_d - 0.5, CYAN_GLASS)
     g.fill(-77, 2, -10, -72, 9, -2, AIR)
 
     # ---------- 5. North Wing: Chamfered Starship Command Bridge + War-Room Hologram Table (Round 2!) ----------
@@ -746,42 +904,66 @@ def build_hourglass_nexus() -> VoxelGrid:
             g.set(cx_n, 6, cz_n, LIGHT)
     g.fill(-6, 2, -78, 6, 10, -70, AIR)
 
-    # ---------- 6. South 58-Block Graduated Parabolic Triumphal Arch Skyway + Underside Thrusters ----------
+    # ---------- 6. South approach and docking shoulders ----------
     g.fill(-8, 0, 56, 8, 1, 114, DARK_BRICK)
     g.fill(-6, 1, 56, 6, 1, 114, QUARTZ)
-    g.fill(-1, 1, 56, 1, 1, 114, LIGHT)
+    for z in range(56, 115):
+        g.fill(-3, 1, z, 3, 1, z, DARK_TILE)
+        g.set(0, 1, z, LIGHT if z % 8 < 3 else AGED_COPPER)
     g.fill(-7, 2, 54, 7, 18, 62, AIR)
-    # Graduated sweeping parabolic gateway arches (tallest 24-block Triumphal Gate at arena entry!)
-    arch_specs = [(64, 24), (74, 21), (84, 18), (94, 16), (104, 14)]
+    draw_docking_wings(g)
+    # A single tall threshold, then two progressively lower approach frames.
+    arch_specs = [(64, 23), (84, 15), (104, 10)]
     for az, ah in arch_specs:
         # Left & right tapered piers + parabolic overhead crown
-        g.fill(-9, 2, az, -7, ah - 4, az + 2, QUARTZ)
-        g.fill(7, 2, az, 9, ah - 4, az + 2, QUARTZ)
+        g.fill(-9, 2, az, -7, ah - 4, az + 2, DARK_POL)
+        g.fill(7, 2, az, 9, ah - 4, az + 2, DARK_POL)
         for dx_a in range(-9, 10):
             norm = dx_a / 9.5
             cy_a = int(round((ah - 5) + 5.0 * math.sqrt(max(0.0, 1.0 - norm * norm))))
-            g.fill(dx_a, cy_a, az, dx_a, cy_a + 1, az + 2, QUARTZ if abs(dx_a) > 2 else LIGHT)
+            g.fill(dx_a, cy_a, az, dx_a, cy_a + 1, az + 2, AGED_COPPER if abs(dx_a) > 2 else LIGHT)
+            if abs(dx_a) >= 7:
+                g.fill(dx_a, ah - 4, az, dx_a, cy_a, az + 2, DARK_POL)
+                g.fill(dx_a, cy_a, az + 3, dx_a, cy_a + 1, az + 3, BRIGHT_COPPER)
         g.set(-9, ah // 2, az + 1, AETHER_BLK)
         g.set(9, ah // 2, az + 1, AETHER_BLK)
         # Underside Anti-Gravity Suspension Thruster Pods!
         g.cone(0, -8, az + 1, -1, r_bot=2.5, r_top=6.5, block=OBSIDIAN)
         g.set(0, -9, az + 1, LIGHT)
 
+    # Link the four decks through the raised perimeter tiers with level, lit thresholds.
+    for z in range(46, 63):
+        g.fill(-5, 1, z, 5, 6, z, AIR)
+        g.fill(-5, 0, z, 5, 0, z, DARK_POL)
+        g.set(0, 0, z, AETHER_BLK)
+    for a in range(46, 64):
+        for x, z in ((a, 0), (-a, -6), (0, -a)):
+            g.fill(x - 2, 1, z - 2, x + 2, 6, z + 2, AIR)
+            g.fill(x - 2, 0, z - 2, x + 2, 0, z + 2, DARK_POL)
+    # Anchor the three elevated observation boxes to the inside lip beside the openings.
+    for side in (-1, 1):
+        g.fill(side * 46, 5, 3, side * 58, 6, 4, DARK_POL)
+    g.set(-50, 7, -4, AIR)
+    g.set(-50, 7, -3, LIGHT)
+    g.fill(4, 5, -58, 5, 6, -46, DARK_POL)
+
     return g
 
 
 def main() -> None:
-    print("[v5.6 Round 3 Final] Building finalized UEG Element Research Institute...")
+    print("[v5.6] Building UEG Element Research Institute...")
     inst = build_element_institute()
     t1 = render_review_sheet(
         inst,
-        "UEG 本征元素分研院超级综合体 (Round 3 终极定稿)",
+        "UEG 本征元素分研院超级综合体 · 子午仪穹顶",
         ARTIFACT_DIR / "monument_institute_final.png",
-        aerial_cam=(132, 112, 138),
-        front_cam=(0, 32, 158),
-        cutaway_cam=(96, 86, 98),
-        look_at=(0, 18, 0),
-        cutaway_y=16,
+        aerial_cam=(108, 86, 127),
+        front_cam=(14, 30, 156),
+        cutaway_cam=(80, 67, 93),
+        look_at=(4, 13, 5),
+        front_target=(8, 25, 0),
+        cutaway_target=(6, -11, 8),
+        cutaway_y=13,
         floorplan_y=1,
         sky_top=(18, 32, 58),
         sky_bot=(48, 78, 112),
@@ -789,17 +971,19 @@ def main() -> None:
     sz1 = inst.export_uegstruct(OUT_MONUMENTS / "element_institute.uegstruct")
     print(f"  Rendered institute_final.png in {t1:.1f}s ({inst.non_air_count():,} blocks) -> element_institute.uegstruct ({sz1/1024:.1f} KB)")
 
-    print("[v5.6 Round 3 Final] Building finalized UEG Hourglass Nexus Orbital Starport...")
+    print("[v5.6] Building UEG Hourglass Nexus Orbital Starport...")
     nexus = build_hourglass_nexus()
     t2 = render_review_sheet(
         nexus,
-        "UEG 双界沙漏总控星港圣殿 (Round 3 终极定稿)",
+        "UEG 双界沙漏总控星港圣殿 · 磁极星门",
         ARTIFACT_DIR / "monument_nexus_final.png",
-        aerial_cam=(185, 162, 198),
-        front_cam=(14, 48, 224),
-        cutaway_cam=(138, 128, 148),
-        look_at=(0, 22, 0),
-        cutaway_y=14,
+        aerial_cam=(175, 164, 198),
+        front_cam=(45, 45, 227),
+        cutaway_cam=(127, 91, 123),
+        look_at=(11, 41, -9),
+        front_target=(13, 34, -1),
+        cutaway_target=(14, -14, 1),
+        cutaway_y=12,
         floorplan_y=1,
         sky_top=(10, 14, 34),
         sky_bot=(26, 36, 72),
