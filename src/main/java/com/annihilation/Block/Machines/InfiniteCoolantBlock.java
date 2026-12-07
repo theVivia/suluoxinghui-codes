@@ -1,6 +1,7 @@
 package com.annihilation.Block.Machines;
 
 import com.annihilation.Block.Machines.Entity.InfiniteCoolantBlockEntity;
+import com.annihilation.aether.wire.WireInteractions;
 import com.annihilation.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.BlockRenderType;
@@ -58,6 +59,9 @@ public class InfiniteCoolantBlock extends BlockWithEntity {
     @Override
     protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
                                              PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (WireInteractions.isOmniWrench(stack)) {
+            return WireInteractions.handleUseOnNode(stack, world, pos, player, hand, hit.getSide());
+        }
         if (stack.isOf(Items.BUCKET)) {
             if (!world.isClient()) {
                 if (!player.isCreative()) {

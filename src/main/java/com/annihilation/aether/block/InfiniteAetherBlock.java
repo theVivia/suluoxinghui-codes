@@ -2,6 +2,7 @@ package com.annihilation.aether.block;
 
 import com.annihilation.aether.registry.AetherBlocks;
 import com.annihilation.aether.registry.AetherItems;
+import com.annihilation.aether.wire.WireInteractions;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -63,6 +64,9 @@ public class InfiniteAetherBlock extends BlockWithEntity {
     @Override
     protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
                                              PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (WireInteractions.isOmniWrench(stack)) {
+            return WireInteractions.handleUseOnNode(stack, world, pos, player, hand, hit.getSide());
+        }
         if (stack.isOf(Items.BUCKET)) {
             if (!world.isClient()) {
                 if (!player.isCreative()) {

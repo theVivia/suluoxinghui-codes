@@ -1,6 +1,8 @@
 package com.annihilation.Block.Machines;
 
 import com.annihilation.Block.Machines.Entity.CoolantProcessorBlockEntity;
+import com.annihilation.aether.wire.WireInteractions;
+import com.annihilation.aether.wire.WireNetworkState;
 import com.annihilation.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorageUtil;
@@ -11,14 +13,15 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
-import com.annihilation.aether.wire.WireInteractions;
 import net.minecraft.item.BucketItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ItemActionResult;
+import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -79,6 +82,20 @@ public class CoolantProcessorBlock extends BlockWithEntity {
             player.openHandledScreen(processor);
         }
         return ActionResult.success(world.isClient());
+    }
+
+    @Override
+    protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.isOf(newState.getBlock())) {
+            if (world.getBlockEntity(pos) instanceof CoolantProcessorBlockEntity processor) {
+                ItemScatterer.spawn(world, pos, processor);
+                world.updateComparators(pos, this);
+            }
+            if (world instanceof ServerWorld sw) {
+                WireNetworkState.removeAllFor(sw, pos);
+            }
+        }
+        super.onStateReplaced(state, world, pos, newState, moved);
     }
 
     @Nullable

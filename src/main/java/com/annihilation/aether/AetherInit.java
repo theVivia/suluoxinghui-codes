@@ -1,6 +1,7 @@
 package com.annihilation.aether;
 
 import com.annihilation.aether.core.ElementReactionEngine;
+import com.annihilation.aether.item.UegOmniWrenchItem;
 import com.annihilation.aether.machine.AetherMachineKind;
 import com.annihilation.aether.network.ElementVisualPayload;
 import com.annihilation.aether.network.MonumentSyncPayload;
@@ -41,6 +42,7 @@ public final class AetherInit {
         AetherBlocks.register();
         AetherWorldgen.register();
         UegWireSpoolItem.initInteractionHook();
+        UegOmniWrenchItem.initInteractionHook();
 
         PayloadTypeRegistry.playS2C().register(ResearchSyncPayload.ID, ResearchSyncPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(ElementVisualPayload.ID, ElementVisualPayload.CODEC);

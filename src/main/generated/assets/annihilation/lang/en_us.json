@@ -1008,5 +1008,8 @@
   "tooltip.annihilation.ueg_relay_post": "6-way wall/machine insulated relay post (up to 4x 32m overhead cables) that auto-bridges power to its host block.",
   "tooltip.annihilation.ueg_relay_post.lore": "Clean factory cable routing across walls, ceilings, and generators.",
   "tooltip.annihilation.ueg_wire_spool": "Pull physical overhead power cables up to 32m (costs 1 metal/alloy coil per 8m, refunded on removal). Shows pylon 8m power fields while held.",
-  "tooltip.annihilation.ueg_wire_spool.lore": "Tension-monitored superconducting cable reel with Verlet rope physics."
+  "tooltip.annihilation.ueg_wire_spool.lore": "Tension-monitored superconducting cable reel with Verlet rope physics.",
+  "item.annihilation.ueg_omni_wrench": "UEG Omni-Wrench & Diagnostic Dismantler",
+  "tooltip.annihilation.ueg_omni_wrench": "3-mode engineering tool (Sneak+RMB air to switch): [Dismantle/Rotate] instant lossless dismantle + rotate/cycle pipes; [Inspect] deep telemetry; [Maintain] purge fluids / rescan reactor / clear wires.",
+  "tooltip.annihilation.ueg_omni_wrench.lore": "Standard-issue UEG field maintenance wrench and telemetry probe."
 }

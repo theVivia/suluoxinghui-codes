@@ -100,6 +100,14 @@ public class FissionReactorControllerBlockEntity extends BlockEntity
         return formed;
     }
 
+    public String getError() {
+        return error == null ? "正常" : error;
+    }
+
+    public boolean isAetherSupercooled() {
+        return aetherSupercooled;
+    }
+
     @Override
     public Text getDisplayName() {
         return Text.translatable("block.annihilation.fission_reactor_controller");

@@ -424,6 +424,29 @@ def main():
         if uncovered:
             errors.append(f"Uncovered vanilla GUI sprites ({len(uncovered)}): {uncovered[:10]}")
 
+    # 校验全模组所有非流体方块 100% 拥有 loot_table 且全部注册 mineable/pickaxe 标签（防止生存挖掉不掉落）
+    fluid_blocks = {
+        "coolant_fluid", "liquid_aether_block", "sulfuric_acid_block",
+        "hydrofluoric_acid_block", "p507_extractant_block"
+    }
+    all_lt_names = set()
+    for lt_dir in (RES_DATA / "loot_table/blocks", GEN_DATA / "loot_table/blocks"):
+        if lt_dir.exists():
+            all_lt_names |= {p.stem for p in lt_dir.glob("*.json")}
+    pickaxe_tag_ids = set()
+    for tag_file in (ROOT / "src/main").rglob("mineable/*.json"):
+        tdata = json.loads(tag_file.read_text(encoding="utf-8"))
+        for v in tdata.get("values", []):
+            if isinstance(v, str) and v.startswith("annihilation:"):
+                pickaxe_tag_ids.add(v.split(":", 1)[1])
+    non_fluid_blocks = sorted(all_blocks - fluid_blocks)
+    missing_all_lt = [b for b in non_fluid_blocks if b not in all_lt_names]
+    missing_all_tag = [b for b in non_fluid_blocks if b not in pickaxe_tag_ids]
+    if missing_all_lt:
+        errors.append(f"Blocks missing loot_table ({len(missing_all_lt)}): {missing_all_lt[:10]}")
+    if missing_all_tag:
+        errors.append(f"Blocks missing mineable/pickaxe tag ({len(missing_all_tag)}): {missing_all_tag[:10]}")
+
     if errors:
         print("AUDIT FAILED:")
         for e in errors:

@@ -1,6 +1,7 @@
 package com.annihilation.Block.Machines;
 
 import com.annihilation.Block.Machines.Entity.FissionReactorControllerBlockEntity;
+import com.annihilation.aether.wire.WireInteractions;
 import com.annihilation.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.BlockEntityProvider;
@@ -58,6 +59,9 @@ public class FissionReactorControllerBlock extends HorizontalFacingBlock impleme
     @Override
     protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
                                              PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (WireInteractions.isOmniWrench(stack)) {
+            return WireInteractions.handleUseOnNode(stack, world, pos, player, hand, hit.getSide());
+        }
         if (stack.isOf(Items.STICK) && !player.isSneaking()) {
             if (!world.isClient() && world.getBlockEntity(pos) instanceof FissionReactorControllerBlockEntity reactor
                     && player instanceof ServerPlayerEntity serverPlayer) {

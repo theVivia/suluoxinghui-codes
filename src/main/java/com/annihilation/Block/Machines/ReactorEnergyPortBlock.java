@@ -2,6 +2,7 @@ package com.annihilation.Block.Machines;
 
 import com.annihilation.Block.Machines.Entity.ReactorEnergyPortBlockEntity;
 import com.annihilation.aether.wire.WireInteractions;
+import com.annihilation.aether.wire.WireNetworkState;
 import com.annihilation.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.BlockRenderType;
@@ -12,6 +13,7 @@ import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ItemActionResult;
@@ -56,6 +58,14 @@ public class ReactorEnergyPortBlock extends BlockWithEntity {
             player.openHandledScreen(port);
         }
         return ActionResult.success(world.isClient());
+    }
+
+    @Override
+    protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.isOf(newState.getBlock()) && world instanceof ServerWorld sw) {
+            WireNetworkState.removeAllFor(sw, pos);
+        }
+        super.onStateReplaced(state, world, pos, newState, moved);
     }
 
     @Nullable

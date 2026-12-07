@@ -5,10 +5,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 /**
- * 统一架空导线拉线交互分发入口（供所有电力方块 onUseWithItem 优先拦截，避免误开 GUI）。
+ * 统一工程工具交互分发入口（拉线卷轴 + UEG 多功能工程调试拆解器）：
+ * 供所有功能方块在 onUseWithItem 阶段优先拦截，杜绝误开 GUI 或误放方块。
  */
 public final class WireInteractions {
 
@@ -17,26 +19,59 @@ public final class WireInteractions {
         ItemActionResult handle(ItemStack stack, World world, BlockPos pos, PlayerEntity player, Hand hand);
     }
 
-    private static volatile Handler handler;
+    @FunctionalInterface
+    public interface WrenchHandler {
+        ItemActionResult handle(ItemStack stack, World world, BlockPos pos, PlayerEntity player, Hand hand, Direction side);
+    }
+
+    private static volatile Handler spoolHandler;
+    private static volatile WrenchHandler wrenchHandler;
 
     public static void setHandler(Handler h) {
-        handler = h;
+        spoolHandler = h;
+    }
+
+    public static void setWrenchHandler(WrenchHandler h) {
+        wrenchHandler = h;
     }
 
     public static boolean isWireSpool(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && (stack.getItem() instanceof UegWireSpoolMarker || stack.getItem() instanceof UegOmniWrenchMarker);
+    }
+
+    public static boolean isPureWireSpool(ItemStack stack) {
         return stack != null && !stack.isEmpty() && stack.getItem() instanceof UegWireSpoolMarker;
     }
 
+    public static boolean isOmniWrench(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && stack.getItem() instanceof UegOmniWrenchMarker;
+    }
+
     public static ItemActionResult handleUseOnNode(ItemStack stack, World world, BlockPos pos, PlayerEntity player, Hand hand) {
-        Handler h = handler;
+        return handleUseOnNode(stack, world, pos, player, hand, Direction.UP);
+    }
+
+    public static ItemActionResult handleUseOnNode(ItemStack stack, World world, BlockPos pos, PlayerEntity player, Hand hand, Direction side) {
+        if (isOmniWrench(stack)) {
+            WrenchHandler wh = wrenchHandler;
+            if (wh != null) {
+                return wh.handle(stack, world, pos, player, hand, side);
+            }
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        Handler h = spoolHandler;
         if (h != null) {
             return h.handle(stack, world, pos, player, hand);
         }
         return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
-    /** 标记接口：由 UegWireSpoolItem 实现，供所有电力方块零耦合识别拉线卷轴。 */
+    /** 标记接口：由 UegWireSpoolItem 实现。 */
     public interface UegWireSpoolMarker {
+    }
+
+    /** 标记接口：由 UegOmniWrenchItem 实现。 */
+    public interface UegOmniWrenchMarker {
     }
 
     private WireInteractions() {

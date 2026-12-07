@@ -6,6 +6,7 @@ import com.annihilation.aether.core.PurityGrade;
 import com.annihilation.aether.item.ElementMaterialItem;
 import com.annihilation.aether.item.SanctumMasteryChipItem;
 import com.annihilation.aether.item.UegLoreLogItem;
+import com.annihilation.aether.item.UegOmniWrenchItem;
 import com.annihilation.aether.weapon.AnnihilationArmorItem;
 import com.annihilation.aether.weapon.AnnihilationArmorMaterial;
 import com.annihilation.aether.weapon.AnnihilationSwordItem;
@@ -179,6 +180,7 @@ public final class AetherItems {
     public static Item ENERGY_RECOVERY_PROTOCOL;
     public static Item ENERGY_RECOVERY_TRANSMISSION;
     public static Item UEG_WIRE_SPOOL;
+    public static Item UEG_OMNI_WRENCH;
 
     public static Item ANNIHILATION_SWORD;
     public static Item ANNIHILATION_HELMET;
@@ -305,9 +307,11 @@ public final class AetherItems {
         ENERGY_RECOVERY_TRANSMISSION = regCombat("energy_recovery_transmission",
                 new EnergyRecoveryCoreItem(3, 100_000_000L, new Item.Settings().rarity(Rarity.EPIC)));
 
-        // 终末地式高空架空输电拉线卷轴（同时加入机器标签页方便配塔使用）
+        // 终末地式高空架空输电拉线卷轴 & UEG 多功能工程调试拆解器（同时加入机器标签页方便随取）
         UEG_WIRE_SPOOL = regChem("ueg_wire_spool", new UegWireSpoolItem(new Item.Settings().rarity(Rarity.UNCOMMON)));
         ModMachines.MACHINE_ITEMS.add(UEG_WIRE_SPOOL);
+        UEG_OMNI_WRENCH = regChem("ueg_omni_wrench", new UegOmniWrenchItem(new Item.Settings().rarity(Rarity.UNCOMMON)));
+        ModMachines.MACHINE_ITEMS.add(UEG_OMNI_WRENCH);
 
         // 11 × 3 = 33 把元素神兵
         for (ElementType el : ElementType.VALUES) {

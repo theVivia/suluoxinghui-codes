@@ -2,6 +2,7 @@ package com.annihilation.aether.machine;
 
 import com.annihilation.aether.registry.AetherBlocks;
 import com.annihilation.aether.wire.WireInteractions;
+import com.annihilation.aether.wire.WireNetworkState;
 import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorageUtil;
 import net.minecraft.block.Block;
@@ -15,6 +16,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.BucketItem;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
@@ -129,6 +131,9 @@ public class AetherMachineBlock extends BlockWithEntity {
             if (world.getBlockEntity(pos) instanceof AetherMachineBlockEntity be) {
                 ItemScatterer.spawn(world, pos, be);
                 world.updateComparators(pos, this);
+            }
+            if (world instanceof ServerWorld sw) {
+                WireNetworkState.removeAllFor(sw, pos);
             }
             super.onStateReplaced(state, world, pos, newState, moved);
         }

@@ -2,6 +2,7 @@ package com.annihilation.Block.Machines;
 
 import com.annihilation.Block.Machines.Entity.FurnaceGeneratorBlockEntity;
 import com.annihilation.aether.wire.WireInteractions;
+import com.annihilation.aether.wire.WireNetworkState;
 import com.annihilation.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.*;
@@ -11,6 +12,7 @@ import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.NamedScreenHandlerFactory;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ItemActionResult;
@@ -54,6 +56,9 @@ public class FurnaceGenerator extends BlockWithEntity implements BlockEntityProv
             if (blockEntity instanceof FurnaceGeneratorBlockEntity) {
                 ItemScatterer.spawn(world, pos, (FurnaceGeneratorBlockEntity) blockEntity);
                 world.updateComparators(pos, this);
+            }
+            if (world instanceof ServerWorld sw) {
+                WireNetworkState.removeAllFor(sw, pos);
             }
         }
         super.onStateReplaced(state, world, pos, newState, moved);

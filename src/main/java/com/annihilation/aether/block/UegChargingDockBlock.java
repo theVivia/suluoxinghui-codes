@@ -4,6 +4,7 @@ import com.annihilation.aether.registry.AetherBlocks;
 import com.annihilation.aether.weapon.AetherChargeHelper;
 import com.annihilation.aether.weapon.EnergyRecoveryCoreItem;
 import com.annihilation.aether.wire.WireInteractions;
+import com.annihilation.aether.wire.WireNetworkState;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
@@ -15,6 +16,7 @@ import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
@@ -149,6 +151,9 @@ public class UegChargingDockBlock extends BlockWithEntity {
         if (!state.isOf(newState.getBlock())) {
             if (world.getBlockEntity(pos) instanceof UegChargingDockBlockEntity be && !be.getDockedStack().isEmpty()) {
                 ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, be.removeDockedStack());
+            }
+            if (world instanceof ServerWorld sw) {
+                WireNetworkState.removeAllFor(sw, pos);
             }
         }
         super.onStateReplaced(state, world, pos, newState, moved);

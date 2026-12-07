@@ -1,6 +1,7 @@
 package com.annihilation.Block.Machines;
 
 import com.annihilation.Block.Machines.Entity.ReactorItemPortBlockEntity;
+import com.annihilation.aether.wire.WireInteractions;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -11,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ItemActionResult;
+import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -37,6 +39,9 @@ public class WastePortBlock extends BlockWithEntity {
     @Override
     protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
                                              PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (WireInteractions.isOmniWrench(stack)) {
+            return WireInteractions.handleUseOnNode(stack, world, pos, player, hand, hit.getSide());
+        }
         if (hand != Hand.MAIN_HAND) {
             return ItemActionResult.CONSUME;
         }
@@ -49,6 +54,17 @@ public class WastePortBlock extends BlockWithEntity {
             player.openHandledScreen(port);
         }
         return ActionResult.success(world.isClient());
+    }
+
+    @Override
+    protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.isOf(newState.getBlock())) {
+            if (world.getBlockEntity(pos) instanceof ReactorItemPortBlockEntity port) {
+                ItemScatterer.spawn(world, pos, port);
+                world.updateComparators(pos, this);
+            }
+        }
+        super.onStateReplaced(state, world, pos, newState, moved);
     }
 
     @Nullable

@@ -13,6 +13,7 @@ import com.annihilation.aether.core.ElementReaction;
 import com.annihilation.aether.core.ElementType;
 import com.annihilation.aether.item.ElementMaterialItem;
 import com.annihilation.aether.item.UegLoreLogItem;
+import com.annihilation.aether.item.UegOmniWrenchItem;
 import com.annihilation.aether.machine.AetherMachineBlock;
 import com.annihilation.aether.network.MonumentSyncPayload;
 import com.annihilation.aether.registry.AetherBlocks;
@@ -534,6 +535,11 @@ public class UegPortableTerminalScreen extends Screen {
             itemUsages.add(infoCard("高空架空超导拉线工具（需配线圈）", target, List.of(
                     "拉线与耗材：右键任意输电塔/接线柱/发电机/机器挂线，再右键 32m 内目标通电；每 8m 跨距消耗 1×金属/合金线圈（拆除或拆塔原数退还）。",
                     "物理与显化：自带 Verlet 绳索物理（不穿地不穿墙、受风摆动、实体碰线偏转），拖线时自动显化张力色与中继塔 8m 全息供电环。"
+            )));
+        } else if (target instanceof UegOmniWrenchItem) {
+            itemUsages.add(infoCard("三模式工业全能调试拆解器", target, List.of(
+                    "潜行右键空气切模式：① [快拆/旋转] 潜行右键秒拆回收全系机器管道并退线圈、普通右键旋朝向/切管道面；",
+                    "② [深度遥测] 右键读电量/流体/进度/裂变成形诊断；③ [维护清罐] 排废液/强制重扫裂变/一键断线退线圈。"
             )));
         } else if (target instanceof BlockItem bi) {
             Block blk = bi.getBlock();

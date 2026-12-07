@@ -306,9 +306,9 @@ public final class WireWorldRenderer {
 
     private static ItemStack findHeldSpool(PlayerEntity player) {
         ItemStack main = player.getMainHandStack();
-        if (WireInteractions.isWireSpool(main)) return main;
+        if (WireInteractions.isPureWireSpool(main)) return main;
         ItemStack off = player.getOffHandStack();
-        if (WireInteractions.isWireSpool(off)) return off;
+        if (WireInteractions.isPureWireSpool(off)) return off;
         return ItemStack.EMPTY;
     }
 

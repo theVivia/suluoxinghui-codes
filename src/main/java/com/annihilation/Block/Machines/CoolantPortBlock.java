@@ -1,6 +1,7 @@
 package com.annihilation.Block.Machines;
 
 import com.annihilation.Block.Machines.Entity.CoolantPortBlockEntity;
+import com.annihilation.aether.wire.WireInteractions;
 import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorageUtil;
 import net.minecraft.block.BlockRenderType;
@@ -47,6 +48,9 @@ public class CoolantPortBlock extends BlockWithEntity {
     @Override
     protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
                                              PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (WireInteractions.isOmniWrench(stack)) {
+            return WireInteractions.handleUseOnNode(stack, world, pos, player, hand, hit.getSide());
+        }
         if (stack.getItem() instanceof BucketItem) {
             if (!world.isClient() && world.getBlockEntity(pos) instanceof CoolantPortBlockEntity port) {
                 if (!FluidStorageUtil.interactWithFluidStorage(port.storage, player, hand)) {
