@@ -59,25 +59,7 @@ public class AnnihilationSwordItem extends SwordItem implements PoweredCombatIte
 
     @Override
     public ActionResult useOnBlock(ItemUsageContext context) {
-        PlayerEntity player = context.getPlayer();
-        if (player != null && player.isSneaking() && !context.getWorld().isClient()) {
-            EnergyStorage storage = EnergyRecoveryCoreItem.findEnergyAt(
-                    context.getWorld(), context.getBlockPos(), context.getSide());
-            if (storage != null) {
-                ItemStack stack = context.getStack();
-                long got = EnergyRecoveryCoreItem.pullFromStorage(
-                        storage, CAPACITY_E - AetherChargeHelper.getEnergy(stack));
-                if (got > 0) {
-                    AetherChargeHelper.addEnergy(stack, got, CAPACITY_E);
-                    context.getWorld().playSound(null, context.getBlockPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT,
-                            SoundCategory.PLAYERS, 0.8f, 1.55f);
-                    player.sendMessage(Text.literal("⚡ 湮灭之剑已充能 +" + got + " E (" + AetherChargeHelper.getEnergy(stack) + " / " + CAPACITY_E + " E)")
-                            .formatted(Formatting.LIGHT_PURPLE), true);
-                    return ActionResult.SUCCESS;
-                }
-            }
-        }
-        return ActionResult.PASS;
+        return AetherChargeHelper.tryChargeFromBlock(context, CAPACITY_E, "湮灭之剑", Formatting.LIGHT_PURPLE);
     }
 
     @Override

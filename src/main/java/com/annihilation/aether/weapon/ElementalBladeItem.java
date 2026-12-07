@@ -63,25 +63,7 @@ public class ElementalBladeItem extends SwordItem implements PoweredCombatItem {
 
     @Override
     public ActionResult useOnBlock(ItemUsageContext context) {
-        PlayerEntity player = context.getPlayer();
-        if (player != null && player.isSneaking() && !context.getWorld().isClient()) {
-            EnergyStorage storage = EnergyRecoveryCoreItem.findEnergyAt(
-                    context.getWorld(), context.getBlockPos(), context.getSide());
-            if (storage != null) {
-                ItemStack stack = context.getStack();
-                long got = EnergyRecoveryCoreItem.pullFromStorage(
-                        storage, energyCapacity - AetherChargeHelper.getEnergy(stack));
-                if (got > 0) {
-                    AetherChargeHelper.addEnergy(stack, got, energyCapacity);
-                    context.getWorld().playSound(null, context.getBlockPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT,
-                            SoundCategory.PLAYERS, 0.7f, 1.45f);
-                    player.sendMessage(Text.literal("⚡ 战刃电容已充能 +" + got + " E (" + AetherChargeHelper.getEnergy(stack) + " / " + energyCapacity + " E)")
-                            .formatted(Formatting.AQUA), true);
-                    return ActionResult.SUCCESS;
-                }
-            }
-        }
-        return ActionResult.PASS;
+        return AetherChargeHelper.tryChargeFromBlock(context, energyCapacity, "战刃电容", Formatting.AQUA);
     }
 
     @Override

@@ -2,7 +2,7 @@
   "type": "annihilation:plate_press_mk1",
   "ingredients": [
     {
-      "item": "annihilation:lead_ingot"
+      "item": "annihilation:lead_block"
     }
   ],
   "counts": [

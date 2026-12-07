@@ -2,7 +2,7 @@
   "type": "annihilation:plate_press_mk5",
   "ingredients": [
     {
-      "item": "annihilation:duskshade_alloy_ingot"
+      "item": "annihilation:duskshade_alloy_block"
     }
   ],
   "counts": [

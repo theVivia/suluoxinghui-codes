@@ -38,9 +38,7 @@ public final class UegDecorBlock {
     }
 
     private static void addTip(List<Text> tooltip, String subtitle) {
-        if (subtitle != null && !subtitle.isEmpty()) {
-            tooltip.add(Text.literal(subtitle).formatted(Formatting.AQUA));
-        }
+        // 建筑/装饰方块统一由 AetherTooltipRegistry 按需加载真实补充说明，避免与方块名重复且显示两行
     }
 
     public static class FullBlock extends Block {

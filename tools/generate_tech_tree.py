@@ -54,7 +54,7 @@ ERAS = [
     {"era": 1, "code": "E1", "name": "星辉重工", "subtitle": "钢外壳、火力发电与基础加工", "color": "#38BDF8"},
     {"era": 2, "code": "E2", "name": "雷纹与核废土", "subtitle": "氯碱化工、冷却循环与旧世折跃", "color": "#F59E0B"},
     {"era": 3, "code": "E3", "name": "暮影与裂变", "subtitle": "核裂变电站、EP 光谱捕集与分研院", "color": "#34D399"},
-    {"era": 4, "code": "E4", "name": "星心与彼岸", "subtitle": "聚变太阳、单晶硅、元素神兵与以太彼岸", "color": "#A78BFA"},
+    {"era": 4, "code": "E4", "name": "恒星与彼岸", "subtitle": "聚变太阳、单晶硅、元素神兵与以太彼岸", "color": "#A78BFA"},
     {"era": 5, "code": "E5", "name": "虚界奇点", "subtitle": "反物质对撞、奇点坍缩与双界星港决战", "color": "#F472B6"},
     {"era": 6, "code": "E6", "name": "湮灭双冠", "subtitle": "湮灭神兵神甲、虚空造物炉与世界基因库", "color": "#FDE047"},
 ]
@@ -113,7 +113,7 @@ NODE_SPECS: list[tuple[str, int, str, float, float, list[str] | None, str, dict[
 
     # ---- E3 ----
     ("e3_key", 3, "industry", 5.6, 0.5, ["acid_leaching"], "合成暮影合金外壳，跨入 E3 核能与元素分离时代", None),
-    ("matter_comp", 3, "industry", 6.5, 0.0, ["e3_key"], "建造物质压缩机，为高阶奇点压制储备重子质量团", None),
+    ("matter_comp", 3, "industry", 6.5, 0.0, ["e3_key"], "建造重子物质压缩机，为高阶奇点压制储备物质团", None),
     ("fission_online", 3, "energy", 5.8, 2.5, ["e3_key", "coolant_loop"], "建造核裂变反应堆控制器与多方块电站并安全点火", None),
     ("purex_cycle", 3, "energy", 6.8, 2.1, ["fission_online"], "乏燃料棒酸浸 + 萃取，再生浓缩铀与高阶凋相原料", None),
     ("hunt_wraith", 3, "explore", 5.8, 7.2, ["fission_online", "wasteland_gate"], "清理核废土或辐射区的衰变辐射畸变体", None),
@@ -129,7 +129,7 @@ NODE_SPECS: list[tuple[str, int, str, float, float, list[str] | None, str, dict[
     ("hunt_phase_jelly", 3, "explore", 6.7, 6.9, ["ep_capture"], "在高空/彼岸讨伐相位织网水母收集风相精矿", None),
 
     # ---- E4 ----
-    ("e4_key", 4, "industry", 7.6, 0.5, ["e3_key"], "合成星心合金外壳，解锁 E4 聚变、单晶硅与以太彼岸", None),
+    ("e4_key", 4, "industry", 7.6, 0.5, ["e3_key"], "合成恒星合金外壳，解锁 E4 聚变、单晶硅与以太彼岸", None),
     ("cz_wafer", 4, "industry", 8.5, 0.0, ["e4_key"], "建造柴氏单晶拉晶炉，制备 9N 悬浮区熔单晶硅与光相晶体", None),
     ("antimatter_sky", 4, "industry", 8.5, 1.0, ["e4_key"], "在高空架设反物质捕集器，为 E5 对撞反应积累反物质", None),
     ("deuterium_tritium", 4, "energy", 7.8, 2.9, ["cryo_line"], "深冷提纯氘与氚气瓶，点亮受控核聚变之种", None),
@@ -327,6 +327,46 @@ def png_to_data_uri(path: pathlib.Path | None) -> str:
         return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
+# 为机器加工 / 讨伐 / 巨构探索类节点补充真实工艺与推进卡片，确保 52/52 节点 0 空白占位文
+SUPPLEMENTAL_NODE_RECIPES: dict[str, list[dict[str, Any]]] = {
+    "cat_upgrades": [
+        {"kind": "算力配件阶梯", "inputs": ["Mk.I(E2·1.5×)", "Mk.II(E3·2.5×)", "Mk.III(E4·4×)", "Mk.IV(E5-6·8×)"], "output": "插入算力终端 CAT 槽不消耗并解锁高阶蓝图"},
+    ],
+    "hunt_wraith": [
+        {"kind": "核废土生态讨伐", "inputs": ["前往【核废土旧世】(E2 折跃门)", "携带抗辐装备与元素武装"], "output": "击杀辐射畸变体获取核素战利品"},
+    ],
+    "institute_monument": [
+        {"kind": "全存档 11 座唯一巨构", "inputs": ["主世界 7 座(火/冰/水/雷/风/木/生)", "核废土 2 座(地/凋)", "以太彼岸 2 座(光/空)"], "output": "169×159×90 超级分研院（中庭 85% EP 锚点 + 博物馆 + 金库）"},
+    ],
+    "sanctum_discovery": [
+        {"kind": "分研院定标获取", "inputs": ["击败分研院【圣所守卫者】(950 HP)", "或开启地下双层防爆金库展柜"], "output": "11 枚元素统御定标芯片（作模具永不消耗）"},
+    ],
+    "hunt_guardian": [
+        {"kind": "分研院 Boss 战", "inputs": ["任意 169×159 分研院中庭/地下金库", "50% 血量二阶段用双元素反应破 60% 物理减伤"], "output": "必掉对应元素统御芯片与高阶核心材"},
+    ],
+    "lore_collector": [
+        {"kind": "文明考古收藏", "inputs": ["11 座分研院公共博物馆展柜", "星港圣殿东翼黄金纪元总博物馆"], "output": "完整集齐 #01~#08 UEG 加密黑匣子（右键或终端[档案]翻阅）"},
+    ],
+    "hunt_phase_jelly": [
+        {"kind": "以太彼岸高空狩猎", "inputs": ["穿越【以太彼岸相位门】抵达浮岛星海", "推荐电磁导轨弩 44m 瞬发对空狙击"], "output": "击杀相位浮灵掉落相位引擎残片"},
+    ],
+    "deuterium_tritium": [
+        {"kind": "深冷精馏塔（副产氘）", "inputs": ["水相 1N 粗相 ×1", "空耐压钢瓶 ×1", "冷却液 200 mB"], "output": "水相精炼晶粉 ×2 + 聚变氘气瓶 ×1"},
+        {"kind": "以太相位反应塔（锂增殖氚）", "inputs": ["锂粉 ×2", "空耐压钢瓶 ×1"], "output": "聚变氚气瓶 ×1"},
+    ],
+    "liquid_aether_get": [
+        {"kind": "以太相位反应塔", "inputs": ["相位引擎残片 ×1", "冷却液 250 mB（防失超刷噬元生物）"], "output": "以太粉 ×2 + 液态以太 1000 mB"},
+    ],
+    "dual_catalysts": [
+        {"kind": "以太相位反应塔（E4 四大母材）", "inputs": ["冰+雷→超导线圈×4", "火+水→王水×4", "地+火→第一壁×4", "冰+地→约束衬套×4"], "output": "对应双元素工业高阶母材"},
+        {"kind": "以太相位反应塔（E5 两大终局母材）", "inputs": ["空压块+光压块 → 跨维折跃棱镜×2", "生压块+凋压块 → 生灭双极奇点媒质×2"], "output": "终局奇点压制与湮灭合金核心原料"},
+    ],
+    "slay_devourer": [
+        {"kind": "星港圣殿 5×5 奇点祭坛", "inputs": ["磁约束环 ×4", "奇点稳定器 ×4", "手持湮灭奇点右键祭坛核心"], "output": "召唤 4200 HP 三阶段【以太吞噬者】→ 必掉失控相位核心"},
+    ],
+}
+
+
 def build_tech_tree_data() -> dict[str, Any]:
     advs = load_advancements()
     zh = load_zh_lang()
@@ -355,6 +395,9 @@ def build_tech_tree_data() -> dict[str, Any]:
             adv_id = ""
             parents = parents_ovr or []
 
+        node_recipes = recipes_by_out.get(icon, [])[:3]
+        if not node_recipes and nid in SUPPLEMENTAL_NODE_RECIPES:
+            node_recipes = SUPPLEMENTAL_NODE_RECIPES[nid]
         nodes.append({
             "id": nid,
             "advancementId": adv_id,
@@ -368,7 +411,7 @@ def build_tech_tree_data() -> dict[str, Any]:
             "unlockHint": hint,
             "icon": icon,
             "parents": parents,
-            "recipes": recipes_by_out.get(icon, [])[:3],
+            "recipes": node_recipes,
         })
 
     # Verify all 44 advancements are included!
@@ -866,11 +909,7 @@ function selectNode(id, centerOn = false) {{
   }});
 
   const rBox = document.getElementById("d-recipes");
-  if (n.recipes && n.recipes.length) {{
-    rBox.innerHTML = n.recipes.map(r => `<div class="recipe-item"><div class="rk">${{r.kind}}</div><div>输入：${{r.inputs.join(" + ")}}</div><div style="color:var(--emerald)">产出：${{r.output}}</div></div>`).join("");
-  }} else {{
-    rBox.innerHTML = `<span style="font-size:12px;color:var(--muted)">探索 / 讨伐 / 机器多方块里程碑（游戏内按 K 查物可看完整关联工艺）</span>`;
-  }}
+  rBox.innerHTML = (n.recipes || []).map(r => `<div class="recipe-item"><div class="rk">${{r.kind}}</div><div>条件/输入：${{r.inputs.join(" + ")}}</div><div style="color:var(--emerald)">产物/效果：${{r.output}}</div></div>`).join("");
   renderTree();
 }}
 

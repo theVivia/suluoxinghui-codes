@@ -54,22 +54,7 @@ public class ElementalArtifactItem extends Item implements PoweredCombatItem {
 
     @Override
     public ActionResult useOnBlock(ItemUsageContext context) {
-        PlayerEntity player = context.getPlayer();
-        if (player != null && player.isSneaking() && !context.getWorld().isClient()) {
-            EnergyStorage storage = EnergyRecoveryCoreItem.findEnergyAt(
-                    context.getWorld(), context.getBlockPos(), context.getSide());
-            if (storage != null) {
-                ItemStack stack = context.getStack();
-                long got = EnergyRecoveryCoreItem.pullFromStorage(
-                        storage, energyCapacity - AetherChargeHelper.getEnergy(stack));
-                if (got > 0) {
-                    AetherChargeHelper.addEnergy(stack, got, energyCapacity);
-                    player.sendMessage(Text.literal("⚡ 法器矩阵已补充 +" + got + " E").formatted(Formatting.AQUA), true);
-                    return ActionResult.SUCCESS;
-                }
-            }
-        }
-        return ActionResult.PASS;
+        return AetherChargeHelper.tryChargeFromBlock(context, energyCapacity, "法器矩阵", Formatting.AQUA);
     }
 
     @Override

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "charging=false": {
+      "model": "annihilation:block/ueg_charging_dock"
+    },
+    "charging=true": {
+      "model": "annihilation:block/ueg_charging_dock_active"
+    }
+  }
+}

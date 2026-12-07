@@ -2,7 +2,7 @@
   "type": "annihilation:coil_former_mk5",
   "ingredients": [
     {
-      "item": "annihilation:voidreach_alloy_ingot"
+      "item": "annihilation:voidreach_alloy_nugget"
     }
   ],
   "counts": [

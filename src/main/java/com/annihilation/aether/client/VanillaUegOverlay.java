@@ -29,6 +29,7 @@ import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.slot.Slot;
@@ -48,13 +49,16 @@ public final class VanillaUegOverlay {
 
     public static void register() {
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-            // 1) 为所有容器界面挂载 U/R 快捷反查物品用途与来源！
+            // 1) 为所有容器界面挂载 U(查用途) / R(查来源与配方) 快捷反查，并规避搜索框打字误触
             if (screen instanceof HandledScreen<?> handled) {
                 ScreenKeyboardEvents.afterKeyPress(screen).register((scr, key, scancode, modifiers) -> {
+                    if (scr.getFocused() instanceof TextFieldWidget) {
+                        return;
+                    }
                     if (key == GLFW.GLFW_KEY_U || key == GLFW.GLFW_KEY_R) {
                         ItemStack hovered = findHoveredItem(client, handled);
                         if (!hovered.isEmpty()) {
-                            UegPortableTerminalScreen.openForItem(scr, hovered);
+                            UegPortableTerminalScreen.openForItem(scr, hovered, key == GLFW.GLFW_KEY_U);
                         }
                     }
                 });
@@ -140,7 +144,7 @@ public final class VanillaUegOverlay {
     }
 
     private static String resolveSystemScreenCode(Screen screen) {
-        if (screen instanceof TitleScreen) return "UEG-OS v5.4 // 湮灭物质 × 以太纪元";
+        if (screen instanceof TitleScreen) return "UEG-OS v5.8 // 湮灭物质 × 以太纪元";
         if (screen instanceof GameMenuScreen) return "UEG // 休眠态暂停控制台";
         if (screen instanceof SelectWorldScreen) return "UEG // 星区档案索引";
         if (screen instanceof CreateWorldScreen) return "UEG // 新星区创世参数";

@@ -770,29 +770,21 @@ public class UegTechTreeScreen extends Screen {
         }
         curY += 4;
 
-        // 5) 关联游戏内工艺预览
-        curY = drawSectionTitle(ctx, hx, curY, contentW, "核心工艺");
-        if (node.recipes().isEmpty()) {
-            for (OrderedText line : this.textRenderer.wrapLines(
-                    Text.literal("探索 / 讨伐 / 巨构里程碑，可点击下方按钮在终端中反查关联物品。"), contentW - 4)) {
-                ctx.drawText(this.textRenderer, line, hx + 2, curY, 0xFF8AA2BE, false);
-                curY += 10;
+        // 5) 关联游戏内工艺与推进要点
+        curY = drawSectionTitle(ctx, hx, curY, contentW, "核心工艺与要点");
+        for (RecipePreview rp : node.recipes()) {
+            ctx.drawText(this.textRenderer, Text.literal("▸ " + rp.kind()), hx + 2, curY, 0xFFF5B841, false);
+            curY += 10;
+            String inStr = "条件/输入: " + String.join(" + ", rp.inputs());
+            for (OrderedText line : this.textRenderer.wrapLines(Text.literal(inStr), contentW - 6)) {
+                ctx.drawText(this.textRenderer, line, hx + 4, curY, 0xFFB8D4EE, false);
+                curY += 9;
             }
-        } else {
-            for (RecipePreview rp : node.recipes()) {
-                ctx.drawText(this.textRenderer, Text.literal("▸ " + rp.kind()), hx + 2, curY, 0xFFF5B841, false);
-                curY += 10;
-                String inStr = "输入: " + String.join(" + ", rp.inputs());
-                for (OrderedText line : this.textRenderer.wrapLines(Text.literal(inStr), contentW - 6)) {
-                    ctx.drawText(this.textRenderer, line, hx + 4, curY, 0xFFB8D4EE, false);
-                    curY += 9;
-                }
-                for (OrderedText line : this.textRenderer.wrapLines(Text.literal("产出: " + rp.output()), contentW - 6)) {
-                    ctx.drawText(this.textRenderer, line, hx + 4, curY, 0xFF5CE89A, false);
-                    curY += 9;
-                }
-                curY += 4;
+            for (OrderedText line : this.textRenderer.wrapLines(Text.literal("产物/效果: " + rp.output()), contentW - 6)) {
+                ctx.drawText(this.textRenderer, line, hx + 4, curY, 0xFF5CE89A, false);
+                curY += 9;
             }
+            curY += 4;
         }
 
         int totalH = (curY + inspectorScroll) - bodyTop;

@@ -2,7 +2,7 @@
   "type": "annihilation:plate_press_mk5",
   "ingredients": [
     {
-      "item": "annihilation:aether_ingot"
+      "item": "annihilation:aether_crystal_block"
     }
   ],
   "counts": [

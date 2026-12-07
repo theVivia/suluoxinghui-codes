@@ -33,7 +33,7 @@
     {
       "era": 4,
       "code": "E4",
-      "name": "星心与彼岸",
+      "name": "恒星与彼岸",
       "subtitle": "聚变太阳、单晶硅、元素神兵与以太彼岸",
       "color": "#A78BFA"
     },
@@ -632,7 +632,18 @@
       "parents": [
         "e1_power"
       ],
-      "recipes": []
+      "recipes": [
+        {
+          "kind": "算力配件阶梯",
+          "inputs": [
+            "Mk.I(E2·1.5×)",
+            "Mk.II(E3·2.5×)",
+            "Mk.III(E4·4×)",
+            "Mk.IV(E5-6·8×)"
+          ],
+          "output": "插入算力终端 CAT 槽不消耗并解锁高阶蓝图"
+        }
+      ]
     },
     {
       "id": "e2_key",
@@ -852,9 +863,9 @@
       "col": 6.5,
       "row": 0.0,
       "frame": "task",
-      "title": "重子压实：质量团",
-      "description": "建造重子物质压缩机，为后续正反物质对撞储备重子质量团",
-      "unlockHint": "建造物质压缩机，为高阶奇点压制储备重子质量团",
+      "title": "重子压实：物质团",
+      "description": "建造重子物质压缩机，为后续正反物质对撞储备重子物质团",
+      "unlockHint": "建造重子物质压缩机，为高阶奇点压制储备物质团",
       "icon": "annihilation:matter_compressor",
       "parents": [
         "e3_key"
@@ -951,7 +962,16 @@
         "fission_online",
         "wasteland_gate"
       ],
-      "recipes": []
+      "recipes": [
+        {
+          "kind": "核废土生态讨伐",
+          "inputs": [
+            "前往【核废土旧世】(E2 折跃门)",
+            "携带抗辐装备与元素武装"
+          ],
+          "output": "击杀辐射畸变体获取核素战利品"
+        }
+      ]
     },
     {
       "id": "ep_capture",
@@ -1056,7 +1076,17 @@
       "parents": [
         "ep_capture"
       ],
-      "recipes": []
+      "recipes": [
+        {
+          "kind": "全存档 11 座唯一巨构",
+          "inputs": [
+            "主世界 7 座(火/冰/水/雷/风/木/生)",
+            "核废土 2 座(地/凋)",
+            "以太彼岸 2 座(光/空)"
+          ],
+          "output": "169×159×90 超级分研院（中庭 85% EP 锚点 + 博物馆 + 金库）"
+        }
+      ]
     },
     {
       "id": "sanctum_discovery",
@@ -1073,7 +1103,16 @@
       "parents": [
         "institute_monument"
       ],
-      "recipes": []
+      "recipes": [
+        {
+          "kind": "分研院定标获取",
+          "inputs": [
+            "击败分研院【圣所守卫者】(950 HP)",
+            "或开启地下双层防爆金库展柜"
+          ],
+          "output": "11 枚元素统御定标芯片（作模具永不消耗）"
+        }
+      ]
     },
     {
       "id": "hunt_guardian",
@@ -1090,7 +1129,16 @@
       "parents": [
         "sanctum_discovery"
       ],
-      "recipes": []
+      "recipes": [
+        {
+          "kind": "分研院 Boss 战",
+          "inputs": [
+            "任意 169×159 分研院中庭/地下金库",
+            "50% 血量二阶段用双元素反应破 60% 物理减伤"
+          ],
+          "output": "必掉对应元素统御芯片与高阶核心材"
+        }
+      ]
     },
     {
       "id": "lore_collector",
@@ -1107,7 +1155,16 @@
       "parents": [
         "sanctum_discovery"
       ],
-      "recipes": []
+      "recipes": [
+        {
+          "kind": "文明考古收藏",
+          "inputs": [
+            "11 座分研院公共博物馆展柜",
+            "星港圣殿东翼黄金纪元总博物馆"
+          ],
+          "output": "完整集齐 #01~#08 UEG 加密黑匣子（右键或终端[档案]翻阅）"
+        }
+      ]
     },
     {
       "id": "hunt_phase_jelly",
@@ -1124,7 +1181,16 @@
       "parents": [
         "ep_capture"
       ],
-      "recipes": []
+      "recipes": [
+        {
+          "kind": "以太彼岸高空狩猎",
+          "inputs": [
+            "穿越【以太彼岸相位门】抵达浮岛星海",
+            "推荐电磁导轨弩 44m 瞬发对空狙击"
+          ],
+          "output": "击杀相位浮灵掉落相位引擎残片"
+        }
+      ]
     },
     {
       "id": "e4_key",
@@ -1134,9 +1200,9 @@
       "col": 7.6,
       "row": 0.5,
       "frame": "goal",
-      "title": "E4 钥匙：星心合金外壳",
-      "description": "由暮影外壳升级出【星心合金外壳】，进入高维芯片、以太与反物质纪元",
-      "unlockHint": "合成星心合金外壳，解锁 E4 聚变、单晶硅与以太彼岸",
+      "title": "E4 钥匙：恒星合金外壳",
+      "description": "由暮影外壳升级出【恒星合金外壳】，进入高维芯片、以太与反物质纪元",
+      "unlockHint": "合成恒星合金外壳，解锁 E4 聚变、单晶硅与以太彼岸",
       "icon": "annihilation:starheart_alloy_casing",
       "parents": [
         "e3_key"
@@ -1225,7 +1291,25 @@
       "parents": [
         "cryo_line"
       ],
-      "recipes": []
+      "recipes": [
+        {
+          "kind": "深冷精馏塔（副产氘）",
+          "inputs": [
+            "水相 1N 粗相 ×1",
+            "空耐压钢瓶 ×1",
+            "冷却液 200 mB"
+          ],
+          "output": "水相精炼晶粉 ×2 + 聚变氘气瓶 ×1"
+        },
+        {
+          "kind": "以太相位反应塔（锂增殖氚）",
+          "inputs": [
+            "锂粉 ×2",
+            "空耐压钢瓶 ×1"
+          ],
+          "output": "聚变氚气瓶 ×1"
+        }
+      ]
     },
     {
       "id": "tokamak_fusion",
@@ -1300,7 +1384,16 @@
       "parents": [
         "aether_siphon"
       ],
-      "recipes": []
+      "recipes": [
+        {
+          "kind": "以太相位反应塔",
+          "inputs": [
+            "相位引擎残片 ×1",
+            "冷却液 250 mB（防失超刷噬元生物）"
+          ],
+          "output": "以太粉 ×2 + 液态以太 1000 mB"
+        }
+      ]
     },
     {
       "id": "infinite_aether",
@@ -1405,7 +1498,26 @@
         "aether_siphon",
         "ec_sinter"
       ],
-      "recipes": []
+      "recipes": [
+        {
+          "kind": "以太相位反应塔（E4 四大母材）",
+          "inputs": [
+            "冰+雷→超导线圈×4",
+            "火+水→王水×4",
+            "地+火→第一壁×4",
+            "冰+地→约束衬套×4"
+          ],
+          "output": "对应双元素工业高阶母材"
+        },
+        {
+          "kind": "以太相位反应塔（E5 两大终局母材）",
+          "inputs": [
+            "空压块+光压块 → 跨维折跃棱镜×2",
+            "生压块+凋压块 → 生灭双极奇点媒质×2"
+          ],
+          "output": "终局奇点压制与湮灭合金核心原料"
+        }
+      ]
     },
     {
       "id": "first_blade",
@@ -1607,7 +1719,7 @@
       "row": 0.5,
       "frame": "goal",
       "title": "E5 钥匙：虚界合金外壳",
-      "description": "以星心外壳与超导线圈铸成【虚界合金外壳】，触碰宇宙底层视界",
+      "description": "以恒星合金外壳与超导线圈铸成【虚界合金外壳】，触碰宇宙底层视界",
       "unlockHint": "合成虚界合金外壳，开启 E5 正反物质湮灭纪元",
       "icon": "annihilation:voidreach_alloy_casing",
       "parents": [
@@ -1759,7 +1871,17 @@
         "nexus_starport",
         "singularity_forge"
       ],
-      "recipes": []
+      "recipes": [
+        {
+          "kind": "星港圣殿 5×5 奇点祭坛",
+          "inputs": [
+            "磁约束环 ×4",
+            "奇点稳定器 ×4",
+            "手持湮灭奇点右键祭坛核心"
+          ],
+          "output": "召唤 4200 HP 三阶段【以太吞噬者】→ 必掉失控相位核心"
+        }
+      ]
     },
     {
       "id": "e6_key",

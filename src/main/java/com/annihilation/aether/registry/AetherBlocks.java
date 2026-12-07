@@ -7,6 +7,8 @@ import com.annihilation.aether.block.InfiniteAetherBlock;
 import com.annihilation.aether.block.MonumentRestorationBeaconBlock;
 import com.annihilation.aether.block.SanctumCoreBlock;
 import com.annihilation.aether.block.TooltipStructureBlock;
+import com.annihilation.aether.block.UegChargingDockBlock;
+import com.annihilation.aether.block.UegChargingDockBlockEntity;
 import com.annihilation.aether.world.AetherDimensions;
 import com.annihilation.aether.core.BiomeAbundanceEngine;
 import com.annihilation.aether.core.ElementType;
@@ -85,6 +87,9 @@ public final class AetherBlocks {
     public static final Block MONUMENT_RESTORATION_BEACON = new MonumentRestorationBeaconBlock(
             AbstractBlock.Settings.create().strength(8.0f, 120.0f).requiresTool().sounds(BlockSoundGroup.METAL));
 
+    public static final Block UEG_CHARGING_DOCK = new UegChargingDockBlock(
+            AbstractBlock.Settings.create().strength(4.5f, 30.0f).requiresTool().sounds(BlockSoundGroup.METAL));
+
     /* ===== 3. 11 座上古元素分研谐振锚点 ===== */
     public static final Map<ElementType, Block> SANCTUM_CORES = new EnumMap<>(ElementType.class);
 
@@ -93,6 +98,7 @@ public final class AetherBlocks {
 
     public static BlockEntityType<AetherMachineBlockEntity> AETHER_MACHINE_BLOCK_ENTITY;
     public static BlockEntityType<com.annihilation.aether.block.InfiniteAetherBlockEntity> INFINITE_AETHER_BLOCK_ENTITY;
+    public static BlockEntityType<UegChargingDockBlockEntity> UEG_CHARGING_DOCK_BLOCK_ENTITY;
     public static ExtendedScreenHandlerType<AetherMachineScreenHandler, AetherMachineData> AETHER_MACHINE_SCREEN_HANDLER;
 
     public static void register() {
@@ -117,6 +123,7 @@ public final class AetherBlocks {
         regMachineTabBlock("wasteland_gate_controller", WASTELAND_GATE_CONTROLLER);
         regMachineTabBlock("aether_realm_gate_controller", AETHER_REALM_GATE_CONTROLLER);
         regMachineTabBlock("monument_restoration_beacon", MONUMENT_RESTORATION_BEACON);
+        regMachineTabBlock("ueg_charging_dock", UEG_CHARGING_DOCK);
 
         for (ElementType el : ElementType.VALUES) {
             Block core = new SanctumCoreBlock(el,
@@ -149,6 +156,14 @@ public final class AetherBlocks {
                         INFINITE_AETHER
                 ).build());
 
+        UEG_CHARGING_DOCK_BLOCK_ENTITY = Registry.register(
+                Registries.BLOCK_ENTITY_TYPE,
+                Annihilation.id("ueg_charging_dock"),
+                FabricBlockEntityTypeBuilder.create(
+                        UegChargingDockBlockEntity::new,
+                        UEG_CHARGING_DOCK
+                ).build());
+
         AETHER_MACHINE_SCREEN_HANDLER = Registry.register(
                 Registries.SCREEN_HANDLER,
                 Annihilation.id("aether_machine"),
@@ -156,6 +171,7 @@ public final class AetherBlocks {
 
         // 注册 EnergyStorage.SIDED 与 FluidStorage.SIDED
         EnergyStorage.SIDED.registerForBlockEntity((be, dir) -> be, AETHER_MACHINE_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((be, dir) -> be.energy, UEG_CHARGING_DOCK_BLOCK_ENTITY);
         FluidStorage.SIDED.registerForBlockEntity((be, dir) -> {
             if (dir == Direction.DOWN) {
                 return be.outputTank;

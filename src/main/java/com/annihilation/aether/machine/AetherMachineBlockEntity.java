@@ -352,7 +352,7 @@ public class AetherMachineBlockEntity extends BlockEntity
                 markDirty();
                 return true;
             }
-            // 档位 1：质量团 + 反物质团正反物质对撞发电（10,000,000 E/t，总计 4G E）
+            // 档位 1：物质团 + 反物质团正反物质对撞发电（10,000,000 E/t，总计 4G E）
             boolean hasAntimatterPair = (s0.isOf(ModItems.MASS_CLUMP) && s1.isOf(ModItems.ANTIMATTER_CLUMP))
                     || (s0.isOf(ModItems.ANTIMATTER_CLUMP) && s1.isOf(ModItems.MASS_CLUMP));
             if (hasAntimatterPair) {
@@ -1247,7 +1247,25 @@ public class AetherMachineBlockEntity extends BlockEntity
         }
     }
 
-    /* ===== EnergyStorage ===== */
+    /* ===== EnergyStorage（标准 SnapshotParticipant 事务安全回滚，防止模拟事务误扣电） ===== */
+    private final net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant<Long> energySnapshot =
+            new net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant<>() {
+                @Override
+                protected Long createSnapshot() {
+                    return energy;
+                }
+
+                @Override
+                protected void readSnapshot(Long snapshot) {
+                    energy = snapshot;
+                }
+
+                @Override
+                protected void onFinalCommit() {
+                    markDirty();
+                }
+            };
+
     @Override
     public boolean supportsInsertion() {
         return !kind.isGenerator();
@@ -1255,7 +1273,7 @@ public class AetherMachineBlockEntity extends BlockEntity
 
     @Override
     public long insert(long maxAmount, TransactionContext transaction) {
-        if (kind.isGenerator()) {
+        if (kind.isGenerator() || maxAmount <= 0) {
             return 0;
         }
         long room = kind.energyCapacity() - energy;
@@ -1263,34 +1281,22 @@ public class AetherMachineBlockEntity extends BlockEntity
         if (inserted <= 0) {
             return 0;
         }
+        energySnapshot.updateSnapshots(transaction);
         energy += inserted;
-        markDirty();
-        transaction.addCloseCallback((ctx, result) -> {
-            if (!result.wasCommitted()) {
-                energy -= inserted;
-                markDirty();
-            }
-        });
         return inserted;
     }
 
     @Override
     public long extract(long maxAmount, TransactionContext transaction) {
-        if (!kind.isGenerator()) {
+        if (!kind.isGenerator() || maxAmount <= 0) {
             return 0;
         }
         long extracted = Math.min(maxAmount, energy);
         if (extracted <= 0) {
             return 0;
         }
+        energySnapshot.updateSnapshots(transaction);
         energy -= extracted;
-        markDirty();
-        transaction.addCloseCallback((ctx, result) -> {
-            if (!result.wasCommitted()) {
-                energy += extracted;
-                markDirty();
-            }
-        });
         return extracted;
     }
 

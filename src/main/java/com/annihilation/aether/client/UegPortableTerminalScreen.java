@@ -1,26 +1,46 @@
 package com.annihilation.aether.client;
 
 import com.annihilation.Annihilation;
+import com.annihilation.Block.Machines.PipeBlock;
+import com.annihilation.aether.block.DimensionalGateBlock;
+import com.annihilation.aether.block.MonumentRestorationBeaconBlock;
+import com.annihilation.aether.block.SanctumCoreBlock;
+import com.annihilation.aether.block.UegChargingDockBlock;
 import com.annihilation.aether.core.ElementReaction;
 import com.annihilation.aether.core.ElementType;
+import com.annihilation.aether.item.ElementMaterialItem;
 import com.annihilation.aether.item.UegLoreLogItem;
+import com.annihilation.aether.machine.AetherMachineBlock;
 import com.annihilation.aether.network.MonumentSyncPayload;
+import com.annihilation.aether.registry.AetherBlocks;
 import com.annihilation.aether.registry.AetherItems;
 import com.annihilation.aether.registry.AetherSounds;
+import com.annihilation.aether.registry.UegDecorBlocks;
 import com.annihilation.aether.research.ClientResearchCache;
 import com.annihilation.aether.research.MachineRecipeCatalog;
 import com.annihilation.aether.weapon.AnnihilationArmorItem;
+import com.annihilation.aether.weapon.AnnihilationSwordItem;
+import com.annihilation.aether.weapon.ElementalArtifactItem;
+import com.annihilation.aether.weapon.ElementalBladeItem;
+import com.annihilation.aether.weapon.ElementalRailbowItem;
 import com.annihilation.aether.weapon.EnergyRecoveryCoreItem;
 import com.annihilation.aether.weapon.PoweredCombatItem;
 import com.annihilation.client.ui.UegPrimitives;
 import com.annihilation.client.ui.UegTheme;
+import com.annihilation.item.CraftingToolItem;
+import com.annihilation.registry.ModItems;
+import net.minecraft.block.Block;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.BucketItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.SpawnEggItem;
 import net.minecraft.recipe.Ingredient;
 import net.minecraft.recipe.Recipe;
 import net.minecraft.recipe.RecipeEntry;
@@ -31,6 +51,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import org.jetbrains.annotations.Nullable;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -75,6 +96,7 @@ public class UegPortableTerminalScreen extends Screen {
     private final List<LookupRecipe> itemSources = new ArrayList<>();
     private final List<LookupRecipe> itemUsages = new ArrayList<>();
     private boolean lookupShowUsages = false;
+    private final @Nullable Boolean initialForceShowUsages;
     private int lookupPage = 0;
 
     // Tab 3: 元素与 55 反应
@@ -94,29 +116,42 @@ public class UegPortableTerminalScreen extends Screen {
     private record LookupRecipe(
             String title,
             boolean isCraftingGrid,
-            ItemStack[] grid3x3,
+            ItemStack[][] grid3x3Variants,
             List<MachineRecipeCatalog.SlotEntry> machineInputs,
             List<MachineRecipeCatalog.SlotEntry> machineOutputs,
             ItemStack primaryResult,
-            String extraLine
+            String extraLine,
+            List<String> infoLines
     ) {
+        boolean isInfoCard() {
+            return infoLines != null && !infoLines.isEmpty();
+        }
     }
 
     public UegPortableTerminalScreen(@Nullable Screen parent) {
-        this(parent, 0, null);
+        this(parent, 0, null, null);
     }
 
     public UegPortableTerminalScreen(@Nullable Screen parent, int initialTab, @Nullable Item focusItem) {
+        this(parent, initialTab, focusItem, null);
+    }
+
+    public UegPortableTerminalScreen(@Nullable Screen parent, int initialTab, @Nullable Item focusItem, @Nullable Boolean forceShowUsages) {
         super(Text.literal("UEG 随身信息终端"));
         this.parent = parent;
         this.activeTab = Math.max(0, Math.min(TABS.length - 1, initialTab));
         this.selectedItem = focusItem;
+        this.initialForceShowUsages = forceShowUsages;
     }
 
     public static void openForItem(@Nullable Screen parent, ItemStack stack) {
+        openForItem(parent, stack, false);
+    }
+
+    public static void openForItem(@Nullable Screen parent, ItemStack stack, boolean showUsages) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc == null || stack == null || stack.isEmpty()) return;
-        mc.setScreen(new UegPortableTerminalScreen(parent, 2, stack.getItem()));
+        mc.setScreen(new UegPortableTerminalScreen(parent, 2, stack.getItem(), showUsages));
     }
 
     @Override
@@ -162,7 +197,7 @@ public class UegPortableTerminalScreen extends Screen {
             this.selectedItem = filteredItems.get(0);
         }
         if (this.selectedItem != null) {
-            rebuildItemLookup(this.selectedItem);
+            rebuildItemLookup(this.selectedItem, this.initialForceShowUsages);
         }
         updateWidgetVisibility();
     }
@@ -197,24 +232,34 @@ public class UegPortableTerminalScreen extends Screen {
     }
 
     private void rebuildItemLookup(Item target) {
+        rebuildItemLookup(target, null);
+    }
+
+    private void rebuildItemLookup(Item target, @Nullable Boolean forceShowUsages) {
         itemSources.clear();
         itemUsages.clear();
         lookupPage = 0;
         if (target == null) return;
 
-        // 1) 扫描全部 MachineRecipeCatalog 机器工艺单
+        // 1) 扫描全部 MachineRecipeCatalog 机器工艺单（支持多变体全匹配）
         Set<String> seenSrc = new LinkedHashSet<>();
         Set<String> seenUse = new LinkedHashSet<>();
         for (MachineRecipeCatalog.MachineSummary ms : machines) {
             for (MachineRecipeCatalog.RecipeCard c : MachineRecipeCatalog.recipesFor(ms.id())) {
                 boolean matchesIn = false;
                 for (MachineRecipeCatalog.SlotEntry se : c.inputs()) {
-                    if (!se.stack().isEmpty() && se.stack().isOf(target)) matchesIn = true;
+                    if (se.matches(target)) {
+                        matchesIn = true;
+                        break;
+                    }
                 }
                 boolean matchesOut = false;
                 ItemStack firstOut = c.outputs().isEmpty() ? ItemStack.EMPTY : c.outputs().get(0).stack();
                 for (MachineRecipeCatalog.SlotEntry se : c.outputs()) {
-                    if (!se.stack().isEmpty() && se.stack().isOf(target)) matchesOut = true;
+                    if (se.matches(target)) {
+                        matchesOut = true;
+                        break;
+                    }
                 }
                 String key = ms.id() + ":" + c.title();
                 String extra = c.powerAndTime() + (c.fluidIn().isEmpty() ? "" : (" | " + c.fluidIn()));
@@ -225,7 +270,8 @@ public class UegPortableTerminalScreen extends Screen {
                         c.inputs(),
                         c.outputs(),
                         firstOut.isEmpty() ? new ItemStack(target) : firstOut,
-                        extra
+                        extra,
+                        List.of()
                 );
                 if (matchesOut && seenSrc.add(key)) {
                     itemSources.add(lr);
@@ -236,7 +282,7 @@ public class UegPortableTerminalScreen extends Screen {
             }
         }
 
-        // 2) 扫描客户端实时 RecipeManager（完整保留 ShapedRecipe 3×3 坐标网格与 ShapelessRecipe 排布）
+        // 2) 扫描客户端实时 RecipeManager（保留 Shaped/Shapeless 全部 Tag 变体用于序列帧轮播）
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc != null && mc.world != null) {
             var registries = mc.world.getRegistryManager();
@@ -261,8 +307,7 @@ public class UegPortableTerminalScreen extends Screen {
                 String rTypeName = formatRecipeType(Registries.RECIPE_TYPE.getId(recipe.getType()));
                 LookupRecipe lr;
                 if (recipe instanceof ShapedRecipe shaped) {
-                    ItemStack[] grid = new ItemStack[9];
-                    for (int k = 0; k < 9; k++) grid[k] = ItemStack.EMPTY;
+                    ItemStack[][] grid = new ItemStack[9][];
                     int rw = shaped.getWidth();
                     int rh = shaped.getHeight();
                     var ings = shaped.getIngredients();
@@ -272,52 +317,330 @@ public class UegPortableTerminalScreen extends Screen {
                             if (idx < ings.size()) {
                                 ItemStack[] matches = ings.get(idx).getMatchingStacks();
                                 if (matches.length > 0) {
-                                    grid[gy * 3 + gx] = matches[0].copy();
+                                    ItemStack[] copies = new ItemStack[matches.length];
+                                    for (int m = 0; m < matches.length; m++) copies[m] = matches[m].copy();
+                                    grid[gy * 3 + gx] = copies;
                                 }
                             }
                         }
                     }
                     lr = new LookupRecipe("工作台有序合成 (" + rw + "×" + rh + ")", true, grid,
-                            List.of(), List.of(), out.copy(), "按图示 3×3 位置摆放");
+                            List.of(), List.of(), out.copy(), "按图示 3×3 位置摆放", List.of());
                 } else if (recipe instanceof ShapelessRecipe shapeless) {
-                    ItemStack[] grid = new ItemStack[9];
-                    for (int k = 0; k < 9; k++) grid[k] = ItemStack.EMPTY;
+                    ItemStack[][] grid = new ItemStack[9][];
                     var ings = shapeless.getIngredients();
                     for (int k = 0; k < Math.min(9, ings.size()); k++) {
                         ItemStack[] matches = ings.get(k).getMatchingStacks();
                         if (matches.length > 0) {
-                            grid[k] = matches[0].copy();
+                            ItemStack[] copies = new ItemStack[matches.length];
+                            for (int m = 0; m < matches.length; m++) copies[m] = matches[m].copy();
+                            grid[k] = copies;
                         }
                     }
                     lr = new LookupRecipe("工作台无序合成", true, grid,
-                            List.of(), List.of(), out.copy(), "任意槽位放入即可合成");
+                            List.of(), List.of(), out.copy(), "任意槽位放入即可合成", List.of());
                 } else {
                     List<MachineRecipeCatalog.SlotEntry> ins = new ArrayList<>();
                     var ings = recipe.getIngredients();
                     for (int k = 0; k < Math.min(4, ings.size()); k++) {
                         ItemStack[] matches = ings.get(k).getMatchingStacks();
                         if (matches.length > 0) {
-                            ins.add(new MachineRecipeCatalog.SlotEntry("I" + (k + 1), matches[0].copy(), true));
+                            List<ItemStack> vs = new ArrayList<>(matches.length);
+                            for (ItemStack m : matches) vs.add(m.copy());
+                            ins.add(new MachineRecipeCatalog.SlotEntry("I" + (k + 1), vs, true));
                         }
                     }
                     List<MachineRecipeCatalog.SlotEntry> outs = List.of(
                             new MachineRecipeCatalog.SlotEntry("O1", out.copy(), true));
-                    lr = new LookupRecipe(rTypeName, false, null, ins, outs, out.copy(), "");
+                    lr = new LookupRecipe(rTypeName, false, null, ins, outs, out.copy(), "", List.of());
                 }
 
-                if (producesTarget && itemSources.size() < 24) {
+                if (producesTarget && itemSources.size() < 28) {
                     itemSources.add(lr);
                 }
-                if (usesTarget && itemUsages.size() < 32) {
+                if (usesTarget && itemUsages.size() < 36) {
                     itemUsages.add(lr);
                 }
             }
         }
-        // 若没有合成来源但有用途，自动切到用途栏方便直接查看
-        if (itemSources.isEmpty() && !itemUsages.isEmpty()) {
+
+        // 3) 补充精确的结构化「非合成来源」与「非合成用途」百科卡（杜绝偷懒占位文）
+        appendNonCraftingSources(target);
+        appendNonCraftingUsages(target);
+
+        if (forceShowUsages != null) {
+            lookupShowUsages = forceShowUsages;
+        } else if (itemSources.isEmpty() && !itemUsages.isEmpty()) {
             lookupShowUsages = true;
         } else {
             lookupShowUsages = false;
+        }
+    }
+
+    private LookupRecipe infoCard(String title, Item target, List<String> lines) {
+        return new LookupRecipe(title, false, null, List.of(), List.of(), new ItemStack(target), "", lines);
+    }
+
+    private void appendNonCraftingSources(Item target) {
+        Identifier id = Registries.ITEM.getId(target);
+        String ns = id.getNamespace();
+        String path = id.getPath();
+
+        if (!Annihilation.MOD_ID.equals(ns)) {
+            if (itemSources.isEmpty()) {
+                itemSources.add(infoCard("原版世界获取", target, List.of(
+                        "所属：Minecraft 原版自然生成 / 采掘 / 生物掉落或交易获取。",
+                        "提示：本物品在当前工业链中可作为基础原料或燃料参与后续加工。"
+                )));
+            }
+            return;
+        }
+
+        if (path.endsWith("_ore")) {
+            boolean deep = path.startsWith("deepslate_");
+            boolean wastelandRich = path.contains("uranium") || path.contains("tungsten")
+                    || path.contains("cobalt") || path.contains("fluorite");
+            List<String> lines = new ArrayList<>();
+            lines.add("采掘位置：" + (deep ? "主世界深板岩层（Y < 0 地下矿脉）" : "主世界地下矿脉") + "，使用铁镐或更高阶镐开采。");
+            if (wastelandRich) {
+                lines.add("富矿加成：前往【核废土旧世】（E2 折跃门）可开采 3× 富集矿脉！");
+            }
+            lines.add("加工建议：优先投入【粉碎机 Mk.I~V】获取 2× 矿粉再烧炼，也可直接入熔炉/电炉烧锭。");
+            itemSources.add(infoCard("自然矿脉开采", target, lines));
+        } else if (target == AetherItems.POD_BOOT_DISC) {
+            itemSources.add(infoCard("开局自动发放", target, List.of(
+                    "获取方式：新建存档首次进入世界时，自动发放到玩家背包。",
+                    "配套物品：同时赠送 1 台【UEG 数据衍化算力终端】，落地即可零耗电启动 E1。"
+            )));
+        } else if (path.endsWith("_mastery_chip")) {
+            ElementType el = ElementType.byId(path.replace("_mastery_chip", ""));
+            String elZh = el != null ? el.nameZh() : "对应";
+            String dim = (el == ElementType.GEO || el == ElementType.DEATHO) ? "核废土旧世"
+                    : ((el == ElementType.OPTICO || el == ElementType.VOIDO) ? "能量界·以太彼岸" : "主世界");
+            itemSources.add(infoCard("超级分研院 Boss 与地下金库", target, List.of(
+                    "获取位置：" + dim + " 唯一【" + elZh + "相 UEG 超级分研院（169×159）】。",
+                    "获取方式：击败分研院镇守 Boss【圣所守卫者】(950 HP) 掉落，或开启地下双层防爆金库展柜。",
+                    "快速寻路：点击上方 [星图] 页签直接查看本存档该分研院的精确 (X, Z) 坐标。"
+            )));
+        } else if (target == AetherItems.ROGUE_PHASE_CORE) {
+            itemSources.add(infoCard("终局 Boss 讨伐必掉", target, List.of(
+                    "获取位置：【能量界·以太彼岸】(0, 96, 0) 唯一【双界沙漏总控星港圣殿（249×245）】。",
+                    "触发条件：在 120 格天体星盘决战巨场中央 5×5 祭坛放入 4 磁约束环 + 4 奇点稳定器 + 1 湮灭奇点，击败 4200 HP 三阶段 Boss【以太吞噬者】必掉。"
+            )));
+        } else if (target == AetherItems.PHASE_ENGINE_SCRAP) {
+            itemSources.add(infoCard("精英生物掉落 & 博物馆宝箱", target, List.of(
+                    "战斗掉落：击杀【噬元生物】、【相位浮灵】等以太生态精英生物掉落。",
+                    "探索搜刮：探索 11 座分研院公共科学博物馆与星港东翼黄金纪元总博物馆展柜宝箱。"
+            )));
+        } else if (target instanceof UegLoreLogItem chip) {
+            itemSources.add(infoCard("黄金纪元博物馆展柜收藏", target, List.of(
+                    "获取位置：11 座元素分研院博物馆与星港东翼【黄金纪元总博物馆】（完整收藏 #01~#08 黑匣子）。",
+                    chip.chapter() == 1 ? "额外途径：开局将《休眠舱启动光盘》放入算力终端破译 E1 也会导出 #01 黑匣子。" : "按 K 打开终端 [星图] 可定位各博物馆坐标。"
+            )));
+        } else if (target == AetherItems.WORLD_GENE_SEED) {
+            itemSources.add(infoCard("终局合成 / 圣殿秘藏", target, List.of(
+                    "获取方式：击败【以太吞噬者】夺取《失控相位核心》后合成，或开启星港圣殿终局秘藏箱获得。"
+            )));
+        } else if (target instanceof SpawnEggItem) {
+            itemSources.add(infoCard("创造模式生物召唤蛋", target, List.of(
+                    "获取方式：仅在创造模式物品栏获取，用于测试与召唤对应自定义生物或 Boss。"
+            )));
+        } else if (target instanceof BlockItem bi && bi.getBlock() instanceof SanctumCoreBlock core) {
+            itemSources.add(infoCard("唯一超级分研院中庭核心", target, List.of(
+                    "分布位置：自然预装于对应【" + core.element().nameZh() + "相 UEG 超级分研院】中央子午仪穹顶中庭。",
+                    "特性：在其半径 12 格内放置【EP 环境多相捕集塔】可锁定 85% 本元素特富集丰度！"
+            )));
+        } else if (path.equals("infinite_energy") || path.equals("infinite_aether") || path.equals("infinite_coolant")) {
+            itemSources.add(infoCard("创造 / 调试专用无限源", target, List.of(
+                    "获取方式：创造模式测试方块，向六面提供无限电力 / 液态以太 / 冷却液，无生存合成表。"
+            )));
+        } else if (target instanceof BucketItem) {
+            String src = switch (path) {
+                case "coolant_bucket" -> "在【冷却液加工器】用萤石粉 + 纯水合成，或用铁桶从世界液池汲取。";
+                case "liquid_aether_bucket" -> "在【以太相位反应塔】虹吸相位残片产出液态以太，用铁桶从充排槽 [F] 接取。";
+                case "sulfuric_acid_bucket" -> "在【湿法制酸釜】用硫粉 + 高压氧气 + 纯水制浓硫酸后用铁桶接取。";
+                case "hydrofluoric_acid_bucket" -> "在【湿法制酸釜】用萤石粉 + 浓硫酸制氢氟酸后用铁桶接取。";
+                case "p507_extractant_bucket" -> "在【湿法制酸釜】用煤粉 + 烧碱 + 浓硫酸制 P507 后用铁桶接取。";
+                default -> "用空铁桶从对应流体储罐或世界液体中汲取。";
+            };
+            itemSources.add(infoCard("流体桶获取途径", target, List.of(src)));
+        } else if (itemSources.isEmpty()) {
+            String tipKey = "tooltip.annihilation." + path;
+            String tip = I18n.hasTranslation(tipKey) ? I18n.translate(tipKey) : "详见工作台、机器工艺单或探索巨构遗迹获取。";
+            itemSources.add(infoCard("模组物品获取指引", target, List.of(
+                    "条目说明：" + tip,
+                    "提示：按 H 打开全景科技树查看该物品在 E0~E6 时代链中的准确前置节点。"
+            )));
+        }
+    }
+
+    private void appendNonCraftingUsages(Item target) {
+        Identifier id = Registries.ITEM.getId(target);
+        String ns = id.getNamespace();
+        String path = id.getPath();
+
+        if (target instanceof UegLoreLogItem chip) {
+            itemUsages.add(infoCard("右键解码阅读黑匣子", target, List.of(
+                    "手持右键：在聊天栏直接解码播报第 #0" + chip.chapter() + " 卷《" + chip.titleZh() + "》。",
+                    "随时回顾：按 K 打开随身终端 → 切到 [档案] 页可永久翻阅全部 8 份宇宙史料。"
+            )));
+            return;
+        }
+        if (target instanceof CraftingToolItem) {
+            itemUsages.add(infoCard("工作台耐久手工具（不消失）", target, List.of(
+                    "机制：共 1,000 耐久，放入工作台参与无序合成后不会消失，仅扣除 1 点耐久。",
+                    "用途：用于 E0→E1 起步阶段手锻工业板、手锉金属齿轮与手绕铜/铁线圈。"
+            )));
+        }
+        if (target instanceof EnergyRecoveryCoreItem core) {
+            List<String> lines = new ArrayList<>();
+            lines.add("随身供能：放背包即可自动给全部神兵回充，电容上限 " + String.format(Locale.ROOT, "%,d E", core.capacity()) + "。");
+            lines.add("如何充能：站上【UEG 通用能量充能底座】无线快充，或右键放入底座挂机充。");
+            if (core.refundsOnReaction()) {
+                lines.add("协议特效：触发 55 双元素反应时双倍回收溢散以太能。");
+            }
+            if (core.supportsWirelessLink()) {
+                lines.add("跨维无线：潜行右键任意供电端口或充能底座绑定锚点，全维度自动远程拉电！");
+            }
+            itemUsages.add(infoCard("随身以太供能核心", target, lines));
+        } else if (target instanceof ElementalBladeItem blade) {
+            itemUsages.add(infoCard("元素战刃 · 近战与反应破盾", target, List.of(
+                    "主攻特性：近战斩击附带【" + blade.element().nameZh() + "】元素头顶印记，与异相神兵连招触发 55 双元素反应并击破 Boss 相位护盾。",
+                    "充能方式：站上【UEG 通用能量充能底座】秒充、右键放底座挂机充，或背包带能量恢复核心自动补电。"
+            )));
+        } else if (target instanceof ElementalRailbowItem bow) {
+            itemUsages.add(infoCard("电磁导轨弩 · 44m 远程瞬发狙击", target, List.of(
+                    "右键发射：瞬间射出 44m 直线【" + bow.element().nameZh() + "】高能射线，精准挂印记并触发 55 双元素反应。",
+                    "充能方式：站上【UEG 通用能量充能底座】无线快充，或背包带能量恢复核心自动补电。"
+            )));
+        } else if (target instanceof ElementalArtifactItem art) {
+            itemUsages.add(infoCard("元素法器 · 范围领域引爆", target, List.of(
+                    "右键展开：释放【" + art.element().nameZh() + "】范围元素领域，对周围所有敌怪挂附印记并群发双元素反应。",
+                    "充能方式：站上【UEG 通用能量充能底座】无线快充，或背包带能量恢复核心自动补电。"
+            )));
+        } else if (target instanceof AnnihilationSwordItem) {
+            itemUsages.add(infoCard("终局神兵 · 湮灭之剑", target, List.of(
+                    "近战裁决：无视常规无敌帧，单次削减目标 25% 最大生命值并直接引爆空/凋湮灭反应。",
+                    "右键抹除：消耗内置电容释放范围奇点抹除冲击；可站上【UEG 通用能量充能底座】高速回充。"
+            )));
+        } else if (target instanceof AnnihilationArmorItem) {
+            itemUsages.add(infoCard("终局湮灭神装 · 永不磨损", target, List.of(
+                    "免充能特性：穿戴永不掉耐久且无需电力，四件齐穿赋予永久创造飞行与负面效果全免疫。"
+            )));
+        } else if (target instanceof BlockItem bi) {
+            Block blk = bi.getBlock();
+            if (blk instanceof UegChargingDockBlock) {
+                itemUsages.add(infoCard("双模式通用充能底座用法", target, List.of(
+                        "接电方式：六面可接能量管道或直接贴着任意发电机/裂变端口/托卡马克放置，自动拉电缓存 100M E。",
+                        "充能方式：① 站上底座自动给全背包神兵与能量核心无线快充；② 手持武器右键放入底座挂机高速充，再右键取回。"
+                )));
+            } else if (blk instanceof DimensionalGateBlock) {
+                boolean isAether = path.contains("aether_realm");
+                itemUsages.add(infoCard("跨维度传送折跃门", target, List.of(
+                        isAether
+                                ? "右键传送：往返【主世界 ⇄ 能量界·以太彼岸 (E4)】；直达星港圣殿南侧接驳台 (0, 96, 118)。"
+                                : "右键传送：往返【主世界 ⇄ 核废土旧世 (E2)】；3× 铀/钨/钴/萤石富矿，坐落 地/凋 超级分研院。",
+                        "安全机制：传送自动铺设 UEG 防坠着陆平台，再次右键可随时返回主世界。"
+                )));
+            } else if (blk instanceof MonumentRestorationBeaconBlock) {
+                itemUsages.add(infoCard("灾后防坏档 · 巨构重构信标", target, List.of(
+                        "使用条件：放置在受损唯一巨构原址半径 180 格内（可在 [星图] 查坐标），背包装齐跨维补足物料后右键激活。",
+                        "重构规则：流式无损重建整座超级巨构与 Boss 锚点，恢复模式严格跳过宝箱防刷宝。"
+                )));
+            } else if (blk instanceof PipeBlock pipe) {
+                String media = pipe.type().isConductive() ? "导能复合（同传电力 + 对应介质）"
+                        : (pipe.type().transfersEnergy() ? "电力传输"
+                        : (pipe.type().transfersFluids() ? "流体/气体传输" : "物品物流传输"));
+                itemUsages.add(infoCard("3D 工业管网连接与模式切换", target, List.of(
+                        "管道类型：T" + pipe.tier() + " " + media + "，自动吸附相邻机器与兼容管道。",
+                        "操作方式：空手普通右键查看实时电量与流率；空手潜行右键循环切换接口模式 [自动 / 抽取 / 断开]。"
+                )));
+            } else if (blk instanceof AetherMachineBlock amb) {
+                int rCount = MachineRecipeCatalog.recipesFor(amb.kind().id()).size();
+                String eraTag = amb.kind().uegCode().split(" ")[0];
+                itemUsages.add(infoCard(eraTag + " 重工业设备放置运行", target, List.of(
+                        "部署方式：放置后接入对应时代电网" + (amb.kind().isGenerator() ? "对外输出电力" : "并通入所需流体/原料") + "，右键打开 210×184 UEG 终端界面。",
+                        "内置蓝图：右侧 [蓝图] 抽屉已登记 " + rCount + " 套分槽工艺单，也可切到本终端 [机器] 页随时查阅。"
+                )));
+            } else if (blk instanceof SanctumCoreBlock core) {
+                itemUsages.add(infoCard("85% 元素特富集谐振锚点", target, List.of(
+                        "核心功能：在半径 12 格内架设【EP 环境多相捕集塔】，即可将该塔的【" + core.element().nameZh() + "】元素抽中概率锁定提升至 85%！"
+                )));
+            } else if (blk == AetherBlocks.MAGNETIC_CONFINEMENT_RING) {
+                itemUsages.add(infoCard("多方块防爆约束 & 终局祭坛构件", target, List.of(
+                        "防爆功能：放置于【正反物质湮灭反应腔】周围 5×4×5 区域，每座 -25% 爆炸率，4 座即达 0% 爆炸。",
+                        "祭坛召唤：在星港圣殿 5×5 祭坛摆齐 4 磁环 + 4 稳定器 + 湮灭奇点可召唤【以太吞噬者】。"
+                )));
+            } else if (blk == AetherBlocks.SINGULARITY_STABILIZER) {
+                itemUsages.add(infoCard("多方块增产提速 & 终局祭坛构件", target, List.of(
+                        "增益功能：放置于【正反物质湮灭反应腔】周围每座增产 +2 湮灭粒；放置于【视界奇点压制机】周围显著提速。",
+                        "祭坛召唤：与 4 座磁约束环配合激活星港圣殿 5×5 奇点祭坛。"
+                )));
+            } else if (blk == AetherBlocks.AETHER_ALTAR_CORE) {
+                itemUsages.add(infoCard("终局 Boss 奇点召唤祭坛核心", target, List.of(
+                        "触发方式：在周围布置 4 座磁约束环 + 4 座奇点稳定器，手持【湮灭奇点】右键即可召唤 4200 HP 三阶段 Boss【以太吞噬者】。"
+                )));
+            } else if (path.contains("fission_reactor") || path.startsWith("reactor_") || path.equals("coolant_port")) {
+                itemUsages.add(infoCard("E2 核裂变反应堆多方块组件", target, List.of(
+                        "搭建方式：用反应堆外壳围合堆芯，装配控制器、燃料输入口、废料输出口、冷却液口与能量输出口。",
+                        "超频机制：常规通冷却液稳定发电；通入【液态以太】直接触发 2× 超级散热与 2× 发电倍率！"
+                )));
+            } else if (UegDecorBlocks.BY_ID.containsKey(path)) {
+                List<String> lines = new ArrayList<>();
+                lines.add("建筑用途：UEG 科幻建筑与 3D 定制内饰方块，支持切石机低成本量产、铁镐无损回收。");
+                String tipKey = "tooltip.annihilation." + path;
+                if (I18n.hasTranslation(tipKey)) {
+                    lines.add("特性说明：" + I18n.translate(tipKey));
+                }
+                itemUsages.add(infoCard("UEG 科幻建筑与 3D 内饰", target, lines));
+            } else if (itemUsages.isEmpty() && Annihilation.MOD_ID.equals(ns)) {
+                // 其他机器方块（如 Mk.I~V 加工机、离心机、冷却液加工器、燃料组装机、火力发电机）
+                for (MachineRecipeCatalog.MachineSummary ms : machines) {
+                    String prefix = ms.id().replace("_mk1", "");
+                    if (path.equals(ms.id()) || path.startsWith(prefix + "_mk")) {
+                        int cnt = MachineRecipeCatalog.recipesFor(ms.id()).size();
+                        itemUsages.add(infoCard("E" + ms.era() + " 工业设备放置运行", target, List.of(
+                                "使用方式：放置并接入能源管网，右键打开 UEG 界面即可批量加工（含 " + cnt + " 类工艺单）。",
+                                "配套技巧：切到本终端 [机器] 页或打开机器右侧 [蓝图] 抽屉可查看全部槽位动态轮播示例。"
+                        )));
+                        break;
+                    }
+                }
+            }
+        } else if (target instanceof BucketItem && Annihilation.MOD_ID.equals(ns)) {
+            String useDesc = switch (path) {
+                case "liquid_aether_bucket" -> "向 EP 塔灌注触发 4× 极速捕集；向裂变堆与托卡马克灌注触发 2× 超频发电！";
+                case "coolant_bucket" -> "核裂变反应堆防过热冷媒、深冷精馏塔冷源、EP 塔 2× 捕集液与以太反应塔防失超冷却液。";
+                case "sulfuric_acid_bucket" -> "供湿法制酸釜 / 酸浸反应釜进行工业酸浸与制氢氟酸。";
+                case "hydrofluoric_acid_bucket" -> "供湿法制酸釜气化六氟化铀（UF6）及固相元素酸浸。";
+                case "p507_extractant_bucket" -> "供逆流萃取箱进行火/雷/地 3N 母液与 PUREX 贫铀闭路萃取。";
+                default -> "右键倒出流体，或直接投入机器流体充排槽 [F] 灌注储罐。";
+            };
+            itemUsages.add(infoCard("工业流体灌注与倒出", target, List.of(
+                    useDesc,
+                    "操作：可直接放入机器 [F] 充排槽，或倒出后由液体/通用流体管道抽入。"
+            )));
+        } else if (target instanceof SpawnEggItem) {
+            itemUsages.add(infoCard("右键召唤对应实体", target, List.of(
+                    "手持对任意方块表面右键，立即在目标位置生成对应模组生物或 Boss。"
+            )));
+        }
+
+        // 若以上均未命中且列表仍空，读取真实中文 tooltip + lore（杜绝笼统占位文）
+        if (itemUsages.isEmpty()) {
+            String tipKey = "tooltip." + ns + "." + path;
+            String loreKey = tipKey + ".lore";
+            List<String> lines = new ArrayList<>();
+            if (I18n.hasTranslation(tipKey)) {
+                lines.add("功能定位：" + I18n.translate(tipKey));
+            }
+            if (I18n.hasTranslation(loreKey)) {
+                lines.add("工程档案：" + I18n.translate(loreKey));
+            }
+            if (lines.isEmpty()) {
+                lines.add("该物品当前没有下游合成配方，可作为独立道具、建筑材料或收藏品使用。");
+            }
+            itemUsages.add(infoCard("物品功能说明", target, lines));
         }
     }
 
@@ -333,13 +656,13 @@ public class UegPortableTerminalScreen extends Screen {
             case "stonecutting" -> "切石机";
             default -> {
                 if (path.startsWith("alloy_smelter")) yield "合金冶炼炉";
-                if (path.startsWith("crusher")) yield "工业粉碎机";
-                if (path.startsWith("plate_press")) yield "金属压板机";
-                if (path.startsWith("gear_cutter")) yield "精密切齿机";
-                if (path.startsWith("coil_former")) yield "电磁绕线机";
-                if (path.startsWith("electric_furnace")) yield "工业电炉";
+                if (path.startsWith("crusher")) yield "粉碎机";
+                if (path.startsWith("plate_press")) yield "板材压制机";
+                if (path.startsWith("gear_cutter")) yield "齿轮加工机";
+                if (path.startsWith("coil_former")) yield "线圈成型器";
+                if (path.startsWith("electric_furnace")) yield "电炉";
                 if (path.equals("centrifuge")) yield "工业离心机";
-                if (path.equals("fuel_assembler")) yield "燃料组装机";
+                if (path.equals("fuel_assembler")) yield "核燃料棒组装机";
                 yield path;
             }
         };
@@ -465,12 +788,12 @@ public class UegPortableTerminalScreen extends Screen {
         ctx.fill(x, gy, x + boxW, top + PANEL_H - 12, THEME.bgSubpanel());
         ctx.drawText(this.textRenderer, Text.literal("核心操作与神兵充能指南"), x + 8, gy + 7, THEME.accentPrimary(), true);
         String[] tips = {
-                "⚡ 武器/神兵充能：① 手持神兵或能量恢复核心，潜行右键任意发电机/反应堆能量口/能量管直充；",
-                "   ② 背包携带 [能量恢复接口/协议/传输] 自动回充全部神兵（传输版支持跨维度无线抽电）",
-                "• 快捷查物：容器内悬停物品按 U 查用途 / R 查 3×3 配方，按 K 或点背包底部按钮开终端",
+                "⚡ 武器/神兵充能：① 放置【UEG 通用能量充能底座】接电后，站上去无线秒充全背包，或手持武器右键放入挂机充；",
+                "   ② 背包带 [能量恢复接口/协议/传输] 自动回充神兵；也可潜行右键供电端口直充",
+                "• 快捷查物与科技树：按 H 开独立全景科技树；悬停物品按 U 直查用途 / R 直查来源与 3×3 配方",
                 "• 管道操作：空手普通右键查看电量与流率；空手潜行右键切换 [自动 / 抽取 / 断开]",
-                "• 唯一遗迹与维度：点上方 [星图] 查看全部 11+1 座巨构博物馆坐标与新维度折跃门指南",
-                "• 避坑提示：木/生/凋严禁进电炉（会变废灰，需真空冻干机）；以太塔断冷却会刷噬元生物"
+                "• 唯一遗迹与维度：点上方 [星图] 查看全部 11+1 座精装巨构博物馆坐标与双维度折跃门",
+                "• 避坑提示：木/生/凋严禁进电炉（需走超临界真空冻干机）；以太反应塔断冷却会刷噬元生物"
         };
         int ty = gy + 21;
         for (String tip : tips) {
@@ -530,7 +853,7 @@ public class UegPortableTerminalScreen extends Screen {
         ctx.drawText(this.textRenderer, Text.literal(cur.nameZh() + "（点图标查来源/用途）"), rx + 6, listY + 4, THEME.accentPrimary(), true);
 
         if (cards.isEmpty()) {
-            ctx.drawText(this.textRenderer, Text.literal("暂无登记配方"), rx + 8, listY + 26, THEME.textSecondary(), false);
+            ctx.drawText(this.textRenderer, Text.literal("该设备为多方块/自动运行终端，无需固定输入配方"), rx + 8, listY + 26, THEME.textSecondary(), false);
             return;
         }
         machineRecipePage = Math.max(0, Math.min(cards.size() - 1, machineRecipePage));
@@ -658,21 +981,35 @@ public class UegPortableTerminalScreen extends Screen {
         int cardY = subY + 19;
 
         if (activeList.isEmpty()) {
-            String emptyMsg = lookupShowUsages
-                    ? "该物品为终局成品 / 装备 / 建筑装饰或直接右键使用"
-                    : "自然开采 / 巨构博物馆宝箱 / 生物与 Boss 掉落获得";
-            ctx.drawText(this.textRenderer, Text.literal(emptyMsg), rx + 10, cardY + 18, THEME.textSecondary(), false);
+            ctx.drawText(this.textRenderer,
+                    Text.literal(lookupShowUsages ? "当前物品没有登记下游合成配方" : "当前物品没有登记合成配方"),
+                    rx + 10, cardY + 18, THEME.textSecondary(), false);
         } else {
             lookupPage = Math.max(0, Math.min(activeList.size() - 1, lookupPage));
             LookupRecipe lr = activeList.get(lookupPage);
             ctx.drawText(this.textRenderer, Text.literal(this.textRenderer.trimToWidth(lr.title(), rw - 16)),
                     rx + 8, cardY, THEME.accentPrimary(), true);
 
-            if (lr.isCraftingGrid() && lr.grid3x3() != null) {
-                // 真实 3×3 工作台九宫格矩阵！
+            if (lr.isInfoCard()) {
+                int iy = cardY + 15;
+                int maxY = ry0 + rh - (selectedItem instanceof PoweredCombatItem ? 50 : 24);
+                ctx.fill(rx + 6, iy - 3, rx + rw - 6, Math.max(iy + 24, maxY - 2), 0x880C1826);
+                ctx.fill(rx + 6, iy - 3, rx + 8, Math.max(iy + 24, maxY - 2), lookupShowUsages ? 0xFF56F0A8 : THEME.accentPrimary());
+                for (String para : lr.infoLines()) {
+                    var wrapped = this.textRenderer.wrapLines(Text.literal("• " + para), rw - 22);
+                    for (var line : wrapped) {
+                        if (iy > maxY - 10) break;
+                        ctx.drawText(this.textRenderer, line, rx + 12, iy, THEME.textPrimary(), false);
+                        iy += 11;
+                    }
+                    iy += 4;
+                }
+            } else if (lr.isCraftingGrid() && lr.grid3x3Variants() != null) {
+                // 真实 3×3 工作台九宫格矩阵（支持原版 Tag 多变体序列帧轮播）
                 int gx0 = rx + 18;
                 int gy0 = cardY + 15;
                 int cell = 20;
+                long frameStep = Util.getMeasuringTimeMs() / 1100L;
                 ctx.fill(gx0 - 4, gy0 - 4, gx0 + cell * 3 + 4, gy0 + cell * 3 + 4, 0xAA0A131E);
                 ctx.drawBorder(gx0 - 4, gy0 - 4, cell * 3 + 8, cell * 3 + 8, THEME.borderMid());
                 for (int row = 0; row < 3; row++) {
@@ -681,9 +1018,12 @@ public class UegPortableTerminalScreen extends Screen {
                         int sy = gy0 + row * cell;
                         ctx.fill(sx, sy, sx + 18, sy + 18, 0xFF101C2A);
                         ctx.drawBorder(sx, sy, 18, 18, 0xFF284864);
-                        ItemStack st = lr.grid3x3()[row * 3 + col];
-                        if (st != null && !st.isEmpty()) {
-                            drawInteractiveItem(ctx, st, sx + 1, sy + 1, mouseX, mouseY);
+                        ItemStack[] variants = lr.grid3x3Variants()[row * 3 + col];
+                        if (variants != null && variants.length > 0) {
+                            ItemStack st = variants[(int) Math.floorMod(frameStep, variants.length)];
+                            if (st != null && !st.isEmpty()) {
+                                drawInteractiveItem(ctx, st, sx + 1, sy + 1, mouseX, mouseY);
+                            }
                         }
                     }
                 }
@@ -705,7 +1045,7 @@ public class UegPortableTerminalScreen extends Screen {
                     ctx.drawText(this.textRenderer, Text.literal(lr.extraLine()), gx0 - 2, gy0 + cell * 3 + 8, THEME.textSecondary(), false);
                 }
             } else {
-                // 机器 / 熔炉分槽工艺单
+                // 机器 / 熔炉分槽工艺单（同步多变体序列帧轮播）
                 int my = cardY + 13;
                 for (int k = 0; k < Math.min(4, lr.machineInputs().size()); k++) {
                     drawEntryRow(ctx, lr.machineInputs().get(k), rx + 8, my, rw - 16, mouseX, mouseY, true);
@@ -727,7 +1067,7 @@ public class UegPortableTerminalScreen extends Screen {
             int fy = ry0 + rh - 15;
             ctx.fill(rx + 6, fy, rx + 28, fy + 12, THEME.bgPanel());
             ctx.drawText(this.textRenderer, Text.literal("◀"), rx + 14, fy + 2, lookupPage > 0 ? THEME.accentPrimary() : THEME.borderDim(), false);
-            String ps = "配方 " + (lookupPage + 1) + " / " + activeList.size();
+            String ps = "条目 " + (lookupPage + 1) + " / " + activeList.size();
             ctx.drawText(this.textRenderer, Text.literal(ps), rx + (rw - this.textRenderer.getWidth(ps)) / 2, fy + 2, THEME.textPrimary(), false);
             ctx.fill(rx + rw - 28, fy, rx + rw - 6, fy + 12, THEME.bgPanel());
             ctx.drawText(this.textRenderer, Text.literal("▶"), rx + rw - 20, fy + 2, lookupPage + 1 < activeList.size() ? THEME.accentPrimary() : THEME.borderDim(), false);
@@ -740,8 +1080,8 @@ public class UegPortableTerminalScreen extends Screen {
             ctx.drawBorder(rx + 6, cy, rw - 12, 25, 0xFF2ED4FF);
             String capStr = String.format(Locale.ROOT, "⚡ 电容上限 %,d E", pci.maxEnergyCapacity());
             String howStr = (selectedItem instanceof EnergyRecoveryCoreItem)
-                    ? "充能：右键发电机/反应堆能量口；传输版潜行右键跨维绑定"
-                    : "充能：潜行右键供电口直充，或背包带[能量恢复核心]自动补电";
+                    ? "充能：站上【UEG 通用充能底座】无线快充；传输版潜行右键绑定锚点"
+                    : "充能：站上【UEG 通用充能底座】秒充、右键放底座挂机充或带能量核心";
             ctx.drawText(this.textRenderer, Text.literal(capStr), rx + 10, cy + 3, 0xFFFFE066, true);
             ctx.drawText(this.textRenderer, Text.literal(this.textRenderer.trimToWidth(howStr, rw - 20)),
                     rx + 10, cy + 14, 0xFF9CEEFF, false);
@@ -1084,6 +1424,24 @@ public class UegPortableTerminalScreen extends Screen {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        boolean typing = (this.searchField != null && this.searchField.isFocused());
+        if (!typing && (keyCode == GLFW.GLFW_KEY_U || keyCode == GLFW.GLFW_KEY_R)) {
+            boolean wantUsages = (keyCode == GLFW.GLFW_KEY_U);
+            Item target = this.hoveredClickableItem != null ? this.hoveredClickableItem : this.selectedItem;
+            if (target != null) {
+                this.selectedItem = target;
+                this.activeTab = 2;
+                rebuildItemLookup(target, wantUsages);
+                updateWidgetVisibility();
+                playSound(AetherSounds.UI_CLICK_BLIP, 0.45f, wantUsages ? 1.16f : 1.05f);
+                return true;
+            }
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     private static void playSound(net.minecraft.sound.SoundEvent snd, float vol, float pitch) {

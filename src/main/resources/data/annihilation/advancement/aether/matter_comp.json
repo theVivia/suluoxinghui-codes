@@ -4,10 +4,10 @@
       "id": "annihilation:matter_compressor"
     },
     "title": {
-      "text": "重子压实：质量团"
+      "text": "重子压实：物质团"
     },
     "description": {
-      "text": "建造重子物质压缩机，为后续正反物质对撞储备重子质量团"
+      "text": "建造重子物质压缩机，为后续正反物质对撞储备重子物质团"
     },
     "frame": "task",
     "show_toast": true,

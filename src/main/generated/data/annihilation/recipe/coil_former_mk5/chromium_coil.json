@@ -2,7 +2,7 @@
   "type": "annihilation:coil_former_mk5",
   "ingredients": [
     {
-      "item": "annihilation:chromium_ingot"
+      "item": "annihilation:chromium_nugget"
     }
   ],
   "counts": [

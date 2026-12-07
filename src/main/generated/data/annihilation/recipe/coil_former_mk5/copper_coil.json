@@ -2,7 +2,7 @@
   "type": "annihilation:coil_former_mk5",
   "ingredients": [
     {
-      "item": "minecraft:copper_ingot"
+      "item": "annihilation:copper_nugget"
     }
   ],
   "counts": [

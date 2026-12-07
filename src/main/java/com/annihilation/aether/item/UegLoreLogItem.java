@@ -48,7 +48,7 @@ public class UegLoreLogItem extends Item {
         if (!world.isClient()) {
             world.playSound(null, user.getX(), user.getY(), user.getZ(),
                     SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS, 0.7f, 1.6f);
-            user.sendMessage(Text.literal("═══ UEG 联邦加密黑匣子 #0" + chapter + " // " + titleZh + " ═══")
+            user.sendMessage(Text.literal("◈ UEG 联邦加密黑匣子 #0" + chapter + " // " + titleZh)
                     .formatted(Formatting.AQUA, Formatting.BOLD), false);
             for (String line : paragraphs) {
                 user.sendMessage(Text.literal("  " + line).formatted(Formatting.GRAY), false);

@@ -77,12 +77,14 @@ def collect_registered_ids():
         "liquid_aether_block", "sulfuric_acid_block", "hydrofluoric_acid_block", "p507_extractant_block",
         "aether_crystal_block", "magnetic_confinement_ring", "singularity_stabilizer",
         "infinite_aether", "aether_altar_core",
-        "wasteland_gate_controller", "aether_realm_gate_controller", "monument_restoration_beacon"
+        "wasteland_gate_controller", "aether_realm_gate_controller", "monument_restoration_beacon",
+        "ueg_charging_dock"
     }
     aether_block_items = {
         "aether_crystal_block", "magnetic_confinement_ring", "singularity_stabilizer",
         "infinite_aether", "aether_altar_core",
-        "wasteland_gate_controller", "aether_realm_gate_controller", "monument_restoration_beacon"
+        "wasteland_gate_controller", "aether_realm_gate_controller", "monument_restoration_beacon",
+        "ueg_charging_dock"
     }
     for el_id, *_ in ELEMENTS:
         aether_blocks.add(f"sanctum_core_{el_id}")
@@ -353,6 +355,16 @@ def main():
     shadow_r = sorted(gen_r_rel & res_r_rel)
     if shadow_r:
         errors.append(f"Shadowing duplicate recipe paths ({len(shadow_r)}): {shadow_r[:8]}")
+    required_files.append(RES_ASSETS / "blockstates/ueg_charging_dock.json")
+    required_files.append(RES_ASSETS / "models/block/ueg_charging_dock.json")
+    required_files.append(RES_ASSETS / "models/block/ueg_charging_dock_active.json")
+    required_files.append(RES_ASSETS / "models/item/ueg_charging_dock.json")
+    required_files.append(RES_ASSETS / "textures/block/ueg_charging_dock_top.png")
+    required_files.append(RES_ASSETS / "textures/block/ueg_charging_dock_top_active.png")
+    required_files.append(RES_ASSETS / "textures/block/ueg_charging_dock_top_active.png.mcmeta")
+    required_files.append(RES_ASSETS / "textures/block/ueg_charging_dock_side.png")
+    required_files.append(RES_DATA / "loot_table/blocks/ueg_charging_dock.json")
+    required_files.append(RES_DATA / "recipe/ueg_charging_dock.json")
     required_files.append(RES_ASSETS / "ui/tech_tree.json")
     required_files.append(ROOT / "docs/tech-tree/index.html")
     for rf in required_files:
@@ -364,10 +376,23 @@ def main():
         if dev_im.size != (592, 592):
             errors.append(f"aether_devourer.png size mismatch: {dev_im.size} != (592, 592)")
 
-    # 校验全模组物品/方块中文 Tooltip 覆盖率 + 零省略号截断 + 零英文 .lore 回退
-    missing_tips = [x for x in sorted(all_items) if f"tooltip.annihilation.{x}" not in zh]
+    # 校验全模组功能物品/方块中文 Tooltip 覆盖率（纯外观建筑装饰方块不强迫写复读名字的废话） + 零省略号 + 零英文 .lore 回退
+    from ueg_decor_catalog import ALL_UEG_DECOR_IDS
+    decor_set = set(ALL_UEG_DECOR_IDS)
+    missing_tips = [x for x in sorted(all_items) if x not in decor_set and f"tooltip.annihilation.{x}" not in zh]
     if missing_tips:
-        errors.append(f"Missing zh_cn tooltips for {len(missing_tips)} items: {missing_tips[:10]}")
+        errors.append(f"Missing zh_cn tooltips for {len(missing_tips)} functional items: {missing_tips[:10]}")
+    # 校验 tech_tree.json 52/52 节点 0 空白工艺卡 + 0 混用旧术语
+    tt_data = json.loads((RES_ASSETS / "ui/tech_tree.json").read_text(encoding="utf-8"))
+    empty_tt = [n["id"] for n in tt_data.get("nodes", []) if not n.get("recipes")]
+    if empty_tt:
+        errors.append(f"Tech tree nodes with empty recipes ({len(empty_tt)}): {empty_tt}")
+    banned_terms = ("质量团", "星心合金", "星心外壳", "金属压板机", "精密切齿机", "电磁绕线机")
+    for chk_path in (GEN_ASSETS / "lang/zh_cn.json", RES_ASSETS / "ui/tech_tree.json"):
+        txt = chk_path.read_text(encoding="utf-8")
+        hit = [t for t in banned_terms if t in txt]
+        if hit:
+            errors.append(f"Inconsistent terminology {hit} found in {chk_path.name}")
     ellipses = [k for k, v in zh.items() if isinstance(v, str) and ("…" in v or "..." in v)]
     if ellipses:
         errors.append(f"Truncated ellipsis found in zh_cn.json ({len(ellipses)}): {ellipses[:8]}")
