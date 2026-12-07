@@ -4,10 +4,10 @@
       "id": "annihilation:annihilation_power_core"
     },
     "title": {
-      "text": "亿瓦级引擎：正反物质发电核"
+      "text": "亿瓦级引擎：正反物质产能核"
     },
     "description": {
-      "text": "建成【正反物质湮灭发电核】，最高输出 250,000,000 E/t 驱动空元造物炉！"
+      "text": "建成【正反物质湮灭产能核】，最高输出 250,000,000 E/t 驱动空元造物炉！"
     },
     "frame": "challenge",
     "show_toast": true,

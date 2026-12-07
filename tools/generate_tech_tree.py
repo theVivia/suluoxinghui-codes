@@ -87,8 +87,8 @@ def load_advancements() -> dict[str, dict[str, Any]]:
 # col: 0..11 horizontal progression column, row: 0..7 vertical lane
 NODE_SPECS: list[tuple[str, int, str, float, float, list[str] | None, str, dict[str, Any] | None]] = [
     # ---- E0 ----
-    ("e0_terminal", 0, "industry", 0.0, 0.5, [], "开局自动发放：放置算力终端并投入启动光盘即可零耗电解锁 E1",
-     {"title": "UEG 数据衍化算力终端", "description": "放置《UEG 数据衍化算力终端》并投入开局赠送的《休眠舱启动光盘》，零耗电破译 E1 机械工业蓝图。",
+    ("e0_terminal", 0, "industry", 0.0, 0.5, [], "开局自动发放：放置算力终端并投入启动光盘即可零耗能解锁 E1",
+     {"title": "UEG 数据衍化算力终端", "description": "放置【UEG 数据衍化算力终端】并投入开局赠送的【休眠舱启动光盘】，零耗能破译 E1 机械工业蓝图。",
       "icon": "annihilation:data_research_terminal", "frame": "goal"}),
     ("ueg_architecture", 0, "explore", 0.0, 6.2, ["e0_terminal"], "使用切石机用常见建材批量加工 136 种 UEG 科幻建筑与 3D 内饰方块",
      {"title": "UEG 136 种科幻建筑与内饰", "description": "解锁并制造暗钛装甲、微晶白瓷、氧化铜桁架、11 元素发光徽章砖与量子吊灯/休眠舱等 136 种定制 3D 建材。",
@@ -96,15 +96,18 @@ NODE_SPECS: list[tuple[str, int, str, float, float, list[str] | None, str, dict[
 
     # ---- E1 ----
     ("root", 1, "industry", 1.2, 0.5, ["e0_terminal"], "锻造第一块钢外壳，正式步入 E1 重工业纪元", None),
-    ("e1_power", 1, "energy", 1.2, 2.2, ["root"], "搭建火力发电机与管道网络，输出第一束稳定工业电流", None),
+    ("e1_power", 1, "energy", 1.2, 2.2, ["root"], "搭建燃炉产能机与导能管网，输出第一束稳定工业能流", None),
+    ("ueg_wire_grid", 1, "energy", 2.2, 2.8, ["e1_power"], "架设 19 种线圈独立物理导线、输能中继塔、12m 无线供能桩、通用充能底座与多功能工程拆解器",
+     {"title": "架空输能能网与无线供能桩", "description": "使用【UEG 超导拉线卷轴】消耗全部 19 种金属/合金/以太/超导线圈拉设对应材质物理悬链导线（18~64m，8k~500M E/t，副手放线圈可直接指定），配合【UEG 输能中继塔】【UEG 无线供能桩】【UEG 通用能量充能底座】与【UEG 多功能工程调试拆解器】构筑全场无管线工业园区。",
+      "icon": "annihilation:ueg_wireless_power_hub", "frame": "goal"}),
     ("cat_upgrades", 1, "industry", 2.2, 1.3, ["e1_power"], "在终端 CAT 槽依次安装 Mk.I~Mk.IV 算力配件以解锁 E2~E6 纪元",
-     {"title": "算力配件 Mk.I ~ Mk.IV", "description": "制造并插入算力终端 CAT 槽，逐阶破译 E2 核电、E3 裂变与元素、E4 聚变与以太彼岸、E5-E6 终局科技。",
+     {"title": "算力配件 Mk.I ~ Mk.IV", "description": "制造并插入算力终端 CAT 槽，逐阶破译 E2 化工与核能、E3 裂变与元素、E4 聚变与以太彼岸、E5-E6 终局科技。",
       "icon": "annihilation:compute_module_mk1", "frame": "goal"}),
 
     # ---- E2 ----
-    ("e2_key", 2, "industry", 3.0, 0.5, ["e1_power", "cat_upgrades"], "合成雷纹合金外壳，解锁 E2 化工与核电设备", None),
+    ("e2_key", 2, "industry", 3.0, 0.5, ["e1_power", "cat_upgrades"], "合成雷纹合金外壳，解锁 E2 化工与核能设备", None),
     ("chlor_alkali", 2, "energy", 3.9, 1.9, ["e2_key"], "建造工业电解槽，打通氯碱与霍尔炼铝工艺线", None),
-    ("coolant_loop", 2, "energy", 3.9, 2.9, ["e2_key"], "建造冷却液处理机，建立核电与高能机器的氟化冷却循环", None),
+    ("coolant_loop", 2, "energy", 3.9, 2.9, ["e2_key"], "建造冷却液处理机，建立核能与高能机器的氟化冷却循环", None),
     ("acid_leaching", 2, "energy", 4.8, 1.9, ["chlor_alkali"], "建造化学酸浸釜，量产浓硫酸与氢氟酸", None),
     ("wasteland_gate", 2, "explore", 3.2, 6.2, ["e2_key"], "建造旧世焦土折跃门，右键前往核废土旧世采集 3× 铀/钨/钴与探索 地/凋 分研院",
      {"title": "旧世焦土折跃门（核废土）", "description": "跨维折跃至【核废土旧世】(E2-E3)：3× 铀/钨/钴/萤石富矿带，并坐落 地/凋 两座 169×159 超级分研院。",
@@ -123,7 +126,7 @@ NODE_SPECS: list[tuple[str, int, str, float, float, list[str] | None, str, dict[
     ("institute_monument", 3, "explore", 5.5, 5.7, ["ep_capture"], "按 K 打开星图定位主世界 7 座、核废土 2 座、以太彼岸 2 座共 11 座唯一 169×159 超级分研院",
      {"title": "11 座唯一超级分研院与博物馆", "description": "探索 169×159×90 博物馆级分研院综合体：公共科学博物馆、四层科研楼、停机坪穿梭机与地下金库，85% EP 特富集场！",
       "icon": "annihilation:sanctum_core_pyro", "frame": "goal"}),
-    ("sanctum_discovery", 3, "explore", 6.5, 5.7, ["institute_monument"], "攻略分研院中央守卫者，获取对应元素的《统御定标芯片》", None),
+    ("sanctum_discovery", 3, "explore", 6.5, 5.7, ["institute_monument"], "攻略分研院中央守卫者，获取对应元素的统御定标芯片", None),
     ("hunt_guardian", 3, "explore", 7.4, 5.4, ["sanctum_discovery"], "击败 950 HP 双阶段 11 技能上古圣所机甲守卫，收获相位引擎残片", None),
     ("lore_collector", 3, "explore", 7.4, 6.2, ["sanctum_discovery"], "在分研院与总馆展柜中收集 #01~#08 黄金纪元黑匣子日志芯片", None),
     ("hunt_phase_jelly", 3, "explore", 6.7, 6.9, ["ep_capture"], "在高空/彼岸讨伐相位织网水母收集风相精矿", None),
@@ -140,10 +143,10 @@ NODE_SPECS: list[tuple[str, int, str, float, float, list[str] | None, str, dict[
     ("sfe_bio", 4, "element", 7.8, 3.8, ["e4_key", "ep_capture"], "建造 -80°C 超临界冻干机，无损提纯 木/生/凋 生物法则元素", None),
     ("ec_sinter", 4, "element", 8.6, 4.3, ["e4_key", "sx_line", "sfe_bio"], "使用热等静压机将高纯元素烧结为本征压块", None),
     ("dual_catalysts", 4, "element", 9.4, 3.6, ["aether_siphon", "ec_sinter"], "合成六大双元素工业合晶，驱动高阶奇点配方", None),
-    ("first_blade", 4, "element", 9.4, 4.6, ["ec_sinter"], "锻造首把元素魔导战刃（潜行右键电池/充能器快速补电）", None),
+    ("first_blade", 4, "element", 9.4, 4.6, ["ec_sinter"], "锻造首把元素魔导战刃（置于通用能量充能底座或携带供能核心高速补能）", None),
     ("first_railbow", 4, "element", 10.2, 4.1, ["first_blade"], "制造 44m 电磁相位轨道狙击弓，远程触发 55 种元素反应", None),
     ("first_artifact", 4, "element", 10.2, 4.8, ["first_blade"], "制造元素法器，支持范围元素附着与核辐射净化术", None),
-    ("energy_core", 4, "element", 10.2, 5.4, ["first_blade"], "制作随身无线受电核心，放背包自动为全套神兵与神甲供能", None),
+    ("energy_core", 4, "element", 10.2, 5.4, ["first_blade"], "制作随身无线供能核心，放背包自动为全套神兵补能", None),
     ("aether_gate", 4, "explore", 8.3, 6.2, ["e4_key"], "建造以太彼岸相位门，前往能量界探索 光/空 分研院与中心星港圣殿",
      {"title": "以太彼岸相位门（能量界）", "description": "跨维折跃至【能量界·以太彼岸】(E4-E6)：抵达南侧接驳台，正面仰望 249×245 双界沙漏总控星港圣殿！",
       "icon": "annihilation:aether_realm_gate_controller", "frame": "goal"}),
@@ -155,18 +158,19 @@ NODE_SPECS: list[tuple[str, int, str, float, float, list[str] | None, str, dict[
     # ---- E5 ----
     ("e5_key", 5, "industry", 9.6, 0.5, ["antimatter_sky", "cz_wafer"], "合成虚界合金外壳，开启 E5 正反物质湮灭纪元", None),
     ("collider_online", 5, "energy", 10.4, 1.1, ["e5_key"], "在 4 座磁约束环保护下启动正反物质湮灭反应腔（0% 爆炸率）", None),
-    ("annihilation_power", 5, "energy", 11.2, 1.5, ["collider_online"], "建造亿瓦级正反物质湮灭发电核，实现终极无限电力", None),
-    ("singularity_forge", 5, "industry", 11.1, 0.5, ["collider_online", "matter_comp"], "以奇点压制机坍缩出第一颗《湮灭奇点》", None),
+    ("annihilation_power", 5, "energy", 11.2, 1.5, ["collider_online"], "建造亿瓦级正反物质湮灭产能核，实现终极海量供能", None),
+    ("singularity_forge", 5, "industry", 11.1, 0.5, ["collider_online", "matter_comp"], "以奇点压制机坍缩出第一颗湮灭奇点", None),
     ("nexus_starport", 5, "explore", 10.1, 6.2, ["aether_gate", "singularity_forge"], "登上 249×245×171 双界沙漏总控星港圣殿，在 120 格天体星盘祭坛迎战最终 Boss",
      {"title": "双界沙漏总控星港圣殿 (249×245)", "description": "以太彼岸中心全档唯一太空城巨构：120 格星环决战场、4 座裂爪磁极尖塔、黄金纪元总博物馆、12 舱生态休眠穹顶与三层舰桥。",
       "icon": "annihilation:aether_altar_core", "frame": "goal"}),
     ("slay_devourer", 5, "explore", 11.1, 6.2, ["nexus_starport", "singularity_forge"], "在星港祭坛投入奇点激活 4200 HP 三阶段巨构 Boss【以太吞噬者】，夺回失控相位核心", None),
 
     # ---- E6 ----
-    ("e6_key", 6, "industry", 12.1, 0.5, ["slay_devourer"], "合成终极湮灭合金外壳，破译 E6 黄金纪元双冠科技", None),
-    ("annihilation_sword", 6, "element", 12.1, 4.1, ["singularity_forge", "e6_key"], "锻造冠名超模终局神剑《湮灭之刃》", None),
-    ("annihilation_armor", 6, "element", 12.1, 4.9, ["singularity_forge", "e6_key"], "锻造四件套星辉飞行神甲《湮灭战甲》", None),
-    ("e6_graduation", 6, "industry", 13.0, 2.5, ["e6_key", "annihilation_power"], "点亮虚空造物炉与世界基因库，封堵双界连接点，完成双冠毕业！", None),
+    ("e6_key", 6, "industry", 12.1, 0.5, ["slay_devourer"], "合成终极湮灭合金外壳，破译 E6 黄金纪元终局科技", None),
+    ("annihilation_sword", 6, "element", 12.1, 4.1, ["singularity_forge", "e6_key"], "锻造冠名超模终局神剑【湮灭之剑】", None),
+    ("annihilation_armor", 6, "element", 12.1, 4.9, ["singularity_forge", "e6_key"], "锻造四件套星辉飞行神甲【湮灭战甲】", None),
+    ("e6_graduation", 6, "industry", 13.0, 2.0, ["e6_key", "annihilation_power"], "点亮空元造物炉与重启世界终端，封堵双界连接点！", None),
+    ("world_reboot_dual_ring", 6, "explore", 13.0, 3.6, ["e6_graduation"], "同时运行世界环境库还原终端（逐环重建岩层沃土清泉）与世界基因库复苏终端（覆绿生林复苏生灵），将破碎主世界长回正常世界！", None),
 ]
 
 
@@ -329,6 +333,14 @@ def png_to_data_uri(path: pathlib.Path | None) -> str:
 
 # 为机器加工 / 讨伐 / 巨构探索类节点补充真实工艺与推进卡片，确保 52/52 节点 0 空白占位文
 SUPPLEMENTAL_NODE_RECIPES: dict[str, list[dict[str, Any]]] = {
+    "ueg_wire_grid": [
+        {"kind": "19 种线圈 1-to-1 独立物理导线", "inputs": ["铅/锡/铁/铜/镍/铝/金/银/钢/钴/铬", "雷纹/钨/暮影/恒星/以太/零阻超导/虚界/湮灭"], "output": "18~64m 跨距 · 8k~500M E/t · 独立色相与轻重垂度（副手直接指定，拆除原样退还）"},
+        {"kind": "无线供能桩 & 充能底座 & 多功能拆解器", "inputs": ["UEG 输能中继塔(8m)", "UEG 无线供能桩(12m·40M E)", "UEG 通用能量充能底座", "UEG 多功能工程调试拆解器"], "output": "整厂无管线无线供能 + 武器悬浮旋转快充 + 三模式快拆遥测维护"},
+    ],
+    "world_reboot_dual_ring": [
+        {"kind": "第一环：世界环境库还原终端", "inputs": ["地/水/风本征压块", "失控相位核心", "湮灭合金外壳", "以太晶块"], "output": "由虚空/破碎地貌逐环(6→64m)重建岩层、沃土、清泉与晴朗大气"},
+        {"kind": "第二环：世界基因库复苏终端（双环共振）", "inputs": ["32m 内同步运行两座终端", "耗能 60k + 50k E/t"], "output": "同步扩展至 64m：草地覆绿、鲜花成片、自然森林生长与和平生灵复苏"},
+    ],
     "cat_upgrades": [
         {"kind": "算力配件阶梯", "inputs": ["Mk.I(E2·1.5×)", "Mk.II(E3·2.5×)", "Mk.III(E4·4×)", "Mk.IV(E5-6·8×)"], "output": "插入算力终端 CAT 槽不消耗并解锁高阶蓝图"},
     ],

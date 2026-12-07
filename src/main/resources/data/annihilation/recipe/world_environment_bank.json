@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "GWG",
+    "ACA",
+    "EPE"
+  ],
+  "key": {
+    "G": {
+      "item": "annihilation:geo_compact"
+    },
+    "W": {
+      "item": "annihilation:hydro_compact"
+    },
+    "A": {
+      "item": "annihilation:aether_crystal_block"
+    },
+    "C": {
+      "item": "annihilation:rogue_phase_core"
+    },
+    "E": {
+      "item": "annihilation:anemo_compact"
+    },
+    "P": {
+      "item": "annihilation:annihilation_alloy_casing"
+    }
+  },
+  "result": {
+    "id": "annihilation:world_environment_bank",
+    "count": 1
+  }
+}

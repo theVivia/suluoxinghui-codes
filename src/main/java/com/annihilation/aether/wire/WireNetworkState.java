@@ -46,6 +46,7 @@ public final class WireNetworkState extends PersistentState {
     public static final double MAX_WIRE_LENGTH = 32.0;
     public static final int PYLON_SUPPLY_RADIUS = 8;
     public static final int MAX_CONN_PYLON = 8;
+    public static final int MAX_CONN_HUB = 4;
     public static final int MAX_CONN_POST = 4;
     public static final int MAX_CONN_MACHINE = 2;
     private static final long MAX_GRID_THROUGHPUT = 250_000_000L;
@@ -66,7 +67,9 @@ public final class WireNetworkState extends PersistentState {
 
     public static boolean isValidWireNode(World world, BlockPos pos) {
         BlockState state = world.getBlockState(pos);
-        if (state.getBlock() instanceof UegPowerPylonBlock || state.getBlock() instanceof UegRelayPostBlock) {
+        if (state.getBlock() instanceof UegPowerPylonBlock
+                || state.getBlock() instanceof UegRelayPostBlock
+                || state.getBlock() instanceof UegWirelessPowerHubBlock) {
             return true;
         }
         return findAnyEnergyStorage(world, pos) != null;
@@ -89,6 +92,7 @@ public final class WireNetworkState extends PersistentState {
     public static int maxConnectionsFor(World world, BlockPos pos) {
         BlockState st = world.getBlockState(pos);
         if (st.getBlock() instanceof UegPowerPylonBlock) return MAX_CONN_PYLON;
+        if (st.getBlock() instanceof UegWirelessPowerHubBlock) return MAX_CONN_HUB;
         if (st.getBlock() instanceof UegRelayPostBlock) return MAX_CONN_POST;
         return MAX_CONN_MACHINE;
     }
@@ -98,6 +102,9 @@ public final class WireNetworkState extends PersistentState {
         BlockState st = world.getBlockState(pos);
         if (st.getBlock() instanceof UegPowerPylonBlock) {
             return new Vec3d(pos.getX() + 0.5, pos.getY() + 1.44, pos.getZ() + 0.5);
+        }
+        if (st.getBlock() instanceof UegWirelessPowerHubBlock) {
+            return new Vec3d(pos.getX() + 0.5, pos.getY() + 1.32, pos.getZ() + 0.5);
         }
         if (st.getBlock() instanceof UegRelayPostBlock && st.contains(UegRelayPostBlock.FACING)) {
             Direction f = st.get(UegRelayPostBlock.FACING);
@@ -118,28 +125,31 @@ public final class WireNetworkState extends PersistentState {
         return c;
     }
 
-    public boolean connectOrDisconnect(ServerWorld sw, BlockPos a, BlockPos b, PlayerEntity player) {
+    public boolean connectOrDisconnect(ServerWorld sw, BlockPos a, BlockPos b, PlayerEntity player, int lockedTierLevel) {
         if (a.equals(b)) {
             return false;
         }
         WireEdge key = new WireEdge(a, b, false);
         if (edges.containsKey(key)) {
-            int refund = key.coilCost();
-            for (WireEdge existing : edges.keySet()) {
-                if (existing.equals(key)) {
-                    refund = existing.coilCost();
+            WireEdge existing = key;
+            for (WireEdge e : edges.keySet()) {
+                if (e.equals(key)) {
+                    existing = e;
                     break;
                 }
             }
             edges.remove(key);
             markDirty();
             broadcast(sw);
-            WireCoilHelper.refundCoils(sw, b.getX() + 0.5, b.getY() + 0.8, b.getZ() + 0.5, player, refund);
+            WireCoilHelper.refundExactCoil(sw, b.getX() + 0.5, b.getY() + 0.8, b.getZ() + 0.5,
+                    player, existing.coilItemId(), existing.tier(), existing.coilCost());
             sw.playSound(null, b, SoundEvents.BLOCK_CHAIN_BREAK, SoundCategory.BLOCKS, 0.75f, 1.35f);
             spawnWireParticles(sw, getAnchorPoint(sw, a), getAnchorPoint(sw, b), 10);
             if (player != null) {
-                String refStr = player.isCreative() ? "" : ("（已退还 " + refund + "×铜线圈）");
-                player.sendMessage(Text.literal("⚡ 已拆除架空导线 [" + a.toShortString() + " ⇄ " + b.toShortString() + "]" + refStr)
+                String coilName = net.minecraft.registry.Registries.ITEM.get(existing.coilItemId()).getName().getString();
+                String refStr = player.isCreative() ? "" : ("（已原样退还 " + existing.coilCost() + "×" + coilName + "）");
+                player.sendMessage(Text.literal("⚡ 已拆除 " + existing.tier().labelZh()
+                        + " [" + a.toShortString() + " ⇄ " + b.toShortString() + "]" + refStr)
                         .formatted(Formatting.YELLOW), true);
             }
             return true;
@@ -147,17 +157,19 @@ public final class WireNetworkState extends PersistentState {
 
         if (!isValidWireNode(sw, a) || !isValidWireNode(sw, b)) {
             if (player != null) {
-                player.sendMessage(Text.literal("⚠ 目标方块不支持电力接入（需中继塔、接线柱或电力设备）")
+                player.sendMessage(Text.literal("⚠ 目标方块不支持能源接入（需输能中继塔、无线供能桩、接线柱或能源设备）")
                         .formatted(Formatting.RED), true);
             }
             return false;
         }
 
+        WireCoilHelper.ResolvedCoil resolved = WireCoilHelper.resolveForPlayer(player, lockedTierLevel);
+        WireTier tier = resolved != null ? resolved.tier() : WireTier.COPPER;
         double dist = Math.sqrt(a.getSquaredDistance(b));
-        if (dist > MAX_WIRE_LENGTH) {
+        if (dist > tier.maxLength()) {
             if (player != null) {
-                player.sendMessage(Text.literal(String.format("⚠ 拉线超距（%.1fm / 上限 %.0fm），请增设 UEG 输电中继塔接力！",
-                        dist, MAX_WIRE_LENGTH)).formatted(Formatting.RED), true);
+                player.sendMessage(Text.literal(String.format("⚠ %s 跨距超限（%.1fm / 上限 %.0fm），请增设中继塔或改用高阶线圈！",
+                        tier.labelZh(), dist, tier.maxLength())).formatted(Formatting.RED), true);
             }
             sw.playSound(null, b, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.8f, 0.6f);
             return false;
@@ -179,45 +191,54 @@ public final class WireNetworkState extends PersistentState {
         }
 
         int coilCost = WireEdge.computeCoilCost(dist);
+        net.minecraft.util.Identifier usedCoilId;
         if (player != null && !player.isCreative()) {
-            int have = WireCoilHelper.countAvailableCoils(player);
+            int have = resolved != null ? resolved.availableCount() : 0;
             if (have < coilCost) {
-                player.sendMessage(Text.literal("⚠ 线圈不足！本次 " + String.format("%.1fm", dist)
-                        + " 架空拉线需要 " + coilCost + "×线圈（当前背包 " + have + "，铜/铁/钢/超导线圈均可）")
+                String needName = resolved != null ? resolved.coilItem().getName().getString() : "线圈";
+                player.sendMessage(Text.literal("⚠ 线圈不足！拉设 " + tier.labelZh() + " (" + String.format("%.1fm", dist)
+                        + ") 需要 " + coilCost + "×" + needName + "（当前背包 " + have + "）")
                         .formatted(Formatting.RED), true);
                 sw.playSound(null, b, SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.PLAYERS, 0.8f, 0.6f);
                 return false;
             }
-            WireCoilHelper.consumeCoils(player, coilCost);
+            usedCoilId = WireCoilHelper.consumeCoilsOfTier(player, tier, coilCost);
+            if (usedCoilId == null) return false;
+        } else {
+            usedCoilId = net.minecraft.registry.Registries.ITEM.getId(tier.defaultCoil());
         }
 
-        WireEdge edge = new WireEdge(a, b, false, coilCost);
+        WireEdge edge = new WireEdge(a, b, false, tier, usedCoilId, coilCost);
         edges.put(edge, false);
         markDirty();
         broadcast(sw);
-        sw.playSound(null, b, SoundEvents.BLOCK_RESPAWN_ANCHOR_CHARGE, SoundCategory.BLOCKS, 0.65f, 1.65f);
+        sw.playSound(null, b, SoundEvents.BLOCK_RESPAWN_ANCHOR_CHARGE, SoundCategory.BLOCKS, 0.65f, 1.55f + tier.level() * 0.08f);
         spawnWireParticles(sw, getAnchorPoint(sw, a), getAnchorPoint(sw, b), 18);
         if (player != null) {
-            String costStr = player.isCreative() ? "" : (" · 消耗 " + coilCost + "×线圈");
-            player.sendMessage(Text.literal(String.format("⚡ 架空超导导线已接通 [%.1fm]%s · 电网自动配电中", dist, costStr))
-                    .formatted(Formatting.AQUA), true);
+            String usedName = net.minecraft.registry.Registries.ITEM.get(usedCoilId).getName().getString();
+            String costStr = player.isCreative() ? "" : (" · 消耗 " + coilCost + "×" + usedName);
+            player.sendMessage(Text.literal(String.format("⚡ %s 已接通 [%.1fm / 上限 %s/t]%s",
+                    tier.labelZh(), dist,
+                    com.annihilation.aether.block.UegChargingDockBlockEntity.formatEnergy(tier.maxThroughput()),
+                    costStr)).formatted(tier.chatColor()), true);
         }
         return true;
     }
 
     public static void removeAllFor(ServerWorld sw, BlockPos pos) {
         WireNetworkState state = get(sw);
-        int refundTotal = 0;
+        boolean changed = false;
         var it = state.edges.keySet().iterator();
         while (it.hasNext()) {
             WireEdge e = it.next();
             if (e.touches(pos)) {
-                refundTotal += e.coilCost();
+                WireCoilHelper.refundExactCoil(sw, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5,
+                        null, e.coilItemId(), e.tier(), e.coilCost());
                 it.remove();
+                changed = true;
             }
         }
-        if (refundTotal > 0) {
-            WireCoilHelper.refundCoils(sw, pos.getX() + 0.5, pos.getY() + 0.7, pos.getZ() + 0.5, null, refundTotal);
+        if (changed) {
             state.markDirty();
             state.broadcast(sw);
         }
@@ -260,13 +281,15 @@ public final class WireNetworkState extends PersistentState {
             while (it.hasNext()) {
                 WireEdge e = it.next().getKey();
                 if (sw.isChunkLoaded(e.a()) && !isValidWireNode(sw, e.a())) {
-                    WireCoilHelper.refundCoils(sw, e.a().getX() + 0.5, e.a().getY() + 0.7, e.a().getZ() + 0.5, null, e.coilCost());
+                    WireCoilHelper.refundExactCoil(sw, e.a().getX() + 0.5, e.a().getY() + 0.7, e.a().getZ() + 0.5,
+                            null, e.coilItemId(), e.tier(), e.coilCost());
                     it.remove();
                     topologyChanged = true;
                     continue;
                 }
                 if (sw.isChunkLoaded(e.b()) && !isValidWireNode(sw, e.b())) {
-                    WireCoilHelper.refundCoils(sw, e.b().getX() + 0.5, e.b().getY() + 0.7, e.b().getZ() + 0.5, null, e.coilCost());
+                    WireCoilHelper.refundExactCoil(sw, e.b().getX() + 0.5, e.b().getY() + 0.7, e.b().getZ() + 0.5,
+                            null, e.coilItemId(), e.tier(), e.coilCost());
                     it.remove();
                     topologyChanged = true;
                 }
@@ -309,7 +332,11 @@ public final class WireNetworkState extends PersistentState {
                 }
             }
 
-            boolean compPowered = distributeComponent(sw, compNodes);
+            long compCap = 0L;
+            for (WireEdge e : compEdges) {
+                compCap = Math.max(compCap, e.tier().maxThroughput());
+            }
+            boolean compPowered = distributeComponent(sw, compNodes, compCap > 0 ? compCap : WireTier.COPPER.maxThroughput());
             for (WireEdge e : compEdges) {
                 Boolean prev = edges.get(e);
                 if (prev == null || prev != compPowered) {
@@ -324,25 +351,41 @@ public final class WireNetworkState extends PersistentState {
         }
     }
 
-    private boolean distributeComponent(ServerWorld sw, List<BlockPos> nodes) {
+    private boolean distributeComponent(ServerWorld sw, List<BlockPos> nodes, long throughputCap) {
         List<EnergyStorage> sources = new ArrayList<>();
         List<EnergyStorage> sinks = new ArrayList<>();
         Set<BlockPos> seenSrc = new HashSet<>();
         Set<BlockPos> seenSink = new HashSet<>();
         List<UegPowerPylonBlockEntity> pylons = new ArrayList<>();
+        List<UegWirelessPowerHubBlockEntity> hubs = new ArrayList<>();
 
         for (BlockPos pos : nodes) {
             BlockState state = sw.getBlockState(pos);
             BlockEntity be = sw.getBlockEntity(pos);
             if (be instanceof UegPowerPylonBlockEntity pylon) {
                 pylons.add(pylon);
-                // 中继塔 6 面直连的外部供电源与受电设备
+                // 中继塔 6 面直连的外部供能源与用能设备
                 for (Direction d : Direction.values()) {
                     BlockPos np = pos.offset(d);
                     collectEndpoint(sw, np, d.getOpposite(), sources, sinks, seenSrc, seenSink);
                 }
-                // 中继塔半径 8 格内的终末地无线供电场受电设备
+                // 中继塔半径 8 格内的就近无线供能场用能设备
                 for (BlockPos covered : pylon.getCachedCoveredDevices(sw)) {
+                    if (seenSink.add(covered)) {
+                        EnergyStorage dst = findAnyEnergyStorage(sw, covered);
+                        if (dst != null && dst.supportsInsertion() && dst.getAmount() < dst.getCapacity()) {
+                            sinks.add(dst);
+                        }
+                    }
+                }
+            } else if (be instanceof UegWirelessPowerHubBlockEntity hub) {
+                hubs.add(hub);
+                // 无线供能桩 6 面直连供能源 + 半径 12 格超大范围无线供能场
+                for (Direction d : Direction.values()) {
+                    BlockPos np = pos.offset(d);
+                    collectEndpoint(sw, np, d.getOpposite(), sources, sinks, seenSrc, seenSink);
+                }
+                for (BlockPos covered : hub.getCachedCoveredDevices(sw)) {
                     if (seenSink.add(covered)) {
                         EnergyStorage dst = findAnyEnergyStorage(sw, covered);
                         if (dst != null && dst.supportsInsertion() && dst.getAmount() < dst.getCapacity()) {
@@ -359,13 +402,21 @@ public final class WireNetworkState extends PersistentState {
             }
         }
 
-        // 中继塔内部缓存也可作为后备电源或稳压电容
+        // 中继塔与无线供能桩内部储能核也可作为后备源或稳压仓
         for (UegPowerPylonBlockEntity pylon : pylons) {
             if (pylon.energy.amount > 0 && seenSrc.add(pylon.getPos())) {
                 sources.add(pylon.energy);
             }
             if (pylon.energy.amount < pylon.energy.capacity && seenSink.add(pylon.getPos())) {
                 sinks.add(pylon.energy);
+            }
+        }
+        for (UegWirelessPowerHubBlockEntity hub : hubs) {
+            if (hub.energy.amount > 0 && seenSrc.add(hub.getPos())) {
+                sources.add(hub.energy);
+            }
+            if (hub.energy.amount < hub.energy.capacity && seenSink.add(hub.getPos())) {
+                sinks.add(hub.energy);
             }
         }
 
@@ -381,7 +432,7 @@ public final class WireNetworkState extends PersistentState {
         if (anySourceHasEnergy && !sinks.isEmpty()) {
             int n = sinks.size();
             int startIdx = Math.floorMod(rrCounter++, n);
-            long remainingBudget = MAX_GRID_THROUGHPUT;
+            long remainingBudget = Math.min(MAX_GRID_THROUGHPUT, Math.max(8_000L, throughputCap));
 
             for (int i = 0; i < n && remainingBudget > 0; i++) {
                 EnergyStorage dst = sinks.get((startIdx + i) % n);
@@ -391,8 +442,8 @@ public final class WireNetworkState extends PersistentState {
                 for (EnergyStorage src : sources) {
                     if (slice <= 0 || remainingBudget <= 0) break;
                     if (src == dst || src.getAmount() <= 0) continue;
-                    // 避免两座中继塔空转互倒电
-                    if (isPylonStorage(src, pylons) && isPylonStorage(dst, pylons)) continue;
+                    // 避免中继塔/无线供能桩之间空转互倒能量
+                    if (isRelayStorage(src, pylons, hubs) && isRelayStorage(dst, pylons, hubs)) continue;
                     try (Transaction tx = Transaction.openOuter()) {
                         long moved = EnergyStorageUtil.move(src, dst, Math.min(slice, remainingBudget), tx);
                         if (moved > 0) {
@@ -410,12 +461,19 @@ public final class WireNetworkState extends PersistentState {
         for (UegPowerPylonBlockEntity pylon : pylons) {
             pylon.setGridPowered(powered);
         }
+        for (UegWirelessPowerHubBlockEntity hub : hubs) {
+            hub.setGridPowered(powered);
+        }
         return powered;
     }
 
-    private static boolean isPylonStorage(EnergyStorage s, List<UegPowerPylonBlockEntity> pylons) {
+    private static boolean isRelayStorage(EnergyStorage s, List<UegPowerPylonBlockEntity> pylons,
+                                          List<UegWirelessPowerHubBlockEntity> hubs) {
         for (UegPowerPylonBlockEntity p : pylons) {
             if (p.energy == s) return true;
+        }
+        for (UegWirelessPowerHubBlockEntity h : hubs) {
+            if (h.energy == s) return true;
         }
         return false;
     }
@@ -425,7 +483,9 @@ public final class WireNetworkState extends PersistentState {
                                         Set<BlockPos> seenSrc, Set<BlockPos> seenSink) {
         if (!sw.isChunkLoaded(pos)) return;
         BlockEntity be = sw.getBlockEntity(pos);
-        if (be instanceof UegPowerPylonBlockEntity || be instanceof UegRelayPostBlockEntity) {
+        if (be instanceof UegPowerPylonBlockEntity
+                || be instanceof UegRelayPostBlockEntity
+                || be instanceof UegWirelessPowerHubBlockEntity) {
             return;
         }
         EnergyStorage st = side != null ? EnergyStorage.SIDED.find(sw, pos, side) : findAnyEnergyStorage(sw, pos);
@@ -468,6 +528,8 @@ public final class WireNetworkState extends PersistentState {
             tag.putInt("bx", e.b().getX());
             tag.putInt("by", e.b().getY());
             tag.putInt("bz", e.b().getZ());
+            tag.putInt("tier", e.tier().level());
+            tag.putString("coil", e.coilItemId().toString());
             tag.putInt("cost", e.coilCost());
             list.add(tag);
         }
@@ -482,8 +544,16 @@ public final class WireNetworkState extends PersistentState {
             NbtCompound tag = list.getCompound(i);
             BlockPos a = new BlockPos(tag.getInt("ax"), tag.getInt("ay"), tag.getInt("az"));
             BlockPos b = new BlockPos(tag.getInt("bx"), tag.getInt("by"), tag.getInt("bz"));
+            WireTier tier = tag.contains("tier") ? WireTier.byLevel(tag.getInt("tier")) : WireTier.COPPER;
+            net.minecraft.util.Identifier coilId = tag.contains("coil")
+                    ? net.minecraft.util.Identifier.tryParse(tag.getString("coil"))
+                    : tier.coilId();
+            if (coilId != null && !tag.contains("tier")) {
+                WireTier byId = WireTier.tierForCoilId(coilId);
+                if (byId != null) tier = byId;
+            }
             int cost = tag.contains("cost") ? Math.max(1, tag.getInt("cost")) : WireEdge.computeCoilCost(a, b);
-            state.edges.put(new WireEdge(a, b, false, cost), false);
+            state.edges.put(new WireEdge(a, b, false, tier, coilId, cost), false);
         }
         return state;
     }

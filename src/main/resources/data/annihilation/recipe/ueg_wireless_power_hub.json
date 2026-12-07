@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CRC",
+    "SPS",
+    "SBS"
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:steel_coil"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "S": {
+      "item": "annihilation:steel_plate"
+    },
+    "P": {
+      "item": "annihilation:ueg_power_pylon"
+    },
+    "B": {
+      "item": "annihilation:steel_casing"
+    }
+  },
+  "result": {
+    "id": "annihilation:ueg_wireless_power_hub",
+    "count": 1
+  }
+}

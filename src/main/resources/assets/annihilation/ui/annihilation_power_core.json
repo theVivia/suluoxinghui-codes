@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "meta": {
     "id": "annihilation_power_core",
-    "name_zh": "正反物质湮灭发电核",
+    "name_zh": "正反物质湮灭产能核",
     "code": "ANHPWR-17",
     "theme": "e6_annihilation",
     "era_badge": "E5 // PWR",
     "serial": "UEG-AP5-17",
-    "description": "正反物质湮灭发电核（UEG 210×184 统一终端）",
+    "description": "正反物质湮灭产能核（UEG 210×184 统一终端）",
     "width": 210,
     "height": 184
   },

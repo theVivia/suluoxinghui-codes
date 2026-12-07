@@ -96,6 +96,9 @@ public class AetherMachineBlockEntity extends BlockEntity
     private int burnRemaining;
     private int burnTotal;
     private long activeGenRate;
+    private int terraRadius = 6;
+    private int terraCycleCount = 0;
+    private boolean dualRingAnnounced = false;
     private final int[] spectrumPermille = new int[ElementType.VALUES.length];
 
     public final SingleVariantStorage<FluidVariant> inputTank = new SingleVariantStorage<>() {
@@ -243,7 +246,7 @@ public class AetherMachineBlockEntity extends BlockEntity
             case HIP_ELEMENT_COMPRESSOR, MATTER_COMPRESSOR, SINGULARITY_PRESS -> AetherSounds.MACHINE_PRESS_THUMP;
             case CZOCHRALSKI_PULLER, AETHER_PHASE_REACTOR, ANTIMATTER_COLLECTOR, ANNIHILATION_CHAMBER,
                  TOKAMAK_FUSION_REACTOR, ANNIHILATION_POWER_CORE -> AetherSounds.MACHINE_COLLIDER_CHARGE;
-            case VOID_CREATION_FURNACE, WORLD_GENE_BANK -> AetherSounds.MACHINE_VOID_GENESIS;
+            case VOID_CREATION_FURNACE, WORLD_GENE_BANK, WORLD_ENVIRONMENT_BANK -> AetherSounds.MACHINE_VOID_GENESIS;
         };
         world.playSound(null, pos, sound, SoundCategory.BLOCKS, 0.22f, 0.95f + world.random.nextFloat() * 0.1f);
     }
@@ -458,6 +461,9 @@ public class AetherMachineBlockEntity extends BlockEntity
         if (kind == AetherMachineKind.WORLD_GENE_BANK) {
             return tickWorldGeneBank(world, pos);
         }
+        if (kind == AetherMachineKind.WORLD_ENVIRONMENT_BANK) {
+            return tickWorldEnvironmentBank(world, pos);
+        }
         if (kind == AetherMachineKind.ANTIMATTER_COLLECTOR) {
             if (pos.getY() < 128 || !world.isSkyVisible(pos.up())) {
                 statusCode = 3;
@@ -554,17 +560,132 @@ public class AetherMachineBlockEntity extends BlockEntity
         return 0;
     }
 
+    public int getTerraRadius() {
+        return terraRadius;
+    }
+
+    /**
+     * 重启世界第一环 —— 世界环境库还原终端：
+     * 针对破碎/虚空化主世界，从自身向外逐环（6m -> 64m）重建深板岩基床、石质岩层、肥沃土层与清泉水体，
+     * 净化荒芜碎石与雷暴天气；放入物质团或土石可 4× 加速地形扩张。
+     */
+    private boolean tickWorldEnvironmentBank(ServerWorld world, BlockPos pos) {
+        if (energy < kind.energyPerTick()) {
+            statusCode = 0;
+            return false;
+        }
+        energy -= kind.energyPerTick();
+        ItemStack s0 = items.get(SLOT_IN_0);
+        boolean boosted = s0.isOf(ModItems.MASS_CLUMP) || s0.isOf(Items.DIRT) || s0.isOf(Items.COBBLESTONE) || s0.isOf(Items.STONE);
+        int stepInc = boosted ? 4 : 1;
+        statusCode = boosted ? 4 : 1;
+        progress += stepInc;
+        if (progress >= kind.processTicks()) {
+            progress = 0;
+            if (boosted && world.random.nextFloat() < 0.25f) {
+                s0.decrement(1);
+            }
+            if (hasTankMb(inputTank, Fluids.WATER, 100)) {
+                drainTankMb(inputTank, 100);
+            }
+            terraCycleCount++;
+            if (terraCycleCount % 4 == 0 && terraRadius < 64) {
+                terraRadius++;
+            }
+            world.spawnParticles(ParticleTypes.END_ROD,
+                    pos.getX() + 0.5, pos.getY() + 1.45, pos.getZ() + 0.5, 14, 1.4, 0.8, 1.4, 0.04);
+            // 驱散破碎废世的狂风暴雨，恢复朗晴大气
+            if (world.isRaining() && world.random.nextFloat() < 0.15f) {
+                world.setWeather(12000, 0, false, false);
+            }
+            // 在当前扩张环带内重塑地貌：填补虚空裂谷 + 净化破碎荒土 + 凝结清泉
+            int r = Math.max(6, terraRadius);
+            int innerR = Math.max(2, r - 6);
+            int baseY = pos.getY() - 1;
+            int columns = boosted ? 10 : 5;
+            for (int c = 0; c < columns; c++) {
+                double ang = world.random.nextDouble() * Math.PI * 2.0;
+                double rad = innerR + world.random.nextDouble() * (r - innerR);
+                int tx = pos.getX() + (int) Math.round(Math.cos(ang) * rad);
+                int tz = pos.getZ() + (int) Math.round(Math.sin(ang) * rad);
+                if (tx == pos.getX() && tz == pos.getZ()) continue;
+                if (!world.isChunkLoaded(tx >> 4, tz >> 4)) continue;
+                int terrainY = baseY + (int) Math.round(
+                        Math.sin(tx * 0.09) * 2.0 + Math.cos(tz * 0.09) * 2.0 + Math.sin((tx + tz) * 0.05) * 1.2);
+                terrainY = Math.max(world.getBottomY() + 8, Math.min(world.getTopY() - 16, terrainY));
+                reconstructColumn(world, tx, tz, terrainY, baseY);
+            }
+        }
+        markDirty();
+        return true;
+    }
+
+    private static void reconstructColumn(ServerWorld world, int x, int z, int targetY, int baseY) {
+        BlockPos topPos = new BlockPos(x, targetY, z);
+        BlockState topState = world.getBlockState(topPos);
+        // 绝不覆盖玩家已搭建的机器或人工方块
+        if (world.getBlockEntity(topPos) != null) return;
+
+        // 1. 若此处属于破碎虚空/断崖空洞：逐层重建深板岩 -> 石头 -> 泥土（低洼处凝结清泉）
+        if (topState.isAir() && world.getBlockState(topPos.down()).isAir()) {
+            boolean pond = targetY <= baseY - 2;
+            if (pond) {
+                world.setBlockState(topPos, Blocks.WATER.getDefaultState(), Block.NOTIFY_LISTENERS);
+                world.setBlockState(topPos.down(), Blocks.SAND.getDefaultState(), Block.NOTIFY_LISTENERS);
+                world.setBlockState(topPos.down(2), Blocks.STONE.getDefaultState(), Block.NOTIFY_LISTENERS);
+                world.setBlockState(topPos.down(3), Blocks.DEEPSLATE.getDefaultState(), Block.NOTIFY_LISTENERS);
+            } else {
+                world.setBlockState(topPos, Blocks.DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
+                world.setBlockState(topPos.down(), Blocks.DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
+                world.setBlockState(topPos.down(2), Blocks.STONE.getDefaultState(), Block.NOTIFY_LISTENERS);
+                world.setBlockState(topPos.down(3), Blocks.STONE.getDefaultState(), Block.NOTIFY_LISTENERS);
+                world.setBlockState(topPos.down(4), Blocks.DEEPSLATE.getDefaultState(), Block.NOTIFY_LISTENERS);
+            }
+            world.spawnParticles(ParticleTypes.GLOW, x + 0.5, targetY + 1.1, z + 0.5, 2, 0.25, 0.2, 0.25, 0.01);
+            return;
+        }
+
+        // 2. 若此处是荒芜破碎废土表面（砂砾/粗泥/凝灰岩/玄武岩/灵魂沙/下界岩）：表层净化还原为沃土
+        int surfY = world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+        if (Math.abs(surfY - baseY) <= 12) {
+            BlockPos surf = new BlockPos(x, surfY, z);
+            BlockState ss = world.getBlockState(surf);
+            if (ss.isOf(Blocks.GRAVEL) || ss.isOf(Blocks.COARSE_DIRT) || ss.isOf(Blocks.TUFF)
+                    || ss.isOf(Blocks.BASALT) || ss.isOf(Blocks.BLACKSTONE)
+                    || ss.isOf(Blocks.SOUL_SAND) || ss.isOf(Blocks.SOUL_SOIL)
+                    || ss.isOf(Blocks.NETHERRACK) || ss.isOf(Blocks.PODZOL) || ss.isOf(Blocks.MYCELIUM)) {
+                world.setBlockState(surf, Blocks.DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
+                world.spawnParticles(ParticleTypes.FALLING_WATER, x + 0.5, surfY + 1.1, z + 0.5, 2, 0.2, 0.1, 0.2, 0.01);
+            }
+        }
+    }
+
+    /**
+     * 重启世界第二环 —— 世界基因库复苏终端：
+     * - 独立运行：半径 16m 内覆绿草地、播撒花草并赋予玩家再生庇护；
+     * - 与 32m 内【世界环境库还原终端】触发双环共振：同步扩展至最高 64m，大面积覆绿、成片自然林木生长并复苏原版和平生灵！
+     */
     private boolean tickWorldGeneBank(ServerWorld world, BlockPos pos) {
         if (energy < kind.energyPerTick()) {
             statusCode = 0;
             return false;
         }
         energy -= kind.energyPerTick();
-        statusCode = 1;
-        progress = (progress + 1) % kind.processTicks();
+        AetherMachineBlockEntity envPartner = findNearbyEnvironmentBank(world, pos);
+        boolean dualRing = envPartner != null && envPartner.getAmount() >= envPartner.kind().energyPerTick();
+        statusCode = dualRing ? 4 : 1;
+        progress = (progress + (dualRing ? 2 : 1)) % kind.processTicks();
+
         if (progress == 0) {
+            if (dualRing && !dualRingAnnounced) {
+                dualRingAnnounced = true;
+                for (ServerPlayerEntity sp : world.getServer().getPlayerManager().getPlayerList()) {
+                    sp.sendMessage(Text.literal("★ [世界重启双环共振] 世界环境库还原终端 × 世界基因库复苏终端 已同步激活！破碎地表正在向外逐环重塑并复苏生态！")
+                            .formatted(Formatting.GREEN, Formatting.BOLD), false);
+                }
+            }
             world.spawnParticles(ParticleTypes.HAPPY_VILLAGER,
-                    pos.getX() + 0.5, pos.getY() + 1.4, pos.getZ() + 0.5, 16, 1.5, 0.8, 1.5, 0.05);
+                    pos.getX() + 0.5, pos.getY() + 1.4, pos.getZ() + 0.5, dualRing ? 24 : 14, 1.8, 0.8, 1.8, 0.05);
             Box dome = new Box(pos).expand(96.0, 48.0, 96.0);
             List<ServerPlayerEntity> players = world.getEntitiesByClass(ServerPlayerEntity.class, dome, PlayerEntity::isAlive);
             for (ServerPlayerEntity sp : players) {
@@ -573,16 +694,127 @@ public class AetherMachineBlockEntity extends BlockEntity
                 sp.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 240, 1, true, false));
                 sp.addStatusEffect(new StatusEffectInstance(StatusEffects.HERO_OF_THE_VILLAGE, 240, 0, true, false));
             }
-            // 随机复苏周围荒芜泥土为草方块
-            for (int i = 0; i < 4; i++) {
-                BlockPos rp = pos.add(world.random.nextBetween(-12, 12), world.random.nextBetween(-2, 3), world.random.nextBetween(-12, 12));
-                if (world.getBlockState(rp).isOf(Blocks.DIRT) && world.getBlockState(rp.up()).isAir()) {
-                    world.setBlockState(rp, Blocks.GRASS_BLOCK.getDefaultState());
+
+            int ecoRadius = dualRing ? Math.max(16, envPartner.getTerraRadius()) : 16;
+            int samples = dualRing ? 12 : 4;
+            for (int i = 0; i < samples; i++) {
+                int rx = pos.getX() + world.random.nextBetween(-ecoRadius, ecoRadius);
+                int rz = pos.getZ() + world.random.nextBetween(-ecoRadius, ecoRadius);
+                if (!world.isChunkLoaded(rx >> 4, rz >> 4)) continue;
+                int topY = world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, rx, rz) - 1;
+                if (Math.abs(topY - pos.getY()) > 16) continue;
+                BlockPos rp = new BlockPos(rx, topY, rz);
+                BlockState st = world.getBlockState(rp);
+                BlockPos above = rp.up();
+                if (!world.getBlockState(above).isAir()) continue;
+
+                // 1) 沃土覆绿为草方块
+                if (st.isOf(Blocks.DIRT)) {
+                    world.setBlockState(rp, Blocks.GRASS_BLOCK.getDefaultState(), Block.NOTIFY_LISTENERS);
+                    continue;
+                }
+                // 2) 草地繁花、青草、水边甘蔗与自然乔木生长
+                if (st.isOf(Blocks.GRASS_BLOCK)) {
+                    float roll = world.random.nextFloat();
+                    if (dualRing && roll < 0.045f && canSafelyGrowTree(world, above)) {
+                        growNaturalTree(world, above);
+                    } else if (roll < 0.28f) {
+                        Block[] flora = {
+                                Blocks.SHORT_GRASS, Blocks.SHORT_GRASS, Blocks.FERN,
+                                Blocks.DANDELION, Blocks.POPPY, Blocks.BLUE_ORCHID,
+                                Blocks.OXEYE_DAISY, Blocks.LILY_OF_THE_VALLEY
+                        };
+                        world.setBlockState(above, flora[world.random.nextInt(flora.length)].getDefaultState(), Block.NOTIFY_LISTENERS);
+                    } else if (dualRing && roll < 0.305f) {
+                        tryReviveNativeWildlife(world, pos, above);
+                    }
+                } else if (st.isOf(Blocks.SAND) && hasAdjacentWater(world, rp) && world.random.nextFloat() < 0.12f) {
+                    world.setBlockState(above, Blocks.SUGAR_CANE.getDefaultState(), Block.NOTIFY_LISTENERS);
                 }
             }
         }
         markDirty();
         return true;
+    }
+
+    private @Nullable AetherMachineBlockEntity findNearbyEnvironmentBank(ServerWorld world, BlockPos center) {
+        int cChunkX = center.getX() >> 4;
+        int cChunkZ = center.getZ() >> 4;
+        for (int cx = cChunkX - 2; cx <= cChunkX + 2; cx++) {
+            for (int cz = cChunkZ - 2; cz <= cChunkZ + 2; cz++) {
+                var chunk = world.getChunkManager().getWorldChunk(cx, cz);
+                if (chunk == null) continue;
+                for (BlockEntity be : chunk.getBlockEntities().values()) {
+                    if (be instanceof AetherMachineBlockEntity amb
+                            && amb.kind() == AetherMachineKind.WORLD_ENVIRONMENT_BANK
+                            && amb.getPos().isWithinDistance(center, 32.0)) {
+                        return amb;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean hasAdjacentWater(ServerWorld world, BlockPos pos) {
+        for (Direction d : Direction.Type.HORIZONTAL) {
+            if (world.getFluidState(pos.offset(d)).isOf(Fluids.WATER)) return true;
+        }
+        return false;
+    }
+
+    private static boolean canSafelyGrowTree(ServerWorld world, BlockPos saplingPos) {
+        for (BlockPos bp : BlockPos.iterate(saplingPos.add(-3, 0, -3), saplingPos.add(3, 6, 3))) {
+            if (world.getBlockEntity(bp) != null) return false;
+            BlockState s = world.getBlockState(bp);
+            if (!s.isAir() && !s.isOf(Blocks.SHORT_GRASS) && !s.isOf(Blocks.FERN)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void growNaturalTree(ServerWorld world, BlockPos base) {
+        int h = 4 + world.random.nextInt(2);
+        boolean birch = world.random.nextBoolean();
+        BlockState log = (birch ? Blocks.BIRCH_LOG : Blocks.OAK_LOG).getDefaultState();
+        BlockState leaves = (birch ? Blocks.BIRCH_LEAVES : Blocks.OAK_LEAVES).getDefaultState();
+        for (int y = 0; y < h; y++) {
+            world.setBlockState(base.up(y), log, Block.NOTIFY_LISTENERS);
+        }
+        for (int dy = h - 2; dy <= h + 1; dy++) {
+            int rad = dy == h + 1 ? 1 : 2;
+            for (int dx = -rad; dx <= rad; dx++) {
+                for (int dz = -rad; dz <= rad; dz++) {
+                    if (Math.abs(dx) == rad && Math.abs(dz) == rad && world.random.nextBoolean()) continue;
+                    BlockPos lp = base.add(dx, dy, dz);
+                    if (world.getBlockState(lp).isAir()) {
+                        world.setBlockState(lp, leaves, Block.NOTIFY_LISTENERS);
+                    }
+                }
+            }
+        }
+        world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, base.getX() + 0.5, base.getY() + 2.0, base.getZ() + 0.5, 10, 0.8, 1.0, 0.8, 0.02);
+    }
+
+    private static void tryReviveNativeWildlife(ServerWorld world, BlockPos center, BlockPos spawnPos) {
+        int animals = world.getEntitiesByClass(net.minecraft.entity.passive.AnimalEntity.class,
+                new Box(center).expand(48.0, 24.0, 48.0), e -> e.isAlive()).size();
+        if (animals >= 12) return;
+        net.minecraft.entity.EntityType<?>[] types = {
+                net.minecraft.entity.EntityType.SHEEP,
+                net.minecraft.entity.EntityType.COW,
+                net.minecraft.entity.EntityType.PIG,
+                net.minecraft.entity.EntityType.CHICKEN,
+                net.minecraft.entity.EntityType.BEE
+        };
+        var ent = types[world.random.nextInt(types.length)].create(world);
+        if (ent != null) {
+            ent.refreshPositionAndAngles(spawnPos.getX() + 0.5, spawnPos.getY() + 0.1, spawnPos.getZ() + 0.5,
+                    world.random.nextFloat() * 360.0f, 0.0f);
+            world.spawnEntity(ent);
+            world.spawnParticles(ParticleTypes.HEART, spawnPos.getX() + 0.5, spawnPos.getY() + 0.8, spawnPos.getZ() + 0.5, 5, 0.3, 0.3, 0.3, 0.02);
+        }
     }
 
     private boolean canRunCurrentRecipe(ServerWorld world, BlockPos pos) {
@@ -810,7 +1042,7 @@ public class AetherMachineBlockEntity extends BlockEntity
                 ItemStack out0 = items.get(SLOT_OUT_0);
                 yield out0.isEmpty();
             }
-            case WORLD_GENE_BANK, TOKAMAK_FUSION_REACTOR, ANNIHILATION_POWER_CORE -> true;
+            case WORLD_GENE_BANK, WORLD_ENVIRONMENT_BANK, TOKAMAK_FUSION_REACTOR, ANNIHILATION_POWER_CORE -> true;
         };
     }
 
@@ -1126,7 +1358,7 @@ public class AetherMachineBlockEntity extends BlockEntity
                 }
                 world.playSound(null, pos, AetherSounds.MACHINE_VOID_GENESIS, SoundCategory.BLOCKS, 0.85f, 1.25f);
             }
-            case WORLD_GENE_BANK, TOKAMAK_FUSION_REACTOR, ANNIHILATION_POWER_CORE -> {
+            case WORLD_GENE_BANK, WORLD_ENVIRONMENT_BANK, TOKAMAK_FUSION_REACTOR, ANNIHILATION_POWER_CORE -> {
             }
         }
     }
@@ -1146,7 +1378,7 @@ public class AetherMachineBlockEntity extends BlockEntity
             }
         }
         for (ServerPlayerEntity sp : world.getEntitiesByClass(ServerPlayerEntity.class, new Box(pos).expand(24.0), p -> true)) {
-            sp.sendMessage(Text.literal("⚠ 警报：以太虹吸塔冷却液断流失超！触发【亚空间渗透】，噬元生物正在啃食厂区电网！")
+            sp.sendMessage(Text.literal("⚠ 警报：以太虹吸塔冷却液断流失超！触发【亚空间渗透】，噬元生物正在啃食厂区能网！")
                     .formatted(Formatting.RED, Formatting.BOLD), true);
         }
     }
@@ -1441,6 +1673,9 @@ public class AetherMachineBlockEntity extends BlockEntity
         nbt.putInt("BurnRemaining", burnRemaining);
         nbt.putInt("BurnTotal", burnTotal);
         nbt.putLong("ActiveGenRate", activeGenRate);
+        nbt.putInt("TerraRadius", terraRadius);
+        nbt.putInt("TerraCycleCount", terraCycleCount);
+        nbt.putBoolean("DualRingAnnounced", dualRingAnnounced);
         nbt.putIntArray("SpectrumPermille", spectrumPermille);
 
         NbtCompound inTag = new NbtCompound();
@@ -1469,6 +1704,9 @@ public class AetherMachineBlockEntity extends BlockEntity
         burnRemaining = nbt.getInt("BurnRemaining");
         burnTotal = nbt.getInt("BurnTotal");
         activeGenRate = nbt.getLong("ActiveGenRate");
+        if (nbt.contains("TerraRadius")) terraRadius = Math.max(6, Math.min(64, nbt.getInt("TerraRadius")));
+        terraCycleCount = nbt.getInt("TerraCycleCount");
+        dualRingAnnounced = nbt.getBoolean("DualRingAnnounced");
         int[] savedSpec = nbt.getIntArray("SpectrumPermille");
         if (savedSpec.length == spectrumPermille.length) {
             System.arraycopy(savedSpec, 0, spectrumPermille, 0, spectrumPermille.length);

@@ -173,7 +173,7 @@ public final class MachineRecipeCatalog {
                  "cryogenic_distillation_column", "czochralski_puller", "supercritical_lyophilizer",
                  "hip_element_compressor", "aether_phase_reactor", "matter_compressor",
                  "antimatter_collector", "annihilation_chamber", "singularity_press",
-                 "void_creation_furnace", "world_gene_bank", "tokamak_fusion_reactor",
+                 "void_creation_furnace", "world_gene_bank", "world_environment_bank", "tokamak_fusion_reactor",
                  "annihilation_power_core" -> true;
             default -> false;
         };
@@ -185,7 +185,7 @@ public final class MachineRecipeCatalog {
     public static List<MachineSummary> allMachines() {
         return List.of(
                 new MachineSummary("data_research_terminal", "UEG 数据衍化算力终端", 0),
-                new MachineSummary("thermal_generator", "火力发电机 Mk.I", 1),
+                new MachineSummary("thermal_generator", "火力产能机 Mk.I", 1),
                 new MachineSummary("ueg_charging_dock", "UEG 通用能量充能底座", 1),
                 new MachineSummary("alloy_smelter_mk1", "合金冶炼炉 Mk.I~V", 1),
                 new MachineSummary("crusher_mk1", "粉碎机 Mk.I~V", 1),
@@ -212,8 +212,9 @@ public final class MachineRecipeCatalog {
                 new MachineSummary("antimatter_collector", "高空反物质捕集器", 4),
                 new MachineSummary("annihilation_chamber", "正反物质湮灭反应腔", 5),
                 new MachineSummary("singularity_press", "视界奇点压制机", 5),
-                new MachineSummary("annihilation_power_core", "正反物质湮灭发电核", 5),
+                new MachineSummary("annihilation_power_core", "正反物质湮灭产能核", 5),
                 new MachineSummary("void_creation_furnace", "空元造物炉", 6),
+                new MachineSummary("world_environment_bank", "世界环境库还原终端", 6),
                 new MachineSummary("world_gene_bank", "世界基因库复苏终端", 6)
         );
     }
@@ -253,7 +254,7 @@ public final class MachineRecipeCatalog {
                                     AetherItems.ELEMENT_BLADES.get(ElementType.PYRO),
                                     AetherItems.ELEMENT_RAILBOWS.get(ElementType.ELECTRO),
                                     AetherItems.ELEMENT_ARTIFACTS.get(ElementType.VOIDO))),
-                            List.of(outAny("满电", 1,
+                            List.of(outAny("满能", 1,
                                     AetherItems.ENERGY_RECOVERY_INTERFACE,
                                     AetherItems.ENERGY_RECOVERY_PROTOCOL,
                                     AetherItems.ENERGY_RECOVERY_TRANSMISSION,
@@ -261,7 +262,7 @@ public final class MachineRecipeCatalog {
                                     AetherItems.ELEMENT_BLADES.get(ElementType.PYRO),
                                     AetherItems.ELEMENT_RAILBOWS.get(ElementType.ELECTRO),
                                     AetherItems.ELEMENT_ARTIFACTS.get(ElementType.VOIDO))),
-                            "", "", "⚡ 缓存 100M E · 最高 1M E/t", "六面自动拉电；站上去充全背包，或右键放装备挂机充")
+                            "", "", "⚡ 缓存 100M E · 最高 1M E/t", "六面自动引能；站上去充全背包，或右键放装备挂机充")
             );
         }
 
@@ -543,28 +544,28 @@ public final class MachineRecipeCatalog {
 
         if (machineId.equals("tokamak_fusion_reactor")) {
             return List.of(
-                    card("D-T 氘氚聚变发电", 3, null,
+                    card("D-T 氘氚聚变产能", 3, null,
                             List.of(in("I1", AetherItems.DEUTERIUM_CELL, 1), in("I2", AetherItems.TRITIUM_CELL, 1)),
                             List.of(out("O1", AetherItems.EMPTY_GAS_CELL, 2)),
-                            "", "", "⚡ 发电 +500k E/t · 20s (200M E)", "E3-E4 主力聚变电源，自动回收空钢瓶"),
+                            "", "", "⚡ 产能 +500k E/t · 20s (200M E)", "E3-E4 主力聚变电源，自动回收空钢瓶"),
                     card("以太超频 D-T 聚变（2×）", 4, null,
                             List.of(in("I1", AetherItems.DEUTERIUM_CELL, 1), in("I2", AetherItems.TRITIUM_CELL, 1)),
                             List.of(out("O1", AetherItems.EMPTY_GAS_CELL, 2)),
-                            "-250 mB 液态以太", "", "⚡ 发电 +1.0M E/t · 20s (400M E)", "通入液态以太功率直接翻倍")
+                            "-250 mB 液态以太", "", "⚡ 产能 +1.0M E/t · 20s (400M E)", "通入液态以太功率直接翻倍")
             );
         }
 
         if (machineId.equals("annihilation_power_core")) {
             return List.of(
-                    card("档位 1 · 正反物质对撞发电", 5, null,
+                    card("档位 1 · 正反物质对撞产能", 5, null,
                             List.of(in("I1", ModItems.MASS_CLUMP, 1), in("I2", ModItems.ANTIMATTER_CLUMP, 1)),
-                            List.of(), "", "", "⚡ 发电 +10M E/t · 20s (4G E)", "常规高能发电档位"),
-                    card("档位 2 · 湮灭×以太共鸣发电", 5, null,
+                            List.of(), "", "", "⚡ 产能 +10M E/t · 20s (4G E)", "常规高能产能档位"),
+                    card("档位 2 · 湮灭×以太共鸣产能", 5, null,
                             List.of(in("I1", ModItems.ANNIHILATION_INGOT, 1), in("I2", AetherItems.AETHER_INGOT, 1)),
-                            List.of(), "", "", "⚡ 发电 +50M E/t · 20s (20G E)", "高密度星际电网供能"),
+                            List.of(), "", "", "⚡ 产能 +50M E/t · 20s (20G E)", "高密度星际能网供能"),
                     card("档位 3 · 湮灭奇点满载核", 5, null,
                             List.of(in("I1", ModItems.ANNIHILATION_SINGULARITY, 1)),
-                            List.of(), "", "", "⚡ 发电 +250M E/t · 20s (100G E)", "配 T5 虚界能量管满载驱动空元造物炉！")
+                            List.of(), "", "", "⚡ 产能 +250M E/t · 20s (100G E)", "配 T5 虚界能量管满载驱动空元造物炉！")
             );
         }
 
@@ -573,23 +574,34 @@ public final class MachineRecipeCatalog {
                     card("空元无损万物复制", 6, null,
                             List.of(inAny("I1", 1, ModItems.ANNIHILATION_SINGULARITY, ModItems.ANNIHILATION_ALLOY, AetherItems.AETHER_INGOT, AetherItems.ANNIHILATION_SWORD)),
                             List.of(outAny("O1", 64, ModItems.ANNIHILATION_SINGULARITY, ModItems.ANNIHILATION_ALLOY, AetherItems.AETHER_INGOT, AetherItems.ANNIHILATION_SWORD)),
-                            "", "", "⚡ 耗电 100M E/t · 2.0s (4G E)", "堆叠物 1→64；神装保留原件复刻 +1")
+                            "", "", "⚡ 耗能 100M E/t · 2.0s (4G E)", "堆叠物 1→64；神装保留原件复刻 +1")
+            );
+        }
+
+        if (machineId.equals("world_environment_bank")) {
+            return List.of(
+                    card("重启世界第一环 · 地质与水文逐环重塑", 6, null,
+                            List.of(in("I1", ModItems.MASS_CLUMP, 1)),
+                            List.of(out("O1", Items.DIRT, 1), out("O2", Items.WATER_BUCKET, 1)),
+                            "纯水 (可选催化)", "", "⚡ 耗能 60k E/t · 半径 6→64m 生长",
+                            "由虚空/破碎地貌逐层重建岩层、沃土与清泉；与世界基因库双环共振")
             );
         }
 
         if (machineId.equals("world_gene_bank")) {
             return List.of(
-                    card("96m 生态治愈复苏穹顶", 6, null,
-                            List.of(), List.of(out("O1", Items.GRASS_BLOCK, 1)),
-                            "", "", "⚡ 耗电 50k E/t · 持续脉冲", "净化辐射中毒 + 自动恢复周围绿意生态")
+                    card("重启世界第二环 · 双环共振生态复苏", 6, null,
+                            List.of(), List.of(out("O1", Items.GRASS_BLOCK, 1), out("O2", Items.OAK_SAPLING, 1)),
+                            "", "", "⚡ 耗能 50k E/t · 与环境库共振扩展至 64m",
+                            "沃土覆绿、花草成林、复苏和平生灵并净化玩家辐射与凋零")
             );
         }
 
         if (machineId.equals("thermal_generator") || machineId.equals("steam_generator")) {
             return List.of(
-                    card("燃料火力发电", 1, null,
+                    card("燃料火力产能", 1, null,
                             List.of(inAny("FUEL", 1, Items.COAL, Items.CHARCOAL, Items.COAL_BLOCK, Items.BLAZE_ROD, Items.LAVA_BUCKET)),
-                            List.of(), "", "", "⚡ 发电 +1,200 E/t · 80s (1.92M E)", "兼容原版全部可燃燃料，六面自动输出电力")
+                            List.of(), "", "", "⚡ 产能 +1,200 E/t · 80s (1.92M E)", "兼容原版全部可燃燃料，六面自动输出能源")
             );
         }
 
@@ -636,7 +648,7 @@ public final class MachineRecipeCatalog {
                     card("核燃料棒装配", 2, null,
                             List.of(in("I1", ModItems.EMPTY_FUEL_ROD, 1), in("I2", ModItems.ENRICHED_URANIUM, 1)),
                             List.of(out("O1", ModItems.FUEL_ROD, 1)),
-                            "", "", "⚡ E2 装配 · 5.0s", "装入核裂变反应堆燃料口发电")
+                            "", "", "⚡ E2 装配 · 5.0s", "装入核裂变反应堆燃料口产能")
             );
         }
 
@@ -645,11 +657,11 @@ public final class MachineRecipeCatalog {
                     card("E2 核裂变主力电站（单棒 / 六联棒）", 2, null,
                             List.of(inAny("燃料口", 1, ModItems.FUEL_ROD, ModItems.SIX_FUEL_ROD)),
                             List.of(out("废料口", ModItems.SPENT_FUEL_ROD, 1)),
-                            "需通冷却液", "", "⚡ E2 大功率主力发电", "支持单燃料棒与六联燃料棒（6×输出）"),
+                            "需通冷却液", "", "⚡ E2 大功率主力产能", "支持单燃料棒与六联燃料棒（6×输出）"),
                     card("液态以太 2× 超频裂变", 4, null,
                             List.of(inAny("燃料口", 1, ModItems.FUEL_ROD, ModItems.SIX_FUEL_ROD)),
                             List.of(out("废料口", ModItems.SPENT_FUEL_ROD, 1)),
-                            "通入液态以太", "", "⚡ 2× 超级散热 + 2× 发电倍率", "核裂变反应堆跃升星际级电源")
+                            "通入液态以太", "", "⚡ 2× 超级散热 + 2× 产能倍率", "核裂变反应堆跃升星际级电源")
             );
         }
 

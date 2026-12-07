@@ -111,7 +111,7 @@ public class UegPowerPylonBlock extends BlockWithEntity {
             sw.playSound(null, pos, AetherSounds.UI_CLICK_BLIP, SoundCategory.BLOCKS, 0.65f, nextShow ? 1.3f : 0.9f);
             int wireCount = WireNetworkState.get(sw).countConnections(pos);
             int covered = be.getCachedCoveredDevices(sw).size();
-            player.sendMessage(Text.literal("⚡ UEG 输电中继塔 | 储电 "
+            player.sendMessage(Text.literal("⚡ UEG 输能中继塔 | 储能 "
                     + com.annihilation.aether.block.UegChargingDockBlockEntity.formatEnergy(be.energy.amount)
                     + " | 连线 " + wireCount + "/" + WireNetworkState.MAX_CONN_PYLON
                     + " | 8m 无线覆盖 " + covered + " 台设备 | 全息范围 [" + (nextShow ? "常显" : "自动") + "]")

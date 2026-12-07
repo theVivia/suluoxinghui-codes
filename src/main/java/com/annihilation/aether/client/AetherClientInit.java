@@ -110,9 +110,10 @@ public final class AetherClientInit {
                 AetherFluids.P507_EXTRACTANT, AetherFluids.FLOWING_P507_EXTRACTANT
         );
 
-        // 48 种 UEG 建筑与 3D 装饰方块的镂空/半透明渲染层 + 输电塔/接线柱
+        // 48 种 UEG 建筑与 3D 装饰方块的镂空/半透明渲染层 + 输能中继塔/接线柱/无线供能桩
         BlockRenderLayerMap.INSTANCE.putBlock(AetherBlocks.UEG_POWER_PYLON, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(AetherBlocks.UEG_RELAY_POST, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(AetherBlocks.UEG_WIRELESS_POWER_HUB, RenderLayer.getCutout());
         for (net.minecraft.block.Block b : com.annihilation.aether.registry.UegDecorBlocks.CUTOUT_BLOCKS) {
             BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout());
         }

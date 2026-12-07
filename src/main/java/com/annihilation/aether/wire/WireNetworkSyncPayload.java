@@ -4,6 +4,7 @@ import com.annihilation.Annihilation;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
@@ -11,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * S2C 维度架空电网拓扑同步包：下发当前维度的全部架空导线连接及其通电发光状态。
+ * S2C 维度架空能网拓扑同步包：同步全部导线端点、通能发光状态与导线规格等级（T1~T5）。
  */
 public record WireNetworkSyncPayload(Identifier dimensionId, List<WireEdge> edges) implements CustomPayload {
 
@@ -27,6 +28,7 @@ public record WireNetworkSyncPayload(Identifier dimensionId, List<WireEdge> edge
             buf.writeBlockPos(e.a());
             buf.writeBlockPos(e.b());
             buf.writeBoolean(e.powered());
+            buf.writeByte(e.tier().level());
         }
     }
 
@@ -38,7 +40,8 @@ public record WireNetworkSyncPayload(Identifier dimensionId, List<WireEdge> edge
             BlockPos a = buf.readBlockPos();
             BlockPos b = buf.readBlockPos();
             boolean powered = buf.readBoolean();
-            list.add(new WireEdge(a, b, powered));
+            WireTier tier = WireTier.byLevel(buf.readByte());
+            list.add(new WireEdge(a, b, powered, tier, Registries.ITEM.getId(tier.defaultCoil()), WireEdge.computeCoilCost(a, b)));
         }
         return new WireNetworkSyncPayload(dim, list);
     }

@@ -1,10 +1,14 @@
 package com.annihilation.aether.client;
 
 import com.annihilation.aether.wire.UegPowerPylonBlock;
+import com.annihilation.aether.wire.UegWirelessPowerHubBlock;
+import com.annihilation.aether.wire.UegWirelessPowerHubBlockEntity;
 import com.annihilation.aether.wire.UegWireSpoolItem;
+import com.annihilation.aether.wire.WireCoilHelper;
 import com.annihilation.aether.wire.WireEdge;
 import com.annihilation.aether.wire.WireInteractions;
 import com.annihilation.aether.wire.WireNetworkState;
+import com.annihilation.aether.wire.WireTier;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.block.BlockState;
@@ -36,6 +40,7 @@ import java.util.List;
 public final class WireWorldRenderer {
 
     private static final List<BlockPos> CACHED_PYLONS = new ArrayList<>();
+    private static final List<BlockPos> CACHED_HUBS = new ArrayList<>();
     private static long lastPylonScanTick = -100L;
     private static Identifier lastScanDim = null;
 
@@ -45,6 +50,7 @@ public final class WireWorldRenderer {
 
     public static void clear() {
         CACHED_PYLONS.clear();
+        CACHED_HUBS.clear();
         lastPylonScanTick = -100L;
         lastScanDim = null;
         WirePhysicsSim.clear();
@@ -77,7 +83,7 @@ public final class WireWorldRenderer {
         // 扫描周边 48 格中继塔用于全息范围环绘制（每 12 tick 更新一次，零卡顿）
         updateNearbyPylons(world, player.getBlockPos(), dimId);
 
-        if (edges.isEmpty() && !holdingSpool && CACHED_PYLONS.isEmpty()) {
+        if (edges.isEmpty() && !holdingSpool && CACHED_PYLONS.isEmpty() && CACHED_HUBS.isEmpty()) {
             WirePhysicsSim.clearPreview();
             return;
         }
@@ -92,7 +98,7 @@ public final class WireWorldRenderer {
         Matrix4f mat = matrices.peek().getPositionMatrix();
         VertexConsumer vc = consumers.getBuffer(RenderLayer.getDebugQuads());
 
-        // 1. 渲染所有持久架空超导导线（实时 Verlet 绳索物理 + 方块碰撞 + 风场 + 实体碰线甩动 + 电流脉冲光珠）
+        // 1. 渲染所有持久架空输能导线（5 级色相区分 + 实时 Verlet 绳索物理 + 方块碰撞 + 风场 + 实体碰线甩动 + 电流脉冲光珠）
         for (WireEdge edge : edges) {
             Vec3d p0 = WireNetworkState.getAnchorPoint(world, edge.a());
             Vec3d p1 = WireNetworkState.getAnchorPoint(world, edge.b());
@@ -100,36 +106,38 @@ public final class WireWorldRenderer {
                 continue;
             }
             Vec3d[] pts = WirePhysicsSim.stepStaticRope(world, edge, p0, p1, frameDt, timeSec, nearbyEntities);
-            renderPhysicsCable(vc, mat, pts, p0.distanceTo(p1), cam, timeSec, edge.powered(), false, 0);
+            renderPhysicsCable(vc, mat, pts, p0.distanceTo(p1), cam, timeSec, edge.powered(), edge.tier(), false, 0);
         }
 
-        // 2. 若玩家正在拉线，实时绘制起点到玩家手部的 Verlet 物理甩尾拉线（搭挂地面/屋顶不穿模！）+ 起点光环
+        // 2. 若玩家正在拉线，实时绘制起点到玩家手部的 Verlet 物理甩尾拉线（按当前选中档位显示跨距/颜色/线圈余量！）
         boolean renderedPreview = false;
         if (holdingSpool) {
             BlockPos anchor = UegWireSpoolItem.getAnchorPos(spoolStack, world);
             if (anchor != null) {
                 renderedPreview = true;
+                int locked = UegWireSpoolItem.getLockedTierLevel(spoolStack);
+                WireCoilHelper.ResolvedCoil res = WireCoilHelper.resolveForPlayer(player, locked);
+                WireTier tier = res != null ? res.tier() : WireTier.COPPER;
                 Vec3d p0 = WireNetworkState.getAnchorPoint(world, anchor);
                 Vec3d handPos = computePlayerHandPos(mc, player, cam, tickDelta);
                 double dist = p0.distanceTo(handPos);
                 int needCoils = WireEdge.computeCoilCost(dist);
-                boolean enoughCoils = player.isCreative()
-                        || com.annihilation.aether.wire.WireCoilHelper.countAvailableCoils(player) >= needCoils;
-                boolean overstretched = dist > WireNetworkState.MAX_WIRE_LENGTH;
+                boolean enoughCoils = player.isCreative() || (res != null && res.availableCount() >= needCoils);
+                boolean overstretched = dist > tier.maxLength();
                 int stateColor;
                 if (overstretched || !enoughCoils) {
                     stateColor = 2; // RED
-                } else if (dist > WireNetworkState.MAX_WIRE_LENGTH * 0.75) {
+                } else if (dist > tier.maxLength() * 0.75) {
                     stateColor = 1; // AMBER
                 } else {
-                    stateColor = 0; // CYAN
+                    stateColor = 0; // TIER COLOR
                 }
-                Vec3d[] pts = WirePhysicsSim.stepPreviewRope(world, anchor, p0, handPos, frameDt, timeSec, overstretched);
-                renderPhysicsCable(vc, mat, pts, dist, cam, timeSec, true, true, stateColor);
+                Vec3d[] pts = WirePhysicsSim.stepPreviewRope(world, anchor, p0, handPos, frameDt, timeSec, overstretched, tier.gravityScale());
+                renderPhysicsCable(vc, mat, pts, dist, cam, timeSec, true, tier, true, stateColor);
                 renderHoloRing(vc, mat, p0.x, p0.y - 0.12, p0.z, 0.42, 0.08, timeSec,
-                        stateColor == 2 ? 239 : (stateColor == 1 ? 245 : 34),
-                        stateColor == 2 ? 68 : (stateColor == 1 ? 158 : 211),
-                        stateColor == 2 ? 68 : (stateColor == 1 ? 11 : 238),
+                        stateColor == 2 ? 239 : (stateColor == 1 ? 245 : tier.coreR()),
+                        stateColor == 2 ? 68 : (stateColor == 1 ? 158 : tier.coreG()),
+                        stateColor == 2 ? 68 : (stateColor == 1 ? 11 : tier.coreB()),
                         200, 16);
             }
         }
@@ -137,7 +145,7 @@ public final class WireWorldRenderer {
             WirePhysicsSim.clearPreview();
         }
 
-        // 3. 绘制终末地风格中继塔 8m 无线供电全息边界环
+        // 3. 绘制终末地风格中继塔 8m & 无线供能桩 12m 全息无线供能场边界环
         for (BlockPos pylonPos : CACHED_PYLONS) {
             BlockState st = world.getBlockState(pylonPos);
             if (!(st.getBlock() instanceof UegPowerPylonBlock)) continue;
@@ -150,20 +158,36 @@ public final class WireWorldRenderer {
             int r = powered ? 34 : 110;
             int g = powered ? 211 : 155;
             int b = powered ? 238 : 190;
-            // 主地面边界环 + 垂直低透明光幕
             renderHoloRing(vc, mat, cx, cy, cz, WireNetworkState.PYLON_SUPPLY_RADIUS, 0.38, timeSec, r, g, b, powered ? 135 : 80, 40);
             renderHoloRing(vc, mat, cx, cy + 0.02, cz, WireNetworkState.PYLON_SUPPLY_RADIUS - 0.15, 0.06, -timeSec * 0.5, 165, 243, 252, powered ? 175 : 95, 40);
+        }
+        for (BlockPos hubPos : CACHED_HUBS) {
+            BlockState st = world.getBlockState(hubPos);
+            if (!(st.getBlock() instanceof UegWirelessPowerHubBlock)) continue;
+            boolean showRange = holdingSpool || (st.contains(UegWirelessPowerHubBlock.SHOW_RANGE) && st.get(UegWirelessPowerHubBlock.SHOW_RANGE));
+            if (!showRange) continue;
+            boolean powered = st.contains(UegWirelessPowerHubBlock.POWERED) && st.get(UegWirelessPowerHubBlock.POWERED);
+            double cx = hubPos.getX() + 0.5;
+            double cy = hubPos.getY() + 0.08;
+            double cz = hubPos.getZ() + 0.5;
+            // 12m 大范围无线供能桩采用高辨识青紫+湖蓝双频脉冲边界环
+            int r = powered ? 56 : 110;
+            int g = powered ? 236 : 150;
+            int b = powered ? 255 : 196;
+            renderHoloRing(vc, mat, cx, cy, cz, UegWirelessPowerHubBlockEntity.SUPPLY_RADIUS, 0.52, timeSec * 1.15, r, g, b, powered ? 150 : 85, 56);
+            renderHoloRing(vc, mat, cx, cy + 0.03, cz, UegWirelessPowerHubBlockEntity.SUPPLY_RADIUS - 0.22, 0.10, -timeSec * 0.75, 168, 228, 255, powered ? 195 : 100, 56);
         }
 
         matrices.pop();
     }
 
     private static void renderPhysicsCable(VertexConsumer vc, Matrix4f mat, Vec3d[] pts, double dist, Vec3d cam,
-                                           double timeSec, boolean powered, boolean isPreview, int previewTone) {
+                                           double timeSec, boolean powered, WireTier tier, boolean isPreview, int previewTone) {
         if (pts == null || pts.length < 2 || dist < 0.05) return;
         int segments = pts.length - 1;
+        WireTier t = tier != null ? tier : WireTier.COPPER;
 
-        // 1) 外层暗钛绝缘护套（实体厚电缆感）
+        // 1) 外层暗钛绝缘护套 + 5 级独立色相能量导芯
         int sr, sg, sb, sa;
         int cr, cg, cb, ca;
         if (isPreview) {
@@ -174,19 +198,19 @@ public final class WireWorldRenderer {
                 sr = 88; sg = 58; sb = 14; sa = 210;
                 cr = 245; cg = 158; cb = 11; ca = 240;
             } else {
-                sr = 18; sg = 48; sb = 64; sa = 205;
-                cr = 34; cg = 211; cb = 238; ca = 235;
+                sr = Math.max(18, t.coreR() / 4); sg = Math.max(24, t.coreG() / 4); sb = Math.max(32, t.coreB() / 4); sa = 210;
+                cr = t.coreR(); cg = t.coreG(); cb = t.coreB(); ca = 240;
             }
         } else if (powered) {
-            sr = 22; sg = 32; sb = 46; sa = 245;
-            cr = 34; cg = 211; cb = 238; ca = 230;
+            sr = 22; sg = 30; sb = 44; sa = 245;
+            cr = t.coreR(); cg = t.coreG(); cb = t.coreB(); ca = 235;
         } else {
             sr = 24; sg = 30; sb = 38; sa = 235;
-            cr = 71; cg = 85; cb = 105; ca = 175;
+            cr = Math.max(55, t.coreR() / 3); cg = Math.max(60, t.coreG() / 3); cb = Math.max(70, t.coreB() / 3); ca = 180;
         }
 
-        float sheathHalf = isPreview ? 0.028f : 0.036f;
-        float coreHalf = isPreview ? 0.016f : 0.019f;
+        float sheathHalf = isPreview ? (t.sheathHalfWidth() * 0.82f) : t.sheathHalfWidth();
+        float coreHalf = sheathHalf * 0.54f;
 
         for (int i = 0; i < segments; i++) {
             Vec3d a = pts[i];
@@ -195,20 +219,20 @@ public final class WireWorldRenderer {
             drawRibbonSegment(vc, mat, a, b, cam, coreHalf, cr, cg, cb, ca);
         }
 
-        // 2) 通电/预览状态沿线高速流动的高亮脉冲光珠（终末地工业输电显化核心辨识度）
+        // 2) 通能/预览状态沿线高速流动的能量脉冲光珠（按导线等阶显色）
         if (powered) {
-            int pulseCount = MathHelper.clamp((int) Math.ceil(dist / 7.5), 1, 5);
-            double speed = isPreview ? 0.55 : 0.38;
+            int pulseCount = MathHelper.clamp((int) Math.ceil(dist / 7.5), 1, 6);
+            double speed = isPreview ? 0.55 : (0.32 + Math.min(1.0, t.level() / 19.0) * 0.30);
             for (int k = 0; k < pulseCount; k++) {
                 double u = (timeSec * speed + (double) k / pulseCount) % 1.0;
                 double u0 = Math.max(0.0, u - 0.035);
                 double u1 = Math.min(1.0, u + 0.035);
                 Vec3d pa = samplePolyline(pts, u0);
                 Vec3d pb = samplePolyline(pts, u1);
-                int pr = isPreview && previewTone == 2 ? 255 : (isPreview && previewTone == 1 ? 255 : 190);
-                int pg = isPreview && previewTone == 2 ? 160 : (isPreview && previewTone == 1 ? 235 : 250);
-                int pbCol = isPreview && previewTone == 2 ? 160 : (isPreview && previewTone == 1 ? 140 : 255);
-                drawRibbonSegment(vc, mat, pa, pb, cam, 0.044f, pr, pg, pbCol, 245);
+                int pr = isPreview && previewTone == 2 ? 255 : (isPreview && previewTone == 1 ? 255 : t.pulseR());
+                int pg = isPreview && previewTone == 2 ? 160 : (isPreview && previewTone == 1 ? 235 : t.pulseG());
+                int pbCol = isPreview && previewTone == 2 ? 160 : (isPreview && previewTone == 1 ? 140 : t.pulseB());
+                drawRibbonSegment(vc, mat, pa, pb, cam, sheathHalf * 1.22f, pr, pg, pbCol, 245);
             }
         }
     }
@@ -320,6 +344,7 @@ public final class WireWorldRenderer {
         lastScanDim = dimId;
         lastPylonScanTick = now;
         CACHED_PYLONS.clear();
+        CACHED_HUBS.clear();
         int minY = Math.max(world.getBottomY(), center.getY() - 16);
         int maxY = Math.min(world.getTopY() - 1, center.getY() + 16);
         // 高速区块 BlockEntity 扫描：直接遍历周围 5×5 区块内的 BlockEntity，耗时 < 0.02ms！
@@ -330,11 +355,14 @@ public final class WireWorldRenderer {
                 var chunk = world.getChunkManager().getWorldChunk(cx, cz);
                 if (chunk == null) continue;
                 for (var entry : chunk.getBlockEntities().entrySet()) {
+                    BlockPos bp = entry.getKey();
+                    if (bp.getY() < minY || bp.getY() > maxY || bp.getSquaredDistance(center) > 48.0 * 48.0) {
+                        continue;
+                    }
                     if (entry.getValue() instanceof com.annihilation.aether.wire.UegPowerPylonBlockEntity) {
-                        BlockPos bp = entry.getKey();
-                        if (bp.getY() >= minY && bp.getY() <= maxY && bp.getSquaredDistance(center) <= 44.0 * 44.0) {
-                            CACHED_PYLONS.add(bp.toImmutable());
-                        }
+                        CACHED_PYLONS.add(bp.toImmutable());
+                    } else if (entry.getValue() instanceof UegWirelessPowerHubBlockEntity) {
+                        CACHED_HUBS.add(bp.toImmutable());
                     }
                 }
             }

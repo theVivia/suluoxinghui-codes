@@ -145,7 +145,7 @@ public final class AetherChargeHelper {
         long cur = getEnergy(stack);
         long need = capacity - cur;
         if (need <= 0) {
-            player.sendMessage(Text.literal("⚡ " + label + "已满电 (" + cur + " / " + capacity + " E)")
+            player.sendMessage(Text.literal("⚡ " + label + "已满能 (" + cur + " / " + capacity + " E)")
                     .formatted(Formatting.GREEN), true);
             return ActionResult.SUCCESS;
         }
@@ -156,7 +156,7 @@ public final class AetherChargeHelper {
             player.sendMessage(Text.literal("⚡ " + label + "已充能 +" + got + " E (" + getEnergy(stack) + " / " + capacity + " E)")
                     .formatted(color), true);
         } else {
-            player.sendMessage(Text.literal("⚠ 该供电端口当前无可用余电（建议使用【UEG 通用能量充能底座】站立快充）")
+            player.sendMessage(Text.literal("⚠ 该供能端口当前无可用余能（建议使用【UEG 通用能量充能底座】站立快充）")
                     .formatted(Formatting.YELLOW), true);
         }
         return ActionResult.SUCCESS;

@@ -227,7 +227,7 @@ public class UegChargingDockBlockEntity extends BlockEntity {
                     }
                     String pct = formatChargeStatus(lastCharged);
                     player.sendMessage(Text.literal("⚡ UEG 充能底座快充中：" + lastCharged.getName().getString()
-                            + " " + pct + "（底座余电 " + formatEnergy(be.energy.amount) + "）")
+                            + " " + pct + "（底座余能 " + formatEnergy(be.energy.amount) + "）")
                             .formatted(Formatting.AQUA), true);
                 }
             }

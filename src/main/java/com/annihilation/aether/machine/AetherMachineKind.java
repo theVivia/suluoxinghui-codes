@@ -55,6 +55,9 @@ public enum AetherMachineKind {
     WORLD_GENE_BANK(
             "world_gene_bank", "E6 // WORLD GENE ARK",
             50_000L, 50_000_000L, 100, "electric_arc", false),
+    WORLD_ENVIRONMENT_BANK(
+            "world_environment_bank", "E6 // WORLD ENV ARK",
+            60_000L, 60_000_000L, 80, "vertical_flow", false),
     TOKAMAK_FUSION_REACTOR(
             "tokamak_fusion_reactor", "E3 // TOKAMAK D-T FUSION",
             500_000L, 250_000_000L, 400, "furnace_heat", true),

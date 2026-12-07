@@ -89,7 +89,7 @@ public class EnergyRecoveryCoreItem extends Item implements PoweredCombatItem {
         }
         long need = capacity - AetherChargeHelper.getEnergy(stack);
         if (need <= 0) {
-            player.sendMessage(Text.literal("⚡ 以太供能核心已满电 (" + capacity + " E)")
+            player.sendMessage(Text.literal("⚡ 以太供能核心已满能 (" + capacity + " E)")
                     .formatted(Formatting.GREEN), true);
             return ActionResult.SUCCESS;
         }
@@ -100,7 +100,7 @@ public class EnergyRecoveryCoreItem extends Item implements PoweredCombatItem {
             player.sendMessage(Text.literal("⚡ 以太快充 +" + pulled + " E (" + AetherChargeHelper.getEnergy(stack) + " / " + capacity + " E)")
                     .formatted(Formatting.AQUA), true);
         } else {
-            player.sendMessage(Text.literal("⚠ 该供电口当前无余电（推荐站上【UEG 通用能量充能底座】快充）")
+            player.sendMessage(Text.literal("⚠ 该供能口当前无余能（推荐站上【UEG 通用能量充能底座】快充）")
                     .formatted(Formatting.YELLOW), true);
         }
         return ActionResult.SUCCESS;
@@ -198,9 +198,9 @@ public class EnergyRecoveryCoreItem extends Item implements PoweredCombatItem {
         long cur = AetherChargeHelper.getEnergy(stack);
         tooltip.add(Text.literal("◈ 以太供能核心 (非元素本源 · 驱动全系神兵)")
                 .formatted(Formatting.AQUA));
-        tooltip.add(Text.literal("◈ 储电: " + cur + " / " + capacity + " E")
+        tooltip.add(Text.literal("◈ 储能: " + cur + " / " + capacity + " E")
                 .formatted(Formatting.YELLOW));
-        tooltip.add(Text.literal("• 站上【UEG 通用能量充能底座】或潜行右键供电口即可快充").formatted(Formatting.GRAY));
+        tooltip.add(Text.literal("• 站上【UEG 通用能量充能底座】或潜行右键供能口即可快充").formatted(Formatting.GRAY));
         if (refundsOnReaction()) {
             tooltip.add(Text.literal("• 协议特效：触发 55 双元素反应时双倍回收溢散以太能").formatted(Formatting.GREEN));
         }
@@ -211,7 +211,7 @@ public class EnergyRecoveryCoreItem extends Item implements PoweredCombatItem {
                 tooltip.add(Text.literal("• 无线传输锚点: " + dim + " [" + bp.toShortString() + "]")
                         .formatted(Formatting.LIGHT_PURPLE));
             } else {
-                tooltip.add(Text.literal("• 潜行右键供电端口可建立跨维度无限无线供电链路")
+                tooltip.add(Text.literal("• 潜行右键供能端口可建立跨维度无限无线供能链路")
                         .formatted(Formatting.LIGHT_PURPLE));
             }
         }

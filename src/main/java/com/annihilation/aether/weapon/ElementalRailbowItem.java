@@ -131,6 +131,6 @@ public class ElementalRailbowItem extends Item implements PoweredCombatItem {
         tooltip.add(Text.literal("◈ 电容储量: " + AetherChargeHelper.getEnergy(stack) + " / " + energyCapacity + " E")
                 .formatted(Formatting.AQUA));
         tooltip.add(Text.literal("• 右键（" + SHOT_COST_E + " E）：发射 44m 贯穿相位束，触发 55 双元素反应").formatted(Formatting.YELLOW));
-        tooltip.add(Text.literal("• 潜行右键供电方块可直接快充").formatted(Formatting.GRAY));
+        tooltip.add(Text.literal("• 潜行右键供能方块可直接快充").formatted(Formatting.GRAY));
     }
 }

@@ -67,7 +67,7 @@ public final class AetherInit {
                 }
                 player.sendMessage(Text.literal("✦ [UEG 休眠舱复苏] 已发放 UEG 数据衍化算力终端 与 休眠舱启动光盘")
                         .formatted(Formatting.AQUA, Formatting.BOLD), false);
-                player.sendMessage(Text.literal("  放入启动光盘(0耗电,6秒)解锁 E1；按 K 或点背包侧边 [终端] 随时查配方与物品用途。")
+                player.sendMessage(Text.literal("  放入启动光盘(0耗能,6秒)解锁 E1；按 K 或点背包侧边 [终端] 随时查配方与物品用途。")
                         .formatted(Formatting.GRAY), false);
             }
         });

@@ -78,13 +78,13 @@ def collect_registered_ids():
         "aether_crystal_block", "magnetic_confinement_ring", "singularity_stabilizer",
         "infinite_aether", "aether_altar_core",
         "wasteland_gate_controller", "aether_realm_gate_controller", "monument_restoration_beacon",
-        "ueg_charging_dock", "ueg_power_pylon", "ueg_relay_post"
+        "ueg_charging_dock", "ueg_power_pylon", "ueg_relay_post", "ueg_wireless_power_hub"
     }
     aether_block_items = {
         "aether_crystal_block", "magnetic_confinement_ring", "singularity_stabilizer",
         "infinite_aether", "aether_altar_core",
         "wasteland_gate_controller", "aether_realm_gate_controller", "monument_restoration_beacon",
-        "ueg_charging_dock", "ueg_power_pylon", "ueg_relay_post"
+        "ueg_charging_dock", "ueg_power_pylon", "ueg_relay_post", "ueg_wireless_power_hub"
     }
     for el_id, *_ in ELEMENTS:
         aether_blocks.add(f"sanctum_core_{el_id}")
@@ -232,7 +232,7 @@ def main():
                     errors.append(f"Unknown shaped result {res_id} in {rfile}")
 
     adv_files = list((RES_DATA / "advancement/aether").glob("*.json"))
-    assert len(adv_files) == 44, f"Expected 44 advancements, found {len(adv_files)}"
+    assert len(adv_files) == 45, f"Expected 45 advancements, found {len(adv_files)}"
     adv_ids = {f"annihilation:aether/{af.stem}" for af in adv_files}
     for af in adv_files:
         aobj = json.loads(af.read_text(encoding="utf-8"))
@@ -387,12 +387,14 @@ def main():
     empty_tt = [n["id"] for n in tt_data.get("nodes", []) if not n.get("recipes")]
     if empty_tt:
         errors.append(f"Tech tree nodes with empty recipes ({len(empty_tt)}): {empty_tt}")
-    banned_terms = ("质量团", "星心合金", "星心外壳", "金属压板机", "精密切齿机", "电磁绕线机")
+    banned_terms = ("质量团", "星心合金", "星心外壳", "金属压板机", "精密切齿机", "电磁绕线机", "电线", "输电", "电网", "供电", "储电")
     for chk_path in (GEN_ASSETS / "lang/zh_cn.json", RES_ASSETS / "ui/tech_tree.json"):
         txt = chk_path.read_text(encoding="utf-8")
         hit = [t for t in banned_terms if t in txt]
         if hit:
             errors.append(f"Inconsistent terminology {hit} found in {chk_path.name}")
+        if "《" in txt or "》" in txt:
+            errors.append(f"Abused guillemets 《》 found in {chk_path.name}")
     ellipses = [k for k, v in zh.items() if isinstance(v, str) and ("…" in v or "..." in v)]
     if ellipses:
         errors.append(f"Truncated ellipsis found in zh_cn.json ({len(ellipses)}): {ellipses[:8]}")

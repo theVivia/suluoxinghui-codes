@@ -89,7 +89,7 @@ public class ElementalBladeItem extends SwordItem implements PoweredCombatItem {
         }
         if (!AetherChargeHelper.tryConsume(user, stack, energyCapacity, SKILL_COST_E)) {
             if (!world.isClient()) {
-                user.sendMessage(Text.literal("⚠ 以太电容不足（需 " + SKILL_COST_E + " E，请携带能量恢复接口或对供电口充能）")
+                user.sendMessage(Text.literal("⚠ 以太电容不足（需 " + SKILL_COST_E + " E，请携带能量恢复接口或对供能口充能）")
                         .formatted(Formatting.RED), true);
             }
             return TypedActionResult.fail(stack);

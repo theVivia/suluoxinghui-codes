@@ -8,6 +8,7 @@ import com.annihilation.aether.block.SanctumCoreBlock;
 import com.annihilation.aether.block.UegChargingDockBlock;
 import com.annihilation.aether.wire.UegPowerPylonBlock;
 import com.annihilation.aether.wire.UegRelayPostBlock;
+import com.annihilation.aether.wire.UegWirelessPowerHubBlock;
 import com.annihilation.aether.wire.UegWireSpoolItem;
 import com.annihilation.aether.core.ElementReaction;
 import com.annihilation.aether.core.ElementType;
@@ -414,7 +415,7 @@ public class UegPortableTerminalScreen extends Screen {
         } else if (target == AetherItems.POD_BOOT_DISC) {
             itemSources.add(infoCard("开局自动发放", target, List.of(
                     "获取方式：新建存档首次进入世界时，自动发放到玩家背包。",
-                    "配套物品：同时赠送 1 台【UEG 数据衍化算力终端】，落地即可零耗电启动 E1。"
+                    "配套物品：同时赠送 1 台【UEG 数据衍化算力终端】，落地即可零耗能启动 E1。"
             )));
         } else if (path.endsWith("_mastery_chip")) {
             ElementType el = ElementType.byId(path.replace("_mastery_chip", ""));
@@ -439,11 +440,11 @@ public class UegPortableTerminalScreen extends Screen {
         } else if (target instanceof UegLoreLogItem chip) {
             itemSources.add(infoCard("黄金纪元博物馆展柜收藏", target, List.of(
                     "获取位置：11 座元素分研院博物馆与星港东翼【黄金纪元总博物馆】（完整收藏 #01~#08 黑匣子）。",
-                    chip.chapter() == 1 ? "额外途径：开局将《休眠舱启动光盘》放入算力终端破译 E1 也会导出 #01 黑匣子。" : "按 K 打开终端 [星图] 可定位各博物馆坐标。"
+                    chip.chapter() == 1 ? "额外途径：开局将【休眠舱启动光盘】放入算力终端破译 E1 也会导出 #01 黑匣子。" : "按 K 打开终端 [星图] 可定位各博物馆坐标。"
             )));
         } else if (target == AetherItems.WORLD_GENE_SEED) {
             itemSources.add(infoCard("终局合成 / 圣殿秘藏", target, List.of(
-                    "获取方式：击败【以太吞噬者】夺取《失控相位核心》后合成，或开启星港圣殿终局秘藏箱获得。"
+                    "获取方式：击败【以太吞噬者】夺取【失控相位核心】后合成，或开启星港圣殿终局秘藏箱获得。"
             )));
         } else if (target instanceof SpawnEggItem) {
             itemSources.add(infoCard("创造模式生物召唤蛋", target, List.of(
@@ -456,7 +457,7 @@ public class UegPortableTerminalScreen extends Screen {
             )));
         } else if (path.equals("infinite_energy") || path.equals("infinite_aether") || path.equals("infinite_coolant")) {
             itemSources.add(infoCard("创造 / 调试专用无限源", target, List.of(
-                    "获取方式：创造模式测试方块，向六面提供无限电力 / 液态以太 / 冷却液，无生存合成表。"
+                    "获取方式：创造模式测试方块，向六面提供无限能源 / 液态以太 / 冷却液，无生存合成表。"
             )));
         } else if (target instanceof BucketItem) {
             String src = switch (path) {
@@ -504,7 +505,7 @@ public class UegPortableTerminalScreen extends Screen {
                 lines.add("协议特效：触发 55 双元素反应时双倍回收溢散以太能。");
             }
             if (core.supportsWirelessLink()) {
-                lines.add("跨维无线：潜行右键任意供电端口或充能底座绑定锚点，全维度自动远程拉电！");
+                lines.add("跨维无线：潜行右键任意供能端口或充能底座绑定锚点，全维度自动远程引能！");
             }
             itemUsages.add(infoCard("随身以太供能核心", target, lines));
         } else if (target instanceof ElementalBladeItem blade) {
@@ -529,34 +530,39 @@ public class UegPortableTerminalScreen extends Screen {
             )));
         } else if (target instanceof AnnihilationArmorItem) {
             itemUsages.add(infoCard("终局湮灭神装 · 永不磨损", target, List.of(
-                    "免充能特性：穿戴永不掉耐久且无需电力，四件齐穿赋予永久创造飞行与负面效果全免疫。"
+                    "免充能特性：穿戴永不掉耐久且无需能源，四件齐穿赋予永久创造飞行与负面效果全免疫。"
             )));
         } else if (target instanceof UegWireSpoolItem) {
-            itemUsages.add(infoCard("高空架空超导拉线工具（需配线圈）", target, List.of(
-                    "拉线与耗材：右键任意输电塔/接线柱/发电机/机器挂线，再右键 32m 内目标通电；每 8m 跨距消耗 1×金属/合金线圈（拆除或拆塔原数退还）。",
-                    "物理与显化：自带 Verlet 绳索物理（不穿地不穿墙、受风摆动、实体碰线偏转），拖线时自动显化张力色与中继塔 8m 全息供电环。"
+            itemUsages.add(infoCard("19 种线圈架空物理拉线工具", target, List.of(
+                    "全线圈支持：覆盖铅/锡/铁/铜/镍/铝/金/银/钢/钴/铬/雷纹/钨/暮影/恒星/以太/零阻超导/虚界/湮灭全部 19 种线圈（18~64m 跨距、8k~500M E/t）；副手拿线圈可直接指定，潜行右键空气仅在背包现有线圈间切换，拆除原样退还同种线圈。",
+                    "物理与显化：自带 Verlet 绳索物理（按金属密度区分垂度，不穿地不穿墙、受风摆动、实体碰线偏转），手持自动显化中继塔 8m 与无线供能桩 12m 全息覆盖场。"
             )));
         } else if (target instanceof UegOmniWrenchItem) {
             itemUsages.add(infoCard("三模式工业全能调试拆解器", target, List.of(
                     "潜行右键空气切模式：① [快拆/旋转] 潜行右键秒拆回收全系机器管道并退线圈、普通右键旋朝向/切管道面；",
-                    "② [深度遥测] 右键读电量/流体/进度/裂变成形诊断；③ [维护清罐] 排废液/强制重扫裂变/一键断线退线圈。"
+                    "② [深度遥测] 右键读能量/流体/进度/裂变成形诊断；③ [维护清罐] 排废液/强制重扫裂变/一键断线退线圈。"
             )));
         } else if (target instanceof BlockItem bi) {
             Block blk = bi.getBlock();
             if (blk instanceof UegChargingDockBlock) {
                 itemUsages.add(infoCard("双模式通用充能底座用法", target, List.of(
-                        "接电方式：六面可接能量管、架空拉线、贴发电机放置，或置于输电中继塔 8m 无线覆盖场内（缓存 100M E）。",
+                        "接能方式：六面可接能量管、架空拉线、贴产能机放置，或置于输能中继塔 8m 无线覆盖场内（缓存 100M E）。",
                         "充能方式：① 站上底座无线快充全背包武器；② 手持右键放入或直接按 Q 扔到底座上悬浮旋转充能，再右键取回。"
                 )));
             } else if (blk instanceof UegPowerPylonBlock) {
-                itemUsages.add(infoCard("架空输电中继与 8m 无线供电场", target, List.of(
-                        "架空拉线：手持【UEG 超导拉线卷轴】右键连接塔与塔/发电机/机器，单跨 32m，单塔最多挂接 8 条导线。",
-                        "无线覆盖：通电后自动向周围半径 8 格内所有机器与充能底座无线供电；空手右键切换 8m 全息覆盖边界显化。"
+                itemUsages.add(infoCard("架空输能中继与 8m 无线供能场", target, List.of(
+                        "架空拉线：手持【UEG 超导拉线卷轴】右键连接塔与塔/产能设备/机器，单跨 32m，单塔最多挂接 8 条导线。",
+                        "就近供能：通能后自动向周围半径 8 格内用能设备无线供能；大车间建议配合【UEG 无线供能桩】扩展至 12m。"
+                )));
+            } else if (blk instanceof UegWirelessPowerHubBlock) {
+                itemUsages.add(infoCard("12m 大范围工业无线供能桩", target, List.of(
+                        "无线供能场：接入架空导线（最多 4 条 32m）或能源管道后，向半径 12 格 × 垂直 ±6 格内所有用能机器与充能底座高速无线供能。",
+                        "高功率稳压：内置 40M E 储能核与 20M E/t 吞吐；空手右键切换 12m 全息无线供能场边界显化。"
                 )));
             } else if (blk instanceof UegRelayPostBlock) {
                 itemUsages.add(infoCard("六向墙面/机器绝缘接线柱", target, List.of(
-                        "电力桥接：可贴附在发电机、机器、墙体或天花板任意面，自动桥接所依附方块的电力接口。",
-                        "走线转接：支持最多 4 条 32m 超导架空拉线，便于厂房跨区高空布线与穿墙转向。"
+                        "能源桥接：可贴附在产能设备、机器、墙体或天花板任意面，自动桥接所依附方块的能源接口。",
+                        "导线转接：支持最多 4 条 32m 超导架空导线，便于厂房跨区高空布线与穿墙转向。"
                 )));
             } else if (blk instanceof DimensionalGateBlock) {
                 boolean isAether = path.contains("aether_realm");
@@ -572,18 +578,18 @@ public class UegPortableTerminalScreen extends Screen {
                         "重构规则：流式无损重建整座超级巨构与 Boss 锚点，恢复模式严格跳过宝箱防刷宝。"
                 )));
             } else if (blk instanceof PipeBlock pipe) {
-                String media = pipe.type().isConductive() ? "导能复合（同传电力 + 对应介质）"
-                        : (pipe.type().transfersEnergy() ? "电力传输"
+                String media = pipe.type().isConductive() ? "导能复合（同传能源 + 对应介质）"
+                        : (pipe.type().transfersEnergy() ? "能源传输"
                         : (pipe.type().transfersFluids() ? "流体/气体传输" : "物品物流传输"));
                 itemUsages.add(infoCard("3D 工业管网连接与模式切换", target, List.of(
                         "管道类型：T" + pipe.tier() + " " + media + "，自动吸附相邻机器与兼容管道。",
-                        "操作方式：空手普通右键查看实时电量与流率；空手潜行右键循环切换接口模式 [自动 / 抽取 / 断开]。"
+                        "操作方式：空手普通右键查看实时能量与流率；空手潜行右键循环切换接口模式 [自动 / 抽取 / 断开]。"
                 )));
             } else if (blk instanceof AetherMachineBlock amb) {
                 int rCount = MachineRecipeCatalog.recipesFor(amb.kind().id()).size();
                 String eraTag = amb.kind().uegCode().split(" ")[0];
                 itemUsages.add(infoCard(eraTag + " 重工业设备放置运行", target, List.of(
-                        "部署方式：放置后接入对应时代电网" + (amb.kind().isGenerator() ? "对外输出电力" : "并通入所需流体/原料") + "，右键打开 210×184 UEG 终端界面。",
+                        "部署方式：放置后接入对应时代能网" + (amb.kind().isGenerator() ? "对外输出能源" : "并通入所需流体/原料") + "，右键打开 210×184 UEG 终端界面。",
                         "内置蓝图：右侧 [蓝图] 抽屉已登记 " + rCount + " 套分槽工艺单，也可切到本终端 [机器] 页随时查阅。"
                 )));
             } else if (blk instanceof SanctumCoreBlock core) {
@@ -607,7 +613,7 @@ public class UegPortableTerminalScreen extends Screen {
             } else if (path.contains("fission_reactor") || path.startsWith("reactor_") || path.equals("coolant_port")) {
                 itemUsages.add(infoCard("E2 核裂变反应堆多方块组件", target, List.of(
                         "搭建方式：用反应堆外壳围合堆芯，装配控制器、燃料输入口、废料输出口、冷却液口与能量输出口。",
-                        "超频机制：常规通冷却液稳定发电；通入【液态以太】直接触发 2× 超级散热与 2× 发电倍率！"
+                        "超频机制：常规通冷却液稳定产能；通入【液态以太】直接触发 2× 超级散热与 2× 产能倍率！"
                 )));
             } else if (UegDecorBlocks.BY_ID.containsKey(path)) {
                 List<String> lines = new ArrayList<>();
@@ -633,7 +639,7 @@ public class UegPortableTerminalScreen extends Screen {
             }
         } else if (target instanceof BucketItem && Annihilation.MOD_ID.equals(ns)) {
             String useDesc = switch (path) {
-                case "liquid_aether_bucket" -> "向 EP 塔灌注触发 4× 极速捕集；向裂变堆与托卡马克灌注触发 2× 超频发电！";
+                case "liquid_aether_bucket" -> "向 EP 塔灌注触发 4× 极速捕集；向裂变堆与托卡马克灌注触发 2× 超频产能！";
                 case "coolant_bucket" -> "核裂变反应堆防过热冷媒、深冷精馏塔冷源、EP 塔 2× 捕集液与以太反应塔防失超冷却液。";
                 case "sulfuric_acid_bucket" -> "供湿法制酸釜 / 酸浸反应釜进行工业酸浸与制氢氟酸。";
                 case "hydrofluoric_acid_bucket" -> "供湿法制酸釜气化六氟化铀（UF6）及固相元素酸浸。";
@@ -812,10 +818,10 @@ public class UegPortableTerminalScreen extends Screen {
         ctx.fill(x, gy, x + boxW, top + PANEL_H - 12, THEME.bgSubpanel());
         ctx.drawText(this.textRenderer, Text.literal("核心操作与神兵充能指南"), x + 8, gy + 7, THEME.accentPrimary(), true);
         String[] tips = {
-                "⚡ 武器/神兵充能：① 放置【UEG 通用能量充能底座】接电后，站上去无线秒充全背包，或手持武器右键放入挂机充；",
-                "   ② 背包带 [能量恢复接口/协议/传输] 自动回充神兵；也可潜行右键供电端口直充",
+                "⚡ 武器/神兵充能：① 放置【UEG 通用能量充能底座】接能后，站上去无线秒充全背包，或手持武器右键放入挂机充；",
+                "   ② 背包带 [能量恢复接口/协议/传输] 自动回充神兵；也可潜行右键供能端口直充",
                 "• 快捷查物与科技树：按 H 开独立全景科技树；悬停物品按 U 直查用途 / R 直查来源与 3×3 配方",
-                "• 管道操作：空手普通右键查看电量与流率；空手潜行右键切换 [自动 / 抽取 / 断开]",
+                "• 管道操作：空手普通右键查看能量与流率；空手潜行右键切换 [自动 / 抽取 / 断开]",
                 "• 唯一遗迹与维度：点上方 [星图] 查看全部 11+1 座精装巨构博物馆坐标与双维度折跃门",
                 "• 避坑提示：木/生/凋严禁进电炉（需走超临界真空冻干机）；以太反应塔断冷却会刷噬元生物"
         };
@@ -833,7 +839,7 @@ public class UegPortableTerminalScreen extends Screen {
 
     private static String nextEraGoal(int era) {
         return switch (era) {
-            case 0 -> "将休眠舱启动光盘放入算力终端（0 耗电）破译 E1";
+            case 0 -> "将休眠舱启动光盘放入算力终端（0 耗能）破译 E1";
             case 1 -> "冶炼钢外壳与雷纹合金，装算力配件 Mk.I 破译 E2 核电与核废土折跃门";
             case 2 -> "建核裂变与制酸/酸浸产线，装 Mk.II 破译 E3 聚变与元素化工";
             case 3 -> "建托卡马克聚变堆与 EP 塔，装 Mk.III 破译 E4 以太彼岸维度";

@@ -4,10 +4,10 @@
       "id": "annihilation:energy_recovery_protocol"
     },
     "title": {
-      "text": "随身无线受电核"
+      "text": "随身无线用能核"
     },
     "description": {
-      "text": "制作能量恢复接口/协议/传输核心，从厂区发电口抽能为全身神兵无损续航"
+      "text": "制作能量恢复接口/协议/传输核心，从厂区产能口抽能为全身神兵无损续航"
     },
     "frame": "task",
     "show_toast": true,

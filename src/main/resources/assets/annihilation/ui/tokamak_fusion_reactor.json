@@ -2,12 +2,12 @@
   "schema_version": "1.0",
   "meta": {
     "id": "tokamak_fusion_reactor",
-    "name_zh": "托卡马克氘氚聚变发电堆",
+    "name_zh": "托卡马克氘氚聚变产能堆",
     "code": "TOKA-DT16",
     "theme": "e3_nuclear",
     "era_badge": "E3 // FUS",
     "serial": "UEG-TK3-16",
-    "description": "托卡马克氘氚聚变发电堆（UEG 210×184 统一终端）",
+    "description": "托卡马克氘氚聚变产能堆（UEG 210×184 统一终端）",
     "width": 210,
     "height": 184
   },

@@ -415,7 +415,17 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
         int left = this.x;
         int top = this.y;
 
-        context.drawTexture(this.backgroundTexture, left, top, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        boolean hasTex = this.backgroundTexture != null
+                && MinecraftClient.getInstance().getResourceManager().getResource(this.backgroundTexture).isPresent();
+        if (hasTex) {
+            context.drawTexture(this.backgroundTexture, left, top, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        } else {
+            // 防黑紫贴图兜底：即使热重载瞬间资源未就绪也绘制干净的 UEG 深蓝暗钛面板
+            context.fill(left, top, left + this.backgroundWidth, top + this.backgroundHeight, this.theme.borderDim());
+            context.fill(left + 1, top + 1, left + this.backgroundWidth - 1, top + this.backgroundHeight - 1, this.theme.bgOuter());
+            context.fill(left + 3, top + 3, left + this.backgroundWidth - 3, top + this.backgroundHeight - 3, this.theme.bgPanel());
+            context.fill(left + 2, top, left + this.backgroundWidth - 2, top + 1, this.theme.accentPrimary());
+        }
         renderChineseTitlePlaque(context, left, top);
         renderUegWidgets(context, left, top, mouseX, mouseY, delta);
         renderAmbientScanline(context, left, top, this.frameNowMs);

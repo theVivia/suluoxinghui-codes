@@ -136,7 +136,7 @@ public class UegChargingDockBlock extends BlockWithEntity {
                 player.sendMessage(Text.literal("⚡ 已取回：" + out.getName().getString() + " " + status)
                         .formatted(Formatting.GREEN), true);
             } else {
-                player.sendMessage(Text.literal("⚡ UEG 通用能量充能底座储电："
+                player.sendMessage(Text.literal("⚡ UEG 通用能量充能底座储能："
                         + UegChargingDockBlockEntity.formatEnergy(be.energy.amount) + " / "
                         + UegChargingDockBlockEntity.formatEnergy(UegChargingDockBlockEntity.CAPACITY_E)
                         + "（站上底座无线快充，或手持武器右键放入挂机充）")

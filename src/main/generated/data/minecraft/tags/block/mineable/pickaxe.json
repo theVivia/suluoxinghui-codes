@@ -288,6 +288,8 @@
     "annihilation:starheart_alloy_block",
     "annihilation:steel_bars",
     "annihilation:thundervein_alloy_block",
-    "annihilation:voidreach_alloy_block"
+    "annihilation:voidreach_alloy_block",
+    "annihilation:ueg_wireless_power_hub",
+    "annihilation:world_environment_bank"
   ]
 }

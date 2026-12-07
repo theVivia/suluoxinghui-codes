@@ -13,6 +13,8 @@ import com.annihilation.aether.wire.UegPowerPylonBlock;
 import com.annihilation.aether.wire.UegPowerPylonBlockEntity;
 import com.annihilation.aether.wire.UegRelayPostBlock;
 import com.annihilation.aether.wire.UegRelayPostBlockEntity;
+import com.annihilation.aether.wire.UegWirelessPowerHubBlock;
+import com.annihilation.aether.wire.UegWirelessPowerHubBlockEntity;
 import com.annihilation.aether.world.AetherDimensions;
 import com.annihilation.aether.core.BiomeAbundanceEngine;
 import com.annihilation.aether.core.ElementType;
@@ -100,6 +102,9 @@ public final class AetherBlocks {
     public static final Block UEG_RELAY_POST = new UegRelayPostBlock(
             AbstractBlock.Settings.create().strength(3.0f, 18.0f).requiresTool().sounds(BlockSoundGroup.METAL));
 
+    public static final Block UEG_WIRELESS_POWER_HUB = new UegWirelessPowerHubBlock(
+            AbstractBlock.Settings.create().strength(4.5f, 35.0f).requiresTool().sounds(BlockSoundGroup.METAL));
+
     /* ===== 3. 11 座上古元素分研谐振锚点 ===== */
     public static final Map<ElementType, Block> SANCTUM_CORES = new EnumMap<>(ElementType.class);
 
@@ -111,6 +116,7 @@ public final class AetherBlocks {
     public static BlockEntityType<UegChargingDockBlockEntity> UEG_CHARGING_DOCK_BLOCK_ENTITY;
     public static BlockEntityType<UegPowerPylonBlockEntity> UEG_POWER_PYLON_BLOCK_ENTITY;
     public static BlockEntityType<UegRelayPostBlockEntity> UEG_RELAY_POST_BLOCK_ENTITY;
+    public static BlockEntityType<UegWirelessPowerHubBlockEntity> UEG_WIRELESS_POWER_HUB_BLOCK_ENTITY;
     public static ExtendedScreenHandlerType<AetherMachineScreenHandler, AetherMachineData> AETHER_MACHINE_SCREEN_HANDLER;
 
     public static void register() {
@@ -138,6 +144,7 @@ public final class AetherBlocks {
         regMachineTabBlock("ueg_charging_dock", UEG_CHARGING_DOCK);
         regMachineTabBlock("ueg_power_pylon", UEG_POWER_PYLON);
         regMachineTabBlock("ueg_relay_post", UEG_RELAY_POST);
+        regMachineTabBlock("ueg_wireless_power_hub", UEG_WIRELESS_POWER_HUB);
 
         for (ElementType el : ElementType.VALUES) {
             Block core = new SanctumCoreBlock(el,
@@ -194,6 +201,14 @@ public final class AetherBlocks {
                         UEG_RELAY_POST
                 ).build());
 
+        UEG_WIRELESS_POWER_HUB_BLOCK_ENTITY = Registry.register(
+                Registries.BLOCK_ENTITY_TYPE,
+                Annihilation.id("ueg_wireless_power_hub"),
+                FabricBlockEntityTypeBuilder.create(
+                        UegWirelessPowerHubBlockEntity::new,
+                        UEG_WIRELESS_POWER_HUB
+                ).build());
+
         AETHER_MACHINE_SCREEN_HANDLER = Registry.register(
                 Registries.SCREEN_HANDLER,
                 Annihilation.id("aether_machine"),
@@ -203,6 +218,7 @@ public final class AetherBlocks {
         EnergyStorage.SIDED.registerForBlockEntity((be, dir) -> be, AETHER_MACHINE_BLOCK_ENTITY);
         EnergyStorage.SIDED.registerForBlockEntity((be, dir) -> be.energy, UEG_CHARGING_DOCK_BLOCK_ENTITY);
         EnergyStorage.SIDED.registerForBlockEntity((be, dir) -> be.energy, UEG_POWER_PYLON_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((be, dir) -> be.energy, UEG_WIRELESS_POWER_HUB_BLOCK_ENTITY);
         FluidStorage.SIDED.registerForBlockEntity((be, dir) -> {
             if (dir == Direction.DOWN) {
                 return be.outputTank;

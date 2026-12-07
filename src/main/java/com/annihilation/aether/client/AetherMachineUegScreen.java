@@ -50,14 +50,14 @@ public class AetherMachineUegScreen extends UegMachineScreen<AetherMachineScreen
             case CZOCHRALSKI_PULLER, SUPERCRITICAL_LYOPHILIZER, HIP_ELEMENT_COMPRESSOR,
                  AETHER_PHASE_REACTOR, ANTIMATTER_COLLECTOR -> UegTheme.E4_FUSION;
             case ANNIHILATION_CHAMBER, SINGULARITY_PRESS, ANNIHILATION_POWER_CORE -> UegTheme.E6_ANNIHILATION;
-            case VOID_CREATION_FURNACE, WORLD_GENE_BANK -> UegTheme.E6_GENESIS;
+            case VOID_CREATION_FURNACE, WORLD_GENE_BANK, WORLD_ENVIRONMENT_BANK -> UegTheme.E6_GENESIS;
         };
     }
 
     private static UegMotion.Spec motionFor(AetherMachineKind kind) {
         UegMotion.BootMode mode = switch (kind) {
             case DATA_RESEARCH_TERMINAL, ELEMENT_PURIFIER, CZOCHRALSKI_PULLER, SUPERCRITICAL_LYOPHILIZER,
-                 ANTIMATTER_COLLECTOR, WORLD_GENE_BANK -> UegMotion.BootMode.TELEMETRY_LOCK;
+                 ANTIMATTER_COLLECTOR, WORLD_GENE_BANK, WORLD_ENVIRONMENT_BANK -> UegMotion.BootMode.TELEMETRY_LOCK;
             case HIP_ELEMENT_COMPRESSOR, AETHER_PHASE_REACTOR, ANNIHILATION_CHAMBER,
                  SINGULARITY_PRESS, VOID_CREATION_FURNACE,
                  TOKAMAK_FUSION_REACTOR, ANNIHILATION_POWER_CORE -> UegMotion.BootMode.CENTER_EXPAND;
@@ -195,7 +195,7 @@ public class AetherMachineUegScreen extends UegMachineScreen<AetherMachineScreen
         if (UegPrimitives.isInside(mouseX, mouseY, left + 180, top + 38, 14, 38)) {
             String ratePrefix = handler.kind().isGenerator() ? "基础产能: +" : "额定功率: ";
             UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY, this.width, this.height, this.theme, List.of(
-                    Text.literal(handler.kind().isGenerator() ? "OUTPUT BUS // 发电并网总线" : "POWER CORE // 储能监控"),
+                    Text.literal(handler.kind().isGenerator() ? "OUTPUT BUS // 产能并网总线" : "POWER CORE // 储能监控"),
                     Text.literal(formatPower(handler.getEnergy()) + " / " + formatPower(handler.getCapacity())
                             + " (" + Math.round(energy01() * 100) + "%)"),
                     Text.literal(ratePrefix + formatPower(handler.kind().energyPerTick()) + "/t")

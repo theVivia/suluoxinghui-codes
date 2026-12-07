@@ -20,6 +20,7 @@ import com.annihilation.aether.machine.AetherMachineBlockEntity;
 import com.annihilation.aether.registry.AetherSounds;
 import com.annihilation.aether.wire.UegPowerPylonBlockEntity;
 import com.annihilation.aether.wire.UegRelayPostBlockEntity;
+import com.annihilation.aether.wire.UegWirelessPowerHubBlockEntity;
 import com.annihilation.aether.wire.WireInteractions;
 import com.annihilation.aether.wire.WireNetworkState;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidConstants;
@@ -170,7 +171,7 @@ public class UegOmniWrenchItem extends Item implements WireInteractions.UegOmniW
         Block block = state.getBlock();
         Identifier id = Registries.BLOCK.getId(block);
         if (!Annihilation.MOD_ID.equals(id.getNamespace())) {
-            player.sendMessage(Text.literal("⚠ 快拆模式仅支持拆解本模组机器、管道、电网与建筑方块")
+            player.sendMessage(Text.literal("⚠ 快拆模式仅支持拆解本模组机器、管道、能网与建筑方块")
                     .formatted(Formatting.YELLOW), true);
             return;
         }
@@ -246,7 +247,7 @@ public class UegOmniWrenchItem extends Item implements WireInteractions.UegOmniW
         sw.playSound(null, pos, AetherSounds.UI_CLICK_BLIP, SoundCategory.PLAYERS, 0.6f, 1.5f);
 
         if (be instanceof SimpleMachineBlockEntity sm) {
-            String msg = String.format("📡 [%s] 电量 %s/%s | 耗电 %d E/t | 进度 %d/%d | 架空线 %d",
+            String msg = String.format("📡 [%s] 能量 %s/%s | 耗能 %d E/t | 进度 %d/%d | 架空线 %d",
                     name, fmtE(sm.getEnergy()), fmtE(sm.getCapacity()), sm.kind().energyPerTick(),
                     sm.getProgress(), sm.getMaxProgress(), wires);
             player.sendMessage(Text.literal(msg).formatted(Formatting.AQUA), false);
@@ -257,7 +258,7 @@ public class UegOmniWrenchItem extends Item implements WireInteractions.UegOmniW
             long outMb = am.outputTank.amount / (FluidConstants.BUCKET / 1000L);
             String inName = AetherMachineBlockEntity.fluidLabel(AetherMachineBlockEntity.encodeFluid(am.inputTank.variant.getFluid()));
             String outName = AetherMachineBlockEntity.fluidLabel(AetherMachineBlockEntity.encodeFluid(am.outputTank.variant.getFluid()));
-            player.sendMessage(Text.literal("📡 [" + name + "] 电量 " + fmtE(am.getAmount()) + "/" + fmtE(am.getCapacity())
+            player.sendMessage(Text.literal("📡 [" + name + "] 能量 " + fmtE(am.getAmount()) + "/" + fmtE(am.getCapacity())
                     + " | 额定 " + fmtE(am.kind().energyPerTick()) + "/t | 架空线 " + wires)
                     .formatted(Formatting.AQUA), false);
             player.sendMessage(Text.literal("   入液罐: " + inName + " (" + inMb + " mB) | 出液罐: " + outName + " (" + outMb + " mB)")
@@ -268,7 +269,7 @@ public class UegOmniWrenchItem extends Item implements WireInteractions.UegOmniW
             player.sendMessage(Text.literal("📡 [裂变堆控制器] 成形: " + (fr.isFormed() ? "是" : "否 (" + fr.getError() + ")")
                     + " | 热量 " + fr.getHeat() + "/" + FissionReactorControllerBlockEntity.MAX_HEAT
                     + " | 急停: " + (fr.isEmergencyStopped() ? "已停堆" : "运行")
-                    + " | 发电 " + fmtE(fr.getEnergyPerTick()) + "/t"
+                    + " | 产能 " + fmtE(fr.getEnergyPerTick()) + "/t"
                     + (fr.isAetherSupercooled() ? " [以太2×超频]" : ""))
                     .formatted(fr.isFormed() ? Formatting.AQUA : Formatting.GOLD), false);
             return;
@@ -276,7 +277,7 @@ public class UegOmniWrenchItem extends Item implements WireInteractions.UegOmniW
         if (be instanceof CoolantProcessorBlockEntity cp) {
             long wMb = cp.getWaterAmount() / (FluidConstants.BUCKET / 1000L);
             long cMb = cp.getCoolantAmount() / (FluidConstants.BUCKET / 1000L);
-            player.sendMessage(Text.literal("📡 [冷却液处理器] 电量 " + fmtE(cp.getEnergy()) + "/" + fmtE(cp.getCapacity())
+            player.sendMessage(Text.literal("📡 [冷却液处理器] 能量 " + fmtE(cp.getEnergy()) + "/" + fmtE(cp.getCapacity())
                     + " | 水罐 " + wMb + " mB | 冷却液罐 " + cMb + " mB | 进度 " + cp.getProgress() + "/" + CoolantProcessorBlockEntity.PROCESS_TICKS
                     + " | 架空线 " + wires)
                     .formatted(Formatting.AQUA), false);
@@ -290,13 +291,13 @@ public class UegOmniWrenchItem extends Item implements WireInteractions.UegOmniW
             return;
         }
         if (be instanceof FurnaceGeneratorBlockEntity fg) {
-            player.sendMessage(Text.literal("📡 [燃炉发电机] 储电 " + fmtE(fg.getEnergy()) + "/" + fmtE(fg.getCapacity())
+            player.sendMessage(Text.literal("📡 [燃炉产能机] 储能 " + fmtE(fg.getEnergy()) + "/" + fmtE(fg.getCapacity())
                     + " | 剩余燃烧 " + fg.getBurnTime() + "t | 架空线 " + wires)
                     .formatted(Formatting.AQUA), false);
             return;
         }
         if (be instanceof ReactorEnergyPortBlockEntity rep) {
-            player.sendMessage(Text.literal("📡 [裂变能源端口] 储电 " + fmtE(rep.getAmount()) + "/" + fmtE(rep.getCapacity())
+            player.sendMessage(Text.literal("📡 [裂变能源端口] 储能 " + fmtE(rep.getAmount()) + "/" + fmtE(rep.getCapacity())
                     + " | 架空线 " + wires)
                     .formatted(Formatting.AQUA), false);
             return;
@@ -304,15 +305,22 @@ public class UegOmniWrenchItem extends Item implements WireInteractions.UegOmniW
         if (be instanceof UegChargingDockBlockEntity dock) {
             String itemStr = dock.getDockedStack().isEmpty() ? "空"
                     : dock.getDockedStack().getName().getString() + " " + UegChargingDockBlockEntity.formatChargeStatus(dock.getDockedStack());
-            player.sendMessage(Text.literal("📡 [UEG 充能底座] 储电 " + fmtE(dock.energy.amount) + "/" + fmtE(UegChargingDockBlockEntity.CAPACITY_E)
+            player.sendMessage(Text.literal("📡 [UEG 充能底座] 储能 " + fmtE(dock.energy.amount) + "/" + fmtE(UegChargingDockBlockEntity.CAPACITY_E)
                     + " | 挂机物品: " + itemStr + " | 架空线 " + wires)
                     .formatted(Formatting.AQUA), false);
             return;
         }
         if (be instanceof UegPowerPylonBlockEntity pylon) {
             int covered = pylon.getCachedCoveredDevices(sw).size();
-            player.sendMessage(Text.literal("📡 [UEG 输电中继塔] 电容 " + fmtE(pylon.energy.amount) + "/" + fmtE(UegPowerPylonBlockEntity.CAPACITY_E)
-                    + " | 连线 " + wires + "/" + WireNetworkState.MAX_CONN_PYLON + " | 8m 无线覆盖 " + covered + " 台设备")
+            player.sendMessage(Text.literal("📡 [UEG 输能中继塔] 储能 " + fmtE(pylon.energy.amount) + "/" + fmtE(UegPowerPylonBlockEntity.CAPACITY_E)
+                    + " | 导线 " + wires + "/" + WireNetworkState.MAX_CONN_PYLON + " | 8m 无线覆盖 " + covered + " 台设备")
+                    .formatted(Formatting.AQUA), false);
+            return;
+        }
+        if (be instanceof UegWirelessPowerHubBlockEntity hub) {
+            int covered = hub.getCachedCoveredDevices(sw).size();
+            player.sendMessage(Text.literal("📡 [UEG 无线供能桩] 储能 " + fmtE(hub.energy.amount) + "/" + fmtE(UegWirelessPowerHubBlockEntity.CAPACITY_E)
+                    + " | 导线 " + wires + "/" + WireNetworkState.MAX_CONN_HUB + " | 12m 无线供能 " + covered + " 台设备")
                     .formatted(Formatting.AQUA), false);
             return;
         }
@@ -351,7 +359,10 @@ public class UegOmniWrenchItem extends Item implements WireInteractions.UegOmniW
         BlockEntity be = sw.getBlockEntity(pos);
         // 1. 优先处理已连线节点一键断线退线圈（若玩家潜行则直接清线）
         int wires = WireNetworkState.get(sw).countConnections(pos);
-        if (wires > 0 && (player.isSneaking() || be instanceof UegPowerPylonBlockEntity || be instanceof UegRelayPostBlockEntity)) {
+        if (wires > 0 && (player.isSneaking()
+                || be instanceof UegPowerPylonBlockEntity
+                || be instanceof UegRelayPostBlockEntity
+                || be instanceof UegWirelessPowerHubBlockEntity)) {
             WireNetworkState.removeAllFor(sw, pos);
             sw.playSound(null, pos, SoundEvents.BLOCK_CHAIN_BREAK, SoundCategory.BLOCKS, 0.8f, 1.3f);
             player.sendMessage(Text.literal("🛠 已一键拆除该节点全部 " + wires + " 条架空导线并退还线圈")

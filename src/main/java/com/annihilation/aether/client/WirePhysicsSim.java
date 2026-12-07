@@ -80,16 +80,17 @@ public final class WirePhysicsSim {
             STATIC_ROPES.put(edge, rope);
         }
         double dist = p0.distanceTo(p1);
-        double slackLen = MathHelper.clamp(dist * 1.045 + 0.14, dist * 1.015, dist + 2.8);
+        double gravScale = edge.tier() != null ? edge.tier().gravityScale() : 1.0;
+        double slackLen = MathHelper.clamp(dist * (1.02 + 0.025 * gravScale) + 0.12 * gravScale, dist * 1.012, dist + 2.8 * gravScale);
         double segLen = slackLen / (NODE_COUNT - 1);
-        double windScale = world.isThundering() ? 2.6 : (world.isRaining() ? 1.55 : 0.65);
+        double windScale = (world.isThundering() ? 2.6 : (world.isRaining() ? 1.55 : 0.65)) / Math.max(0.65, gravScale);
         double phase = (edge.a().getX() * 0.37 + edge.a().getZ() * 0.53);
-        rope.step(world, p0, p1, segLen, frameDt, timeSec, phase, windScale, nearbyEntities, false);
+        rope.step(world, p0, p1, segLen, frameDt, timeSec, phase, windScale, gravScale, nearbyEntities, false);
         return rope.toVecArray();
     }
 
     public static Vec3d[] stepPreviewRope(ClientWorld world, BlockPos anchor, Vec3d p0, Vec3d handPos,
-                                          double frameDt, double timeSec, boolean overstretched) {
+                                          double frameDt, double timeSec, boolean overstretched, double gravScale) {
         if (previewRope == null || previewAnchor == null || !previewAnchor.equals(anchor)) {
             previewAnchor = anchor.toImmutable();
             previewRope = VerletRope.create(p0, handPos, false);
@@ -97,9 +98,9 @@ public final class WirePhysicsSim {
         double dist = p0.distanceTo(handPos);
         double slackLen = overstretched
                 ? dist * 1.003
-                : MathHelper.clamp(dist * 1.055 + 0.22, dist * 1.02, dist + 2.6);
+                : MathHelper.clamp(dist * (1.03 + 0.025 * gravScale) + 0.18 * gravScale, dist * 1.018, dist + 2.6 * gravScale);
         double segLen = Math.max(0.02, slackLen / (NODE_COUNT - 1));
-        previewRope.step(world, p0, handPos, segLen, frameDt, timeSec, 0.0, 0.35, List.of(), overstretched);
+        previewRope.step(world, p0, handPos, segLen, frameDt, timeSec, 0.0, 0.35, gravScale, List.of(), overstretched);
         return previewRope.toVecArray();
     }
 
@@ -141,13 +142,13 @@ public final class WirePhysicsSim {
         }
 
         void step(ClientWorld world, Vec3d p0, Vec3d p1, double segLen, double frameDt,
-                  double timeSec, double phase, double windScale, List<Entity> entities, boolean overstretched) {
+                  double timeSec, double phase, double windScale, double gravScale, List<Entity> entities, boolean overstretched) {
             accumulator += frameDt;
             int substeps = 0;
             while (accumulator >= FIXED_DT && substeps < 3) {
                 accumulator -= FIXED_DT;
                 substeps++;
-                substep(world, p0, p1, segLen, FIXED_DT, timeSec, phase, windScale, entities, overstretched);
+                substep(world, p0, p1, segLen, FIXED_DT, timeSec, phase, windScale, gravScale, entities, overstretched);
             }
             // 每帧端点紧贴最新插值位置，保证与玩家手部/绝缘子零抖动对齐
             x[0] = p0.x; y[0] = p0.y; z[0] = p0.z;
@@ -155,13 +156,13 @@ public final class WirePhysicsSim {
         }
 
         private void substep(ClientWorld world, Vec3d p0, Vec3d p1, double segLen, double dt,
-                             double timeSec, double phase, double windScale, List<Entity> entities, boolean overstretched) {
+                             double timeSec, double phase, double windScale, double gravScale, List<Entity> entities, boolean overstretched) {
             double dt2 = dt * dt;
             // 风向随时间缓慢旋转变化
             double wx = Math.sin(timeSec * 1.15 + phase) * 1.15 * windScale;
             double wz = Math.cos(timeSec * 0.87 + phase * 1.3) * 0.95 * windScale;
 
-            // 1. Verlet 速度积分（真实惯性 + 重力 + 风场扰动）
+            // 1. Verlet 速度积分（真实惯性 + 按材质密度标定的重力 + 风场扰动）
             for (int i = 1; i < NODE_COUNT - 1; i++) {
                 double vx = (x[i] - px[i]) * DAMPING;
                 double vy = (y[i] - py[i]) * DAMPING;
@@ -175,7 +176,7 @@ public final class WirePhysicsSim {
                 double tremor = overstretched ? Math.sin(timeSec * 45.0 + i * 1.7) * 6.5 : 0.0;
 
                 x[i] += vx + (wx * windMask + tremor * 0.35) * dt2;
-                y[i] += vy + (GRAVITY + tremor * 0.5) * dt2;
+                y[i] += vy + (GRAVITY * gravScale + tremor * 0.5) * dt2;
                 z[i] += vz + (wz * windMask - tremor * 0.35) * dt2;
             }
 

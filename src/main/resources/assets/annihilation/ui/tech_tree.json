@@ -517,8 +517,8 @@
       "row": 0.5,
       "frame": "goal",
       "title": "UEG 数据衍化算力终端",
-      "description": "放置《UEG 数据衍化算力终端》并投入开局赠送的《休眠舱启动光盘》，零耗电破译 E1 机械工业蓝图。",
-      "unlockHint": "开局自动发放：放置算力终端并投入启动光盘即可零耗电解锁 E1",
+      "description": "放置【UEG 数据衍化算力终端】并投入开局赠送的【休眠舱启动光盘】，零耗能破译 E1 机械工业蓝图。",
+      "unlockHint": "开局自动发放：放置算力终端并投入启动光盘即可零耗能解锁 E1",
       "icon": "annihilation:data_research_terminal",
       "parents": [],
       "recipes": [
@@ -596,8 +596,8 @@
       "row": 2.2,
       "frame": "task",
       "title": "第一束工业电流",
-      "description": "制造火力发电机并搭建 E1 Mk.1 重工产线",
-      "unlockHint": "搭建火力发电机与管道网络，输出第一束稳定工业电流",
+      "description": "制造火力产能机并搭建 E1 Mk.1 重工产线",
+      "unlockHint": "搭建燃炉产能机与导能管网，输出第一束稳定工业能流",
       "icon": "annihilation:furnace_generator",
       "parents": [
         "root"
@@ -613,7 +613,36 @@
             "铜线圈 ×2",
             "红石 ×1"
           ],
-          "output": "火力发电机 Mk.I ×1"
+          "output": "燃炉产能机 ×1"
+        }
+      ]
+    },
+    {
+      "id": "ueg_wire_grid",
+      "advancementId": "",
+      "era": 1,
+      "track": "energy",
+      "col": 2.2,
+      "row": 2.8,
+      "frame": "goal",
+      "title": "架空输能能网与无线供能桩",
+      "description": "使用【UEG 超导拉线卷轴】消耗全部 19 种金属/合金/以太/超导线圈拉设对应材质物理悬链导线（18~64m，8k~500M E/t，副手放线圈可直接指定），配合【UEG 输能中继塔】【UEG 无线供能桩】【UEG 通用能量充能底座】与【UEG 多功能工程调试拆解器】构筑全场无管线工业园区。",
+      "unlockHint": "架设 19 种线圈独立物理导线、输能中继塔、12m 无线供能桩、通用充能底座与多功能工程拆解器",
+      "icon": "annihilation:ueg_wireless_power_hub",
+      "parents": [
+        "e1_power"
+      ],
+      "recipes": [
+        {
+          "kind": "工作台合成",
+          "inputs": [
+            "钢线圈 ×2",
+            "红石块 ×1",
+            "钢板 ×4",
+            "UEG 输能中继塔 ×1",
+            "钢制机器外壳 ×1"
+          ],
+          "output": "UEG 无线供能桩 ×1"
         }
       ]
     },
@@ -626,7 +655,7 @@
       "row": 1.3,
       "frame": "goal",
       "title": "算力配件 Mk.I ~ Mk.IV",
-      "description": "制造并插入算力终端 CAT 槽，逐阶破译 E2 核电、E3 裂变与元素、E4 聚变与以太彼岸、E5-E6 终局科技。",
+      "description": "制造并插入算力终端 CAT 槽，逐阶破译 E2 化工与核能、E3 裂变与元素、E4 聚变与以太彼岸、E5-E6 终局科技。",
       "unlockHint": "在终端 CAT 槽依次安装 Mk.I~Mk.IV 算力配件以解锁 E2~E6 纪元",
       "icon": "annihilation:compute_module_mk1",
       "parents": [
@@ -655,7 +684,7 @@
       "frame": "goal",
       "title": "E2 钥匙：雷纹合金外壳",
       "description": "用雷纹合金板将钢外壳升级为【雷纹合金外壳】，叩开现代电化学之门",
-      "unlockHint": "合成雷纹合金外壳，解锁 E2 化工与核电设备",
+      "unlockHint": "合成雷纹合金外壳，解锁 E2 化工与核能设备",
       "icon": "annihilation:thundervein_alloy_casing",
       "parents": [
         "e1_power",
@@ -712,7 +741,7 @@
       "frame": "task",
       "title": "氟化冷却循环",
       "description": "制造冷却液加工器，为裂变核电与深冷精馏提供核心冷媒",
-      "unlockHint": "建造冷却液处理机，建立核电与高能机器的氟化冷却循环",
+      "unlockHint": "建造冷却液处理机，建立核能与高能机器的氟化冷却循环",
       "icon": "annihilation:coolant_processor",
       "parents": [
         "e2_key"
@@ -1097,8 +1126,8 @@
       "row": 5.7,
       "frame": "goal",
       "title": "上古圣所统御定标",
-      "description": "探索主世界/下界/末地 11 元素圣所，获取任意《统御定标芯片》",
-      "unlockHint": "攻略分研院中央守卫者，获取对应元素的《统御定标芯片》",
+      "description": "探索主世界/下界/末地 11 元素圣所，获取任意【统御定标芯片】",
+      "unlockHint": "攻略分研院中央守卫者，获取对应元素的统御定标芯片",
       "icon": "annihilation:pyro_mastery_chip",
       "parents": [
         "institute_monument"
@@ -1241,7 +1270,7 @@
           "inputs": [
             "星核合金板 ×4",
             "玻璃 ×2",
-            "星核合金线圈 ×2",
+            "恒星合金线圈 ×2",
             "恒星合金外壳 ×1"
           ],
           "output": "单晶拉制炉 ×1"
@@ -1268,7 +1297,7 @@
           "kind": "工作台合成",
           "inputs": [
             "重子磁约束衬套 (冰+地) ×4",
-            "星核合金线圈 ×2",
+            "恒星合金线圈 ×2",
             "零阻超导线圈 (冰+雷) ×2",
             "恒星合金外壳 ×1"
           ],
@@ -1320,7 +1349,7 @@
       "row": 2.9,
       "frame": "challenge",
       "title": "人工太阳：托卡马克聚变堆",
-      "description": "建成【托卡马克氘氚聚变发电堆】，输出 500k~1M E/t 级超核电力！",
+      "description": "建成【托卡马克氘氚聚变产能堆】，输出 500k~1M E/t 级超核能源！",
       "unlockHint": "启动托卡马克聚变反应堆，跨入百万瓦级清洁能源",
       "icon": "annihilation:tokamak_fusion_reactor",
       "parents": [
@@ -1337,7 +1366,7 @@
             "暮影合金机械外壳 ×1",
             "钨板 ×1"
           ],
-          "output": "托卡马克氘氚聚变发电堆 ×1"
+          "output": "托卡马克氘氚聚变产能堆 ×1"
         }
       ]
     },
@@ -1362,7 +1391,7 @@
           "inputs": [
             "星核合金板 ×4",
             "上古相位引擎残片 ×2",
-            "星核合金线圈 ×2",
+            "恒星合金线圈 ×2",
             "恒星合金外壳 ×1"
           ],
           "output": "以太相位反应塔 ×1"
@@ -1529,7 +1558,7 @@
       "frame": "task",
       "title": "元素魔导战刃",
       "description": "铸造任意一把本征元素魔导战刃，激活 55 种双元素战斗反应",
-      "unlockHint": "锻造首把元素魔导战刃（潜行右键电池/充能器快速补电）",
+      "unlockHint": "锻造首把元素魔导战刃（置于通用能量充能底座或携带供能核心高速补能）",
       "icon": "annihilation:pyro_blade",
       "parents": [
         "ec_sinter"
@@ -1591,7 +1620,7 @@
         {
           "kind": "工作台合成",
           "inputs": [
-            "星核合金线圈 ×2",
+            "恒星合金线圈 ×2",
             "本征[水]稳态压块 ×2",
             "星核合金锭 ×1"
           ],
@@ -1607,9 +1636,9 @@
       "col": 10.2,
       "row": 5.4,
       "frame": "task",
-      "title": "随身无线受电核",
-      "description": "制作能量恢复接口/协议/传输核心，从厂区发电口抽能为全身神兵无损续航",
-      "unlockHint": "制作随身无线受电核心，放背包自动为全套神兵与神甲供能",
+      "title": "随身无线用能核",
+      "description": "制作能量恢复接口/协议/传输核心，从厂区产能口抽能为全身神兵无损续航",
+      "unlockHint": "制作随身无线供能核心，放背包自动为全套神兵补能",
       "icon": "annihilation:energy_recovery_protocol",
       "parents": [
         "first_blade"
@@ -1664,7 +1693,7 @@
       "row": 6.9,
       "frame": "task",
       "title": "驱逐厂区窃电蛭",
-      "description": "击杀亚空间渗透而来的【噬元生物】，守护你的化工电网",
+      "description": "击杀亚空间渗透而来的【噬元生物】，守护你的化工能网",
       "unlockHint": "清剿以太断冷或能量界滋生的噬元生物群",
       "icon": "annihilation:aether_dust",
       "parents": [
@@ -1775,9 +1804,9 @@
       "col": 11.2,
       "row": 1.5,
       "frame": "challenge",
-      "title": "亿瓦级引擎：正反物质发电核",
-      "description": "建成【正反物质湮灭发电核】，最高输出 250,000,000 E/t 驱动空元造物炉！",
-      "unlockHint": "建造亿瓦级正反物质湮灭发电核，实现终极无限电力",
+      "title": "亿瓦级引擎：正反物质产能核",
+      "description": "建成【正反物质湮灭产能核】，最高输出 250,000,000 E/t 驱动空元造物炉！",
+      "unlockHint": "建造亿瓦级正反物质湮灭产能核，实现终极海量供能",
       "icon": "annihilation:annihilation_power_core",
       "parents": [
         "collider_online"
@@ -1792,7 +1821,7 @@
             "虚界合金外壳 ×1",
             "以太相位锭 ×1"
           ],
-          "output": "正反物质湮灭发电核 ×1"
+          "output": "正反物质湮灭产能核 ×1"
         }
       ]
     },
@@ -1806,7 +1835,7 @@
       "frame": "challenge",
       "title": "视界奇点坍缩",
       "description": "建造视界奇点压制机，将湮灭锭压制为【湮灭奇点】",
-      "unlockHint": "以奇点压制机坍缩出第一颗《湮灭奇点》",
+      "unlockHint": "以奇点压制机坍缩出第一颗湮灭奇点",
       "icon": "annihilation:singularity_press",
       "parents": [
         "collider_online",
@@ -1893,7 +1922,7 @@
       "frame": "challenge",
       "title": "E6 钥匙：湮灭合金外壳",
       "description": "升级出白金终局【湮灭合金外壳】，掌握重塑宇宙物质的终极权限",
-      "unlockHint": "合成终极湮灭合金外壳，破译 E6 黄金纪元双冠科技",
+      "unlockHint": "合成终极湮灭合金外壳，破译 E6 黄金纪元终局科技",
       "icon": "annihilation:annihilation_alloy_casing",
       "parents": [
         "slay_devourer"
@@ -1921,7 +1950,7 @@
       "frame": "challenge",
       "title": "冠名超模：造就一个『不存在』",
       "description": "锻造模组至高神兵【湮灭之剑】，一剑抹除 25% 最大生命并碎盾！",
-      "unlockHint": "锻造冠名超模终局神剑《湮灭之刃》",
+      "unlockHint": "锻造冠名超模终局神剑【湮灭之剑】",
       "icon": "annihilation:annihilation_sword",
       "parents": [
         "singularity_forge",
@@ -1948,7 +1977,7 @@
       "frame": "challenge",
       "title": "星辉降临：四件套飞行神甲",
       "description": "集齐湮灭合金四件套，激活全天候创造飞行与绝境相位回溯护盾！",
-      "unlockHint": "锻造四件套星辉飞行神甲《湮灭战甲》",
+      "unlockHint": "锻造四件套星辉飞行神甲【湮灭战甲】",
       "icon": "annihilation:annihilation_chestplate",
       "parents": [
         "singularity_forge",
@@ -1971,11 +2000,11 @@
       "era": 6,
       "track": "industry",
       "col": 13.0,
-      "row": 2.5,
+      "row": 2.0,
       "frame": "challenge",
-      "title": "火种重燃：双冠毕业",
-      "description": "建造【空元造物炉】或【世界基因库复苏终端】，亲手重启蔚蓝星球！",
-      "unlockHint": "点亮虚空造物炉与世界基因库，封堵双界连接点，完成双冠毕业！",
+      "title": "火种重燃：纪元毕业",
+      "description": "建造空元造物炉、世界环境库还原终端或世界基因库复苏终端，执掌重启世界之力！",
+      "unlockHint": "点亮空元造物炉与重启世界终端，封堵双界连接点！",
       "icon": "annihilation:void_creation_furnace",
       "parents": [
         "e6_key",
@@ -1991,6 +2020,36 @@
             "湮灭合金外壳 ×1"
           ],
           "output": "空元造物炉 ×1"
+        }
+      ]
+    },
+    {
+      "id": "world_reboot_dual_ring",
+      "advancementId": "annihilation:aether/world_reboot_dual_ring",
+      "era": 6,
+      "track": "explore",
+      "col": 13.0,
+      "row": 3.6,
+      "frame": "challenge",
+      "title": "重塑蔚蓝：世界重启双环",
+      "description": "集齐世界环境库还原终端与世界基因库复苏终端，让破碎主世界逐环生长回生机盎然的正常世界！",
+      "unlockHint": "同时运行世界环境库还原终端（逐环重建岩层沃土清泉）与世界基因库复苏终端（覆绿生林复苏生灵），将破碎主世界长回正常世界！",
+      "icon": "annihilation:world_environment_bank",
+      "parents": [
+        "e6_graduation"
+      ],
+      "recipes": [
+        {
+          "kind": "工作台合成",
+          "inputs": [
+            "本征[地]稳态压块 ×2",
+            "本征[水]稳态压块 ×1",
+            "以太相位晶块 ×2",
+            "失控以太相位引擎核心 ×1",
+            "本征[风]稳态压块 ×2",
+            "湮灭合金外壳 ×1"
+          ],
+          "output": "世界环境库还原终端 ×1"
         }
       ]
     }
