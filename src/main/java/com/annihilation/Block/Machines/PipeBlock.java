@@ -174,22 +174,26 @@ public class PipeBlock extends BlockWithEntity {
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (player.isSneaking() && player.getMainHandStack().isEmpty()) {
+        if (player.getMainHandStack().isEmpty()) {
             if (!world.isClient() && world.getBlockEntity(pos) instanceof PipeBlockEntity be) {
-                Direction face = hit.getSide();
-                int nextMode = be.cycleFaceMode(face);
-                BlockState updated = computeConnections(state, world, pos, be);
-                world.setBlockState(pos, updated, Block.NOTIFY_ALL);
-                world.updateNeighbors(pos, this);
-                world.playSound(null, pos, AetherSounds.UI_CLICK_BLIP, SoundCategory.BLOCKS, 0.7f, 1.15f);
-                String modeZh = switch (nextMode) {
-                    case PipeBlockEntity.MODE_EXTRACT -> "主动抽取 (EXTRACT)";
-                    case PipeBlockEntity.MODE_DISABLED -> "断开连接 (DISABLED)";
-                    default -> "自动收发 (AUTO)";
-                };
-                player.sendMessage(Text.literal("⚙ 管道端口 [" + face.asString().toUpperCase() + "] → " + modeZh)
-                        .formatted(nextMode == PipeBlockEntity.MODE_DISABLED ? Formatting.RED
-                                : (nextMode == PipeBlockEntity.MODE_EXTRACT ? Formatting.GOLD : Formatting.AQUA)), true);
+                if (player.isSneaking()) {
+                    Direction face = hit.getSide();
+                    int nextMode = be.cycleFaceMode(face);
+                    BlockState updated = computeConnections(state, world, pos, be);
+                    world.setBlockState(pos, updated, Block.NOTIFY_ALL);
+                    world.updateNeighbors(pos, this);
+                    world.playSound(null, pos, AetherSounds.UI_CLICK_BLIP, SoundCategory.BLOCKS, 0.7f, 1.15f);
+                    String modeZh = switch (nextMode) {
+                        case PipeBlockEntity.MODE_EXTRACT -> "主动抽取 (EXTRACT)";
+                        case PipeBlockEntity.MODE_DISABLED -> "断开连接 (DISABLED)";
+                        default -> "自动收发 (AUTO)";
+                    };
+                    player.sendMessage(Text.literal("⚙ 管道端口 [" + face.asString().toUpperCase() + "] → " + modeZh)
+                            .formatted(nextMode == PipeBlockEntity.MODE_DISABLED ? Formatting.RED
+                                    : (nextMode == PipeBlockEntity.MODE_EXTRACT ? Formatting.GOLD : Formatting.AQUA)), true);
+                } else {
+                    be.sendTelemetry(player, world, pos);
+                }
             }
             return ActionResult.SUCCESS;
         }

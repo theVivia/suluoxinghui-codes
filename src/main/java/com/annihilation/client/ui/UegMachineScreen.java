@@ -78,11 +78,11 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
     private boolean bootedOnce = false;
     private long frameNowMs;
 
-    // 右侧可折叠【科技配方书/蓝图抽屉】状态
+    // 右侧可折叠【分槽量化科技蓝图抽屉】状态（单页完整工艺单，清晰标出槽位/数量/流体/耗电）
     private static final int DRAWER_TAB_W = 18;
     private static final int DRAWER_TAB_H = 44;
-    private static final int DRAWER_W = 122;
-    private static final int CARDS_PER_PAGE = 2;
+    private static final int DRAWER_W = 166;
+    private static final int CARDS_PER_PAGE = 1;
     private boolean drawerOpen = false;
     private long drawerAnimStartMs = 0L;
     private int drawerPage = 0;
@@ -262,63 +262,87 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
 
         // 顶栏标题 + 算力破译等级
         String statusStr = ClientResearchCache.isCreativeBypass()
-                ? "蓝图库 · 创造全解"
-                : "蓝图库 · E" + ClientResearchCache.getMaxUnlockedEra() + " | " + ClientResearchCache.unlockedElementCount() + "/11";
+                ? "分槽蓝图 · 创造全解"
+                : "分槽蓝图 · E" + ClientResearchCache.getMaxUnlockedEra() + " | " + ClientResearchCache.unlockedElementCount() + "/11";
         context.fill(dx + 2, dy + 2, dx + DRAWER_W - 2, dy + 16, this.theme.bgPanel());
         context.drawText(this.textRenderer, Text.literal(statusStr), dx + 6, dy + 5, this.theme.accentPrimary(), true);
 
-        // 配方卡片区（每页 2 张）
-        int startIdx = this.drawerPage * CARDS_PER_PAGE;
-        int cardY = dy + 20;
-        int cardH = 61;
-        for (int i = 0; i < CARDS_PER_PAGE; i++) {
-            int idx = startIdx + i;
-            if (idx >= this.cachedRecipes.size()) {
-                break;
-            }
-            MachineRecipeCatalog.RecipeCard c = this.cachedRecipes.get(idx);
+        // 单页完整量化工艺单区域（160 × 129）
+        int cy = dy + 19;
+        int cardH = dh - 39;
+        if (this.drawerPage >= 0 && this.drawerPage < this.cachedRecipes.size()) {
+            MachineRecipeCatalog.RecipeCard c = this.cachedRecipes.get(this.drawerPage);
             boolean unlocked = ClientResearchCache.isUnlocked(c.requiredEra(), c.requiredElement());
-            int cy = cardY + i * (cardH + 4);
 
             context.fill(dx + 4, cy, dx + DRAWER_W - 4, cy + cardH,
-                    unlocked ? this.theme.borderMid() : 0xFF5A2525);
+                    unlocked ? this.theme.borderMid() : 0xFF6A2828);
             context.fill(dx + 5, cy + 1, dx + DRAWER_W - 5, cy + cardH - 1,
                     unlocked ? this.theme.bgSubpanel() : 0xFF1A1014);
 
             if (!unlocked) {
-                // 加密锁状态
                 context.fill(dx + 5, cy + 1, dx + DRAWER_W - 5, cy + 3, 0xFFE05252);
-                context.drawText(this.textRenderer, Text.literal("[ENCRYPTED]"),
-                        dx + 10, cy + 10, 0xFFFF7070, true);
+                context.drawText(this.textRenderer, Text.literal("[ENCRYPTED // 蓝图加密]"),
+                        dx + 10, cy + 14, 0xFFFF7070, true);
                 String req = c.requiredElement() != null
-                        ? "需破译 E" + c.requiredEra() + " + 【" + c.requiredElement().nameZh() + "】芯片"
-                        : "需在算力终端破译 E" + c.requiredEra();
-                context.drawText(this.textRenderer, Text.literal(req),
-                        dx + 8, cy + 25, 0xFFD9A6A6, false);
-                context.drawText(this.textRenderer, Text.literal("装对应算力配件推演"),
-                        dx + 8, cy + 40, 0xFF8C7A80, false);
+                        ? "需破译 E" + c.requiredEra() + " + 【" + c.requiredElement().nameZh() + "】圣所芯片"
+                        : "需在算力终端破译 E" + c.requiredEra() + " 纪元";
+                context.drawText(this.textRenderer, Text.literal(req), dx + 10, cy + 34, 0xFFE8B4B4, false);
+                context.drawText(this.textRenderer, Text.literal("1) 在终端 CAT 槽装对应算力配件"), dx + 10, cy + 54, 0xFFB09A9E, false);
+                context.drawText(this.textRenderer, Text.literal("2) 在 I1 槽投入对应时代外壳/芯片"), dx + 10, cy + 68, 0xFFB09A9E, false);
+                context.drawText(this.textRenderer, Text.literal("3) 等待演算完成即可全服解锁"), dx + 10, cy + 82, 0xFFB09A9E, false);
             } else {
-                // 明文解锁状态：顶部流体/功耗提示 + 物品输入 -> 输出真实图标 + 中文说明
+                // 1) 配方名标题条
+                context.fill(dx + 5, cy + 1, dx + DRAWER_W - 5, cy + 15, this.theme.bgPanel());
                 context.fill(dx + 5, cy + 1, dx + DRAWER_W - 5, cy + 2, this.theme.accentSecondary());
-                context.drawText(this.textRenderer, Text.literal(c.fluidHint()),
-                        dx + 8, cy + 5, this.theme.accentPrimary(), false);
+                String head = "E" + c.requiredEra() + " · " + c.title();
+                context.drawText(this.textRenderer, Text.literal(head), dx + 8, cy + 4, this.theme.textPrimary(), true);
 
-                int ix = dx + 8;
-                int iy = cy + 17;
-                for (int k = 0; k < Math.min(3, c.inputs().size()); k++) {
-                    ItemStack st = c.inputs().get(k);
-                    drawDrawerItem(context, st, ix + k * 18, iy, mouseX, mouseY);
+                int yPos = cy + 18;
+                // 2) INPUT 输入区（带槽位角标 + 真图标 + 明确 ×数量 / 不消耗）
+                context.drawText(this.textRenderer, Text.literal("▼ 输入 INPUT"), dx + 8, yPos, this.theme.accentPrimary(), false);
+                yPos += 10;
+                if (c.inputs().isEmpty()) {
+                    context.drawText(this.textRenderer, Text.literal("  (无固体输入)"), dx + 8, yPos + 2, this.theme.textSecondary(), false);
+                    yPos += 14;
+                } else {
+                    for (int k = 0; k < Math.min(3, c.inputs().size()); k++) {
+                        MachineRecipeCatalog.SlotEntry se = c.inputs().get(k);
+                        drawSlotEntryRow(context, se, dx + 8, yPos, mouseX, mouseY, true);
+                        yPos += 17;
+                    }
                 }
-                int arrowX = dx + 64;
-                context.drawText(this.textRenderer, Text.literal("→"), arrowX, iy + 4, this.theme.accentSecondary(), true);
+                if (!c.fluidIn().isEmpty()) {
+                    context.drawText(this.textRenderer, Text.literal("💧 " + c.fluidIn()), dx + 10, yPos, 0xFF66D9FF, false);
+                    yPos += 10;
+                }
 
-                int ox = dx + 76;
-                for (int k = 0; k < Math.min(2, c.outputs().size()); k++) {
-                    ItemStack st = c.outputs().get(k);
-                    drawDrawerItem(context, st, ox + k * 18, iy, mouseX, mouseY);
+                // 3) 工艺参数条（耗电/发电速率 + 耗时）
+                context.fill(dx + 7, yPos, dx + DRAWER_W - 7, yPos + 12, 0x88101C28);
+                context.drawText(this.textRenderer, Text.literal(c.powerAndTime()), dx + 9, yPos + 2, 0xFFFFD866, false);
+                yPos += 14;
+
+                // 4) OUTPUT 输出区（带槽位角标 + 明确产出数量）
+                context.drawText(this.textRenderer, Text.literal("▲ 产出 OUTPUT"), dx + 8, yPos, 0xFF68F0A8, false);
+                yPos += 10;
+                if (c.outputs().isEmpty() && c.fluidOut().isEmpty()) {
+                    context.drawText(this.textRenderer, Text.literal("  (直接并网输出电能/解锁权限)"), dx + 8, yPos + 1, this.theme.textSecondary(), false);
+                    yPos += 12;
+                } else {
+                    for (int k = 0; k < Math.min(2, c.outputs().size()); k++) {
+                        MachineRecipeCatalog.SlotEntry se = c.outputs().get(k);
+                        if (yPos + 15 <= cy + cardH - 12) {
+                            drawSlotEntryRow(context, se, dx + 8, yPos, mouseX, mouseY, false);
+                            yPos += 17;
+                        }
+                    }
+                    if (!c.fluidOut().isEmpty() && yPos + 9 <= cy + cardH - 10) {
+                        context.drawText(this.textRenderer, Text.literal("💧 " + c.fluidOut()), dx + 10, yPos, 0xFF7CFFE2, false);
+                    }
                 }
+
+                // 5) 底部工艺提示条
                 context.drawText(this.textRenderer, Text.literal(c.note()),
-                        dx + 8, cy + 44, this.theme.textSecondary(), false);
+                        dx + 8, cy + cardH - 11, this.theme.textSecondary(), false);
             }
         }
 
@@ -329,7 +353,7 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
         context.drawText(this.textRenderer, Text.literal("◀"), dx + 13, footY + 3,
                 this.drawerPage > 0 ? this.theme.accentPrimary() : this.theme.borderDim(), false);
 
-        String pageStr = (this.drawerPage + 1) + " / " + totalPages;
+        String pageStr = "配方 " + (this.drawerPage + 1) + " / " + totalPages;
         int pw = this.textRenderer.getWidth(pageStr);
         context.drawText(this.textRenderer, Text.literal(pageStr),
                 dx + (DRAWER_W - pw) / 2, footY + 3, this.theme.textPrimary(), false);
@@ -337,6 +361,33 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
         context.fill(dx + DRAWER_W - 26, footY, dx + DRAWER_W - 6, footY + 13, this.theme.bgPanel());
         context.drawText(this.textRenderer, Text.literal("▶"), dx + DRAWER_W - 19, footY + 3,
                 this.drawerPage + 1 < totalPages ? this.theme.accentPrimary() : this.theme.borderDim(), false);
+    }
+
+    private void drawSlotEntryRow(DrawContext context, MachineRecipeCatalog.SlotEntry se,
+                                  int x, int y, int mouseX, int mouseY, boolean isInput) {
+        ItemStack stack = se.stack();
+        if (stack == null || stack.isEmpty()) return;
+        // 槽位角标胶囊 [I1] / [CAT] / [O1]
+        int tagCol = isInput ? (se.consumed() ? 0xFF1C3A54 : 0xFF1B4A34) : 0xFF284838;
+        int tagTextCol = isInput ? (se.consumed() ? 0xFF8CE2FF : 0xFF7BFFB0) : 0xFF8CFFBE;
+        String tag = se.slotTag();
+        int tagW = Math.max(22, this.textRenderer.getWidth(tag) + 4);
+        context.fill(x, y + 2, x + tagW, y + 13, tagCol);
+        context.drawText(this.textRenderer, Text.literal(tag), x + 2, y + 4, tagTextCol, false);
+
+        // 真实物品图标
+        int ix = x + tagW + 3;
+        drawDrawerItem(context, stack, ix, y, mouseX, mouseY);
+
+        // 右侧明确写清：物品名 + ×数量 / (不消耗)
+        String qty = se.consumed() ? (" ×" + stack.getCount()) : " 不消耗";
+        int qtyColor = se.consumed() ? 0xFFFFFFFF : 0xFF70FF9E;
+        int qtyW = this.textRenderer.getWidth(qty);
+        int nameX = ix + 19;
+        int maxNameW = Math.max(24, (DRAWER_W - 14) - (nameX - (x - 8)) - qtyW - 4);
+        String name = this.textRenderer.trimToWidth(stack.getName().getString(), maxNameW);
+        context.drawText(this.textRenderer, Text.literal(name), nameX, y + 4, this.theme.textPrimary(), false);
+        context.drawText(this.textRenderer, Text.literal(qty), x + DRAWER_W - 16 - qtyW, y + 4, qtyColor, true);
     }
 
     private void drawDrawerItem(DrawContext context, ItemStack stack, int x, int y, int mouseX, int mouseY) {
@@ -532,6 +583,16 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
         if (!booting) {
             if (!this.hoveredDrawerStack.isEmpty()) {
                 context.drawItemTooltip(this.textRenderer, this.hoveredDrawerStack, mouseX, mouseY);
+            } else if (this.focusedSlot != null
+                    && !this.focusedSlot.hasStack()
+                    && !(this.focusedSlot.inventory instanceof PlayerInventory)
+                    && this.handler.getCursorStack().isEmpty()) {
+                // 空机器槽位悬停指引卡：明确告诉玩家主输入/副输入/催化/流体/输出槽该填什么！
+                List<Text> guide = MachineRecipeCatalog.slotGuideFor(resolveMachineId(), this.focusedSlot.getIndex());
+                if (!guide.isEmpty()) {
+                    UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY,
+                            this.width, this.height, this.theme, guide);
+                }
             } else {
                 drawMouseoverTooltip(context, mouseX, mouseY);
                 if (this.focusedSlot == null && this.handler.getCursorStack().isEmpty()) {

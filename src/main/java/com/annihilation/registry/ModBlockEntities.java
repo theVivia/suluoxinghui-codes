@@ -175,9 +175,14 @@ public final class ModBlockEntities {
     }
 
     public static void register() {
-        // 发电机：六个面都只输出能量
+        // 发电机：六个面都只输出能量（明确声明 supportsInsertion=false，防止管道倒灌）
         EnergyStorage.SIDED.registerForBlockEntity(
                 (blockEntity, direction) -> new EnergyStorage() {
+                    @Override
+                    public boolean supportsInsertion() {
+                        return false;
+                    }
+
                     @Override
                     public long insert(long maxAmount, TransactionContext transaction) {
                         return 0;
@@ -203,6 +208,11 @@ public final class ModBlockEntities {
         // 测试用无尽能源：六面只输出
         EnergyStorage.SIDED.registerForBlockEntity(
                 (blockEntity, direction) -> new EnergyStorage() {
+                    @Override
+                    public boolean supportsInsertion() {
+                        return false;
+                    }
+
                     @Override
                     public long insert(long maxAmount, TransactionContext transaction) {
                         return 0;

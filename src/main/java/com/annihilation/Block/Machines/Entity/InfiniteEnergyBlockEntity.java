@@ -16,6 +16,11 @@ public class InfiniteEnergyBlockEntity extends BlockEntity implements EnergyStor
     }
 
     @Override
+    public boolean supportsInsertion() {
+        return false;
+    }
+
+    @Override
     public long insert(long maxAmount, net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext transaction) {
         return 0;
     }

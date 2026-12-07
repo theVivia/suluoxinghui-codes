@@ -111,6 +111,11 @@ public class SimpleMachineBlockEntity extends BlockEntity
     }
 
     @Override
+    public boolean supportsExtraction() {
+        return false;
+    }
+
+    @Override
     public long extract(long maxAmount, TransactionContext transaction) {
         return 0;
     }

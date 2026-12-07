@@ -187,6 +187,11 @@ public class CoolantProcessorBlockEntity extends BlockEntity implements Inventor
     }
 
     @Override
+    public boolean supportsExtraction() {
+        return false;
+    }
+
+    @Override
     public long extract(long maxAmount, TransactionContext transaction) {
         return 0;
     }

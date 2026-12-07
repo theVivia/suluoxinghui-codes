@@ -7,7 +7,10 @@ import com.annihilation.client.ui.UegTheme;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.DeathScreen;
+import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.ingame.AnvilScreen;
 import net.minecraft.client.gui.screen.ingame.BlastFurnaceScreen;
 import net.minecraft.client.gui.screen.ingame.BrewingStandScreen;
@@ -18,15 +21,20 @@ import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.screen.ingame.SmokerScreen;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
+import net.minecraft.client.gui.screen.option.GameOptionsScreen;
+import net.minecraft.client.gui.screen.option.OptionsScreen;
+import net.minecraft.client.gui.screen.world.CreateWorldScreen;
+import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 
 /**
- * 原版 Minecraft 常用容器 UI 科幻叠层（零 Mixin，通过 Fabric ScreenEvents 挂载）：
- * - 配合 assets/minecraft/textures/gui/container/*.png 的 UEG 深空暗钛重绘底图；
- * - 打开时播放 ui_open_boot.ogg，关闭时播放 ui_close_shut.ogg；
- * - 顶部绘制 UEG 中文铭牌、四角定位括号与低透明全息扫描线，让原版与模组 UI 浑然一体。
+ * 原版 Minecraft 全容器 + 全系统界面 UEG 科幻叠层（零 Mixin，通过 Fabric ScreenEvents 挂载）：
+ * - 容器界面：配合重绘底图绘制 UEG 顶栏铭牌、四角收缩锁定括号、扫描线与开关音效；
+ * - 系统界面（主标题 / 暂停 / 选存档 / 创建世界 / 选项与子设置 / 多人 / 死亡界面）：
+ *   顶部绘制极简 UEG-OS 状态条与呼吸心跳灯、四角瞄准括号与低透明扫描线，与重绘暗钛按钮无缝融合。
  */
 public final class VanillaUegOverlay {
 
@@ -34,35 +42,49 @@ public final class VanillaUegOverlay {
 
     public static void register() {
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-            if (!(screen instanceof HandledScreen<?>)) {
-                return;
-            }
             if (screen instanceof UegMachineScreen<?> || screen instanceof CreativeInventoryScreen) {
                 return;
             }
-            String uegTitle = resolveUegTitle(screen);
-            if (uegTitle == null) {
+            if (screen instanceof HandledScreen<?>) {
+                String containerTitle = resolveContainerTitle(screen);
+                if (containerTitle == null) return;
+                playUiSound(AetherSounds.UI_OPEN_BOOT, 0.42f, 1.04f);
+                final long openMs = Util.getMeasuringTimeMs();
+                final int[] dims = resolvePanelDims(screen);
+
+                ScreenEvents.afterRender(screen).register((scr, context, mouseX, mouseY, tickDelta) -> {
+                    int panelW = dims[0];
+                    int panelH = dims[1];
+                    int left = (scr.width - panelW) / 2;
+                    int top = (scr.height - panelH) / 2;
+                    renderContainerOverlay(context, client, containerTitle, left, top, panelW, panelH,
+                            Util.getMeasuringTimeMs() - openMs);
+                });
+                ScreenEvents.remove(screen).register(scr -> playUiSound(AetherSounds.UI_CLOSE_SHUT, 0.35f, 1.0f));
                 return;
             }
 
-            playUiSound(AetherSounds.UI_OPEN_BOOT, 0.42f, 1.04f);
+            // 全系统菜单界面（主标题 / 暂停 / 选档 / 建档 / 设置 / 多人 / 死亡）
+            String sysCode = resolveSystemScreenCode(screen);
+            if (sysCode == null) {
+                return;
+            }
+            final boolean isTitle = screen instanceof TitleScreen;
+            if (!isTitle) {
+                playUiSound(AetherSounds.UI_OPEN_BOOT, 0.35f, 1.08f);
+            }
             final long openMs = Util.getMeasuringTimeMs();
-            final int[] dims = resolvePanelDims(screen);
 
-            ScreenEvents.afterRender(screen).register((scr, context, mouseX, mouseY, tickDelta) -> {
-                int panelW = dims[0];
-                int panelH = dims[1];
-                int left = (scr.width - panelW) / 2;
-                int top = (scr.height - panelH) / 2;
-                long nowMs = Util.getMeasuringTimeMs();
-                renderVanillaOverlay(context, client, uegTitle, left, top, panelW, panelH, nowMs - openMs);
-            });
-
-            ScreenEvents.remove(screen).register(scr -> playUiSound(AetherSounds.UI_CLOSE_SHUT, 0.35f, 1.0f));
+            ScreenEvents.afterRender(screen).register((scr, context, mouseX, mouseY, tickDelta) ->
+                    renderSystemOverlay(context, client, sysCode, scr.width, scr.height,
+                            Util.getMeasuringTimeMs() - openMs, isTitle));
+            if (!isTitle) {
+                ScreenEvents.remove(screen).register(scr -> playUiSound(AetherSounds.UI_CLOSE_SHUT, 0.28f, 1.0f));
+            }
         });
     }
 
-    private static String resolveUegTitle(Screen screen) {
+    private static String resolveContainerTitle(Screen screen) {
         if (screen instanceof InventoryScreen) return "UEG // 单兵战术终端";
         if (screen instanceof CraftingScreen) return "UEG // 精密蓝图工作台";
         if (screen instanceof FurnaceScreen) return "UEG // 基础热力熔炉";
@@ -74,6 +96,17 @@ public final class VanillaUegOverlay {
         return null;
     }
 
+    private static String resolveSystemScreenCode(Screen screen) {
+        if (screen instanceof TitleScreen) return "UEG-OS v5.4 // 湮灭物质 × 以太纪元";
+        if (screen instanceof GameMenuScreen) return "UEG // 休眠态暂停控制台";
+        if (screen instanceof SelectWorldScreen) return "UEG // 星区档案索引";
+        if (screen instanceof CreateWorldScreen) return "UEG // 新星区创世参数";
+        if (screen instanceof OptionsScreen || screen instanceof GameOptionsScreen) return "UEG // 终端系统参数";
+        if (screen instanceof MultiplayerScreen) return "UEG // 跨星域联机中继";
+        if (screen instanceof DeathScreen) return "UEG // 生命体征中断";
+        return null;
+    }
+
     private static int[] resolvePanelDims(Screen screen) {
         if (screen instanceof GenericContainerScreen gcs) {
             int rows = gcs.getScreenHandler().getRows();
@@ -82,14 +115,45 @@ public final class VanillaUegOverlay {
         return new int[]{176, 166};
     }
 
-    private static void renderVanillaOverlay(
+    private static void renderSystemOverlay(
+            DrawContext context, MinecraftClient client, String sysCode,
+            int sw, int sh, long elapsedMs, boolean isTitle
+    ) {
+        if (client.textRenderer == null) return;
+        // 1. 顶部极简深空状态栏（不遮挡标题或选项文字）
+        int barH = 14;
+        context.fill(0, 0, sw, barH, isTitle ? 0x99091018 : 0xAA0A121C);
+        context.fill(0, barH - 1, sw, barH, 0x882ED4FF);
+
+        // 左侧心跳指示灯 + UEG-OS 系统代号
+        float pulse = 0.55f + 0.45f * (float) Math.sin(elapsedMs / 340.0);
+        int ledCol = UegTheme.withAlpha(0xFF4BFFAE, pulse);
+        context.fill(6, 4, 11, 9, ledCol);
+        context.drawText(client.textRenderer, Text.literal(sysCode), 16, 3, 0xFFD9F4FF, true);
+
+        // 右侧轨道遥测状态
+        String rightTag = isTitle ? "ORBITAL LINK // ONLINE" : "UEG TERMINAL ACTIVE";
+        int rw = client.textRenderer.getWidth(rightTag);
+        context.drawText(client.textRenderer, Text.literal(rightTag), sw - rw - 8, 3, 0xFF66C8E8, false);
+
+        // 2. 四角精致战术瞄准括号
+        float boot = Math.min(1.0f, elapsedMs / 240.0f);
+        float ease = 1.0f - (1.0f - boot) * (1.0f - boot);
+        int margin = 6 + Math.round((1.0f - ease) * 6.0f);
+        UegPrimitives.drawCornerBrackets(context, margin, barH + margin,
+                sw - margin * 2, sh - barH - margin * 2, 9, 0x992ED4FF);
+
+        // 3. 极淡环境全息扫描线
+        int bandH = Math.max(1, sh - barH - 8);
+        int scanY = barH + (int) ((elapsedMs / 44L) % bandH);
+        context.fill(margin + 2, scanY, sw - margin - 2, scanY + 1, 0x162ED4FF);
+    }
+
+    private static void renderContainerOverlay(
             DrawContext context, MinecraftClient client, String title,
             int left, int top, int panelW, int panelH, long elapsedMs
     ) {
-        if (client.textRenderer == null) {
-            return;
-        }
-        // 1. 顶部 UEG 实体汉字铭牌
+        if (client.textRenderer == null) return;
         int textW = client.textRenderer.getWidth(title);
         int boxW = Math.min(panelW - 4, Math.max(96, textW + 20));
         int boxH = 13;
@@ -104,7 +168,6 @@ public final class VanillaUegOverlay {
         context.drawText(client.textRenderer, Text.literal(title), bx + (boxW - textW) / 2, by + 3,
                 VANILLA_THEME.textPrimary(), true);
 
-        // 2. 四角定位括号（开机 260ms 内从外侧收缩锁定）
         float boot = Math.min(1.0f, elapsedMs / 260.0f);
         float ease = 1.0f - (1.0f - boot) * (1.0f - boot) * (1.0f - boot);
         int pad = Math.round((1.0f - ease) * 8.0f);
@@ -114,7 +177,6 @@ public final class VanillaUegOverlay {
         UegPrimitives.drawCornerBrackets(context, left - pad - 1, top - pad - 1,
                 panelW + pad * 2 + 2, panelH + pad * 2 + 2, 7, bracketCol);
 
-        // 3. 低透明全息环境扫描线
         int bandH = Math.max(1, panelH - 12);
         int scanY = (int) ((elapsedMs / 36L) % bandH);
         int lineCol = UegTheme.withAlpha(VANILLA_THEME.accentPrimary(), 0.12f);

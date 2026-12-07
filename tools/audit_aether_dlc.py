@@ -244,6 +244,22 @@ def main():
         mc_res / "textures/gui/container/brewing_stand.png",
         mc_res / "textures/gui/sprites/hud/hotbar.png",
         mc_res / "textures/gui/sprites/hud/hotbar_selection.png",
+        mc_res / "textures/gui/sprites/hud/experience_bar_background.png",
+        mc_res / "textures/gui/sprites/hud/experience_bar_progress.png",
+        mc_res / "textures/gui/sprites/hud/crosshair.png",
+        mc_res / "textures/gui/sprites/widget/button.png",
+        mc_res / "textures/gui/sprites/widget/button_highlighted.png",
+        mc_res / "textures/gui/sprites/widget/button_disabled.png",
+        mc_res / "textures/gui/sprites/widget/slider.png",
+        mc_res / "textures/gui/sprites/widget/checkbox_selected.png",
+        mc_res / "textures/gui/sprites/widget/text_field.png",
+        mc_res / "textures/gui/sprites/widget/tab_selected.png",
+        mc_res / "textures/gui/menu_background.png",
+        mc_res / "textures/gui/header_separator.png",
+        mc_res / "textures/gui/title/edition.png",
+        mc_res / "textures/gui/title/background/panorama_0.png",
+        mc_res / "textures/gui/title/background/panorama_5.png",
+        mc_res / "sounds.json",
     ]
     for snd in (
         "aether_pulse", "machine_electrolyzer_hum", "machine_chemical_bubble",
@@ -262,6 +278,8 @@ def main():
         required_files.append(GEN_ASSETS / f"models/block/{pid}_arm.json")
         required_files.append(GEN_ASSETS / f"models/item/{pid}.json")
         required_files.append(GEN_DATA / f"loot_table/blocks/{pid}.json")
+        required_files.append(RES_ASSETS / f"textures/block/{pid}.png")
+        required_files.append(RES_ASSETS / f"textures/block/{pid}.png.mcmeta")
     for rf in required_files:
         if not rf.exists() or rf.stat().st_size < 64:
             errors.append(f"Missing or empty critical asset: {rf}")

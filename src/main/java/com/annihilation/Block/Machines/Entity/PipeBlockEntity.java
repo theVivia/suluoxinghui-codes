@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleVariantStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -20,12 +21,15 @@ import net.minecraft.inventory.SidedInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import team.reborn.energy.api.EnergyStorage;
 import team.reborn.energy.api.EnergyStorageUtil;
+import team.reborn.energy.api.base.SimpleEnergyStorage;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -70,15 +74,24 @@ public class PipeBlockEntity extends BlockEntity implements Inventory, EnergySto
         }
     };
 
-    private long energy;
+    private final SimpleEnergyStorage energyStorage;
     private int itemCooldown;
     private int rrIndex;
+    private int connSyncTicker;
+    private long lastTickEnergyMoved;
 
     public PipeBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.PIPE_BLOCK_ENTITY, pos, state);
         PipeBlock pipe = (PipeBlock) state.getBlock();
         this.type = pipe.type();
         this.tier = pipe.tier();
+        long cap = energyTransferRate() * 4L;
+        this.energyStorage = new SimpleEnergyStorage(cap, cap, cap) {
+            @Override
+            protected void onFinalCommit() {
+                markDirty();
+            }
+        };
     }
 
     public PipeType type() {
@@ -145,6 +158,17 @@ public class PipeBlockEntity extends BlockEntity implements Inventory, EnergySto
         if (world.isClient()) {
             return;
         }
+        // 自动刷新 6 向连接臂（彻底修复“先放管道再放机器不自动伸臂”问题）
+        if (connSyncTicker-- <= 0) {
+            connSyncTicker = 10;
+            BlockState curState = world.getBlockState(pos);
+            if (curState.getBlock() instanceof PipeBlock pb) {
+                BlockState expected = pb.computeConnections(curState, world, pos, this);
+                if (!expected.equals(curState)) {
+                    world.setBlockState(pos, expected, Block.NOTIFY_ALL);
+                }
+            }
+        }
         // 能量与流体每 tick 实时高速传输（零延迟！）
         if (type.transfersEnergy()) {
             tickEnergyNetwork(world, pos);
@@ -160,52 +184,90 @@ public class PipeBlockEntity extends BlockEntity implements Inventory, EnergySto
         }
     }
 
+    public void sendTelemetry(PlayerEntity player, World world, BlockPos pos) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("⚙ [T").append(tier).append(" ").append(type.id().toUpperCase()).append("] ");
+        if (type.transfersEnergy()) {
+            int sinks = collectEnergySinks(world, pos).size();
+            sb.append("⚡ 缓冲 ")
+                    .append(formatNum(energyStorage.amount)).append("/").append(formatNum(energyStorage.capacity))
+                    .append(" E | 速率 ").append(formatNum(energyTransferRate())).append(" E/t")
+                    .append(" | 实流 ").append(formatNum(lastTickEnergyMoved)).append(" E/t")
+                    .append(" | 终端 ").append(sinks);
+        }
+        if (type.transfersFluids()) {
+            if (type.transfersEnergy()) sb.append(" | ");
+            long mb = fluid.amount / (FluidConstants.BUCKET / 1000L);
+            long capMb = fluid.getCapacity() / (FluidConstants.BUCKET / 1000L);
+            sb.append("💧 流体 ").append(mb).append("/").append(capMb).append(" mB");
+        }
+        if (type.transfersItems()) {
+            if (type.transfersEnergy() || type.transfersFluids()) sb.append(" | ");
+            ItemStack b = buffer.get(0);
+            sb.append("📦 缓存 ").append(b.isEmpty() ? "空" : (b.getName().getString() + "×" + b.getCount()));
+        }
+        player.sendMessage(Text.literal(sb.toString()).formatted(Formatting.AQUA), true);
+    }
+
+    private static String formatNum(long v) {
+        if (v >= 1_000_000_000L) return String.format("%.1fG", v / 1_000_000_000.0);
+        if (v >= 1_000_000L) return String.format("%.1fM", v / 1_000_000.0);
+        if (v >= 1_000L) return String.format("%.1fk", v / 1_000.0);
+        return String.valueOf(v);
+    }
+
     /* ==================== 1. BFS 能量网络多跳直达 ==================== */
     private void tickEnergyNetwork(World world, BlockPos pos) {
         long rate = energyTransferRate();
-        // 1) 从相邻非管道供电源（发电机、裂变能源口、托卡马克、湮灭发电核等）吸电
+        long movedThisTick = 0L;
+        // 1) 从相邻非管道供电源（发电机、裂变能源口、托卡马克、湮灭发电核、无尽能源等）吸电
         for (Direction dir : Direction.values()) {
             if (getFaceMode(dir) == MODE_DISABLED) continue;
             BlockPos np = pos.offset(dir);
             if (world.getBlockEntity(np) instanceof PipeBlockEntity) continue;
             EnergyStorage src = EnergyStorage.SIDED.find(world, np, dir.getOpposite());
-            if (src != null && src.supportsExtraction()) {
-                long room = getCapacity() - energy;
+            if (src != null && src.supportsExtraction() && src.getAmount() > 0) {
+                long room = energyStorage.capacity - energyStorage.amount;
                 if (room > 0) {
                     try (Transaction tx = Transaction.openOuter()) {
-                        long moved = EnergyStorageUtil.move(src, this, Math.min(rate, room), tx);
+                        long moved = EnergyStorageUtil.move(src, energyStorage, Math.min(rate, room), tx);
                         if (moved > 0) {
                             tx.commit();
+                            movedThisTick += moved;
                             markDirty();
                         }
                     }
                 }
             }
         }
-        if (energy <= 0) {
+        if (energyStorage.amount <= 0) {
+            lastTickEnergyMoved = movedThisTick;
             return;
         }
         // 2) 通过 BFS 沿连通导能管道网找到全部非管道受电设备，Round-Robin 均衡直达！
         List<EnergyTarget> sinks = collectEnergySinks(world, pos);
         if (sinks.isEmpty()) {
+            lastTickEnergyMoved = movedThisTick;
             return;
         }
         int n = sinks.size();
-        long budget = Math.min(energy, rate);
+        long budget = Math.min(energyStorage.amount, rate);
         long perSink = Math.max(1L, budget / n);
         int start = Math.floorMod(rrIndex++, n);
-        for (int i = 0; i < n && energy > 0 && budget > 0; i++) {
+        for (int i = 0; i < n && energyStorage.amount > 0 && budget > 0; i++) {
             EnergyTarget t = sinks.get((start + i) % n);
-            long send = Math.min(budget, Math.min(energy, i == n - 1 ? budget : Math.max(perSink, budget / (n - i))));
+            long send = Math.min(budget, Math.min(energyStorage.amount, i == n - 1 ? budget : Math.max(perSink, budget / (n - i))));
             try (Transaction tx = Transaction.openOuter()) {
-                long moved = EnergyStorageUtil.move(this, t.storage, send, tx);
+                long moved = EnergyStorageUtil.move(energyStorage, t.storage, send, tx);
                 if (moved > 0) {
                     tx.commit();
                     budget -= moved;
+                    movedThisTick += moved;
                     markDirty();
                 }
             }
         }
+        lastTickEnergyMoved = movedThisTick;
     }
 
     private record EnergyTarget(EnergyStorage storage) {}
@@ -459,47 +521,37 @@ public class PipeBlockEntity extends BlockEntity implements Inventory, EnergySto
         return movedAny;
     }
 
-    /* ==================== EnergyStorage ==================== */
+    /* ==================== EnergyStorage (委托给事务安全 SimpleEnergyStorage) ==================== */
+    @Override
+    public boolean supportsInsertion() {
+        return type.transfersEnergy();
+    }
+
+    @Override
+    public boolean supportsExtraction() {
+        return type.transfersEnergy();
+    }
+
     @Override
     public long insert(long maxAmount, TransactionContext transaction) {
         if (!type.transfersEnergy()) return 0;
-        long inserted = Math.min(maxAmount, getCapacity() - energy);
-        if (inserted <= 0) return 0;
-        energy += inserted;
-        markDirty();
-        transaction.addCloseCallback((ctx, result) -> {
-            if (!result.wasCommitted()) {
-                energy -= inserted;
-                markDirty();
-            }
-        });
-        return inserted;
+        return energyStorage.insert(maxAmount, transaction);
     }
 
     @Override
     public long extract(long maxAmount, TransactionContext transaction) {
         if (!type.transfersEnergy()) return 0;
-        long extracted = Math.min(maxAmount, energy);
-        if (extracted <= 0) return 0;
-        energy -= extracted;
-        markDirty();
-        transaction.addCloseCallback((ctx, result) -> {
-            if (!result.wasCommitted()) {
-                energy += extracted;
-                markDirty();
-            }
-        });
-        return extracted;
+        return energyStorage.extract(maxAmount, transaction);
     }
 
     @Override
     public long getAmount() {
-        return energy;
+        return energyStorage.getAmount();
     }
 
     @Override
     public long getCapacity() {
-        return energyTransferRate() * 4L;
+        return energyStorage.getCapacity();
     }
 
     /* ==================== Inventory ==================== */
@@ -552,7 +604,7 @@ public class PipeBlockEntity extends BlockEntity implements Inventory, EnergySto
     protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
         Inventories.writeNbt(nbt, buffer, registries);
-        nbt.putLong("Energy", energy);
+        nbt.putLong("Energy", energyStorage.amount);
         nbt.putByteArray("FaceModes", faceModes);
         SingleVariantStorage.writeNbt(fluid, FluidVariant.CODEC, nbt, registries);
     }
@@ -562,7 +614,7 @@ public class PipeBlockEntity extends BlockEntity implements Inventory, EnergySto
         super.readNbt(nbt, registries);
         buffer.clear();
         Inventories.readNbt(nbt, buffer, registries);
-        energy = nbt.getLong("Energy");
+        energyStorage.amount = Math.max(0L, Math.min(energyStorage.capacity, nbt.getLong("Energy")));
         byte[] savedModes = nbt.getByteArray("FaceModes");
         if (savedModes.length == 6) {
             System.arraycopy(savedModes, 0, faceModes, 0, 6);

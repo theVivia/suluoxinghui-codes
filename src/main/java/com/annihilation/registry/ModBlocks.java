@@ -171,7 +171,8 @@ public final class ModBlocks {
                 }
                 String name = type.id() + "_pipe_" + tier;
                 Block block = new com.annihilation.Block.Machines.PipeBlock(
-                        AbstractBlock.Settings.create().strength(1.5f, 6.0f).requiresTool(),
+                        AbstractBlock.Settings.create().strength(1.5f, 6.0f).requiresTool()
+                                .luminance(s -> type.transfersEnergy() ? 5 : 0),
                         type, tier);
                 registerBlock(name, block);
                 PIPE_BLOCKS.add(block);

@@ -1,0 +1,8 @@
+{
+  "ui.button.click": {
+    "replace": true,
+    "sounds": [
+      "annihilation:ui_click_blip"
+    ]
+  }
+}
