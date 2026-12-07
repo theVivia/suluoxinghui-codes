@@ -25,9 +25,9 @@ import java.util.Random;
 
 /**
  * 全存档唯一 11+1 座巨构博物馆遗迹持久化状态：
- * - 每个世界严格仅规划与生成 11 座 37×37 元素分研博物馆 + 1 座 69×69 双界沙漏终局圣殿；
- * - 主世界 7 座（火/冰/水/雷/风/木/生），核废土旧世 2 座（地/凋），以太彼岸 2 座（光/空）+ 中心唯一终局圣殿；
- * - 玩家接近 140 格范围内按需一次性完整落成并标记 built=true，绝不重复生成、绝不跨区块切半！
+ * - 每个世界严格仅规划与生成 11 座 169×159 元素超级分研院与科学博物馆 + 1 座 249×245 双界沙漏总控星港圣殿；
+ * - 主世界 7 座（火/冰/水/雷/风/木/生），核废土旧世 2 座（地/凋），以太彼岸 2 座（光/空）+ 中心唯一终局星港圣殿；
+ * - 玩家接近 210 格范围内按需一次性流式完整落成并标记 built=true，绝不重复生成、绝不跨区块切半！
  */
 public class UniqueMonumentsState extends PersistentState {
 
@@ -114,10 +114,10 @@ public class UniqueMonumentsState extends PersistentState {
             ));
         }
 
-        // 4) 全存档绝对唯一 245×245×128 双界沙漏总控星港圣殿（以太彼岸中心 0, 96, 0）
+        // 4) 全存档绝对唯一 249×245×171 双界沙漏总控星港圣殿（以太彼岸中心 0, 96, 0）
         records.put("devourer_citadel", new MonumentRecord(
                 "devourer_citadel",
-                "★ 双界沙漏总控星港圣殿 (245×245)",
+                "★ 双界沙漏总控星港圣殿 (249×245)",
                 AetherDimensions.AETHER_REALM.getValue().toString(),
                 0, 96, 0, false, -1
         ));
@@ -258,9 +258,13 @@ public class UniqueMonumentsState extends PersistentState {
         NbtList list = nbt.getList("monuments", NbtElement.COMPOUND_TYPE);
         for (int i = 0; i < list.size(); i++) {
             NbtCompound c = list.getCompound(i);
+            String rawName = c.getString("name");
+            if (rawName != null) {
+                rawName = rawName.replace("(245×245)", "(249×245)").replace("(69×69)", "(249×245)").replace("(37×37)", "(169×159)");
+            }
             MonumentRecord rec = new MonumentRecord(
                     c.getString("id"),
-                    c.getString("name"),
+                    rawName,
                     c.getString("dim"),
                     c.getInt("x"),
                     c.getInt("y"),

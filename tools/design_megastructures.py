@@ -987,7 +987,27 @@ def main() -> None:
         sky_top=(14, 24, 42),
         sky_bot=(30, 50, 76),
     )
-    sz1 = inst.export_uegstruct(OUT_MONUMENTS / "element_institute.uegstruct")
+    sz1 = inst.export_uegstruct(
+        OUT_MONUMENTS / "element_institute.uegstruct",
+        clear_boxes=[
+            # South ceremonial forecourt & reflecting pools open air
+            (-32, 1, 65, 32, 26, 78),
+            # West bridge & helipad flight deck open air
+            (-42, 15, -14, -24, 24, -2),
+            # North HQ rooftop radar deck open air
+            (-22, 37, -60, 18, 52, -34),
+            # East power plant roof & cooling manifold open air
+            (38, 17, -12, 76, 28, 26),
+        ],
+        clear_cylinders=[
+            # West helipad airspace (for docked orbital shuttle)
+            (-56, 15, -8, 32, 19.0),
+            # Central dome oculus open skylight chimney
+            (0, 1, 0, 66, 9.5),
+            # Cooling tower inner hollow stack
+            (60, 1, 8, 74, 7.0),
+        ],
+    )
     print(f"  Institute: ext {t1:.1f}s + int {t1_int:.1f}s | {inst.non_air_count():,} blocks | {len(inst.palette)} palette states -> {sz1/1024:.1f} KB")
 
     print("[v5.7] Building UEG Hourglass Nexus Orbital Starport (136-Block Architecture & Rich Interiors)...")
@@ -1020,7 +1040,23 @@ def main() -> None:
         sky_top=(10, 14, 32),
         sky_bot=(22, 34, 62),
     )
-    sz2 = nexus.export_uegstruct(OUT_MONUMENTS / "hourglass_nexus.uegstruct")
+    sz2 = nexus.export_uegstruct(
+        OUT_MONUMENTS / "hourglass_nexus.uegstruct",
+        clear_boxes=[
+            # South triumphal arch skyway & manta wings open airspace
+            (-32, 2, 56, 32, 28, 118),
+            # East, West, North bridge open walkways
+            (54, 2, -7, 78, 14, 7),
+            (-78, 2, -13, -54, 14, 1),
+            (-9, 2, -78, 9, 14, -56),
+        ],
+        clear_cylinders=[
+            # Colossal 120-block open-sky Boss arena!
+            (0, 1, 0, 74, 61.5),
+            # West Biosphere dome interior airspace
+            (-99, 2, -6, 26, 23.5),
+        ],
+    )
     print(f"  Nexus: ext {t2:.1f}s + int {t2_int:.1f}s | {nexus.non_air_count():,} blocks | {len(nexus.palette)} palette states -> {sz2/1024:.1f} KB")
 
 

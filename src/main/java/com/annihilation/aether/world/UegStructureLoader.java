@@ -144,9 +144,18 @@ public final class UegStructureLoader {
             while (used < budget && runIdx < bp.runVal().length) {
                 int pIdx = bp.runVal()[runIdx] & 0xFFFF;
                 int len = bp.runLen()[runIdx];
-                BlockState state = (pIdx < resolved.length) ? resolved[pIdx] : Blocks.AIR.getDefaultState();
-                boolean isAir = state.isAir();
+                BlockState state = (pIdx < resolved.length) ? resolved[pIdx] : null;
 
+                // null = minecraft:structure_void (建筑外部自然留白)，O(1) 整段跳过绝不破坏外部自然地貌！
+                if (state == null) {
+                    int rem = len - runOff;
+                    flatIdx += rem;
+                    runIdx++;
+                    runOff = 0;
+                    continue;
+                }
+
+                boolean isAir = state.isAir();
                 if (isAir && skipAirRuns) {
                     int rem = len - runOff;
                     flatIdx += rem;
@@ -155,7 +164,7 @@ public final class UegStructureLoader {
                     continue;
                 }
 
-                // 处理当前 RLE 段内的有效方块
+                // 处理当前 RLE 段内的建筑实心方块与显式结构空气（强制占有并清空室内自然土石/草木/流体！）
                 while (runOff < len && used < budget) {
                     long curFlat = flatIdx;
                     int iy = (int) (curFlat / sliceArea);
@@ -179,8 +188,14 @@ public final class UegStructureLoader {
                         }
                         m.set(wx, wy, wz);
                         BlockState existing = world.getBlockState(m);
-                        if (!(isAir && existing.isAir()) && existing != state) {
-                            world.setBlockState(m, state, Block.NOTIFY_LISTENERS);
+                        if (isAir) {
+                            // 显式建筑结构空气：只要原世界非纯空气（含水/岩浆/泥土/石头/树木/草丛），一律强制置空！
+                            if (!existing.isAir() || !existing.getFluidState().isEmpty()) {
+                                world.setBlockState(m, Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                                used++;
+                            }
+                        } else if (existing != state) {
+                            world.setBlockState(m, state, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
                             used++;
                         }
                     }
@@ -204,6 +219,96 @@ public final class UegStructureLoader {
         @Override
         public boolean isDone() {
             return done;
+        }
+    }
+
+    /**
+     * 精准建筑轮廓贴地地基裙边（取代粗暴的大方块深板岩盒）：
+     * - 仅在蓝图 Y=0 地面层存在实心块的正下方（并避开中心地下金库圆域）向下补足抗震玄武岩基座直至落地；
+     * - 既保证山地/河岸生成零悬空，又绝不侵入地下双层金库或破坏建筑外围自然山林。
+     */
+    public static final class FoundationSkirtPrimitive implements MonumentBuildQueue.Primitive {
+        private final List<int[]> columns = new ArrayList<>();
+        private final BlockPos center;
+        private final int rot;
+        private final int maxDepth;
+        private final BlockState skirtState;
+        private int colIdx = 0;
+
+        public FoundationSkirtPrimitive(Blueprint bp, BlockPos center, int rot, int excludeCenterRadius, int maxDepth) {
+            this.center = center;
+            this.rot = rot & 3;
+            this.maxDepth = maxDepth;
+            this.skirtState = com.annihilation.aether.registry.UegDecorBlocks.UEG_BASALT_STRUCTURAL_SHOE != null
+                    ? com.annihilation.aether.registry.UegDecorBlocks.UEG_BASALT_STRUCTURAL_SHOE.getDefaultState()
+                    : Blocks.DEEPSLATE.getDefaultState();
+
+            int targetIy = -bp.minY();
+            if (targetIy >= 0 && targetIy < bp.sizeY()) {
+                long sliceArea = (long) bp.sizeX() * (long) bp.sizeZ();
+                long targetStart = targetIy * sliceArea;
+                long targetEnd = targetStart + sliceArea;
+                int exclSq = excludeCenterRadius * excludeCenterRadius;
+
+                boolean[] isSolidPal = new boolean[bp.palette().length];
+                for (int i = 0; i < bp.palette().length; i++) {
+                    String s = bp.palette()[i];
+                    isSolidPal[i] = !"minecraft:air".equals(s) && !"minecraft:structure_void".equals(s)
+                            && !"minecraft:water".equals(s);
+                }
+
+                long cursor = 0;
+                for (int r = 0; r < bp.runVal().length && cursor < targetEnd; r++) {
+                    int len = bp.runLen()[r];
+                    long segEnd = cursor + len;
+                    if (segEnd > targetStart) {
+                        int pIdx = bp.runVal()[r] & 0xFFFF;
+                        if (pIdx < isSolidPal.length && isSolidPal[pIdx]) {
+                            long lo = Math.max(cursor, targetStart);
+                            long hi = Math.min(segEnd, targetEnd);
+                            for (long pos = lo; pos < hi; pos++) {
+                                int rem = (int) (pos - targetStart);
+                                int iz = rem / bp.sizeX();
+                                int ix = rem - iz * bp.sizeX();
+                                int lx = bp.minX() + ix;
+                                int lz = bp.minZ() + iz;
+                                if (lx * lx + lz * lz > exclSq) {
+                                    columns.add(new int[]{lx, lz});
+                                }
+                            }
+                        }
+                    }
+                    cursor = segEnd;
+                }
+            }
+        }
+
+        @Override
+        public int step(ServerWorld world, int budget) {
+            int used = 0;
+            int minYWorld = world.getBottomY();
+            BlockPos.Mutable m = new BlockPos.Mutable();
+            while (used < budget && colIdx < columns.size()) {
+                int[] col = columns.get(colIdx++);
+                BlockPos top = rotateOffset(center, col[0], 0, col[1], rot);
+                for (int dy = 1; dy <= maxDepth; dy++) {
+                    int wy = top.getY() - dy;
+                    if (wy < minYWorld) break;
+                    m.set(top.getX(), wy, top.getZ());
+                    BlockState cur = world.getBlockState(m);
+                    if (cur.isSolidBlock(world, m) && cur.getFluidState().isEmpty()) {
+                        break;
+                    }
+                    world.setBlockState(m, skirtState, Block.NOTIFY_LISTENERS);
+                    used++;
+                }
+            }
+            return used;
+        }
+
+        @Override
+        public boolean isDone() {
+            return colIdx >= columns.size();
         }
     }
 
@@ -245,13 +350,18 @@ public final class UegStructureLoader {
         for (int i = 0; i < palette.length; i++) {
             String raw = palette[i];
             BlockState st;
+            if ("minecraft:structure_void".equals(raw)) {
+                out[i] = null;
+                continue;
+            }
             if ("@accent".equals(raw)) {
                 st = elementAccentBlock(el).getDefaultState();
             } else if ("@glass".equals(raw)) {
                 st = elementGlassBlock(el).getDefaultState();
             } else if ("@core".equals(raw)) {
                 Block core = (el != null) ? AetherBlocks.SANCTUM_CORES.get(el) : AetherBlocks.AETHER_ALTAR_CORE;
-                st = (core != null ? core : Blocks.SEA_LANTERN).getDefaultState();
+                out[i] = (core != null ? core : Blocks.SEA_LANTERN).getDefaultState();
+                continue;
             } else {
                 st = parseBlockState(raw);
             }

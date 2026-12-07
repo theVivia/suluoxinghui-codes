@@ -3,6 +3,7 @@ package com.annihilation.aether.world;
 import com.annihilation.Annihilation;
 import com.annihilation.aether.registry.AetherBlocks;
 import com.annihilation.aether.registry.AetherSounds;
+import com.annihilation.aether.registry.UegDecorBlocks;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.particle.ParticleTypes;
@@ -20,8 +21,8 @@ import net.minecraft.world.World;
 
 /**
  * 模组两大世界观正典自定义维度与安全跨维折跃引擎：
- * 1) annihilation:wasteland_remnant —— 【核废土旧世】(E2-E3)：沙漏翻面灾变残骸，高浓度铀/钨/钴/萤石矿脉与旧世科研废墟；
- * 2) annihilation:aether_realm      —— 【能量界·以太彼岸】(E4-E6)：镜像能量宇宙浮岛星海，坐落全存档唯一的 69×69 双界沙漏终局圣殿。
+ * 1) annihilation:wasteland_remnant —— 【核废土旧世】(E2-E3)：沙漏翻面灾变残骸，高浓度铀/钨/钴/萤石矿脉，坐落 地/凋 两座 169×159 超级分研院；
+ * 2) annihilation:aether_realm      —— 【能量界·以太彼岸】(E4-E6)：镜像能量宇宙浮岛星海，坐落全存档唯一的 249×245 双界沙漏总控星港圣殿与 光/空 两座 169×159 超级分研院。
  */
 public final class AetherDimensions {
 
@@ -51,7 +52,7 @@ public final class AetherDimensions {
         float yaw = 0.0f;
 
         if (destKey.equals(AETHER_REALM)) {
-            // 先确保以太彼岸中心 (0, 96, 0) 的唯一 245×245×128 双界沙漏总控星港圣殿进入流式建造，并安全降落在南侧星海接驳台
+            // 先确保以太彼岸中心 (0, 96, 0) 的唯一 249×245×171 双界沙漏总控星港圣殿进入流式建造，并安全降落在南侧星海接驳台
             UniqueMonumentsState state = UniqueMonumentsState.get(server);
             state.ensureMonumentBuilt(dest, "devourer_citadel");
             BlockPos dock = new BlockPos(0, 96, 118);
@@ -59,7 +60,7 @@ public final class AetherDimensions {
             tx = dock.getX() + 0.5;
             ty = dock.getY() + 1.1;
             tz = dock.getZ() + 0.5;
-            yaw = 180.0f; // 正面朝北仰望 245×245×128 双界沙漏总控星港圣殿！
+            yaw = 180.0f; // 正面朝北仰望 249×245×171 双界沙漏总控星港圣殿！
         } else if (destKey.equals(WASTELAND_REMNANT)) {
             dest.getChunk(0, 0);
             int topY = dest.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, 0, 0);
@@ -86,24 +87,27 @@ public final class AetherDimensions {
         dest.spawnParticles(ParticleTypes.REVERSE_PORTAL, tx, ty + 1.0, tz, 48, 0.8, 1.0, 0.8, 0.15);
 
         String dimName = destKey.equals(AETHER_REALM)
-                ? "【能量界 · 以太彼岸】— 前方即是唯一 69×69 双界沙漏终局圣殿"
+                ? "【能量界 · 以太彼岸】— 前方即是全档唯一 249×245 双界沙漏总控星港圣殿（另含 光/空 2 座 169×159 超级分研院，按 K 开星图导航）"
                 : (destKey.equals(WASTELAND_REMNANT)
-                ? "【核废土旧世】— 3× 铀/钨/钴深层矿脉与旧世科研废墟"
-                : "【主世界 · 失落地球】");
+                ? "【核废土旧世】— 3× 铀/钨/钴/萤石富矿带，坐落 地/凋 2 座 169×159 超级分研院（按 K 开星图导航）"
+                : "【主世界 · 失落地球】— 分布 火/冰/水/雷/风/木/生 7 座 169×159 超级分研院（按 K 开星图导航）");
         player.sendMessage(Text.literal("✦ 跨维折跃完成 → " + dimName).formatted(Formatting.AQUA, Formatting.BOLD), false);
     }
 
     private static void ensureSafeLandingPad(ServerWorld world, BlockPos center, Block returnGate) {
+        Block deck = UegDecorBlocks.UEG_REINFORCED_DECK != null ? UegDecorBlocks.UEG_REINFORCED_DECK : Blocks.DEEPSLATE_TILES;
+        Block rimBlk = UegDecorBlocks.UEG_TITANIUM_PLATING != null ? UegDecorBlocks.UEG_TITANIUM_PLATING : Blocks.POLISHED_DEEPSLATE;
+        Block lampBlk = UegDecorBlocks.UEG_FLOOR_GUIDE_LIGHT != null ? UegDecorBlocks.UEG_FLOOR_GUIDE_LIGHT : Blocks.SEA_LANTERN;
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
                 boolean rim = Math.abs(dx) == 3 || Math.abs(dz) == 3;
-                Block floor = rim ? Blocks.POLISHED_DEEPSLATE : Blocks.DEEPSLATE_TILES;
+                Block floor = rim ? rimBlk : deck;
                 if (Math.abs(dx) == 3 && Math.abs(dz) == 3) {
-                    floor = Blocks.SEA_LANTERN;
+                    floor = lampBlk;
                 }
                 world.setBlockState(center.add(dx, 0, dz), floor.getDefaultState(), Block.NOTIFY_LISTENERS);
                 for (int dy = 1; dy <= 4; dy++) {
-                    world.setBlockState(center.add(dx, dy, dz), Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+                    world.setBlockState(center.add(dx, dy, dz), Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
                 }
             }
         }

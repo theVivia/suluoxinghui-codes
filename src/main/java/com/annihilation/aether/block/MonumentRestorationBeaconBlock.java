@@ -102,7 +102,7 @@ public class MonumentRestorationBeaconBlock extends Block {
 
     private static List<Cost> restorationCostsFor(UniqueMonumentsState.MonumentRecord rec) {
         if (rec.elementOrd < 0) {
-            // 245×245 双界沙漏终局圣殿：最高规格跨维奇点重构清单
+            // 249×245 双界沙漏总控星港圣殿：最高规格跨维奇点重构清单
             return List.of(
                     new Cost(ModItems.ANNIHILATION_SINGULARITY, 1),
                     new Cost(AetherBlocks.AETHER_CRYSTAL_BLOCK.asItem(), 16),

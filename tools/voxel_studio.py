@@ -31,6 +31,7 @@ from PIL import Image, ImageDraw, ImageFont
 # (R, G, B, alpha [0..1], emissive_boost [0..1])
 BLOCK_COLORS: Dict[str, Tuple[int, int, int, float, float]] = {
     "minecraft:air": (0, 0, 0, 0.0, 0.0),
+    "minecraft:structure_void": (0, 0, 0, 0.0, 0.0),
     "minecraft:deepslate": (68, 70, 76, 1.0, 0.0),
     "minecraft:cobbled_deepslate": (64, 66, 72, 1.0, 0.0),
     "minecraft:polished_deepslate": (74, 78, 86, 1.0, 0.0),
@@ -216,10 +217,70 @@ class VoxelGrid:
     def non_air_count(self) -> int:
         return int(np.count_nonzero(self.data))
 
-    def export_uegstruct(self, out_path: pathlib.Path) -> int:
-        """Export compressed GZIP + RLE binary `.uegstruct` blueprint."""
+    def export_uegstruct(
+        self,
+        out_path: pathlib.Path,
+        clear_boxes: List[Tuple[int, int, int, int, int, int]] | None = None,
+        clear_cylinders: List[Tuple[int, int, int, int, float]] | None = None,
+    ) -> int:
+        """
+        Export compressed GZIP + RLE binary `.uegstruct` blueprint with exact separation of:
+        - `minecraft:structure_void` (index 0): untouched exterior space skipped in O(1) by Java;
+        - `minecraft:air` (explicit palette ID): architectural interior, doorways, vaults, plazas,
+          helipad & arena airspace that MUST forcibly replace any natural stone/dirt/trees/water!
+        """
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        flat = self.data.ravel()
+        solid = self.data != 0
+        any_below = np.maximum.accumulate(solid, axis=0)
+        any_above = np.maximum.accumulate(solid[::-1], axis=0)[::-1]
+        any_left = np.maximum.accumulate(solid, axis=2)
+        any_right = np.maximum.accumulate(solid[:, :, ::-1], axis=2)[:, :, ::-1]
+        any_north = np.maximum.accumulate(solid, axis=1)
+        any_south = np.maximum.accumulate(solid[:, ::-1, :], axis=1)[:, ::-1, :]
+
+        # Every empty voxel enclosed vertically (floor..roof) OR horizontally above a floor (atrium/oculus/arena)
+        interior_air = (~solid) & any_below & (any_above | (any_left & any_right) | (any_north & any_south))
+
+        # Explicit open-sky architectural clear volumes (entrance plaza, helipad airspace, boss arena, bridges)
+        if clear_boxes:
+            for (x0, y0, z0, x1, y1, z1) in clear_boxes:
+                c = self._clip(x0, y0, z0, x1, y1, z1)
+                if c is not None:
+                    xa, xb, ya, yb, za, zb = c
+                    interior_air[ya:yb, za:zb, xa:xb] |= (~solid[ya:yb, za:zb, xa:xb])
+        if clear_cylinders:
+            for (cx, y0, cz, y1, r_out) in clear_cylinders:
+                r = int(math.ceil(r_out))
+                c = self._clip(cx - r, y0, cz - r, cx + r, y1, cz + r)
+                if c is not None:
+                    xa, xb, ya, yb, za, zb = c
+                    xs = np.arange(xa, xb) + self.min_x - cx
+                    zs = np.arange(za, zb) + self.min_z - cz
+                    mask = (zs[:, None] ** 2 + xs[None, :] ** 2) <= (r_out + 0.35) ** 2
+                    sub_s = solid[ya:yb, za:zb, xa:xb]
+                    interior_air[ya:yb, za:zb, xa:xb][:, mask] |= (~sub_s[:, mask])
+
+        # Always guarantee chest + 3x3x3 access neighborhood is carved air
+        for ch in self.chests:
+            c = self._clip(ch.x - 1, ch.y, ch.z - 1, ch.x + 1, ch.y + 2, ch.z + 1)
+            if c is not None:
+                xa, xb, ya, yb, za, zb = c
+                interior_air[ya:yb, za:zb, xa:xb] |= (~solid[ya:yb, za:zb, xa:xb])
+
+        exp_palette = list(self.palette)
+        exp_palette[0] = "minecraft:structure_void"
+        air_pid = len(exp_palette)
+        exp_palette.append("minecraft:air")
+
+        exp_data = self.data.copy()
+        exp_data[interior_air] = air_pid
+
+        n_solid = int(np.count_nonzero(solid))
+        n_air = int(np.count_nonzero(interior_air))
+        n_void = int(exp_data.size - n_solid - n_air)
+        print(f"    [air-bake] solid={n_solid:,} | forced_interior_air={n_air:,} | exterior_void_skipped={n_void:,}")
+
+        flat = exp_data.ravel()
         # Vectorized RLE encoding!
         diff_idx = np.flatnonzero(flat[1:] != flat[:-1]) + 1
         starts = np.concatenate(([0], diff_idx))
@@ -230,8 +291,8 @@ class VoxelGrid:
         buf = bytearray()
         buf.extend(b"UEGS")
         buf.extend(struct.pack(">HhhhHHH", 1, self.min_x, self.min_y, self.min_z, self.sx, self.sy, self.sz))
-        buf.extend(struct.pack(">H", len(self.palette)))
-        for s in self.palette:
+        buf.extend(struct.pack(">H", len(exp_palette)))
+        for s in exp_palette:
             b = s.encode("utf-8")
             buf.extend(struct.pack(">H", len(b)))
             buf.extend(b)

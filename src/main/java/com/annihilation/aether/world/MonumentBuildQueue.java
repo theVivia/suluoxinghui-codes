@@ -27,7 +27,7 @@ import java.util.function.Consumer;
  */
 public final class MonumentBuildQueue {
 
-    private static final int OPS_PER_TICK = 6000;
+    private static final int OPS_PER_TICK = 12000;
 
     public interface Primitive {
         /** 执行最多 budget 次有效方块放置，返回实际消耗的预算；若已全部完成则 isDone() 为 true。 */

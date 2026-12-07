@@ -29,15 +29,10 @@ public final class GrandMuseumBuilder {
         int rot = el.ordinal() % 4;
         List<MonumentBuildQueue.Primitive> ops = new ArrayList<>(32);
 
-        // 1. 地基自动贴地补强裙边（防止生成在山地/斜坡时悬空露底）
-        BlockPos fMin = UegStructureLoader.rotateOffset(center, -76, -12, -74, rot);
-        BlockPos fMax = UegStructureLoader.rotateOffset(center, 78, -1, 76, rot);
-        ops.add(new MonumentBuildQueue.FilledBox(
-                fMin.getX(), fMin.getY(), fMin.getZ(),
-                fMax.getX(), fMax.getY(), fMax.getZ(),
-                Blocks.DEEPSLATE.getDefaultState(), true));
+        // 1. 精准建筑轮廓贴地基座裙边（仅在建筑地面实心块正下方补足玄武岩基座，避开地下双层金库 r<=23 且不挖周边山体！）
+        ops.add(new UegStructureLoader.FoundationSkirtPrimitive(bp, center, rot, 23, 18));
 
-        // 2. 流式展开 3D 审图定稿建筑蓝图（含飞扶壁巨穹、筒形拱顶博物馆、4层退台科研楼、72格双曲冷却塔、停机坪与塔台）
+        // 2. 流式展开 3D 审图定稿建筑蓝图（structure_void 自动跳过外部自然地形，显式结构空气强制占有清空一切自然土石/树叶/流体！）
         ops.add(new UegStructureLoader.BlueprintStreamPrimitive(bp, center, rot, el, false));
 
         // 3. 在中央穹顶挑空区 (Y+13..Y+29) 叠加该元素专属大型悬浮艺术雕塑！
@@ -78,8 +73,8 @@ public final class GrandMuseumBuilder {
 
         List<MonumentBuildQueue.Primitive> ops = new ArrayList<>(24);
 
-        // 在以太彼岸空岛虚空维度中，直接跳过外部空气游程实现极速丝滑落成！
-        ops.add(new UegStructureLoader.BlueprintStreamPrimitive(bp, center, 0, null, true));
+        // structure_void 自动跳过外部虚空，同时显式结构空气强制清空室内与 120 格决战场内可能挡路的任何自然浮岛方块！
+        ops.add(new UegStructureLoader.BlueprintStreamPrimitive(bp, center, 0, null, false));
 
         // 东翼黄金纪元总博物馆 #01~#08 完整黑匣子藏馆箱（恢复模式跳过）
         if (!isRestoration) {
