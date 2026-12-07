@@ -48,10 +48,21 @@ public final class AetherClientInit {
                 GLFW.GLFW_KEY_K,
                 "category.annihilation.ueg"
         ));
+        KeyBinding openTechTreeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.annihilation.open_tech_tree",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_H,
+                "category.annihilation.ueg"
+        ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openTerminalKey.wasPressed()) {
                 if (client.player != null && client.currentScreen == null) {
                     client.setScreen(new UegPortableTerminalScreen(null));
+                }
+            }
+            while (openTechTreeKey.wasPressed()) {
+                if (client.player != null && client.currentScreen == null) {
+                    client.setScreen(new UegTechTreeScreen(null));
                 }
             }
         });

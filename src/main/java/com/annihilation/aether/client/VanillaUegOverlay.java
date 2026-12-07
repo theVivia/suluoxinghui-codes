@@ -60,18 +60,27 @@ public final class VanillaUegOverlay {
                 });
             }
 
-            // 2) 在生存背包与创造背包底部安全区嵌入 [UEG 终端] 快捷入口按钮（彻底避开右侧药水栏与左侧配方书）
+            // 2) 在生存背包与创造背包底部安全区嵌入 [UEG 终端] + [科技树] 双入口按钮（彻底避开右侧药水栏与左侧配方书）
             if (screen instanceof InventoryScreen || screen instanceof CreativeInventoryScreen) {
                 boolean isCreative = screen instanceof CreativeInventoryScreen;
                 int panelH = isCreative ? 136 : 166;
-                int btnW = 64;
+                int termW = 58;
+                int treeW = 50;
+                int gap = 4;
+                int totalW = termW + gap + treeW;
                 int btnH = 16;
-                int bx = (scaledWidth - btnW) / 2;
+                int bx = (scaledWidth - totalW) / 2;
                 int by = Math.min(scaledHeight - btnH - 4, (scaledHeight + panelH) / 2 + (isCreative ? 32 : 5));
                 Screens.getButtons(screen).add(
                         ButtonWidget.builder(Text.literal("UEG 终端"), b ->
                                 client.setScreen(new UegPortableTerminalScreen(screen)))
-                                .dimensions(bx, by, btnW, btnH)
+                                .dimensions(bx, by, termW, btnH)
+                                .build()
+                );
+                Screens.getButtons(screen).add(
+                        ButtonWidget.builder(Text.literal("科技树"), b ->
+                                client.setScreen(new UegTechTreeScreen(screen)))
+                                .dimensions(bx + termW + gap, by, treeW, btnH)
                                 .build()
                 );
             }

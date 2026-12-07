@@ -382,8 +382,8 @@ public class UegPortableTerminalScreen extends Screen {
         context.fill(left + 2, top + 2, left + PANEL_W - 2, top + 26, THEME.bgPanel());
         context.drawText(this.textRenderer, Text.literal("UEG 随身终端"), left + 10, top + 10, THEME.accentPrimary(), true);
 
-        int tabX = left + 96;
-        int tabW = 44;
+        int tabX = left + 92;
+        int tabW = 36;
         for (int i = 0; i < TABS.length; i++) {
             int bx = tabX + i * (tabW + 3);
             boolean sel = (i == activeTab);
@@ -394,6 +394,15 @@ public class UegPortableTerminalScreen extends Screen {
             context.drawText(this.textRenderer, Text.literal(TABS[i]), bx + (tabW - tw) / 2, top + 10,
                     sel ? 0xFFFFFFFF : THEME.textSecondary(), sel);
         }
+        // [科技树] 独立交互全屏页快捷按钮
+        int treeX = left + PANEL_W - 66;
+        int treeW = 42;
+        boolean treeHov = UegPrimitives.isInside(mouseX, mouseY, treeX, top + 5, treeW, 18);
+        context.fill(treeX, top + 5, treeX + treeW, top + 23, treeHov ? 0xFFFFE27A : 0xFFF5B841);
+        context.fill(treeX + 1, top + 6, treeX + treeW - 1, top + 22, treeHov ? 0xFF2B2410 : 0xFF1B190E);
+        int treeTw = this.textRenderer.getWidth("科技树");
+        context.drawText(this.textRenderer, Text.literal("科技树"), treeX + (treeW - treeTw) / 2, top + 10,
+                0xFFFFE58A, true);
         // 右上关闭 [×]
         int closeX = left + PANEL_W - 20;
         boolean closeHov = UegPrimitives.isInside(mouseX, mouseY, closeX, top + 5, 15, 16);
@@ -945,9 +954,18 @@ public class UegPortableTerminalScreen extends Screen {
             return true;
         }
 
+        // [科技树] 独立全景页面跳转
+        if (button == 0 && UegPrimitives.isInside(mx, my, left + PANEL_W - 66, top + 5, 42, 18)) {
+            playSound(AetherSounds.UI_CLICK_BLIP, 0.5f, 1.16f);
+            if (this.client != null) {
+                this.client.setScreen(new UegTechTreeScreen(this));
+            }
+            return true;
+        }
+
         // 顶部 6 页签切换
-        int tabX = left + 96;
-        int tabW = 44;
+        int tabX = left + 92;
+        int tabW = 36;
         for (int i = 0; i < TABS.length; i++) {
             if (button == 0 && UegPrimitives.isInside(mx, my, tabX + i * (tabW + 3), top + 5, tabW, 18)) {
                 this.activeTab = i;

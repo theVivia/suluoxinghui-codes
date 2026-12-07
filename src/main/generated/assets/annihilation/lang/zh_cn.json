@@ -887,6 +887,7 @@
   "item.annihilation.annihilation_alloy_glass_pane": "湮灭合金玻璃板",
   "tooltip.annihilation.annihilation_alloy_glass_pane": "高阶管道与观察窗材料",
   "key.annihilation.open_terminal": "打开随身 UEG 信息终端",
+  "key.annihilation.open_tech_tree": "打开 UEG 全景科技树",
   "category.annihilation.ueg": "UEG 随身终端",
   "block.annihilation.deepslate_tin_ore": "深层锡矿石",
   "block.annihilation.deepslate_silver_ore": "深层银矿石",

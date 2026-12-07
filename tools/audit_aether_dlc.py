@@ -342,6 +342,8 @@ def main():
         required_files.append(GEN_DATA / f"loot_table/blocks/{pid}.json")
         required_files.append(RES_ASSETS / f"textures/block/{pid}.png")
         required_files.append(RES_ASSETS / f"textures/block/{pid}.png.mcmeta")
+    required_files.append(RES_ASSETS / "ui/tech_tree.json")
+    required_files.append(ROOT / "docs/tech-tree/index.html")
     for rf in required_files:
         if not rf.exists() or rf.stat().st_size < 32:
             errors.append(f"Missing or empty critical asset: {rf}")
