@@ -1208,5 +1208,7 @@
   "item.annihilation.duskshade_alloy_glass_pane": "Duskshade Alloy Glass Pane",
   "item.annihilation.starheart_alloy_glass_pane": "Starheart Alloy Glass Pane",
   "item.annihilation.voidreach_alloy_glass_pane": "Voidreach Alloy Glass Pane",
-  "item.annihilation.annihilation_alloy_glass_pane": "Annihilation Alloy Glass Pane"
+  "item.annihilation.annihilation_alloy_glass_pane": "Annihilation Alloy Glass Pane",
+  "key.annihilation.open_terminal": "Open UEG Portable Terminal",
+  "category.annihilation.ueg": "UEG Portable Terminal"
 }

@@ -30,6 +30,18 @@ public class UegLoreLogItem extends Item {
         this.paragraphs = paragraphs;
     }
 
+    public int chapter() {
+        return chapter;
+    }
+
+    public String titleZh() {
+        return titleZh;
+    }
+
+    public List<String> paragraphs() {
+        return paragraphs;
+    }
+
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack stack = user.getStackInHand(hand);

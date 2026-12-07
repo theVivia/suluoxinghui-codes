@@ -56,225 +56,109 @@ public final class MachineRecipeCatalog {
     }
 
     /* =========================================================================
-     * 一、空槽位悬停指引卡（鼠标悬停在机器空槽位时自动弹出）
+     * 一、空槽位极简身份标签（只标明槽位角色，绝不重复罗列配方清单）
      * ========================================================================= */
     public static List<Text> slotGuideFor(String machineId, int slotIndex) {
         if (machineId == null || machineId.isEmpty()) {
             return List.of();
         }
-        String[] spec = resolveSlotGuide(machineId, slotIndex);
-        if (spec == null || spec.length < 2) {
+        String label = resolveShortSlotRole(machineId, slotIndex);
+        if (label == null) {
             return List.of();
         }
-        List<Text> lines = new ArrayList<>();
-        lines.add(Text.literal(spec[0]).formatted(Formatting.AQUA, Formatting.BOLD));
-        for (int i = 1; i < spec.length; i++) {
-            lines.add(Text.literal(spec[i]).formatted(i == spec.length - 1 && spec[i].startsWith("※")
-                    ? Formatting.YELLOW : Formatting.GRAY));
+        return List.of(Text.literal(label).formatted(Formatting.AQUA));
+    }
+
+    private static String resolveShortSlotRole(String mid, int idx) {
+        // 19 台 Aether 通用 6 槽布局（统一对应蓝图角标）
+        if (isAether6SlotMachine(mid)) {
+            return switch (idx) {
+                case 0 -> "主输入槽 [I1]";
+                case 1 -> "副输入槽 [I2]";
+                case 2 -> mid.equals("data_research_terminal") ? "算力配件槽 [CAT]" : "催化/模具槽 [CAT]";
+                case 3 -> "主输出槽 [O1]";
+                case 4 -> "副输出槽 [O2]";
+                case 5 -> "流体充排槽 [F]";
+                default -> null;
+            };
         }
-        return lines;
-    }
-
-    private static String[] resolveSlotGuide(String mid, int idx) {
-        return switch (mid) {
-            case "data_research_terminal" -> switch (idx) {
-                case 0 -> new String[]{"[I1] 研究样本 / 数据介质槽", "• 放入：休眠舱启动光盘(E1，0耗电) / 时代外壳或合金锭(E2~E6)", "• 也可放入：任意圣所统御芯片(3秒极速破译，不消耗) / 相位残片"};
-                case 1 -> new String[]{"[I2] 备用输入槽", "• 本机暂不使用此槽位"};
-                case 2 -> new String[]{"[CAT] 算力升级配件槽（不消耗）", "• 安装：算力配件 Mk.I(E2,1.5×) / Mk.II(E3,2.5×)", "• Mk.III(E4,4×) / Mk.IV(E5-E6,8×)", "※ 配件永久留槽不消耗！"};
-                case 3 -> new String[]{"[O1] 数据导出槽", "• 产出：破译启动盘得到的 01 号黑匣子 / 残片还原以太粉"};
-                case 4 -> new String[]{"[O2] 备用输出槽", "• 本机暂不使用"};
-                case 5 -> new String[]{"[F] 流体槽", "• 本机无需流体"};
-                default -> null;
-            };
-            case "element_purifier" -> switch (idx) {
-                case 0 -> new String[]{"[I1] 主输入槽 · 吸附分子筛（必填）", "• 放入：4A 沸石分子筛 ×1（由湿法制酸釜合成）", "• 每次捕集消耗 1 个分子筛"};
-                case 1 -> new String[]{"[I2] 副输入槽 · 定向锁相芯片（可选）", "• 放入：任意《上古统御定标芯片》", "• 当地该元素丰度 ≥1.5% 时 100% 定向抽吸该元素", "※ 芯片作为定标模具，绝不消耗！"};
-                case 2 -> new String[]{"[CAT] 催化槽", "• 本机暂不使用此槽位"};
-                case 3 -> new String[]{"[O1] 主输出槽 · 1N 粗捕集相", "• 按当前群系 11 元素光谱平等产出粗捕集相", "• 产量随左侧溶剂倍率：水 ×1 / 冷却液 ×2 / 液态以太 ×4"};
-                case 4 -> new String[]{"[O2] 副输出槽 · 多相尾渣", "• 固定副产：多相富集尾渣 ×1", "• 4 个尾渣进【酸浸反应釜】可回收硫粉 + 锂粉"};
-                case 5 -> new String[]{"[F] 溶剂充排槽（必填，每次耗 250 mB）", "• 放入：水桶(1×产量) / 冷却液桶(2×产量) / 液态以太桶(4×产量)", "• 也可通过液体管道从侧面/顶部直接泵入"};
-                default -> null;
-            };
-            case "industrial_electrolyzer" -> switch (idx) {
-                case 0 -> new String[]{"[I1] 主输入槽", "• 氯碱：粗盐 ×1 | 电解水：空耐压钢瓶 ×2 | 炼铝：铝粉 ×2"};
-                case 1 -> new String[]{"[I2] 副输入槽", "• 氯碱：空耐压钢瓶 ×2 | 炼铝：萤石粉 ×1"};
-                case 2 -> new String[]{"[CAT] 碳阳极槽（炼铝必填）", "• 熔盐炼铝放入：煤粉 / 煤炭 / 木炭 ×1（消耗）"};
-                case 3 -> new String[]{"[O1] 主输出槽", "• 产出：盐酸钢瓶 / 高压氢气瓶 / 铝锭 ×2"};
-                case 4 -> new String[]{"[O2] 副输出槽", "• 产出：烧碱 / 高压氧气瓶"};
-                case 5 -> new String[]{"[F] 进水充排槽", "• 氯碱与电解水需通入纯水（每次耗 500 mB），放水桶或接水管"};
-                default -> null;
-            };
-            case "wet_acid_synthesizer" -> switch (idx) {
-                case 0 -> new String[]{"[I1] 主原料槽", "• 硫粉×1(制硫酸) / 萤石粉×2(制AHF) / 铀粉×2(制UF6)", "• 石英粉×2(制三氯氢硅/沸石筛) / 煤粉×1(制P507)"};
-                case 1 -> new String[]{"[I2] 酸化试剂 / 副料槽", "• 氧气瓶(制硫酸) / 浓硫酸瓶(制AHF) / AHF瓶(制UF6)", "• 盐酸瓶(制三氯氢硅) / 铝粉(制沸石筛) / 烧碱(制P507)"};
-                case 2 -> new String[]{"[CAT] 第三原料槽", "• 制UF6放空钢瓶×1 / 制沸石筛放烧碱×1 / 制P507放浓硫酸瓶×1"};
-                case 3 -> new String[]{"[O1] 主产物输出槽", "• 产出对应酸瓶、UF6、三氯氢硅、4×沸石筛或 P507 萃取瓶"};
-                case 4 -> new String[]{"[O2] 副产渣输出槽", "• 制 AHF 时副产：工业石膏渣 ×1（可进离心机回收萤石）"};
-                case 5 -> new String[]{"[F] 流体桶充排槽", "• 制浓硫酸需水 500 mB；放入空桶可从右侧罐接出浓硫酸/AHF/P507"};
-                default -> null;
-            };
-            case "chemical_leaching_reactor" -> switch (idx) {
-                case 0 -> new String[]{"[I1] 酸浸固体原料槽", "• 放入：火/雷/地粗相 ×2 | 多相尾渣 ×4 | 核乏燃料棒 ×1"};
-                case 1 -> new String[]{"[I2] 强酸介质槽（必填）", "• 放入：浓硫酸钢瓶 ×1（火/雷/地与乏燃料棒也可用 AHF 氢氟酸瓶）"};
-                case 2 -> new String[]{"[CAT] 备用槽", "• 本机不使用此槽位"};
-                case 3 -> new String[]{"[O1] 主输出槽", "• 产出：3N 酸浸母液 ×2 | 硫粉 ×2 | 贫铀 ×2"};
-                case 4 -> new String[]{"[O2] 副输出槽", "• 回收：空钢瓶 ×1 | 锂粉 ×1 | 空燃料棒外壳 ×1"};
-                case 5 -> new String[]{"[F] 流体充排槽", "• 可选：辅助充排化工流体桶"};
-                default -> null;
-            };
-            case "mixer_settler_bank" -> switch (idx) {
-                case 0 -> new String[]{"[I1] 主输入槽", "• 放入：火/雷/地 3N 酸浸母液 ×2 | 贫铀 ×2（PUREX 后段）"};
-                case 1 -> new String[]{"[I2] 有机萃取相槽", "• 放入：P507 萃取剂瓶（闭路循环仅 15% 概率消耗）", "• 或在左侧储罐直接灌入 P507 流体（每次仅耗 50 mB）"};
-                case 2 -> new String[]{"[CAT] 备用槽", "• 本机不使用"};
-                case 3 -> new String[]{"[O1] 主输出槽", "• 产出：对应元素精炼晶粉 ×2 | 再生浓缩铀 ×1"};
-                case 4 -> new String[]{"[O2] 副输出槽", "• 萃取贫铀时固定副产：核衰变『凋』相精炼晶粉 ×1！"};
-                case 5 -> new String[]{"[F] P507 流体灌注槽", "• 放入 P507 萃取剂桶或 P507 钢瓶灌入左侧储罐"};
-                default -> null;
-            };
-            case "cryogenic_distillation_column" -> switch (idx) {
-                case 0 -> new String[]{"[I1] 低温粗相输入槽", "• 放入：冰 / 水 / 风 1N 粗捕集相 ×1"};
-                case 1 -> new String[]{"[I2] 聚变副产集气槽（精馏水相时可选）", "• 精馏『水』相时在此放空耐压钢瓶 ×1 → 额外副产聚变『氘气瓶』×1！"};
-                case 2 -> new String[]{"[CAT] 备用槽", "• 本机不使用"};
-                case 3 -> new String[]{"[O1] 主输出槽", "• 产出：冰 / 水 / 风精炼晶粉 ×2"};
-                case 4 -> new String[]{"[O2] 聚变氘副产槽", "• 产出：聚变氘气瓶 ×1（供托卡马克发电堆）"};
-                case 5 -> new String[]{"[F] 冷却液充排槽（必填，每次耗 200 mB）", "• 放入：氟化冷却液桶，或用液体管道泵入冷却液"};
-                default -> null;
-            };
-            case "czochralski_puller" -> switch (idx) {
-                case 0 -> new String[]{"[I1] 主输入槽", "• 硅棒：三氯氢硅瓶 ×1 | 光晶：光粗相 ×2 | 晶圆：硅晶圆 ×1"};
-                case 1 -> new String[]{"[I2] 副输入槽", "• 硅棒：高压氢气瓶 ×1 | 光晶：硅晶圆 ×1 | 晶圆：光精粉 ×1"};
-                case 2 -> new String[]{"[CAT] 蚀刻液槽", "• 制作高维相位晶圆时放入：王水蚀刻液 ×1"};
-                case 3 -> new String[]{"[O1] 主输出槽", "• 产出：单晶硅棒 ×2 | 光精粉 ×2 | 蚀刻相位晶圆 ×2"};
-                case 4 -> new String[]{"[O2] 钢瓶回收槽", "• 拉制单晶硅棒时回收：空耐压钢瓶 ×2"};
-                case 5 -> new String[]{"[F] 流体槽", "• 本机无需流体"};
-                default -> null;
-            };
-            case "supercritical_lyophilizer" -> switch (idx) {
-                case 0 -> new String[]{"[I1] 热敏生物相输入槽", "• 放入：木 / 生 / 凋 1N 粗捕集相 ×1", "※ 切勿将木/生/凋放入高温电炉，会烧成碳化废灰！"};
-                case 1, 2 -> new String[]{"[I2/CAT] 备用槽", "• 本机不使用此槽位"};
-                case 3 -> new String[]{"[O1] 主输出槽", "• 产出：木 / 生 / 凋精炼晶粉 ×2"};
-                case 4 -> new String[]{"[O2] 备用输出槽", "• 本机不使用"};
-                case 5 -> new String[]{"[F] 超临界冷媒槽（必填）", "• 投入：冷却液桶(耗 200 mB) 或 液态以太桶(耗 150 mB)"};
-                default -> null;
-            };
-            case "hip_element_compressor" -> switch (idx) {
-                case 0 -> new String[]{"[I1] 精炼晶粉输入槽（必填 ×4）", "• 放入：任意 11 本征元素的精炼晶粉 ×4"};
-                case 1 -> new String[]{"[I2] 等静压金属包壳槽（必填 ×1）", "• 放入：任意工业金属/合金板（钢板/铝板/钨板/各代合金板/以太板）"};
-                case 2 -> new String[]{"[CAT] 圣所统御定标芯片槽（必填，不消耗！）", "• 放入：与 I1 元素严格对应的《上古统御定标芯片》", "※ 芯片作为压制模具，绝不消耗！"};
-                case 3 -> new String[]{"[O1] 主输出槽", "• 产出：对应元素的【本征压块 ×1】（锻造元素神兵核心材料）"};
-                case 4 -> new String[]{"[O2] 备用输出槽", "• 本机不使用"};
-                case 5 -> new String[]{"[F] 冷却液充排槽（必填，每次耗 250 mB）", "• 放入氟化冷却液桶或接入冷却液管道"};
-                default -> null;
-            };
-            case "aether_phase_reactor" -> switch (idx) {
-                case 0 -> new String[]{"[I1] 主输入槽", "• 虹吸以太：相位引擎残骸×1 或 以太粉×1 | 囚禁空相：空粗相×2", "• 制氚：锂粉×2 | 双元母材：任意对应本征压块×1"};
-                case 1 -> new String[]{"[I2] 副输入槽", "• 增殖以太：萤石粉×1 | 囚禁空相：超导线圈×1", "• 制氚：空钢瓶×1 | 双元母材：另一本征压块×1"};
-                case 2 -> new String[]{"[CAT] 备用槽", "• 本机不使用"};
-                case 3 -> new String[]{"[O1] 主输出槽", "• 产出：以太粉×2 / 空精粉×2 / 氚气瓶×1 / 6大双元母材"};
-                case 4 -> new String[]{"[O2] 备用输出槽", "• 本机不使用"};
-                case 5 -> new String[]{"[F] 冷却液/液态以太充排槽", "• 虹吸以太时务必通入冷却液(250mB)，断冷却会刷噬元生物！", "• 放入空桶可从右侧罐接出【液态以太桶】"};
-                default -> null;
-            };
-            case "matter_compressor" -> switch (idx) {
-                case 0 -> new String[]{"[I1] 物质压缩槽（必填 ×64）", "• 放入：任意 64 个相同方块或物品（圆石/泥土均可）"};
-                case 3 -> new String[]{"[O1] 主输出槽", "• 产出：重子质量团 ×1"};
-                default -> new String[]{"[备用槽]", "• 本机仅需 I1 输入 64 任意物品，O1 产出质量团"};
-            };
-            case "antimatter_collector" -> switch (idx) {
-                case 0 -> new String[]{"[I1] 质子源槽（必填 ×1）", "• 放入：高压氢气瓶 ×1（消耗）", "※ 必须放置在 Y>=128 且顶部露天位置！"};
-                case 1 -> new String[]{"[I2] 磁阱衬套槽（必填，不消耗！）", "• 放入：重子约束衬套 或 恒星合金线圈", "※ 作为捕集阱芯复用，绝不消耗！"};
-                case 3 -> new String[]{"[O1] 主输出槽", "• 产出：反物质团 ×1"};
-                case 4 -> new String[]{"[O2] 回收槽", "• 回收：空耐压钢瓶 ×1"};
-                default -> new String[]{"[备用槽]", "• 本机无需流体与催化槽"};
-            };
-            case "annihilation_chamber" -> switch (idx) {
-                case 0 -> new String[]{"[I1] 质量团槽（必填 ×1）", "• 放入：质量团 ×1"};
-                case 1 -> new String[]{"[I2] 反物质团槽（必填 ×1）", "• 放入：反物质团 ×1", "※ 周围放 4 座【磁约束环】达 0% 爆炸，放【奇点稳定器】增产至 12 粒！"};
-                case 3 -> new String[]{"[O1] 主输出槽", "• 产出：湮灭粒 ×4~12（依周围稳定器数量）"};
-                case 5 -> new String[]{"[F] 冷却液槽（必填）", "• 通入冷却液 250 mB 或纯水 500 mB"};
-                default -> new String[]{"[备用槽]", "• 本机不使用此槽位"};
-            };
-            case "singularity_press" -> switch (idx) {
-                case 0 -> new String[]{"[I1] 湮灭锭输入槽（必填 ×8）", "• 放入：湮灭锭 ×8"};
-                case 1 -> new String[]{"[I2] 坍缩触媒槽（必填 ×1）", "• 放入：生灭媒质 ×1 或 末地水晶 ×1"};
-                case 3 -> new String[]{"[O1] 主输出槽", "• 产出：湮灭奇点 ×1（周围放奇点稳定器大幅加速）"};
-                default -> new String[]{"[备用槽]", "• 本机不使用此槽位"};
-            };
-            case "tokamak_fusion_reactor" -> switch (idx) {
-                case 0 -> new String[]{"[I1] 聚变燃料槽 1（必填）", "• 放入：氘气瓶 ×1（与 I2 氚气瓶可互换）"};
-                case 1 -> new String[]{"[I2] 聚变燃料槽 2（必填）", "• 放入：氚气瓶 ×1 → 基础发电 +500,000 E/t（持续 20s）"};
-                case 3 -> new String[]{"[O1] 回收槽", "• 回收：空耐压钢瓶 ×2"};
-                case 5 -> new String[]{"[F] 以太超频注入槽（可选）", "• 通入 250 mB 液态以太 → 触发 2× 超频，发电飙升至 +1,000,000 E/t！"};
-                default -> new String[]{"[备用槽]", "• 发电堆自动向六面相连管道/机器供电"};
-            };
-            case "annihilation_power_core" -> switch (idx) {
-                case 0 -> new String[]{"[I1] 高能燃料主槽", "• 档1：质量团×1 (+10M E/t) | 档2：湮灭锭×1 (+50M E/t)", "• 档3：湮灭奇点×1（单槽即可触发 +250M E/t 满载！）"};
-                case 1 -> new String[]{"[I2] 对撞配对副槽（档1/档2必填）", "• 档1配：反物质团×1 | 档2配：以太锭×1 | 档3无需配对"};
-                default -> new String[]{"[输出总线]", "• 建议配 T5 虚界能量管(250M E/t) 直驱空元造物炉！"};
-            };
-            case "void_creation_furnace" -> switch (idx) {
-                case 0 -> new String[]{"[I1] 创世复制样本槽", "• 放入任意非容器物品（保留全部附魔/NBT）", "• 可堆叠物 1→64；不可堆叠神装保留原件并免费多复刻 1 件！", "※ 耗电 100,000,000 E/t，需湮灭发电核 + T5 管道供能"};
-                case 3 -> new String[]{"[O1] 复制产出槽", "• 产出完整复制品（请及时取出以继续复制）"};
-                default -> new String[]{"[备用槽]", "• 本机仅使用 I1 与 O1"};
-            };
-            case "world_gene_bank" -> new String[]{"[生态穹顶终端]", "• 通入 50,000 E/t 即可自动激活 96m 治愈净化穹顶并复苏地表绿草"};
-            default -> resolveClassicSlotGuide(mid, idx);
-        };
-    }
-
-    private static String[] resolveClassicSlotGuide(String mid, int idx) {
         if (mid.startsWith("alloy_smelter")) {
             return switch (idx % 4) {
-                case 0 -> new String[]{"[主合金输入槽]", "• 放入主金属锭/粉（如铁锭/铜粉/钨锭/上代合金）"};
-                case 1 -> new String[]{"[副合金输入槽]", "• 放入配对金属粉或催化物（如煤粉/锡粉/浓缩铀/以太锭）"};
-                case 2 -> new String[]{"[第三合金输入槽]", "• 3 元合金配料槽（如红石/钢锭），2 元配方可留空"};
-                default -> new String[]{"[合金成品输出槽]", "• 产出冶炼后的各代合金锭"};
+                case 0 -> "主输入槽 [I1]";
+                case 1 -> "副输入槽 [I2]";
+                case 2 -> "第三输入槽 [I3]";
+                default -> "输出槽 [O1]";
             };
         }
-        if (mid.startsWith("crusher")) {
-            return (idx % 2 == 0)
-                    ? new String[]{"[粉碎输入槽]", "• 放入原矿/粗矿/煤炭/石英/萤石/下界岩等原料"}
-                    : new String[]{"[粉碎产物输出槽]", "• 产出双倍矿粉或化工原料粉"};
+        if (mid.startsWith("crusher") || mid.startsWith("plate_press")
+                || mid.startsWith("gear_cutter") || mid.startsWith("coil_former")
+                || mid.startsWith("electric_furnace")) {
+            return (idx % 2 == 0) ? "输入槽 [I1]" : "输出槽 [O1]";
         }
-        if (mid.startsWith("plate_press")) {
-            return (idx % 2 == 0)
-                    ? new String[]{"[压板输入槽]", "• 放入各代金属/合金锭 ×1"}
-                    : new String[]{"[板材输出槽]", "• 产出对应金属板材 ×1（制作机壳与包壳必备）"};
-        }
-        if (mid.startsWith("gear_cutter")) {
-            return (idx % 2 == 0)
-                    ? new String[]{"[切齿输入槽]", "• 放入金属板材 ×4"}
-                    : new String[]{"[齿轮输出槽]", "• 产出精密传动齿轮 ×1"};
-        }
-        if (mid.startsWith("coil_former")) {
-            return (idx % 2 == 0)
-                    ? new String[]{"[绕线输入槽]", "• 放入金属锭 ×4"}
-                    : new String[]{"[线圈输出槽]", "• 产出电磁线圈 ×1"};
-        }
-        if (mid.startsWith("electric_furnace")) {
-            return (idx % 2 == 0)
-                    ? new String[]{"[电炉烧炼输入槽]", "• 放入矿粉/原版可烧炼物", "※ 警告：木/生/凋热敏粗相进电炉会直接碳化为废灰！"}
-                    : new String[]{"[电炉成品输出槽]", "• 产出烧炼后的金属锭/成品"};
-        }
-        if (mid.equals("coolant_processor")) {
-            return new String[]{"[萤石粉输入槽]", "• 放入萤石粉 ×1 + 顶部通入 1,000 mB 水 → 产出 1,000 mB 氟化冷却液"};
-        }
-        if (mid.equals("centrifuge")) {
-            return (idx == 0)
-                    ? new String[]{"[离心原料槽]", "• 放入铀粉×4 / UF6气瓶×2 / 石膏渣 / 沙子(提粗盐) / 煤粉(提硫)"}
-                    : new String[]{"[离心分离输出槽]", "• 产出浓缩铀 / 贫铀 / 伴生化工原料"};
-        }
+        if (mid.equals("coolant_processor")) return "原料槽 [I1]";
+        if (mid.equals("centrifuge")) return idx == 0 ? "输入槽 [I1]" : "输出槽 [O" + idx + "]";
         if (mid.equals("fuel_assembler")) {
             return switch (idx) {
-                case 0 -> new String[]{"[核料输入槽]", "• 放入：浓缩铀 ×1"};
-                case 1 -> new String[]{"[外壳输入槽]", "• 放入：空燃料棒 ×1"};
-                default -> new String[]{"[燃料棒输出槽]", "• 产出：核裂变铀燃料棒 ×1"};
+                case 0 -> "核料槽 [I1]";
+                case 1 -> "空棒槽 [I2]";
+                default -> "输出槽 [O1]";
             };
         }
         if (mid.equals("thermal_generator") || mid.equals("steam_generator")) {
-            return new String[]{"[可燃燃料槽]", "• 放入煤炭 / 木炭 / 煤炭块 / 烈焰棒等原版燃料 → 发电 +1,200 E/t"};
+            return "燃料槽 [FUEL]";
         }
         return null;
+    }
+
+    private static boolean isAether6SlotMachine(String mid) {
+        return switch (mid) {
+            case "industrial_electrolyzer", "wet_acid_synthesizer", "chemical_leaching_reactor",
+                 "data_research_terminal", "element_purifier", "mixer_settler_bank",
+                 "cryogenic_distillation_column", "czochralski_puller", "supercritical_lyophilizer",
+                 "hip_element_compressor", "aether_phase_reactor", "matter_compressor",
+                 "antimatter_collector", "annihilation_chamber", "singularity_press",
+                 "void_creation_furnace", "world_gene_bank", "tokamak_fusion_reactor",
+                 "annihilation_power_core" -> true;
+            default -> false;
+        };
+    }
+
+    /** 全部机器 ID 与中文显示名列表（供随身 UEG 终端查询） */
+    public record MachineSummary(String id, String nameZh, int era) {}
+
+    public static List<MachineSummary> allMachines() {
+        return List.of(
+                new MachineSummary("data_research_terminal", "UEG 数据衍化算力终端", 0),
+                new MachineSummary("thermal_generator", "火力发电机", 1),
+                new MachineSummary("alloy_smelter_mk1", "合金冶炼炉 Mk.1~5", 1),
+                new MachineSummary("crusher_mk1", "工业粉碎机 Mk.1~5", 1),
+                new MachineSummary("plate_press_mk1", "金属压板机 Mk.1~5", 1),
+                new MachineSummary("gear_cutter_mk1", "精密切齿机 Mk.1~5", 1),
+                new MachineSummary("coil_former_mk1", "电磁绕线机 Mk.1~5", 1),
+                new MachineSummary("electric_furnace_mk1", "工业电炉 Mk.1~5", 1),
+                new MachineSummary("coolant_processor", "冷却液加工器", 2),
+                new MachineSummary("centrifuge", "工业离心机", 2),
+                new MachineSummary("fuel_assembler", "核燃料棒组装机", 2),
+                new MachineSummary("fission_reactor_controller", "核裂变反应堆", 2),
+                new MachineSummary("industrial_electrolyzer", "工业电解槽", 2),
+                new MachineSummary("wet_acid_synthesizer", "湿法制酸釜", 2),
+                new MachineSummary("chemical_leaching_reactor", "酸浸反应釜", 2),
+                new MachineSummary("element_purifier", "EP 环境多相捕集塔", 3),
+                new MachineSummary("mixer_settler_bank", "逆流萃取箱", 3),
+                new MachineSummary("cryogenic_distillation_column", "深冷精馏塔", 3),
+                new MachineSummary("matter_compressor", "重子物质压缩机", 3),
+                new MachineSummary("tokamak_fusion_reactor", "托卡马克聚变堆", 3),
+                new MachineSummary("czochralski_puller", "单晶拉制炉", 4),
+                new MachineSummary("supercritical_lyophilizer", "超临界真空冻干机", 4),
+                new MachineSummary("hip_element_compressor", "EC 热等静压烧结机", 4),
+                new MachineSummary("aether_phase_reactor", "以太相位反应塔", 4),
+                new MachineSummary("antimatter_collector", "高空反物质捕集器", 4),
+                new MachineSummary("annihilation_chamber", "正反物质湮灭反应腔", 5),
+                new MachineSummary("singularity_press", "视界奇点压制机", 5),
+                new MachineSummary("annihilation_power_core", "正反物质湮灭发电核", 5),
+                new MachineSummary("void_creation_furnace", "空元造物炉", 6),
+                new MachineSummary("world_gene_bank", "世界基因库复苏终端", 6)
+        );
     }
 
     /* =========================================================================

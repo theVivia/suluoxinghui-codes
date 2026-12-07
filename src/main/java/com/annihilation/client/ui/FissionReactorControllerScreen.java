@@ -127,10 +127,10 @@ public class FissionReactorControllerScreen extends UegMachineScreen<FissionReac
                 running ? this.theme.accentPrimary() : this.theme.textSecondary()
         );
 
-        // 堆芯中子通量 CRT 示波器
-        float fluxAmp = running ? Math.max(0.35f, Math.min(1.0f, 0.45f + heat * 0.55f)) : 0.08f;
+        // 真实输出功率速率示波器（待机归零，运行反映实时 E/t 负载）
+        float powerLoad = running ? Math.max(0.05f, Math.min(1.0f, energyRate() / 20_000.0f)) : 0.0f;
         UegPrimitives.drawWaveform(
-                context, left + 20, top + 46, 58, 18, fluxAmp, "electric", this.theme
+                context, left + 20, top + 46, 58, 18, powerLoad, "electric", this.theme
         );
 
         // 核燃料燃耗进度条与读数

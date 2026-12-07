@@ -55,13 +55,13 @@ public final class AetherBlocks {
                     .sounds(BlockSoundGroup.AMETHYST_BLOCK).luminance(s -> 12));
 
     public static final Block MAGNETIC_CONFINEMENT_RING = new TooltipStructureBlock(
-            "◈ 磁约束环：布置于【湮灭反应腔】周围 5×4×5 区域内",
-            "• 每座降低 25% 正反物质对撞爆炸率（满 4 座实现 100% 绝对稳态约束！）",
+            "放于湮灭反应腔周围 5×4×5 区域",
+            "每座 -25% 爆炸率（4 座达 0% 爆炸）",
             AbstractBlock.Settings.create().strength(5.5f, 40.0f).requiresTool().sounds(BlockSoundGroup.METAL));
 
     public static final Block SINGULARITY_STABILIZER = new TooltipStructureBlock(
-            "◈ 奇点稳定器：布置于【湮灭反应腔 / 奇点压制机】周围 5×4×5 区域内",
-            "• 每座使反应腔增产 +2 湮灭粒（最高 12 粒），并大幅加速奇点坍缩！",
+            "放于湮灭反应腔或奇点压制机周围",
+            "反应腔增产 +2 粒 / 奇点压制提速",
             AbstractBlock.Settings.create().strength(7.0f, 80.0f).requiresTool()
                     .sounds(BlockSoundGroup.METAL).luminance(s -> 10));
 

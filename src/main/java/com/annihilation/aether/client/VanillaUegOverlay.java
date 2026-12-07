@@ -5,6 +5,8 @@ import com.annihilation.client.ui.UegMachineScreen;
 import com.annihilation.client.ui.UegPrimitives;
 import com.annihilation.client.ui.UegTheme;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.DeathScreen;
@@ -26,9 +28,13 @@ import net.minecraft.client.gui.screen.option.GameOptionsScreen;
 import net.minecraft.client.gui.screen.option.OptionsScreen;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.item.ItemStack;
+import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * 原版 Minecraft 全容器 + 全系统界面 UEG 科幻叠层（零 Mixin，通过 Fabric ScreenEvents 挂载）：
@@ -42,6 +48,32 @@ public final class VanillaUegOverlay {
 
     public static void register() {
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            // 1) 为所有容器界面挂载 U/R 快捷反查物品用途与来源！
+            if (screen instanceof HandledScreen<?> handled) {
+                ScreenKeyboardEvents.afterKeyPress(screen).register((scr, key, scancode, modifiers) -> {
+                    if (key == GLFW.GLFW_KEY_U || key == GLFW.GLFW_KEY_R) {
+                        ItemStack hovered = findHoveredItem(client, handled);
+                        if (!hovered.isEmpty()) {
+                            UegPortableTerminalScreen.openForItem(scr, hovered);
+                        }
+                    }
+                });
+            }
+
+            // 2) 在生存背包与创造背包侧边直接嵌入 [UEG 终端] 快捷入口按钮
+            if (screen instanceof InventoryScreen || screen instanceof CreativeInventoryScreen) {
+                int panelW = (screen instanceof CreativeInventoryScreen) ? 195 : 176;
+                int panelH = (screen instanceof CreativeInventoryScreen) ? 136 : 166;
+                int bx = (scaledWidth + panelW) / 2 + 4;
+                int by = (scaledHeight - panelH) / 2 + 4;
+                Screens.getButtons(screen).add(
+                        ButtonWidget.builder(Text.literal("UEG 终端"), b ->
+                                client.setScreen(new UegPortableTerminalScreen(screen)))
+                                .dimensions(bx, by, 54, 18)
+                                .build()
+                );
+            }
+
             if (screen instanceof UegMachineScreen<?> || screen instanceof CreativeInventoryScreen) {
                 return;
             }
@@ -105,6 +137,30 @@ public final class VanillaUegOverlay {
         if (screen instanceof MultiplayerScreen) return "UEG // 跨星域联机中继";
         if (screen instanceof DeathScreen) return "UEG // 生命体征中断";
         return null;
+    }
+
+    private static ItemStack findHoveredItem(MinecraftClient client, HandledScreen<?> screen) {
+        if (screen instanceof UegMachineScreen<?> ueg) {
+            if (!ueg.uegHoveredDrawerStack().isEmpty()) {
+                return ueg.uegHoveredDrawerStack();
+            }
+            Slot fs = ueg.uegFocusedSlot();
+            return fs != null ? fs.getStack() : ItemStack.EMPTY;
+        }
+        int[] dims = (screen instanceof CreativeInventoryScreen)
+                ? new int[]{195, 136}
+                : resolvePanelDims(screen);
+        int left = (screen.width - dims[0]) / 2;
+        int top = (screen.height - dims[1]) / 2;
+        double mx = client.mouse.getX() * (double) screen.width / Math.max(1, client.getWindow().getWidth());
+        double my = client.mouse.getY() * (double) screen.height / Math.max(1, client.getWindow().getHeight());
+        for (Slot slot : screen.getScreenHandler().slots) {
+            if (slot.hasStack() && mx >= left + slot.x && mx < left + slot.x + 16
+                    && my >= top + slot.y && my < top + slot.y + 16) {
+                return slot.getStack();
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     private static int[] resolvePanelDims(Screen screen) {

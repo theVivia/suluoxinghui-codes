@@ -18,6 +18,8 @@ import com.annihilation.aether.registry.AetherFluids;
 import com.annihilation.aether.research.ClientResearchCache;
 import com.annihilation.aether.research.ResearchSyncPayload;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
@@ -25,7 +27,10 @@ import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
+import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
 
 public final class AetherClientInit {
 
@@ -33,6 +38,20 @@ public final class AetherClientInit {
         HandledScreens.register(AetherBlocks.AETHER_MACHINE_SCREEN_HANDLER, AetherMachineUegScreen::new);
         AetherTooltipRegistry.register();
         VanillaUegOverlay.register();
+
+        KeyBinding openTerminalKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.annihilation.open_terminal",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_K,
+                "category.annihilation.ueg"
+        ));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (openTerminalKey.wasPressed()) {
+                if (client.player != null && client.currentScreen == null) {
+                    client.setScreen(new UegPortableTerminalScreen(null));
+                }
+            }
+        });
 
         ClientPlayNetworking.registerGlobalReceiver(ResearchSyncPayload.ID, (payload, context) ->
                 context.client().execute(() -> ClientResearchCache.update(payload.maxUnlockedEra(), payload.elementMask())));

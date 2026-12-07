@@ -128,6 +128,14 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
         super.close();
     }
 
+    public net.minecraft.screen.slot.Slot uegFocusedSlot() {
+        return this.focusedSlot;
+    }
+
+    public ItemStack uegHoveredDrawerStack() {
+        return this.hoveredDrawerStack;
+    }
+
     /** 从 58+ 台机器的底图路径自动提取机器 ID（无需逐一改动全部 Screen 子类） */
     protected String resolveMachineId() {
         if (this.backgroundTexture == null) {

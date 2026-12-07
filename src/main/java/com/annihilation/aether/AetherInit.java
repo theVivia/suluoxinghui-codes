@@ -49,9 +49,9 @@ public final class AetherInit {
                 if (!player.getInventory().insertStack(bootDisc)) {
                     player.dropItem(bootDisc, false);
                 }
-                player.sendMessage(Text.literal("✦ [UEG 休眠舱紧急复苏] 已发放基础版【UEG 数据衍化算力终端】与《休眠舱启动光盘》！")
+                player.sendMessage(Text.literal("✦ [UEG 休眠舱复苏] 已发放 UEG 数据衍化算力终端 与 休眠舱启动光盘")
                         .formatted(Formatting.AQUA, Formatting.BOLD), false);
-                player.sendMessage(Text.literal("  放置终端并放入启动光盘（0 耗电，6 秒）即可破译 E1 蓝图；打开任意机器右侧 [蓝图] 抽屉可随时查看进度。")
+                player.sendMessage(Text.literal("  放入启动光盘(0耗电,6秒)解锁 E1；按 K 或点背包侧边 [终端] 随时查配方与物品用途。")
                         .formatted(Formatting.GRAY), false);
             }
         });

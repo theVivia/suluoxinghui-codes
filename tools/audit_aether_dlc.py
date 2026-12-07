@@ -259,6 +259,10 @@ def main():
         mc_res / "textures/gui/title/edition.png",
         mc_res / "textures/gui/title/background/panorama_0.png",
         mc_res / "textures/gui/title/background/panorama_5.png",
+        mc_res / "textures/gui/advancements/window.png",
+        mc_res / "textures/gui/container/creative_inventory/tab_items.png",
+        mc_res / "textures/gui/container/creative_inventory/tab_inventory.png",
+        mc_res / "texts/splashes.txt",
         mc_res / "sounds.json",
     ]
     for snd in (
