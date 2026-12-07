@@ -311,9 +311,8 @@ public class UegOmniWrenchItem extends Item implements WireInteractions.UegOmniW
             return;
         }
         if (be instanceof UegPowerPylonBlockEntity pylon) {
-            int covered = pylon.getCachedCoveredDevices(sw).size();
             player.sendMessage(Text.literal("📡 [UEG 输能中继塔] 储能 " + fmtE(pylon.energy.amount) + "/" + fmtE(UegPowerPylonBlockEntity.CAPACITY_E)
-                    + " | 导线 " + wires + "/" + WireNetworkState.MAX_CONN_PYLON + " | 8m 无线覆盖 " + covered + " 台设备")
+                    + " | 导线 " + wires + "/" + WireNetworkState.MAX_CONN_PYLON + " | 纯有线中继")
                     .formatted(Formatting.AQUA), false);
             return;
         }

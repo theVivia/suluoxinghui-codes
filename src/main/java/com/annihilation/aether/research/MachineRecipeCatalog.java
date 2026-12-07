@@ -580,20 +580,20 @@ public final class MachineRecipeCatalog {
 
         if (machineId.equals("world_environment_bank")) {
             return List.of(
-                    card("重启世界第一环 · 地质与水文逐环重塑", 6, null,
+                    card("重启第一环 · 地质水文复原", 6, null,
                             List.of(in("I1", ModItems.MASS_CLUMP, 1)),
                             List.of(out("O1", Items.DIRT, 1), out("O2", Items.WATER_BUCKET, 1)),
-                            "纯水 (可选催化)", "", "⚡ 耗能 60k E/t · 半径 6→64m 生长",
-                            "由虚空/破碎地貌逐层重建岩层、沃土与清泉；与世界基因库双环共振")
+                            "纯水 (可选催化)", "", "⚡ 60k E/t · 半径 6→96m 复原",
+                            "修复破碎主世界裂谷、荒土与水体，与基因库双环共振")
             );
         }
 
         if (machineId.equals("world_gene_bank")) {
             return List.of(
-                    card("重启世界第二环 · 双环共振生态复苏", 6, null,
+                    card("重启第二环 · 双环生态复苏", 6, null,
                             List.of(), List.of(out("O1", Items.GRASS_BLOCK, 1), out("O2", Items.OAK_SAPLING, 1)),
-                            "", "", "⚡ 耗能 50k E/t · 与环境库共振扩展至 64m",
-                            "沃土覆绿、花草成林、复苏和平生灵并净化玩家辐射与凋零")
+                            "", "", "⚡ 50k E/t · 共振扩展至 96m",
+                            "沃土覆绿、林木与生灵回归，复原正常主世界生态")
             );
         }
 

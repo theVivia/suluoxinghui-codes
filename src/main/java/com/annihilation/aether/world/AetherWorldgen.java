@@ -27,6 +27,8 @@ public final class AetherWorldgen {
 
     public static void register() {
         // 不再向主世界群系注册随机重复生成；全部 11+1 座巨构博物馆由 UniqueMonumentsState 唯一落成
+        // 启用灾变破碎主世界地表/裂谷生成钩子（可由终局世界环境库 + 世界基因库双环逐环复原）
+        ShatteredOverworldHandler.register();
     }
 
     private AetherWorldgen() {

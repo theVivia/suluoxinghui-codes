@@ -59,15 +59,19 @@ public final class AetherInit {
             if (state.markStarterGranted(player.getUuid())) {
                 ItemStack terminal = new ItemStack(AetherBlocks.MACHINES.get(AetherMachineKind.DATA_RESEARCH_TERMINAL));
                 ItemStack bootDisc = new ItemStack(AetherItems.POD_BOOT_DISC);
+                ItemStack rations = new ItemStack(net.minecraft.item.Items.BREAD, 16);
                 if (!player.getInventory().insertStack(terminal)) {
                     player.dropItem(terminal, false);
                 }
                 if (!player.getInventory().insertStack(bootDisc)) {
                     player.dropItem(bootDisc, false);
                 }
-                player.sendMessage(Text.literal("✦ [UEG 休眠舱复苏] 已发放 UEG 数据衍化算力终端 与 休眠舱启动光盘")
+                if (!player.getInventory().insertStack(rations)) {
+                    player.dropItem(rations, false);
+                }
+                player.sendMessage(Text.literal("✦ [UEG 休眠舱复苏] 欢迎回到灾变后的破碎主世界！已发放算力终端、启动光盘与 16 份应急口粮")
                         .formatted(Formatting.AQUA, Formatting.BOLD), false);
-                player.sendMessage(Text.literal("  放入启动光盘(0耗能,6秒)解锁 E1；按 K 或点背包侧边 [终端] 随时查配方与物品用途。")
+                player.sendMessage(Text.literal("  放入启动光盘(0耗能,6秒)解锁 E1；按 K 随时查工艺。终局建造环境库+基因库双环即可复原主世界！")
                         .formatted(Formatting.GRAY), false);
             }
         });

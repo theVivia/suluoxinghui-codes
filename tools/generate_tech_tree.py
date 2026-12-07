@@ -87,8 +87,8 @@ def load_advancements() -> dict[str, dict[str, Any]]:
 # col: 0..11 horizontal progression column, row: 0..7 vertical lane
 NODE_SPECS: list[tuple[str, int, str, float, float, list[str] | None, str, dict[str, Any] | None]] = [
     # ---- E0 ----
-    ("e0_terminal", 0, "industry", 0.0, 0.5, [], "开局自动发放：放置算力终端并投入启动光盘即可零耗能解锁 E1",
-     {"title": "UEG 数据衍化算力终端", "description": "放置【UEG 数据衍化算力终端】并投入开局赠送的【休眠舱启动光盘】，零耗能破译 E1 机械工业蓝图。",
+    ("e0_terminal", 0, "industry", 0.0, 0.5, [], "在破碎废土主世界苏醒：放置算力终端并投入启动光盘零耗能解锁 E1",
+     {"title": "UEG 数据衍化算力终端", "description": "在沙漏裂隙灾变后的破碎主世界苏醒：放置【UEG 数据衍化算力终端】并投入【休眠舱启动光盘】，零耗能破译 E1 蓝图（附 16 份应急口粮）。",
       "icon": "annihilation:data_research_terminal", "frame": "goal"}),
     ("ueg_architecture", 0, "explore", 0.0, 6.2, ["e0_terminal"], "使用切石机用常见建材批量加工 136 种 UEG 科幻建筑与 3D 内饰方块",
      {"title": "UEG 136 种科幻建筑与内饰", "description": "解锁并制造暗钛装甲、微晶白瓷、氧化铜桁架、11 元素发光徽章砖与量子吊灯/休眠舱等 136 种定制 3D 建材。",
@@ -335,11 +335,11 @@ def png_to_data_uri(path: pathlib.Path | None) -> str:
 SUPPLEMENTAL_NODE_RECIPES: dict[str, list[dict[str, Any]]] = {
     "ueg_wire_grid": [
         {"kind": "19 种线圈 1-to-1 独立物理导线", "inputs": ["铅/锡/铁/铜/镍/铝/金/银/钢/钴/铬", "雷纹/钨/暮影/恒星/以太/零阻超导/虚界/湮灭"], "output": "18~64m 跨距 · 8k~500M E/t · 独立色相与轻重垂度（副手直接指定，拆除原样退还）"},
-        {"kind": "无线供能桩 & 充能底座 & 多功能拆解器", "inputs": ["UEG 输能中继塔(8m)", "UEG 无线供能桩(12m·40M E)", "UEG 通用能量充能底座", "UEG 多功能工程调试拆解器"], "output": "整厂无管线无线供能 + 武器悬浮旋转快充 + 三模式快拆遥测维护"},
+        {"kind": "纯有线中继 & 无线供能桩 & 充能底座", "inputs": ["UEG 输能中继塔(纯有线·8线)", "UEG 无线供能桩(唯一12m无线)", "UEG 通用能量充能底座", "UEG 多功能工程调试拆解器"], "output": "中继塔与接线柱纯有线输能；无线供能桩 12m 覆盖整厂用能设备"},
     ],
     "world_reboot_dual_ring": [
-        {"kind": "第一环：世界环境库还原终端", "inputs": ["地/水/风本征压块", "失控相位核心", "湮灭合金外壳", "以太晶块"], "output": "由虚空/破碎地貌逐环(6→64m)重建岩层、沃土、清泉与晴朗大气"},
-        {"kind": "第二环：世界基因库复苏终端（双环共振）", "inputs": ["32m 内同步运行两座终端", "耗能 60k + 50k E/t"], "output": "同步扩展至 64m：草地覆绿、鲜花成片、自然森林生长与和平生灵复苏"},
+        {"kind": "第一环：世界环境库还原终端", "inputs": ["地/水/风本征压块", "失控相位核心", "湮灭合金外壳", "以太晶块"], "output": "从破碎主世界向外逐环(6→96m)封堵虚空裂隙、修复裂沟荒土与清泉"},
+        {"kind": "第二环：世界基因库复苏终端（双环共振）", "inputs": ["32m 内同步运行两座终端", "耗能 60k + 50k E/t"], "output": "同步扩展至 96m：沃土覆绿、花草成林与和平生灵回归，复原正常主世界"},
     ],
     "cat_upgrades": [
         {"kind": "算力配件阶梯", "inputs": ["Mk.I(E2·1.5×)", "Mk.II(E3·2.5×)", "Mk.III(E4·4×)", "Mk.IV(E5-6·8×)"], "output": "插入算力终端 CAT 槽不消耗并解锁高阶蓝图"},

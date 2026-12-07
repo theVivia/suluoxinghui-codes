@@ -517,8 +517,8 @@
       "row": 0.5,
       "frame": "goal",
       "title": "UEG 数据衍化算力终端",
-      "description": "放置【UEG 数据衍化算力终端】并投入开局赠送的【休眠舱启动光盘】，零耗能破译 E1 机械工业蓝图。",
-      "unlockHint": "开局自动发放：放置算力终端并投入启动光盘即可零耗能解锁 E1",
+      "description": "在沙漏裂隙灾变后的破碎主世界苏醒：放置【UEG 数据衍化算力终端】并投入【休眠舱启动光盘】，零耗能破译 E1 蓝图（附 16 份应急口粮）。",
+      "unlockHint": "在破碎废土主世界苏醒：放置算力终端并投入启动光盘零耗能解锁 E1",
       "icon": "annihilation:data_research_terminal",
       "parents": [],
       "recipes": [
@@ -2032,7 +2032,7 @@
       "row": 3.6,
       "frame": "challenge",
       "title": "重塑蔚蓝：世界重启双环",
-      "description": "集齐世界环境库还原终端与世界基因库复苏终端，让破碎主世界逐环生长回生机盎然的正常世界！",
+      "description": "集齐世界环境库还原终端与世界基因库复苏终端，将破碎荒芜的主世界逐环（最高 96m）复原为绿意盎然的正常主世界！",
       "unlockHint": "同时运行世界环境库还原终端（逐环重建岩层沃土清泉）与世界基因库复苏终端（覆绿生林复苏生灵），将破碎主世界长回正常世界！",
       "icon": "annihilation:world_environment_bank",
       "parents": [

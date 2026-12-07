@@ -364,19 +364,10 @@ public final class WireNetworkState extends PersistentState {
             BlockEntity be = sw.getBlockEntity(pos);
             if (be instanceof UegPowerPylonBlockEntity pylon) {
                 pylons.add(pylon);
-                // 中继塔 6 面直连的外部供能源与用能设备
+                // 中继塔仅支持 6 面直连与架空导线中继，不具备无线供能
                 for (Direction d : Direction.values()) {
                     BlockPos np = pos.offset(d);
                     collectEndpoint(sw, np, d.getOpposite(), sources, sinks, seenSrc, seenSink);
-                }
-                // 中继塔半径 8 格内的就近无线供能场用能设备
-                for (BlockPos covered : pylon.getCachedCoveredDevices(sw)) {
-                    if (seenSink.add(covered)) {
-                        EnergyStorage dst = findAnyEnergyStorage(sw, covered);
-                        if (dst != null && dst.supportsInsertion() && dst.getAmount() < dst.getCapacity()) {
-                            sinks.add(dst);
-                        }
-                    }
                 }
             } else if (be instanceof UegWirelessPowerHubBlockEntity hub) {
                 hubs.add(hub);

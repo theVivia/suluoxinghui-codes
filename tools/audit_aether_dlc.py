@@ -398,6 +398,13 @@ def main():
     ellipses = [k for k, v in zh.items() if isinstance(v, str) and ("…" in v or "..." in v)]
     if ellipses:
         errors.append(f"Truncated ellipsis found in zh_cn.json ({len(ellipses)}): {ellipses[:8]}")
+    too_long_tips = [
+        f"{k}({len(v)})"
+        for k, v in zh.items()
+        if k.startswith("tooltip.annihilation.") and not k.endswith(".lore") and isinstance(v, str) and len(v) > 48
+    ]
+    if too_long_tips:
+        errors.append(f"Overly long item/block tooltips (>48 chars) in zh_cn.json ({len(too_long_tips)}): {too_long_tips[:8]}")
     orphan_en_lore = [k for k in en if k.startswith("tooltip.annihilation.") and k.endswith(".lore") and k not in zh]
     if orphan_en_lore:
         errors.append(f"Orphan English .lore keys causing English fallback ({len(orphan_en_lore)}): {orphan_en_lore[:8]}")

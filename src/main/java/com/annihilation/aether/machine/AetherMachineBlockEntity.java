@@ -566,8 +566,8 @@ public class AetherMachineBlockEntity extends BlockEntity
 
     /**
      * 重启世界第一环 —— 世界环境库还原终端：
-     * 针对破碎/虚空化主世界，从自身向外逐环（6m -> 64m）重建深板岩基床、石质岩层、肥沃土层与清泉水体，
-     * 净化荒芜碎石与雷暴天气；放入物质团或土石可 4× 加速地形扩张。
+     * 针对灾变破碎主世界，从自身向外逐环（6m -> 96m）封堵直穿基岩的虚空裂隙、填平地壳裂沟、
+     * 净化荒芜粗泥/砂砾/凝灰岩表层为肥沃土层与清泉水体；放入物质团或土石可 4× 加速复原。
      */
     private boolean tickWorldEnvironmentBank(ServerWorld world, BlockPos pos) {
         if (energy < kind.energyPerTick()) {
@@ -589,20 +589,20 @@ public class AetherMachineBlockEntity extends BlockEntity
                 drainTankMb(inputTank, 100);
             }
             terraCycleCount++;
-            if (terraCycleCount % 4 == 0 && terraRadius < 64) {
+            if (terraCycleCount % 3 == 0 && terraRadius < 96) {
                 terraRadius++;
             }
             world.spawnParticles(ParticleTypes.END_ROD,
-                    pos.getX() + 0.5, pos.getY() + 1.45, pos.getZ() + 0.5, 14, 1.4, 0.8, 1.4, 0.04);
+                    pos.getX() + 0.5, pos.getY() + 1.45, pos.getZ() + 0.5, 16, 1.4, 0.8, 1.4, 0.04);
             // 驱散破碎废世的狂风暴雨，恢复朗晴大气
-            if (world.isRaining() && world.random.nextFloat() < 0.15f) {
+            if (world.isRaining() && world.random.nextFloat() < 0.20f) {
                 world.setWeather(12000, 0, false, false);
             }
-            // 在当前扩张环带内重塑地貌：填补虚空裂谷 + 净化破碎荒土 + 凝结清泉
+            // 在当前扩张环带内重塑地貌：封堵虚空裂隙 + 填平地壳裂沟 + 净化荒土 + 凝结清泉
             int r = Math.max(6, terraRadius);
-            int innerR = Math.max(2, r - 6);
+            int innerR = Math.max(2, r - 8);
             int baseY = pos.getY() - 1;
-            int columns = boosted ? 10 : 5;
+            int columns = boosted ? 14 : 7;
             for (int c = 0; c < columns; c++) {
                 double ang = world.random.nextDouble() * Math.PI * 2.0;
                 double rad = innerR + world.random.nextDouble() * (r - innerR);
@@ -626,7 +626,14 @@ public class AetherMachineBlockEntity extends BlockEntity
         // 绝不覆盖玩家已搭建的机器或人工方块
         if (world.getBlockEntity(topPos) != null) return;
 
-        // 1. 若此处属于破碎虚空/断崖空洞：逐层重建深板岩 -> 石头 -> 泥土（低洼处凝结清泉）
+        // 0. 若该列存在直穿基岩的破碎虚空裂隙：先重封基岩底床，彻底堵死虚空！
+        BlockPos bedrockPos = new BlockPos(x, world.getBottomY(), z);
+        if (world.getBlockState(bedrockPos).isAir()) {
+            world.setBlockState(bedrockPos, Blocks.BEDROCK.getDefaultState(), Block.NOTIFY_LISTENERS);
+            world.setBlockState(bedrockPos.up(), Blocks.DEEPSLATE.getDefaultState(), Block.NOTIFY_LISTENERS);
+        }
+
+        // 1. 若此处属于破碎虚空/地壳裂沟空洞：逐层重建深板岩 -> 石头 -> 泥土（低洼处凝结清泉）
         if (topState.isAir() && world.getBlockState(topPos.down()).isAir()) {
             boolean pond = targetY <= baseY - 2;
             if (pond) {
@@ -645,13 +652,16 @@ public class AetherMachineBlockEntity extends BlockEntity
             return;
         }
 
-        // 2. 若此处是荒芜破碎废土表面（砂砾/粗泥/凝灰岩/玄武岩/灵魂沙/下界岩）：表层净化还原为沃土
+        // 2. 若此处是破碎荒土表面（粗泥/砂砾/凝灰岩/碎石/枯萎灌木等）：表层净化还原为肥沃泥土
         int surfY = world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
-        if (Math.abs(surfY - baseY) <= 12) {
+        if (Math.abs(surfY - baseY) <= 14) {
             BlockPos surf = new BlockPos(x, surfY, z);
+            if (world.getBlockState(surf.up()).isOf(Blocks.DEAD_BUSH)) {
+                world.setBlockState(surf.up(), Blocks.AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+            }
             BlockState ss = world.getBlockState(surf);
             if (ss.isOf(Blocks.GRAVEL) || ss.isOf(Blocks.COARSE_DIRT) || ss.isOf(Blocks.TUFF)
-                    || ss.isOf(Blocks.BASALT) || ss.isOf(Blocks.BLACKSTONE)
+                    || ss.isOf(Blocks.COBBLED_DEEPSLATE) || ss.isOf(Blocks.BASALT) || ss.isOf(Blocks.BLACKSTONE)
                     || ss.isOf(Blocks.SOUL_SAND) || ss.isOf(Blocks.SOUL_SOIL)
                     || ss.isOf(Blocks.NETHERRACK) || ss.isOf(Blocks.PODZOL) || ss.isOf(Blocks.MYCELIUM)) {
                 world.setBlockState(surf, Blocks.DIRT.getDefaultState(), Block.NOTIFY_LISTENERS);
@@ -663,7 +673,7 @@ public class AetherMachineBlockEntity extends BlockEntity
     /**
      * 重启世界第二环 —— 世界基因库复苏终端：
      * - 独立运行：半径 16m 内覆绿草地、播撒花草并赋予玩家再生庇护；
-     * - 与 32m 内【世界环境库还原终端】触发双环共振：同步扩展至最高 64m，大面积覆绿、成片自然林木生长并复苏原版和平生灵！
+     * - 与 32m 内【世界环境库还原终端】触发双环共振：同步扩展至最高 96m，大面积覆绿、成片自然林木生长并复苏原版和平生灵！
      */
     private boolean tickWorldGeneBank(ServerWorld world, BlockPos pos) {
         if (energy < kind.energyPerTick()) {
@@ -680,7 +690,7 @@ public class AetherMachineBlockEntity extends BlockEntity
             if (dualRing && !dualRingAnnounced) {
                 dualRingAnnounced = true;
                 for (ServerPlayerEntity sp : world.getServer().getPlayerManager().getPlayerList()) {
-                    sp.sendMessage(Text.literal("★ [世界重启双环共振] 世界环境库还原终端 × 世界基因库复苏终端 已同步激活！破碎地表正在向外逐环重塑并复苏生态！")
+                    sp.sendMessage(Text.literal("★ [世界重启双环共振] 世界环境库还原终端 × 世界基因库复苏终端 已同步激活！破碎主世界正在向外逐环复原为绿意盎然的新生大地！")
                             .formatted(Formatting.GREEN, Formatting.BOLD), false);
                 }
             }
@@ -696,7 +706,7 @@ public class AetherMachineBlockEntity extends BlockEntity
             }
 
             int ecoRadius = dualRing ? Math.max(16, envPartner.getTerraRadius()) : 16;
-            int samples = dualRing ? 12 : 4;
+            int samples = dualRing ? 16 : 5;
             for (int i = 0; i < samples; i++) {
                 int rx = pos.getX() + world.random.nextBetween(-ecoRadius, ecoRadius);
                 int rz = pos.getZ() + world.random.nextBetween(-ecoRadius, ecoRadius);

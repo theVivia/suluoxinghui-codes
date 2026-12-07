@@ -32,14 +32,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 终末地风格实体架空导线与中继塔全息供电覆盖场 3D 渲染器：
- * 1) 真实 3D 交叉带状悬链线电缆（暗钛绝缘外皮 + 霓虹青超导芯 + 高速流动电流脉冲光珠 + 微风摆动）；
- * 2) 手持拉线卷轴时实时渲染从起点绝缘子拖向手部的动态悬链拉线（24m 内青色 / 24~32m 琥珀警戒 / >32m 红色超限）；
- * 3) 手持拉线卷轴或开启中继塔范围显化时，在地面投射终末地工业风 8m 半径全息青色供电边界环。
+ * 终末地风格实体架空导线与无线供能桩全息覆盖场 3D 渲染器：
+ * 1) 真实 3D 交叉带状悬链线电缆（19 种线圈独立色相 + Verlet 物理垂度/风场/碰撞 + 流动脉冲光珠）；
+ * 2) 手持拉线卷轴时实时渲染从起点绝缘子拖向手部的动态悬链拉线；
+ * 3) 仅对【UEG 无线供能桩】投射 12m 半径全息无线供能边界环（中继塔与接线柱纯有线中继，无无线环）。
  */
 public final class WireWorldRenderer {
 
-    private static final List<BlockPos> CACHED_PYLONS = new ArrayList<>();
     private static final List<BlockPos> CACHED_HUBS = new ArrayList<>();
     private static long lastPylonScanTick = -100L;
     private static Identifier lastScanDim = null;
@@ -49,7 +48,6 @@ public final class WireWorldRenderer {
     }
 
     public static void clear() {
-        CACHED_PYLONS.clear();
         CACHED_HUBS.clear();
         lastPylonScanTick = -100L;
         lastScanDim = null;
@@ -80,10 +78,10 @@ public final class WireWorldRenderer {
         WirePhysicsSim.checkDimension(dimId, edges);
         double frameDt = WirePhysicsSim.computeFrameDt();
 
-        // 扫描周边 48 格中继塔用于全息范围环绘制（每 12 tick 更新一次，零卡顿）
+        // 扫描周边 48 格无线供能桩用于全息范围环绘制（每 12 tick 更新一次，零卡顿）
         updateNearbyPylons(world, player.getBlockPos(), dimId);
 
-        if (edges.isEmpty() && !holdingSpool && CACHED_PYLONS.isEmpty() && CACHED_HUBS.isEmpty()) {
+        if (edges.isEmpty() && !holdingSpool && CACHED_HUBS.isEmpty()) {
             WirePhysicsSim.clearPreview();
             return;
         }
@@ -145,22 +143,7 @@ public final class WireWorldRenderer {
             WirePhysicsSim.clearPreview();
         }
 
-        // 3. 绘制终末地风格中继塔 8m & 无线供能桩 12m 全息无线供能场边界环
-        for (BlockPos pylonPos : CACHED_PYLONS) {
-            BlockState st = world.getBlockState(pylonPos);
-            if (!(st.getBlock() instanceof UegPowerPylonBlock)) continue;
-            boolean showRange = holdingSpool || (st.contains(UegPowerPylonBlock.SHOW_RANGE) && st.get(UegPowerPylonBlock.SHOW_RANGE));
-            if (!showRange) continue;
-            boolean powered = st.contains(UegPowerPylonBlock.POWERED) && st.get(UegPowerPylonBlock.POWERED);
-            double cx = pylonPos.getX() + 0.5;
-            double cy = pylonPos.getY() + 0.08;
-            double cz = pylonPos.getZ() + 0.5;
-            int r = powered ? 34 : 110;
-            int g = powered ? 211 : 155;
-            int b = powered ? 238 : 190;
-            renderHoloRing(vc, mat, cx, cy, cz, WireNetworkState.PYLON_SUPPLY_RADIUS, 0.38, timeSec, r, g, b, powered ? 135 : 80, 40);
-            renderHoloRing(vc, mat, cx, cy + 0.02, cz, WireNetworkState.PYLON_SUPPLY_RADIUS - 0.15, 0.06, -timeSec * 0.5, 165, 243, 252, powered ? 175 : 95, 40);
-        }
+        // 3. 仅对【UEG 无线供能桩】绘制 12m 全息无线供能场边界环
         for (BlockPos hubPos : CACHED_HUBS) {
             BlockState st = world.getBlockState(hubPos);
             if (!(st.getBlock() instanceof UegWirelessPowerHubBlock)) continue;
@@ -343,11 +326,10 @@ public final class WireWorldRenderer {
         }
         lastScanDim = dimId;
         lastPylonScanTick = now;
-        CACHED_PYLONS.clear();
         CACHED_HUBS.clear();
         int minY = Math.max(world.getBottomY(), center.getY() - 16);
         int maxY = Math.min(world.getTopY() - 1, center.getY() + 16);
-        // 高速区块 BlockEntity 扫描：直接遍历周围 5×5 区块内的 BlockEntity，耗时 < 0.02ms！
+        // 高速区块 BlockEntity 扫描：直接遍历周围 5×5 区块内的无线供能桩，耗时 < 0.02ms
         int cChunkX = center.getX() >> 4;
         int cChunkZ = center.getZ() >> 4;
         for (int cx = cChunkX - 2; cx <= cChunkX + 2; cx++) {
@@ -359,9 +341,7 @@ public final class WireWorldRenderer {
                     if (bp.getY() < minY || bp.getY() > maxY || bp.getSquaredDistance(center) > 48.0 * 48.0) {
                         continue;
                     }
-                    if (entry.getValue() instanceof com.annihilation.aether.wire.UegPowerPylonBlockEntity) {
-                        CACHED_PYLONS.add(bp.toImmutable());
-                    } else if (entry.getValue() instanceof UegWirelessPowerHubBlockEntity) {
+                    if (entry.getValue() instanceof UegWirelessPowerHubBlockEntity) {
                         CACHED_HUBS.add(bp.toImmutable());
                     }
                 }
