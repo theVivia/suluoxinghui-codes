@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "annihilation:block/ueg_spectrometer_unit"
+    },
+    "facing=east": {
+      "model": "annihilation:block/ueg_spectrometer_unit",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "annihilation:block/ueg_spectrometer_unit",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "annihilation:block/ueg_spectrometer_unit",
+      "y": 270
+    }
+  }
+}

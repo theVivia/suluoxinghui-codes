@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PTP",
+    "RMR",
+    "PGP"
+  ],
+  "key": {
+    "P": {
+      "item": "annihilation:thundervein_alloy_plate"
+    },
+    "T": {
+      "item": "annihilation:thundervein_alloy_coil"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "M": {
+      "item": "annihilation:compute_module_t1"
+    },
+    "G": {
+      "item": "annihilation:thundervein_alloy_glass_pane"
+    }
+  },
+  "result": {
+    "id": "annihilation:compute_module_t2",
+    "count": 1
+  }
+}

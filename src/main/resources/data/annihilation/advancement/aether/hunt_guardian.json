@@ -1,0 +1,27 @@
+{
+  "parent": "annihilation:aether/sanctum_discovery",
+  "display": {
+    "icon": {
+      "id": "annihilation:phase_engine_scrap"
+    },
+    "title": {
+      "text": "解构上古机甲守卫"
+    },
+    "description": {
+      "text": "击败【上古圣所守卫者】，回收失落的以太相位引擎残骸"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "annihilation:sanctum_guardian"
+        }
+      }
+    }
+  }
+}

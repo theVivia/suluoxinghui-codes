@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PDP",
+    "ECE",
+    "PBP"
+  ],
+  "key": {
+    "P": {
+      "item": "annihilation:duskshade_alloy_plate"
+    },
+    "D": {
+      "item": "annihilation:coolant_bucket"
+    },
+    "E": {
+      "item": "annihilation:duskshade_alloy_coil"
+    },
+    "C": {
+      "item": "annihilation:duskshade_alloy_casing"
+    },
+    "B": {
+      "item": "annihilation:tungsten_plate"
+    }
+  },
+  "result": {
+    "id": "annihilation:tokamak_fusion_reactor",
+    "count": 1
+  }
+}

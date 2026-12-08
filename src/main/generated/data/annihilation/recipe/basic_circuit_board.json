@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR",
+    "CSC",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "annihilation:copper_coil"
+    },
+    "S": {
+      "item": "annihilation:steel_plate"
+    }
+  },
+  "result": {
+    "id": "annihilation:basic_circuit_board",
+    "count": 1
+  }
+}

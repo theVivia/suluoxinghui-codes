@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "annihilation:block/ueg_neon_tube"
+    },
+    "axis=z": {
+      "model": "annihilation:block/ueg_neon_tube",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "annihilation:block/ueg_neon_tube",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

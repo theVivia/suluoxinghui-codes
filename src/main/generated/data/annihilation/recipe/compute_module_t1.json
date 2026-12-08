@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PRP",
+    "GCG",
+    "PRP"
+  ],
+  "key": {
+    "P": {
+      "item": "annihilation:steel_plate"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "G": {
+      "item": "annihilation:copper_coil"
+    },
+    "C": {
+      "item": "annihilation:steel_casing"
+    }
+  },
+  "result": {
+    "id": "annihilation:compute_module_t1",
+    "count": 1
+  }
+}

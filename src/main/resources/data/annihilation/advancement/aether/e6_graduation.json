@@ -1,0 +1,33 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:void_creation_furnace"
+    },
+    "title": {
+      "text": "火种重燃：纪元毕业"
+    },
+    "description": {
+      "text": "建造空元造物炉、世界环境库还原终端或世界基因库复苏终端，执掌重启世界之力！"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:void_creation_furnace",
+              "annihilation:world_environment_bank",
+              "annihilation:world_gene_bank"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/e6_key"
+}

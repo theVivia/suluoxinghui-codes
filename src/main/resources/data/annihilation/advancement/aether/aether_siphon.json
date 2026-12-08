@@ -1,18 +1,17 @@
 {
   "display": {
     "icon": {
-      "id": "annihilation:liquid_aether_bucket"
+      "id": "annihilation:aether_phase_reactor"
     },
     "title": {
-      "text": "高维本源：液态以太自增殖"
+      "text": "以太相位虹吸与潘宁阱"
     },
     "description": {
-      "text": "启动以太相位虹吸塔实现引子自催化增殖（千万盯紧冷却液储罐，谨防噬元生物袭厂！）"
+      "text": "建造以太相位反应塔虹吸液态以太（断冷将引发亚空间噬元入侵！）"
     },
     "frame": "goal",
     "show_toast": true,
-    "announce_to_chat": true,
-    "hidden": false
+    "announce_to_chat": true
   },
   "criteria": {
     "has_item": {
@@ -21,13 +20,12 @@
         "items": [
           {
             "items": [
-              "annihilation:liquid_aether_bucket",
-              "annihilation:aether_ingot"
+              "annihilation:aether_phase_reactor"
             ]
           }
         ]
       }
     }
   },
-  "parent": "annihilation:aether/hip_eigen_compact"
+  "parent": "annihilation:aether/e4_key"
 }

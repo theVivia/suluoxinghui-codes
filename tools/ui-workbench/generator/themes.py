@@ -227,6 +227,50 @@ THEMES: Dict[str, Dict[str, Any]] = {
             "header_height": 18,
         },
     },
+    "e6_genesis": {
+        "id": "e6_genesis",
+        "name": "E6 · 白金创世 / 毕业终局 (Genesis)",
+        "era_badge": "E6 // GEN",
+        "serial_prefix": "UEG-GEN-06",
+        "palette": {
+            "bg_outer": "#090B10",
+            "bg_panel": "#11151E",
+            "bg_subpanel": "#0D1018",
+            "bg_slot": "#07090E",
+            "bg_header": "#181E2B",
+            "grid_dot": "#252E40",
+            "border_dim": "#3B475E",
+            "border_mid": "#687A99",
+            "border_bright": "#DCE6F5",
+            "accent_primary": "#EAF2FF",      # 铂金星耀圣白（独立 E6 毕业主色，绝不与 E1~E5 撞色）
+            "accent_secondary": "#F5D77F",    # 圣耀香槟金辅色
+            "accent_glow": "#5CF2D6",         # 创世极光青
+            "energy_low": "#8E9BB5",
+            "energy_mid": "#DCE8FF",
+            "energy_high": "#FFF4C4",
+            "fluid_primary": "#8AE8FF",
+            "fluid_secondary": "#F2FFFF",
+            "status_ok": "#5CF2D6",
+            "status_warn": "#F5D77F",
+            "status_alert": "#FF4262",
+            "status_idle": "#66748F",
+            "text_primary": "#F7FAFF",
+            "text_secondary": "#B6C4DB",
+            "text_muted": "#66748F",
+            "hazard_dark": "#121722",
+            "hazard_light": "#E6C770",
+        },
+        "geometry": {
+            "chamfer_tl": 6,
+            "chamfer_tr": 10,
+            "chamfer_bl": 10,
+            "chamfer_br": 6,
+            "slot_size": 18,
+            "corner_bracket": 4,
+            "grid_step": 6,
+            "header_height": 18,
+        },
+    },
 }
 
 

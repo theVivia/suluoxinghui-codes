@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PBP",
+    "GSG",
+    "PBP"
+  ],
+  "key": {
+    "P": {
+      "item": "annihilation:starheart_alloy_plate"
+    },
+    "B": {
+      "item": "annihilation:starheart_circuit_board"
+    },
+    "G": {
+      "item": "annihilation:starheart_alloy_gear"
+    },
+    "S": {
+      "item": "annihilation:duskshade_alloy_casing"
+    }
+  },
+  "result": {
+    "id": "annihilation:starheart_alloy_casing",
+    "count": 2
+  }
+}

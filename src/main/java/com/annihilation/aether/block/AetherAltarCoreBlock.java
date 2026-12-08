@@ -28,9 +28,12 @@ import net.minecraft.world.World;
 import java.util.List;
 
 /**
- * E6 终局多方块召唤祭坛 —— 《以太相位祭坛核心 (Aether Altar Core)》：
- * - 在核心下方铺设 3×3 底座（由虚界合金块 / 湮灭合金块 / 以太晶块构成）；
- * - 手持《湮灭奇点》或《以太相位锭》右键核心，撕裂亚空间召唤终局四环巨构 Boss —— 【以太吞噬者】！
+ * E6 终局多方块召唤祭坛 —— 以太相位祭坛核心 (Aether Altar Core)：
+ * 严苛召唤条件（需真正跨越 E5-E6 奇点产线）：
+ * 1) 露天高空视野（核心上方无遮挡）；
+ * 2) 核心正下方 3×3 底座：以太晶块 / 虚界合金块 / 湮灭合金块；
+ * 3) 四角 (±2, 0, ±2) 放置 4 座磁约束环 + (±2, +1, ±2) 放置 4 座奇点稳定器；
+ * 4) 仅接受终局【湮灭奇点】右键激活召唤巨构团本 Boss【以太吞噬者】。
  */
 public class AetherAltarCoreBlock extends Block {
 
@@ -41,11 +44,9 @@ public class AetherAltarCoreBlock extends Block {
     @Override
     protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
                                              PlayerEntity player, Hand hand, BlockHitResult hit) {
-        boolean validCatalyst = stack.isOf(ModItems.ANNIHILATION_SINGULARITY) || stack.isOf(AetherItems.AETHER_INGOT);
-        if (!validCatalyst) {
-            if (!world.isClient()) {
-                player.sendMessage(Text.literal("◈ 需在下方铺设 3×3 合金/以太晶块基座，并手持【湮灭奇点】或【以太相位锭】右键唤醒以太吞噬者！")
-                        .formatted(Formatting.LIGHT_PURPLE), true);
+        if (!stack.isOf(ModItems.ANNIHILATION_SINGULARITY)) {
+            if (hand != Hand.MAIN_HAND) {
+                return ItemActionResult.CONSUME;
             }
             return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -53,59 +54,83 @@ public class AetherAltarCoreBlock extends Block {
             return ItemActionResult.SUCCESS;
         }
         if (world instanceof ServerWorld sw) {
-            if (!validateBase(sw, pos)) {
-                player.sendMessage(Text.literal("⚠ 祭坛基座未完成：请在核心正下方铺设 3×3 的以太晶块、虚界合金块或湮灭合金块！")
-                        .formatted(Formatting.RED), true);
-                return ItemActionResult.FAIL;
+            String error = validateAltarStructure(sw, pos);
+            if (error != null) {
+                player.sendMessage(Text.literal("⚠ 祭坛校验未通过：" + error).formatted(Formatting.RED), false);
+                return ItemActionResult.CONSUME;
             }
             if (!player.isCreative()) {
                 stack.decrement(1);
             }
             AetherDevourerEntity boss = AetherEntities.AETHER_DEVOURER.create(sw);
             if (boss != null) {
-                boss.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY() + 3.0, pos.getZ() + 0.5,
+                boss.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY() + 5.0, pos.getZ() + 0.5,
                         0.0f, 0.0f);
                 sw.spawnEntity(boss);
-                sw.playSound(null, pos, AetherSounds.AETHER_PULSE, SoundCategory.HOSTILE, 2.5f, 0.75f);
-                sw.spawnParticles(ParticleTypes.SONIC_BOOM, pos.getX() + 0.5, pos.getY() + 2.0, pos.getZ() + 0.5,
-                        3, 0.5, 0.5, 0.5, 0.0);
-                sw.spawnParticles(ParticleTypes.REVERSE_PORTAL, pos.getX() + 0.5, pos.getY() + 2.0, pos.getZ() + 0.5,
-                        80, 1.8, 1.8, 1.8, 0.2);
-                player.sendMessage(Text.literal("★ 黄金纪元失控主机 —— 【以太吞噬者】已降临现实维度！")
+                sw.playSound(null, pos, AetherSounds.AETHER_PULSE, SoundCategory.HOSTILE, 3.0f, 0.65f);
+                sw.spawnParticles(ParticleTypes.SONIC_BOOM, pos.getX() + 0.5, pos.getY() + 3.5, pos.getZ() + 0.5,
+                        5, 1.2, 1.2, 1.2, 0.0);
+                sw.spawnParticles(ParticleTypes.REVERSE_PORTAL, pos.getX() + 0.5, pos.getY() + 3.5, pos.getZ() + 0.5,
+                        160, 2.8, 2.8, 2.8, 0.28);
+                player.sendMessage(Text.literal("★ 沙漏连接点撕裂 —— 终局巨构【以太吞噬者】已降临现实维度！")
                         .formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD), false);
             }
-            return ItemActionResult.SUCCESS;
+            return ItemActionResult.CONSUME;
         }
-        return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return ItemActionResult.CONSUME;
     }
 
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (!world.isClient()) {
-            player.sendMessage(Text.literal("◈ 铺设下方 3×3 基座后，手持【湮灭奇点】或【以太相位锭】右键召唤终局 Boss【以太吞噬者】")
-                    .formatted(Formatting.AQUA), true);
+        if (!world.isClient() && world instanceof ServerWorld sw) {
+            String err = validateAltarStructure(sw, pos);
+            if (err == null) {
+                player.sendMessage(Text.literal("✦ 奇点祭坛校验完成，手持【湮灭奇点】右键即可撕裂维度召唤以太吞噬者")
+                        .formatted(Formatting.AQUA), false);
+            } else {
+                player.sendMessage(Text.literal("⚠ " + err).formatted(Formatting.GOLD), false);
+            }
         }
-        return ActionResult.SUCCESS;
+        return ActionResult.success(world.isClient());
     }
 
-    private boolean validateBase(ServerWorld world, BlockPos corePos) {
+    private String validateAltarStructure(ServerWorld world, BlockPos corePos) {
+        if (!world.isSkyVisible(corePos.up())) {
+            return "祭坛核心正上方必须露天，不可有方块遮挡";
+        }
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
                 Block b = world.getBlockState(corePos.add(dx, -1, dz)).getBlock();
                 if (b != AetherBlocks.AETHER_CRYSTAL_BLOCK
                         && b != ModBlocks.VOIDREACH_ALLOY_BLOCK
-                        && b != ModBlocks.ANNIHILATION_ALLOY_BLOCK
-                        && b != ModBlocks.STARHEART_ALLOY_BLOCK) {
-                    return false;
+                        && b != ModBlocks.ANNIHILATION_ALLOY_BLOCK) {
+                    return "下方 3×3 底座需全部铺设以太晶块、虚界合金块或湮灭合金块";
                 }
             }
         }
-        return true;
+        int[][] corners = {{-2, -2}, {-2, 2}, {2, -2}, {2, 2}};
+        int rings = 0;
+        int stabilizers = 0;
+        for (int[] c : corners) {
+            if (world.getBlockState(corePos.add(c[0], 0, c[1])).getBlock() == AetherBlocks.MAGNETIC_CONFINEMENT_RING) {
+                rings++;
+            }
+            if (world.getBlockState(corePos.add(c[0], 1, c[1])).getBlock() == AetherBlocks.SINGULARITY_STABILIZER) {
+                stabilizers++;
+            }
+        }
+        if (rings < 4) {
+            return "四角 (±2, 0, ±2) 需放置 4 座磁约束环（当前 " + rings + "/4）";
+        }
+        if (stabilizers < 4) {
+            return "磁约束环正上方 (±2, +1, ±2) 需放置 4 座奇点稳定器（当前 " + stabilizers + "/4）";
+        }
+        return null;
     }
 
     @Override
     public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType options) {
-        tooltip.add(Text.literal("◈ E6 终局召唤核心：下方铺设 3×3 以太晶块/高阶合金块基座").formatted(Formatting.LIGHT_PURPLE));
-        tooltip.add(Text.literal("• 手持【湮灭奇点】或【以太相位锭】右键唤醒四环巨构 Boss【以太吞噬者】").formatted(Formatting.GOLD));
+        tooltip.add(Text.literal("露天 + 下方 3×3 高阶晶/合金块 + 四角磁约束环与奇点稳定器").formatted(Formatting.LIGHT_PURPLE));
+        tooltip.add(Text.literal("仅【湮灭奇点】可激活召唤终局巨构 Boss 以太吞噬者").formatted(Formatting.GOLD));
     }
 }

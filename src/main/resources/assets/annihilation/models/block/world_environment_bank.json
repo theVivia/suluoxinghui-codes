@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "annihilation:block/world_environment_bank_top",
+    "front": "annihilation:block/world_environment_bank_front",
+    "side": "annihilation:block/world_environment_bank_side"
+  }
+}

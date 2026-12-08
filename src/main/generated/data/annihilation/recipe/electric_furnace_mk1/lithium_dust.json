@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:electric_furnace_mk1",
+  "ingredients": [
+    {
+      "item": "annihilation:lithium_dust"
+    }
+  ],
+  "output": {
+    "id": "annihilation:lithium_ingot",
+    "count": 1
+  }
+}

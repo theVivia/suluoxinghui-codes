@@ -7,10 +7,14 @@ import com.annihilation.inventory.ImplementedInventory;
 import com.annihilation.recipe.MachineRecipeInput;
 import com.annihilation.recipe.MachineRecipeView;
 import com.annihilation.recipe.ModRecipeType;
+import com.annihilation.recipe.RecipeSlotMatcher;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
+import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
+import net.minecraft.recipe.Recipe;
 import net.minecraft.util.math.Direction;
+import org.jetbrains.annotations.Nullable;
 import team.reborn.energy.api.EnergyStorage;
 import team.reborn.energy.api.EnergyStorageUtil;
 import net.minecraft.block.BlockState;
@@ -93,21 +97,54 @@ public class SimpleMachineBlockEntity extends BlockEntity
         return kind.capacity();
     }
 
+    private final SnapshotParticipant<Long> energySnapshot = new SnapshotParticipant<>() {
+        @Override
+        protected Long createSnapshot() {
+            return energy;
+        }
+
+        @Override
+        protected void readSnapshot(Long snapshot) {
+            energy = snapshot;
+        }
+
+        @Override
+        protected void onFinalCommit() {
+            markDirty();
+        }
+    };
+
     @Override
     public long insert(long maxAmount, TransactionContext transaction) {
+        if (maxAmount <= 0) {
+            return 0;
+        }
         long inserted = Math.min(maxAmount, getCapacity() - energy);
         if (inserted <= 0) {
             return 0;
         }
+        energySnapshot.updateSnapshots(transaction);
         energy += inserted;
-        markDirty();
-        transaction.addCloseCallback((ctx, result) -> {
-            if (!result.wasCommitted()) {
-                energy -= inserted;
-                markDirty();
-            }
-        });
         return inserted;
+    }
+
+    private boolean isOutputSlot(int slot) {
+        return kind.outputSlots().contains(slot);
+    }
+
+    @Override
+    public boolean canInsert(int slot, ItemStack stack, @Nullable Direction side) {
+        return !isOutputSlot(slot);
+    }
+
+    @Override
+    public boolean canExtract(int slot, ItemStack stack, Direction side) {
+        return isOutputSlot(slot);
+    }
+
+    @Override
+    public boolean supportsExtraction() {
+        return false;
     }
 
     @Override
@@ -143,6 +180,7 @@ public class SimpleMachineBlockEntity extends BlockEntity
         int cost = kind.energyPerTick();
         boolean dirty = false;
 
+        boolean active = false;
         for (int lane = 0; lane < kind.inputGroups().size(); lane++) {
             List<Integer> group = kind.inputGroups().get(lane);
             int outputSlot = kind.outputSlots().get(lane);
@@ -159,11 +197,23 @@ public class SimpleMachineBlockEntity extends BlockEntity
             }
             energy -= cost;
             progresses[lane]++;
+            active = true;
             if (progresses[lane] >= getMaxProgress()) {
                 process(job);
                 progresses[lane] = 0;
             }
             dirty = true;
+        }
+
+        if (active && world.getTime() % 50 == 0) {
+            net.minecraft.sound.SoundEvent snd = switch (kind) {
+                case PLATE_PRESS_MK1, PLATE_PRESS_MK2, PLATE_PRESS_MK3, PLATE_PRESS_MK4, PLATE_PRESS_MK5,
+                     CRUSHER_MK1, CRUSHER_MK2, CRUSHER_MK3, CRUSHER_MK4, CRUSHER_MK5,
+                     GEAR_CUTTER_MK1, GEAR_CUTTER_MK2, GEAR_CUTTER_MK3, GEAR_CUTTER_MK4, GEAR_CUTTER_MK5 ->
+                        com.annihilation.aether.registry.AetherSounds.MACHINE_PRESS_THUMP;
+                default -> com.annihilation.aether.registry.AetherSounds.MACHINE_ELECTROLYZER_HUM;
+            };
+            world.playSound(null, pos, snd, net.minecraft.sound.SoundCategory.BLOCKS, 0.18f, 0.95f + world.random.nextFloat() * 0.1f);
         }
 
         if (dirty) {
@@ -254,7 +304,43 @@ public class SimpleMachineBlockEntity extends BlockEntity
                 && (!output.isOf(result.getItem()) || output.getCount() + result.getCount() > output.getMaxCount())) {
             return null;
         }
-        return new Job(outputSlot, result, inputSlots, recipe.counts());
+        // 离心机副产槽 [O2] 空间预检，确保贫铀与空钢瓶稳定落槽不丢失
+        if (kind == MachineKind.CENTRIFUGE && !inputSlots.isEmpty()) {
+            ItemStack byp = centrifugeByproductFor(getStack(inputSlots.get(0)));
+            if (!byp.isEmpty()) {
+                ItemStack slot2 = getStack(2);
+                if (!slot2.isEmpty()
+                        && (!slot2.isOf(byp.getItem()) || slot2.getCount() + byp.getCount() > slot2.getMaxCount())) {
+                    return null;
+                }
+            }
+        }
+        List<Integer> matchedCounts;
+        if (found.get().value() instanceof Recipe<?> rawRecipe && inputSlots.size() > 1) {
+            int[] deductions = RecipeSlotMatcher.matchSlotDeductions(
+                    rawRecipe.getIngredients(), recipe.counts(), new MachineRecipeInput(stacks));
+            if (deductions == null) {
+                return null;
+            }
+            matchedCounts = new ArrayList<>(deductions.length);
+            for (int d : deductions) {
+                matchedCounts.add(d);
+            }
+        } else {
+            matchedCounts = recipe.counts();
+        }
+        return new Job(outputSlot, result, inputSlots, matchedCounts);
+    }
+
+    private static ItemStack centrifugeByproductFor(ItemStack input) {
+        if (input.isEmpty()) return ItemStack.EMPTY;
+        if (input.isOf(com.annihilation.registry.ModItems.URANIUM_DUST)) {
+            return new ItemStack(com.annihilation.registry.ModItems.DEPLETED_URANIUM, 1);
+        }
+        if (input.isOf(com.annihilation.aether.registry.AetherItems.UF6_GAS_CELL)) {
+            return new ItemStack(com.annihilation.aether.registry.AetherItems.EMPTY_GAS_CELL, 1);
+        }
+        return ItemStack.EMPTY;
     }
 
     private boolean isElectricFurnace() {
@@ -266,9 +352,16 @@ public class SimpleMachineBlockEntity extends BlockEntity
     }
 
     private void process(Job job) {
+        ItemStack primaryInputSnapshot = job.inputSlots().isEmpty()
+                ? ItemStack.EMPTY
+                : getStack(job.inputSlots().get(0)).copy();
+
         for (int i = 0; i < job.inputSlots().size(); i++) {
             int slot = job.inputSlots().get(i);
-            int count = job.counts().get(i);
+            int count = i < job.counts().size() ? job.counts().get(i) : 0;
+            if (count <= 0) {
+                continue;
+            }
             ItemStack stack = getStack(slot);
             stack.decrement(count);
             if (stack.isEmpty()) {
@@ -281,13 +374,16 @@ public class SimpleMachineBlockEntity extends BlockEntity
         } else {
             output.increment(job.result().getCount());
         }
-        if (kind == MachineKind.CENTRIFUGE && world != null && world.random.nextFloat() < 0.05f) {
-            ItemStack waste = getStack(2);
-            if (waste.isEmpty()) {
-                setStack(2, new ItemStack(com.annihilation.registry.ModItems.DEPLETED_URANIUM));
-            } else if (waste.isOf(com.annihilation.registry.ModItems.DEPLETED_URANIUM)
-                    && waste.getCount() < waste.getMaxCount()) {
-                waste.increment(1);
+        if (kind == MachineKind.CENTRIFUGE) {
+            ItemStack byproduct = centrifugeByproductFor(primaryInputSnapshot);
+            if (!byproduct.isEmpty()) {
+                ItemStack slot2 = getStack(2);
+                if (slot2.isEmpty()) {
+                    setStack(2, byproduct);
+                } else if (slot2.isOf(byproduct.getItem())
+                        && slot2.getCount() + byproduct.getCount() <= slot2.getMaxCount()) {
+                    slot2.increment(byproduct.getCount());
+                }
             }
         }
         markDirty();

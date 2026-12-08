@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:crusher_mk2",
+  "ingredients": [
+    {
+      "item": "annihilation:deepslate_tin_ore"
+    }
+  ],
+  "counts": [
+    1
+  ],
+  "output": {
+    "id": "annihilation:tin_dust",
+    "count": 2
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "I I",
+    " R ",
+    " C "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "C": {
+      "item": "annihilation:copper_coil"
+    }
+  },
+  "result": {
+    "id": "annihilation:ueg_omni_wrench",
+    "count": 1
+  }
+}

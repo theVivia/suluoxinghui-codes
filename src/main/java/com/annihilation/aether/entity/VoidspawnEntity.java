@@ -4,8 +4,12 @@ import com.annihilation.aether.core.ElementReaction;
 import com.annihilation.aether.core.ElementReactionEngine;
 import com.annihilation.aether.core.ElementType;
 import com.annihilation.aether.registry.AetherItems;
+import com.annihilation.aether.weapon.AetherChargeHelper;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
@@ -87,7 +91,31 @@ public class VoidspawnEntity extends HostileEntity implements ElementReactionEng
                     }
                 }
             }
+            // 近身 6~12 格周期虚空闪现突袭
+            LivingEntity tgt = this.getTarget();
+            if (tgt != null && tgt.isAlive() && this.age % 70 == 0) {
+                double dSq = this.squaredDistanceTo(tgt);
+                if (dSq > 36.0 && dSq < 196.0) {
+                    this.requestTeleport(tgt.getX() + (this.random.nextDouble() - 0.5) * 3.0, tgt.getY() + 0.5, tgt.getZ() + (this.random.nextDouble() - 0.5) * 3.0);
+                    sw.spawnParticles(ParticleTypes.REVERSE_PORTAL, this.getX(), this.getBodyY(0.5), this.getZ(), 18, 0.5, 0.5, 0.5, 0.15);
+                    this.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 40, 1));
+                }
+            }
         }
+    }
+
+    @Override
+    public boolean tryAttack(Entity target) {
+        boolean hit = super.tryAttack(target);
+        if (hit && target instanceof PlayerEntity player && !player.isCreative()) {
+            ItemStack main = player.getMainHandStack();
+            long cur = AetherChargeHelper.getEnergy(main);
+            if (cur > 0) {
+                AetherChargeHelper.setEnergy(main, Math.max(0L, cur - 1_500L), Math.max(cur, 100_000L));
+                this.heal(4.0f);
+            }
+        }
+        return hit;
     }
 
     @Override

@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BAB",
+    "PCP",
+    "GFG"
+  ],
+  "key": {
+    "B": {
+      "item": "annihilation:starheart_circuit_board"
+    },
+    "G": {
+      "item": "annihilation:cobalt_gear"
+    },
+    "P": {
+      "item": "annihilation:nickel_plate"
+    },
+    "C": {
+      "item": "annihilation:starheart_alloy_casing"
+    },
+    "F": {
+      "item": "minecraft:blast_furnace"
+    },
+    "A": {
+      "item": "annihilation:starheart_alloy_gear"
+    }
+  },
+  "result": {
+    "id": "annihilation:alloy_smelter_mk4",
+    "count": 1
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RCR",
+    "DKD",
+    "RGR"
+  ],
+  "key": {
+    "R": {
+      "item": "annihilation:reactor_casing"
+    },
+    "C": {
+      "item": "annihilation:thundervein_alloy_casing"
+    },
+    "D": {
+      "item": "annihilation:thundervein_alloy_coil"
+    },
+    "K": {
+      "item": "minecraft:redstone_block"
+    },
+    "G": {
+      "item": "annihilation:coolant_bucket"
+    }
+  },
+  "result": {
+    "id": "annihilation:fission_reactor_controller",
+    "count": 1
+  }
+}

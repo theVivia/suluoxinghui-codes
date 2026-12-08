@@ -1,0 +1,68 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0.0,
+  "effects": {
+    "sky_color": 725544,
+    "fog_color": 2108498,
+    "water_color": 3069183,
+    "water_fog_color": 990024,
+    "grass_color": 3902640,
+    "foliage_color": 4361664,
+    "mood_sound": {
+      "sound": "minecraft:ambient.warped_forest.mood",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "music": {
+      "sound": "annihilation:music_aether_realm",
+      "min_delay": 3600,
+      "max_delay": 9000,
+      "replace_current_music": true
+    }
+  },
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "annihilation:tungsten_ore",
+      "annihilation:uranium_ore",
+      "annihilation:fluorite_ore",
+      "annihilation:lithium_ore"
+    ],
+    [],
+    [],
+    [],
+    []
+  ],
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [
+      {
+        "type": "annihilation:voidspawn",
+        "weight": 48,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "annihilation:phase_jelly",
+        "weight": 40,
+        "minCount": 1,
+        "maxCount": 3
+      }
+    ],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "spawn_costs": {}
+}

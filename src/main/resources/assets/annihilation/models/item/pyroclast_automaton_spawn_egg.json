@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "annihilation:item/pyroclast_automaton_spawn_egg"
+  }
+}

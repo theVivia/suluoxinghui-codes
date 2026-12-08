@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:item_pipe_4"
+    },
+    {
+      "item": "annihilation:energy_pipe_4"
+    }
+  ],
+  "result": {
+    "id": "annihilation:item_conductive_pipe_4",
+    "count": 2
+  }
+}

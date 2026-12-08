@@ -4,15 +4,14 @@
       "id": "annihilation:chemical_leaching_reactor"
     },
     "title": {
-      "text": "三酸两碱与无水氢氟酸"
+      "text": "浓硫酸与氢氟酸之海"
     },
     "description": {
-      "text": "建造衬铅酸浸与氟化釜，用萤石与浓硫酸合成无水氢氟酸 AHF"
+      "text": "建造衬铅湿法酸浸与氟化釜，解锁萤石制 AHF 与酸浸工艺"
     },
     "frame": "task",
     "show_toast": true,
-    "announce_to_chat": false,
-    "hidden": false
+    "announce_to_chat": true
   },
   "criteria": {
     "has_item": {
@@ -21,7 +20,7 @@
         "items": [
           {
             "items": [
-              "annihilation:ahf_acid_cell"
+              "annihilation:chemical_leaching_reactor"
             ]
           }
         ]

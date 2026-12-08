@@ -2,28 +2,22 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "VSV",
-    "PCP",
-    "WEW"
+    "ABA",
+    "DCD",
+    "ABA"
   ],
   "key": {
-    "V": {
-      "item": "annihilation:voidreach_alloy_plate"
+    "A": {
+      "item": "annihilation:starheart_alloy_plate"
     },
-    "S": {
+    "B": {
       "item": "annihilation:phase_engine_scrap"
     },
-    "P": {
-      "item": "annihilation:phase_circuit"
-    },
-    "C": {
+    "D": {
       "item": "annihilation:starheart_alloy_coil"
     },
-    "W": {
-      "item": "annihilation:tungsten_plate"
-    },
-    "E": {
-      "item": "annihilation:stellar_first_wall"
+    "C": {
+      "item": "annihilation:starheart_alloy_casing"
     }
   },
   "result": {

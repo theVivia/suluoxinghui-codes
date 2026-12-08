@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CIC",
+    "IPI",
+    "CIC"
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:thundervein_alloy_plate"
+    },
+    "I": {
+      "item": "annihilation:steel_plate"
+    },
+    "P": {
+      "item": "annihilation:item_pipe_1"
+    }
+  },
+  "result": {
+    "id": "annihilation:item_pipe_2",
+    "count": 16
+  }
+}

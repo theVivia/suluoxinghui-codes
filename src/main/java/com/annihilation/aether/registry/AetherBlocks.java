@@ -2,9 +2,20 @@ package com.annihilation.aether.registry;
 
 import com.annihilation.Annihilation;
 import com.annihilation.aether.block.AetherAltarCoreBlock;
+import com.annihilation.aether.block.DimensionalGateBlock;
 import com.annihilation.aether.block.InfiniteAetherBlock;
+import com.annihilation.aether.block.MonumentRestorationBeaconBlock;
 import com.annihilation.aether.block.SanctumCoreBlock;
 import com.annihilation.aether.block.TooltipStructureBlock;
+import com.annihilation.aether.block.UegChargingDockBlock;
+import com.annihilation.aether.block.UegChargingDockBlockEntity;
+import com.annihilation.aether.wire.UegPowerPylonBlock;
+import com.annihilation.aether.wire.UegPowerPylonBlockEntity;
+import com.annihilation.aether.wire.UegRelayPostBlock;
+import com.annihilation.aether.wire.UegRelayPostBlockEntity;
+import com.annihilation.aether.wire.UegWirelessPowerHubBlock;
+import com.annihilation.aether.wire.UegWirelessPowerHubBlockEntity;
+import com.annihilation.aether.world.AetherDimensions;
 import com.annihilation.aether.core.BiomeAbundanceEngine;
 import com.annihilation.aether.core.ElementType;
 import com.annihilation.aether.machine.AetherMachineBlock;
@@ -55,13 +66,13 @@ public final class AetherBlocks {
                     .sounds(BlockSoundGroup.AMETHYST_BLOCK).luminance(s -> 12));
 
     public static final Block MAGNETIC_CONFINEMENT_RING = new TooltipStructureBlock(
-            "◈ 磁约束环：布置于【湮灭反应腔】周围 5×4×5 区域内",
-            "• 每座降低 25% 正反物质对撞爆炸率（满 4 座实现 100% 绝对稳态约束！）",
+            "放于湮灭反应腔周围 5×4×5 区域",
+            "每座 -25% 爆炸率（4 座达 0% 爆炸）",
             AbstractBlock.Settings.create().strength(5.5f, 40.0f).requiresTool().sounds(BlockSoundGroup.METAL));
 
     public static final Block SINGULARITY_STABILIZER = new TooltipStructureBlock(
-            "◈ 奇点稳定器：布置于【湮灭反应腔 / 奇点压制机】周围 5×4×5 区域内",
-            "• 每座使反应腔增产 +2 湮灭粒（最高 12 粒），并大幅加速奇点坍缩！",
+            "放于湮灭反应腔或奇点压制机周围",
+            "反应腔增产 +2 粒 / 奇点压制提速",
             AbstractBlock.Settings.create().strength(7.0f, 80.0f).requiresTool()
                     .sounds(BlockSoundGroup.METAL).luminance(s -> 10));
 
@@ -71,6 +82,29 @@ public final class AetherBlocks {
     public static final Block AETHER_ALTAR_CORE = new AetherAltarCoreBlock(
             AbstractBlock.Settings.create().strength(12.0f, 1200.0f).requiresTool().sounds(BlockSoundGroup.NETHERITE));
 
+    public static final Block WASTELAND_GATE_CONTROLLER = new DimensionalGateBlock(
+            AetherDimensions.WASTELAND_REMNANT, "核废土旧世", "E2",
+            AbstractBlock.Settings.create().strength(6.0f, 60.0f).requiresTool().sounds(BlockSoundGroup.METAL));
+
+    public static final Block AETHER_REALM_GATE_CONTROLLER = new DimensionalGateBlock(
+            AetherDimensions.AETHER_REALM, "能量界·以太彼岸", "E4",
+            AbstractBlock.Settings.create().strength(8.0f, 120.0f).requiresTool().sounds(BlockSoundGroup.METAL));
+
+    public static final Block MONUMENT_RESTORATION_BEACON = new MonumentRestorationBeaconBlock(
+            AbstractBlock.Settings.create().strength(8.0f, 120.0f).requiresTool().sounds(BlockSoundGroup.METAL));
+
+    public static final Block UEG_CHARGING_DOCK = new UegChargingDockBlock(
+            AbstractBlock.Settings.create().strength(4.5f, 30.0f).requiresTool().sounds(BlockSoundGroup.METAL));
+
+    public static final Block UEG_POWER_PYLON = new UegPowerPylonBlock(
+            AbstractBlock.Settings.create().strength(4.0f, 30.0f).requiresTool().sounds(BlockSoundGroup.METAL));
+
+    public static final Block UEG_RELAY_POST = new UegRelayPostBlock(
+            AbstractBlock.Settings.create().strength(3.0f, 18.0f).requiresTool().sounds(BlockSoundGroup.METAL));
+
+    public static final Block UEG_WIRELESS_POWER_HUB = new UegWirelessPowerHubBlock(
+            AbstractBlock.Settings.create().strength(4.5f, 35.0f).requiresTool().sounds(BlockSoundGroup.METAL));
+
     /* ===== 3. 11 座上古元素分研谐振锚点 ===== */
     public static final Map<ElementType, Block> SANCTUM_CORES = new EnumMap<>(ElementType.class);
 
@@ -78,6 +112,11 @@ public final class AetherBlocks {
     public static final Map<AetherMachineKind, Block> MACHINES = new EnumMap<>(AetherMachineKind.class);
 
     public static BlockEntityType<AetherMachineBlockEntity> AETHER_MACHINE_BLOCK_ENTITY;
+    public static BlockEntityType<com.annihilation.aether.block.InfiniteAetherBlockEntity> INFINITE_AETHER_BLOCK_ENTITY;
+    public static BlockEntityType<UegChargingDockBlockEntity> UEG_CHARGING_DOCK_BLOCK_ENTITY;
+    public static BlockEntityType<UegPowerPylonBlockEntity> UEG_POWER_PYLON_BLOCK_ENTITY;
+    public static BlockEntityType<UegRelayPostBlockEntity> UEG_RELAY_POST_BLOCK_ENTITY;
+    public static BlockEntityType<UegWirelessPowerHubBlockEntity> UEG_WIRELESS_POWER_HUB_BLOCK_ENTITY;
     public static ExtendedScreenHandlerType<AetherMachineScreenHandler, AetherMachineData> AETHER_MACHINE_SCREEN_HANDLER;
 
     public static void register() {
@@ -99,6 +138,13 @@ public final class AetherBlocks {
         regMachineTabBlock("singularity_stabilizer", SINGULARITY_STABILIZER);
         regMachineTabBlock("infinite_aether", INFINITE_AETHER);
         regDecoBlock("aether_altar_core", AETHER_ALTAR_CORE);
+        regMachineTabBlock("wasteland_gate_controller", WASTELAND_GATE_CONTROLLER);
+        regMachineTabBlock("aether_realm_gate_controller", AETHER_REALM_GATE_CONTROLLER);
+        regMachineTabBlock("monument_restoration_beacon", MONUMENT_RESTORATION_BEACON);
+        regMachineTabBlock("ueg_charging_dock", UEG_CHARGING_DOCK);
+        regMachineTabBlock("ueg_power_pylon", UEG_POWER_PYLON);
+        regMachineTabBlock("ueg_relay_post", UEG_RELAY_POST);
+        regMachineTabBlock("ueg_wireless_power_hub", UEG_WIRELESS_POWER_HUB);
 
         for (ElementType el : ElementType.VALUES) {
             Block core = new SanctumCoreBlock(el,
@@ -123,6 +169,46 @@ public final class AetherBlocks {
                         machineBlockList.toArray(new Block[0])
                 ).build());
 
+        INFINITE_AETHER_BLOCK_ENTITY = Registry.register(
+                Registries.BLOCK_ENTITY_TYPE,
+                Annihilation.id("infinite_aether"),
+                FabricBlockEntityTypeBuilder.create(
+                        com.annihilation.aether.block.InfiniteAetherBlockEntity::new,
+                        INFINITE_AETHER
+                ).build());
+
+        UEG_CHARGING_DOCK_BLOCK_ENTITY = Registry.register(
+                Registries.BLOCK_ENTITY_TYPE,
+                Annihilation.id("ueg_charging_dock"),
+                FabricBlockEntityTypeBuilder.create(
+                        UegChargingDockBlockEntity::new,
+                        UEG_CHARGING_DOCK
+                ).build());
+
+        UEG_POWER_PYLON_BLOCK_ENTITY = Registry.register(
+                Registries.BLOCK_ENTITY_TYPE,
+                Annihilation.id("ueg_power_pylon"),
+                FabricBlockEntityTypeBuilder.create(
+                        UegPowerPylonBlockEntity::new,
+                        UEG_POWER_PYLON
+                ).build());
+
+        UEG_RELAY_POST_BLOCK_ENTITY = Registry.register(
+                Registries.BLOCK_ENTITY_TYPE,
+                Annihilation.id("ueg_relay_post"),
+                FabricBlockEntityTypeBuilder.create(
+                        UegRelayPostBlockEntity::new,
+                        UEG_RELAY_POST
+                ).build());
+
+        UEG_WIRELESS_POWER_HUB_BLOCK_ENTITY = Registry.register(
+                Registries.BLOCK_ENTITY_TYPE,
+                Annihilation.id("ueg_wireless_power_hub"),
+                FabricBlockEntityTypeBuilder.create(
+                        UegWirelessPowerHubBlockEntity::new,
+                        UEG_WIRELESS_POWER_HUB
+                ).build());
+
         AETHER_MACHINE_SCREEN_HANDLER = Registry.register(
                 Registries.SCREEN_HANDLER,
                 Annihilation.id("aether_machine"),
@@ -130,12 +216,22 @@ public final class AetherBlocks {
 
         // 注册 EnergyStorage.SIDED 与 FluidStorage.SIDED
         EnergyStorage.SIDED.registerForBlockEntity((be, dir) -> be, AETHER_MACHINE_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((be, dir) -> be.energy, UEG_CHARGING_DOCK_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((be, dir) -> be.energy, UEG_POWER_PYLON_BLOCK_ENTITY);
+        EnergyStorage.SIDED.registerForBlockEntity((be, dir) -> be.energy, UEG_WIRELESS_POWER_HUB_BLOCK_ENTITY);
         FluidStorage.SIDED.registerForBlockEntity((be, dir) -> {
             if (dir == Direction.DOWN) {
                 return be.outputTank;
             }
-            return be.inputTank;
+            if (dir == Direction.UP) {
+                return be.inputTank;
+            }
+            return new net.fabricmc.fabric.api.transfer.v1.storage.base.CombinedStorage<>(List.of(
+                    net.fabricmc.fabric.api.transfer.v1.storage.base.FilteringStorage.insertOnlyOf(be.inputTank),
+                    net.fabricmc.fabric.api.transfer.v1.storage.base.FilteringStorage.extractOnlyOf(be.outputTank)
+            ));
         }, AETHER_MACHINE_BLOCK_ENTITY);
+        FluidStorage.SIDED.registerForBlockEntity((be, dir) -> be.fluidStorage, INFINITE_AETHER_BLOCK_ENTITY);
 
         // 挂载 BiomeAbundanceEngine 遗迹谐振锚点扫描回调：12m 内存在对应 SanctumCoreBlock 即激活 85% 特富集！
         BiomeAbundanceEngine.setAnchorResolver((world, pos) -> {
@@ -146,6 +242,9 @@ public final class AetherBlocks {
             }
             return null;
         });
+
+        // 注册 48 种 UEG 科幻建筑与 3D 定制内饰方块（v5.7）
+        UegDecorBlocks.register();
     }
 
     private static Block regFluidBlock(String id, Block b) {

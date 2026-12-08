@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "annihilation:block/tokamak_fusion_reactor_top",
+    "front": "annihilation:block/tokamak_fusion_reactor_front",
+    "side": "annihilation:block/tokamak_fusion_reactor_side"
+  }
+}

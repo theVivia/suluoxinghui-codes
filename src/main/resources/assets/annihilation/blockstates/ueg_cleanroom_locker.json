@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "annihilation:block/ueg_cleanroom_locker"
+    },
+    "facing=east": {
+      "model": "annihilation:block/ueg_cleanroom_locker",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "annihilation:block/ueg_cleanroom_locker",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "annihilation:block/ueg_cleanroom_locker",
+      "y": 270
+    }
+  }
+}

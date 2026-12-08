@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CIC",
+    "I I",
+    "CIC"
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:steel_plate"
+    },
+    "I": {
+      "item": "annihilation:iron_plate"
+    }
+  },
+  "result": {
+    "id": "annihilation:item_pipe_1",
+    "count": 16
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:optico_railbow"
+    },
+    "title": {
+      "text": "44m 电磁相位狙击"
+    },
+    "description": {
+      "text": "铸造任意一把本征元素电磁导轨弓弩，专克高空相位护盾"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:pyro_railbow",
+              "annihilation:cryo_railbow",
+              "annihilation:hydro_railbow",
+              "annihilation:electro_railbow",
+              "annihilation:anemo_railbow",
+              "annihilation:geo_railbow",
+              "annihilation:dendro_railbow",
+              "annihilation:optico_railbow",
+              "annihilation:birtho_railbow",
+              "annihilation:deatho_railbow",
+              "annihilation:voido_railbow"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/first_blade"
+}

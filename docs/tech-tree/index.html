@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>湮灭：以太纪元 — 交互式全景科技树</title>
+<style>
+:root {
+  --bg-deep: #070C16;
+  --bg-panel: #0D1626;
+  --bg-card: #122038;
+  --border: #213A5E;
+  --border-hi: #38D4F8;
+  --text: #E6F2FF;
+  --muted: #8FA8C8;
+  --accent: #38D4F8;
+  --gold: #F5B841;
+  --emerald: #5CE89A;
+  --violet: #B57CFF;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(circle at 25% 18%, #10203A 0%, #070C16 70%);
+  color: var(--text);
+  font-family: 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', system-ui, -apple-system, sans-serif;
+}
+.topbar {
+  height: 54px; display: flex; align-items: center; gap: 12px; padding: 0 18px;
+  background: rgba(10, 18, 32, 0.94); border-bottom: 1px solid var(--border);
+  position: relative; z-index: 30;
+}
+.brand {
+  font-weight: 800; font-size: 16px; letter-spacing: 0.6px; color: var(--accent);
+  display: flex; align-items: center; gap: 8px; white-space: nowrap;
+}
+.brand small { font-size: 11px; color: var(--muted); font-weight: 500; }
+.view-tabs { display: flex; gap: 6px; margin-left: 8px; }
+.vtab {
+  padding: 6px 13px; border-radius: 6px; border: 1px solid var(--border);
+  background: #0F1B30; color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 600;
+  transition: all .15s;
+}
+.vtab:hover { border-color: var(--accent); color: var(--text); }
+.vtab.active { background: rgba(56, 212, 248, 0.16); border-color: var(--accent); color: #fff; }
+.toolbar { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.search-box {
+  background: #091222; border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 10px; color: var(--text); font-size: 13px; width: 210px; outline: none;
+}
+.search-box:focus { border-color: var(--accent); }
+.btn {
+  padding: 6px 11px; border-radius: 6px; border: 1px solid var(--border);
+  background: #12213A; color: var(--text); cursor: pointer; font-size: 12px; font-weight: 600;
+}
+.btn:hover { border-color: var(--accent); background: #172B4B; }
+.stat-pill {
+  font-size: 12px; padding: 5px 10px; border-radius: 999px;
+  background: rgba(92, 232, 154, 0.14); border: 1px solid rgba(92, 232, 154, 0.45); color: var(--emerald);
+  white-space: nowrap;
+}
+
+.subbar {
+  height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 18px;
+  background: rgba(9, 16, 29, 0.88); border-bottom: 1px solid rgba(33,58,94,0.65);
+  position: relative; z-index: 25; overflow-x: auto;
+}
+.chip {
+  padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
+  background: #0E192C; color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap;
+}
+.chip.active { color: #fff; border-color: var(--accent); background: rgba(56,212,248,0.18); }
+.sep { width: 1px; height: 18px; background: var(--border); margin: 0 4px; }
+
+.main { position: relative; width: 100%; height: calc(100% - 94px); display: flex; }
+#tree-stage {
+  flex: 1; position: relative; overflow: hidden; cursor: grab;
+  background-image:
+    linear-gradient(rgba(56,212,248,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56,212,248,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+#tree-stage:active { cursor: grabbing; }
+#canvas-world {
+  position: absolute; left: 0; top: 0; transform-origin: 0 0;
+  width: 3100px; height: 1120px;
+}
+.era-band {
+  position: absolute; top: 14px; bottom: 14px; border-radius: 10px;
+  background: rgba(15, 27, 48, 0.38); border: 1px dashed rgba(56, 212, 248, 0.18);
+  pointer-events: none;
+}
+.era-header {
+  padding: 8px 12px; font-size: 13px; font-weight: 800; letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+.era-header span { font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 6px; }
+#edges-svg { position: absolute; inset: 0; width: 3100px; height: 1120px; pointer-events: none; }
+
+.node {
+  position: absolute; width: 186px; min-height: 62px; padding: 8px 10px;
+  border-radius: 9px; background: linear-gradient(150deg, #13233E 0%, #0C1628 100%);
+  border: 1.5px solid var(--border); cursor: pointer; user-select: none;
+  display: flex; align-items: center; gap: 9px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+  transition: transform .12s, border-color .15s, box-shadow .15s;
+}
+.node:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 0 18px rgba(56,212,248,0.32); z-index: 12; }
+.node.selected { border-color: #fff; box-shadow: 0 0 24px rgba(56,212,248,0.62); z-index: 15; }
+.node.done { border-color: var(--emerald); background: linear-gradient(150deg, #102D2D 0%, #0B1B24 100%); }
+.node.frame-challenge { border-width: 2px; border-color: #C084FC; }
+.node.frame-goal { border-color: #F5B841; }
+.node.dimmed { opacity: 0.22; }
+.node-icon {
+  width: 34px; height: 34px; flex-shrink: 0; border-radius: 6px;
+  background: #08101E; border: 1px solid rgba(56,212,248,0.35);
+  display: flex; align-items: center; justify-content: center; position: relative;
+}
+.node-icon img { width: 26px; height: 26px; image-rendering: pixelated; }
+.node-meta { min-width: 0; flex: 1; }
+.node-title { font-size: 12.5px; font-weight: 700; color: #F1F8FF; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.node-sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; display: flex; align-items: center; gap: 5px; }
+.era-badge {
+  font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px;
+  background: rgba(56,212,248,0.16); color: var(--accent);
+}
+.check-dot {
+  position: absolute; right: -5px; top: -5px; width: 15px; height: 15px; border-radius: 50%;
+  background: var(--emerald); color: #052216; font-size: 10px; font-weight: 900;
+  display: none; align-items: center; justify-content: center;
+}
+.node.done .check-dot { display: flex; }
+
+/* Right Inspector Drawer */
+.drawer {
+  width: 370px; background: rgba(11, 20, 36, 0.97); border-left: 1px solid var(--border);
+  padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+  z-index: 20;
+}
+.drawer-head { display: flex; align-items: center; gap: 12px; }
+.drawer-icon {
+  width: 52px; height: 52px; border-radius: 10px; background: #070E1A;
+  border: 1.5px solid var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.drawer-icon img { width: 40px; height: 40px; image-rendering: pixelated; }
+.drawer h2 { font-size: 16px; line-height: 1.3; }
+.drawer-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.tag { font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #162845; color: #B8D8F8; }
+.card {
+  background: #0F1C32; border: 1px solid rgba(56,212,248,0.18); border-radius: 8px; padding: 11px 12px;
+}
+.card h3 { font-size: 12px; color: var(--accent); margin-bottom: 6px; letter-spacing: 0.4px; }
+.card p { font-size: 12.5px; line-height: 1.65; color: #D4E6FA; }
+.link-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.node-link {
+  padding: 4px 9px; border-radius: 5px; background: #142642; border: 1px solid var(--border);
+  color: #E2F2FF; font-size: 12px; cursor: pointer;
+}
+.node-link:hover { border-color: var(--accent); color: var(--accent); }
+.recipe-item { padding: 6px 8px; background: #0A1324; border-radius: 6px; margin-top: 6px; font-size: 12px; }
+.recipe-item .rk { color: var(--gold); font-weight: 700; font-size: 11px; }
+.toggle-done {
+  width: 100%; padding: 9px; border-radius: 7px; border: 1px solid var(--emerald);
+  background: rgba(92,232,154,0.14); color: var(--emerald); font-weight: 700; cursor: pointer; font-size: 13px;
+}
+.toggle-done.is-done { background: var(--emerald); color: #052014; }
+
+/* Secondary Views (Elements Matrix & Megastructures Guide) */
+.page-panel {
+  display: none; width: 100%; height: calc(100% - 54px); overflow-y: auto; padding: 24px 32px;
+}
+.page-panel.active { display: block; }
+.el-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px; margin-top: 14px; }
+.el-card {
+  background: #0F1C32; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+  display: flex; align-items: center; gap: 10px; cursor: pointer;
+}
+.el-card.sel { border-color: var(--accent); box-shadow: 0 0 14px rgba(56,212,248,0.3); }
+.el-card img { width: 32px; height: 32px; image-rendering: pixelated; }
+.rx-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 12px; }
+.rx-table th, .rx-table td {
+  border: 1px solid var(--border); padding: 6px 5px; text-align: center; background: #0D1729;
+}
+.rx-table th { background: #142440; color: var(--accent); }
+.rx-cell { cursor: pointer; transition: background .12s; }
+.rx-cell:hover { background: #1D355C !important; }
+.mono-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-top: 16px; }
+.mono-card { background: #0F1C32; border: 1px solid var(--border); border-radius: 12px; padding: 18px; line-height: 1.75; font-size: 13px; }
+.mono-card h3 { color: var(--accent); margin-bottom: 8px; font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">◈ 湮灭：以太纪元 <small>交互式全景科技树</small></div>
+  <div class="view-tabs">
+    <button class="vtab active" data-view="tree">全景科技树 (52 节点)</button>
+    <button class="vtab" data-view="elements">11 本征元素 × 55 双元素反应</button>
+    <button class="vtab" data-view="monuments">双维度 &amp; 11+1 巨构建筑图鉴</button>
+  </div>
+  <div class="toolbar">
+    <input id="search" class="search-box" type="text" placeholder="搜索节点 / 机器 / 元素 / Boss..." />
+    <button class="btn" id="btn-fit">适应屏幕</button>
+    <button class="btn" id="btn-reset">重置打卡</button>
+    <div class="stat-pill" id="stat-pill">已点亮 0 / 52</div>
+  </div>
+</div>
+
+<div class="subbar" id="tree-subbar">
+  <span style="font-size:12px;color:#8FA8C8;">轨道筛选：</span>
+  <button class="chip active" data-track="all">全部轨道</button>
+  <button class="chip" data-track="industry">工业与合金阶梯</button>
+  <button class="chip" data-track="energy">能源、化工与核聚变</button>
+  <button class="chip" data-track="element">11 平等元素与神兵</button>
+  <button class="chip" data-track="explore">跨维折跃与巨构</button>
+  <div class="sep"></div>
+  <span style="font-size:12px;color:#8FA8C8;">快速定位：</span>
+  <div id="era-jumps" style="display:flex;gap:6px;"></div>
+</div>
+
+<div class="main" id="view-tree">
+  <div id="tree-stage">
+    <div id="canvas-world">
+      <svg id="edges-svg"></svg>
+    </div>
+  </div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <div class="drawer-icon"><img id="d-icon" alt="" /></div>
+      <div>
+        <h2 id="d-title">点击任意节点查看详情</h2>
+        <div class="drawer-tags" id="d-tags"></div>
+      </div>
+    </div>
+    <button class="toggle-done" id="d-toggle">✓ 标记为已完成 / 已破译</button>
+    <div class="card">
+      <h3>节点说明与世界观</h3>
+      <p id="d-desc"></p>
+    </div>
+    <div class="card">
+      <h3>推进指引</h3>
+      <p id="d-hint"></p>
+    </div>
+    <div class="card">
+      <h3>前置依赖</h3>
+      <div class="link-list" id="d-parents"></div>
+    </div>
+    <div class="card">
+      <h3>后续解锁</h3>
+      <div class="link-list" id="d-children"></div>
+    </div>
+    <div class="card" id="d-recipes-card">
+      <h3>关联游戏内配方</h3>
+      <div id="d-recipes"></div>
+    </div>
+  </aside>
+</div>
+
+<section class="page-panel" id="view-elements">
+  <h2 style="color:var(--accent);font-size:20px;">11 平等本征元素（火 / 冰 / 水 / 雷 / 风 / 地 / 木 / 光 / 生 / 凋 / 空）× 55 双元素反应</h2>
+  <p style="color:var(--muted);margin-top:6px;font-size:13px;">全部 11 种元素按生物群系真实丰度由 EP 捕集塔平等抽取（水 1× / 冷却液 2× / 液态以太 4×）；点击矩阵任意格子查看反应效果。</p>
+  <div id="rx-banner" class="card" style="margin-top:14px;">
+    <h3>反应详情</h3>
+    <p id="rx-detail">点击下方 11×11 反应矩阵中的任意组合，即时查看二字中文反应名与实战效果。</p>
+  </div>
+  <div class="el-grid" id="el-grid"></div>
+  <table class="rx-table" id="rx-table"></table>
+</section>
+
+<section class="page-panel" id="view-monuments">
+  <h2 style="color:var(--accent);font-size:20px;">两大自定义维度 × 全存档唯一 11+1 座博物馆级超级巨构</h2>
+  <div class="mono-grid">
+    <div class="mono-card">
+      <h3>1. UEG 本征元素分研院超级综合体（169×159×90 · 全档 11 座唯一）</h3>
+      <p><strong>维度分布：</strong>主世界 7 座（火/冰/水/雷/风/木/生）、核废土旧世 2 座（地/凋）、能量界·以太彼岸 2 座（光/空）。<br/>
+      <strong>建筑布局：</strong>中央子午仪双拱巨穹中庭（内置对应元素悬浮雕塑与 85% EP 特富集锚点）+ 南翼公共科学博物馆（弧形接待台、11 元素徽章长廊与 8 座开放式文物展柜）+ 北翼四层分主题科研楼（1F 理化与机械臂实验室 / 2F 倒挂金铜量子超算中心与咖啡休息吧 / 3F 学术报告厅与医务室 / 4F 院长战略指挥室）+ 西翼停机坪 13×9×4 实景轨道穿梭机与可入航管塔台 + 东翼 72 格双曲冷却塔 + 地下双层防爆金库。</p>
+    </div>
+    <div class="mono-card">
+      <h3>2. 双界沙漏总控星港圣殿 · 磁极星门（249×245×171 · 全档唯一）</h3>
+      <p><strong>坐标位置：</strong>【能量界·以太彼岸】中心 `(0, 96, 0)`，跨维折跃门直达南侧接驳台 `(0, 96, 118)`。<br/>
+      <strong>建筑布局：</strong>直径 120 格天体星盘露天决战巨场（预装 5×5 奇点召唤祭坛，迎战 4200 HP 三阶段巨构 Boss【以太吞噬者】）+ 4 座裂爪分叉磁极脉冲尖塔 + 南侧蝠翼铜甲星港引桥 + 东翼黄金纪元文明总博物馆（完整收藏 #01~#08 黑匣子）+ 西翼环形步道与 12 座 2 格高蓝光休眠舱生态穹顶 + 北翼三层轨道司令舰桥。</p>
+    </div>
+    <div class="mono-card">
+      <h3>3. 136 种 UEG 科幻建筑与 3D 定制内饰方块</h3>
+      <p>游戏内独立创造标签页「<strong>UEG 建筑与内饰</strong>」，全部支持切石机低成本量产与铁镐无损回收：涵盖暗钛/微晶白瓷/航天暖铜/黑曜/氧化铜全套楼梯半砖矮墙、4 套动态发光动画纹理（超算机柜/导能管/激光光幕/裂爪磁极核心）、正统 11 元素徽章壁砖，以及 60+ 套独立 3D 模型家具仪器（量子吊灯计算机、六轴机械臂、拉曼光谱仪、休眠舱、穿梭机组件等）。</p>
+    </div>
+    <div class="mono-card">
+      <h3>4. 灾后应急重构（UEG 遗迹重构信标 · 防坏档）</h3>
+      <p>若唯一巨构因核电站爆炸等极端事故损毁，可在原遗迹坐标半径 180 格内放置《UEG 遗迹重构信标》，携齐跨维度补足物料右键即可无损重建整座超级巨构（恢复模式严格跳过文物宝箱防刷宝），且游戏内按 <strong>H</strong> 随时打开交互科技树、按 <strong>K</strong> 打开随身终端星图导航。</p>
+    </div>
+  </div>
+</section>
+
+<script>
+const DATA = {"version": "v5.8", "title": "湮灭：以太纪元 · 全景科技树", "eras": [{"era": 0, "code": "E0", "name": "休眠苏醒", "subtitle": "开局算力终端与原始冶金", "color": "#94A3B8"}, {"era": 1, "code": "E1", "name": "重工重启", "subtitle": "星辉重工钢外壳、燃炉产能与基础加工", "color": "#38BDF8"}, {"era": 2, "code": "E2", "name": "雷纹与核废土", "subtitle": "氯碱化工、冷却循环与旧世折跃", "color": "#F59E0B"}, {"era": 3, "code": "E3", "name": "暮影与裂变", "subtitle": "核裂变电站、EP 光谱捕集与分研院", "color": "#34D399"}, {"era": 4, "code": "E4", "name": "恒星与彼岸", "subtitle": "聚变太阳、单晶硅、元素神兵与以太彼岸", "color": "#A78BFA"}, {"era": 5, "code": "E5", "name": "虚界奇点", "subtitle": "反物质对撞、奇点坍缩与双界星港决战", "color": "#F472B6"}, {"era": 6, "code": "E6", "name": "湮灭双冠", "subtitle": "湮灭神兵神甲、虚空造物炉与世界基因库", "color": "#FDE047"}], "tracks": [{"id": "industry", "name": "工业与合金阶梯", "color": "#38D4F8"}, {"id": "energy", "name": "能源、化工与核聚变", "color": "#F5B841"}, {"id": "element", "name": "11 平等元素与魔导神兵", "color": "#5CE89A"}, {"id": "explore", "name": "跨维折跃、巨构与终局", "color": "#B57CFF"}], "elements": [{"id": "pyro", "zh": "火", "en": "Pyro", "era": 3, "route": "湿法酸浸与逆流萃取", "color": "#FF3000", "dim": "主世界"}, {"id": "cryo", "zh": "冰", "en": "Cryo", "era": 3, "route": "深冷精馏", "color": "#C8FFFD", "dim": "主世界"}, {"id": "hydro", "zh": "水", "en": "Hydro", "era": 3, "route": "深冷精馏", "color": "#3151DB", "dim": "主世界"}, {"id": "electro", "zh": "雷", "en": "Electro", "era": 3, "route": "湿法酸浸与逆流萃取", "color": "#DE00FF", "dim": "主世界"}, {"id": "anemo", "zh": "风", "en": "Anemo", "era": 4, "route": "深冷精馏", "color": "#B2FFEA", "dim": "主世界"}, {"id": "geo", "zh": "地", "en": "Geo", "era": 4, "route": "湿法酸浸与逆流萃取", "color": "#FFDE00", "dim": "核废土旧世"}, {"id": "dendro", "zh": "木", "en": "Dendro", "era": 4, "route": "超临界真空冻干", "color": "#416B22", "dim": "主世界"}, {"id": "optico", "zh": "光", "en": "Optico", "era": 4, "route": "单晶拉制", "color": "#FFFFFF", "dim": "以太彼岸"}, {"id": "birtho", "zh": "生", "en": "Birtho", "era": 5, "route": "超临界真空冻干", "color": "#65FF70", "dim": "主世界"}, {"id": "deatho", "zh": "凋", "en": "Deatho", "era": 5, "route": "超临界真空冻干", "color": "#A88A76", "dim": "核废土旧世"}, {"id": "voido", "zh": "空", "en": "Voido", "era": 5, "route": "潘宁超导电磁离子阱", "color": "#B8BEDB", "dim": "以太彼岸"}], "reactions": [{"a": "voido", "b": "hydro", "name": "淹没", "desc": "Submerge"}, {"a": "voido", "b": "anemo", "name": "湍流", "desc": "Turbulence"}, {"a": "voido", "b": "geo", "name": "压实", "desc": "Compaction"}, {"a": "voido", "b": "optico", "name": "飞梭", "desc": "Warp Shuttle"}, {"a": "voido", "b": "cryo", "name": "寂冷", "desc": "Cryo Stasis"}, {"a": "voido", "b": "pyro", "name": "热寂", "desc": "Heat Death"}, {"a": "voido", "b": "dendro", "name": "枯荣", "desc": "Chrono Wither"}, {"a": "voido", "b": "electro", "name": "电离", "desc": "Ionization"}, {"a": "voido", "b": "birtho", "name": "零点", "desc": "Zero Point"}, {"a": "voido", "b": "deatho", "name": "抹除", "desc": "Erasure"}, {"a": "hydro", "b": "anemo", "name": "蒸汽", "desc": "Steam Burst"}, {"a": "hydro", "b": "geo", "name": "浊化", "desc": "Mire"}, {"a": "hydro", "b": "optico", "name": "净化", "desc": "Purify"}, {"a": "hydro", "b": "cryo", "name": "凝固", "desc": "Freeze"}, {"a": "hydro", "b": "pyro", "name": "蒸发", "desc": "Vaporize"}, {"a": "hydro", "b": "dendro", "name": "绽放", "desc": "Bloom"}, {"a": "hydro", "b": "electro", "name": "电解", "desc": "Electrolysis"}, {"a": "hydro", "b": "birtho", "name": "源润", "desc": "Vital Tide"}, {"a": "hydro", "b": "deatho", "name": "溶解", "desc": "Dissolve"}, {"a": "anemo", "b": "geo", "name": "扬尘", "desc": "Dust Veil"}, {"a": "anemo", "b": "optico", "name": "偏折", "desc": "Refract Veil"}, {"a": "anemo", "b": "cryo", "name": "升华", "desc": "Sublimate"}, {"a": "anemo", "b": "pyro", "name": "爆燃", "desc": "Deflagrate"}, {"a": "anemo", "b": "dendro", "name": "叶旋", "desc": "Blade Whirl"}, {"a": "anemo", "b": "electro", "name": "霹雳", "desc": "Thunderclap"}, {"a": "anemo", "b": "birtho", "name": "涡旋", "desc": "Aero Siphon"}, {"a": "anemo", "b": "deatho", "name": "窒息", "desc": "Asphyxia"}, {"a": "geo", "b": "optico", "name": "皲裂", "desc": "Fracture"}, {"a": "geo", "b": "cryo", "name": "冻土", "desc": "Permafrost"}, {"a": "geo", "b": "pyro", "name": "迸发", "desc": "Magma Erupt"}, {"a": "geo", "b": "dendro", "name": "生长", "desc": "Root Snare"}, {"a": "geo", "b": "electro", "name": "接地", "desc": "Magnetic Ground"}, {"a": "geo", "b": "birtho", "name": "结晶", "desc": "Crystallize"}, {"a": "geo", "b": "deatho", "name": "崩解", "desc": "Weathering"}, {"a": "optico", "b": "cryo", "name": "反射", "desc": "Cryo Prism"}, {"a": "optico", "b": "pyro", "name": "耀斑", "desc": "Solar Flare"}, {"a": "optico", "b": "dendro", "name": "光合", "desc": "Photosynthesis"}, {"a": "optico", "b": "electro", "name": "电浆", "desc": "Plasma Lance"}, {"a": "optico", "b": "birtho", "name": "圣辉", "desc": "Radiant Pulse"}, {"a": "optico", "b": "deatho", "name": "光蚀", "desc": "Photo Decay"}, {"a": "cryo", "b": "pyro", "name": "熔化", "desc": "Thermal Melt"}, {"a": "cryo", "b": "dendro", "name": "挂霜", "desc": "Hoarfrost"}, {"a": "cryo", "b": "electro", "name": "超导", "desc": "Superconduct"}, {"a": "cryo", "b": "birtho", "name": "休眠", "desc": "Cryo Hibernate"}, {"a": "cryo", "b": "deatho", "name": "冻伤", "desc": "Frostbite"}, {"a": "pyro", "b": "dendro", "name": "燃烧", "desc": "Wildfire"}, {"a": "pyro", "b": "electro", "name": "爆炸", "desc": "Overload"}, {"a": "pyro", "b": "birtho", "name": "浴火", "desc": "Phoenix Surge"}, {"a": "pyro", "b": "deatho", "name": "焚化", "desc": "Incinerate"}, {"a": "dendro", "b": "electro", "name": "激化", "desc": "Catalyze"}, {"a": "dendro", "b": "birtho", "name": "蔓延", "desc": "Overgrowth"}, {"a": "dendro", "b": "deatho", "name": "枯萎", "desc": "Blight"}, {"a": "electro", "b": "birtho", "name": "电涌", "desc": "Bio Surge"}, {"a": "electro", "b": "deatho", "name": "麻痹", "desc": "Paralysis"}, {"a": "birtho", "b": "deatho", "name": "归寂", "desc": "Annihilate Life"}], "nodes": [{"id": "e0_terminal", "advancementId": "", "era": 0, "track": "industry", "col": 0.0, "row": 0.5, "frame": "goal", "title": "UEG 数据衍化算力终端", "description": "在沙漏裂隙灾变后的破碎主世界苏醒：放置【UEG 数据衍化算力终端】并投入【休眠舱启动光盘】，零耗能破译 E1 蓝图（附 16 份应急口粮）。", "unlockHint": "在破碎废土主世界苏醒：放置算力终端并投入启动光盘零耗能解锁 E1", "icon": "annihilation:data_research_terminal", "parents": [], "recipes": [{"kind": "工作台合成", "inputs": ["铁锭 ×5", "玻璃板 ×1", "铜锭 ×2", "红石 ×1"], "output": "UEG 数据衍化算力终端 ×1"}]}, {"id": "ueg_architecture", "advancementId": "", "era": 0, "track": "explore", "col": 0.0, "row": 6.2, "frame": "task", "title": "UEG 136 种科幻建筑与内饰", "description": "解锁并制造暗钛装甲、微晶白瓷、氧化铜桁架、11 元素发光徽章砖与量子吊灯/休眠舱等 136 种定制 3D 建材。", "unlockHint": "使用切石机用常见建材批量加工 136 种 UEG 科幻建筑与 3D 内饰方块", "icon": "annihilation:ueg_element_orrery", "parents": ["e0_terminal"], "recipes": [{"kind": "切石机加工", "inputs": ["铜锭"], "output": "UEG 微缩十一元素天体仪 ×4"}]}, {"id": "root", "advancementId": "annihilation:aether/root", "era": 1, "track": "industry", "col": 1.2, "row": 0.5, "frame": "task", "title": "湮灭：以太纪元", "description": "锻造第一块【钢外壳】，承接星辉重工遗产并开启灾变后的机械重工业纪元", "unlockHint": "锻造第一块钢外壳，正式步入 E1 重工业纪元", "icon": "annihilation:steel_casing", "parents": ["e0_terminal"], "recipes": [{"kind": "工作台合成", "inputs": ["钢板 ×4", "基础电路板 ×2", "钢齿轮 ×2", "钢块 ×1"], "output": "钢制机器外壳 ×2"}]}, {"id": "e1_power", "advancementId": "annihilation:aether/e1_power", "era": 1, "track": "energy", "col": 1.2, "row": 2.2, "frame": "task", "title": "第一束工业能流", "description": "制造燃炉产能机并搭建 E1 Mk.I 重工产线", "unlockHint": "搭建燃炉产能机与导能管网，输出第一束稳定工业能流", "icon": "annihilation:furnace_generator", "parents": ["root"], "recipes": [{"kind": "工作台合成", "inputs": ["钢制机器外壳 ×2", "钢板 ×1", "铁齿轮 ×2", "熔炉 ×1", "铜线圈 ×2", "红石 ×1"], "output": "燃炉产能机 ×1"}]}, {"id": "ueg_wire_grid", "advancementId": "", "era": 1, "track": "energy", "col": 2.2, "row": 2.8, "frame": "goal", "title": "架空输能能网与无线供能桩", "description": "使用【UEG 超导拉线卷轴】消耗全部 19 种金属/合金/以太/超导线圈拉设对应材质物理悬链导线（18~64m，8k~500M E/t，副手放线圈可直接指定），配合【UEG 输能中继塔】【UEG 无线供能桩】【UEG 通用能量充能底座】与【UEG 多功能工程调试拆解器】构筑全场无管线工业园区。", "unlockHint": "架设 19 种线圈独立物理导线、输能中继塔、12m 无线供能桩、通用充能底座与多功能工程拆解器", "icon": "annihilation:ueg_wireless_power_hub", "parents": ["e1_power"], "recipes": [{"kind": "工作台合成", "inputs": ["钢线圈 ×2", "红石块 ×1", "钢板 ×4", "UEG 输能中继塔 ×1", "钢制机器外壳 ×1"], "output": "UEG 无线供能桩 ×1"}]}, {"id": "cat_upgrades", "advancementId": "", "era": 1, "track": "industry", "col": 2.2, "row": 1.3, "frame": "goal", "title": "算力配件 Mk.I ~ Mk.IV", "description": "制造并插入算力终端 CAT 槽，逐阶破译 E2 化工与核能、E3 裂变与元素、E4 聚变与以太彼岸、E5-E6 终局科技。", "unlockHint": "在终端 CAT 槽依次安装 Mk.I~Mk.IV 算力配件以解锁 E2~E6 纪元", "icon": "annihilation:compute_module_mk1", "parents": ["e1_power"], "recipes": [{"kind": "算力配件阶梯", "inputs": ["Mk.I(E2·1.5×)", "Mk.II(E3·2.5×)", "Mk.III(E4·4×)", "Mk.IV(E5-6·8×)"], "output": "插入算力终端 CAT 槽不消耗并解锁高阶蓝图"}]}, {"id": "e2_key", "advancementId": "annihilation:aether/e2_key", "era": 2, "track": "industry", "col": 3.0, "row": 0.5, "frame": "goal", "title": "E2 钥匙：雷纹合金外壳", "description": "用雷纹合金板将钢外壳升级为【雷纹合金外壳】，叩开现代电化学之门", "unlockHint": "合成雷纹合金外壳，解锁 E2 化工与核能设备", "icon": "annihilation:thundervein_alloy_casing", "parents": ["e1_power", "cat_upgrades"], "recipes": [{"kind": "工作台合成", "inputs": ["雷纹合金板 ×4", "雷纹电路板 ×2", "雷纹合金齿轮 ×2", "钢制机器外壳 ×1"], "output": "雷纹合金机械外壳 ×2"}]}, {"id": "chlor_alkali", "advancementId": "annihilation:aether/chlor_alkali", "era": 2, "track": "energy", "col": 3.9, "row": 1.9, "frame": "task", "title": "氯碱与霍尔炼铝", "description": "建造工业氯碱与炼铝电解槽，开启无机化工原料自给", "unlockHint": "建造工业电解槽，打通氯碱与霍尔炼铝工艺线", "icon": "annihilation:industrial_electrolyzer", "parents": ["e2_key"], "recipes": [{"kind": "工作台合成", "inputs": ["铜线圈 ×3", "钢板 ×2", "玻璃 ×2", "锡板 ×2"], "output": "工业电解槽 ×1"}]}, {"id": "coolant_loop", "advancementId": "annihilation:aether/coolant_loop", "era": 2, "track": "energy", "col": 3.9, "row": 2.9, "frame": "task", "title": "氟化冷却循环", "description": "制造冷却液加工器，为裂变核能与深冷精馏提供核心冷媒", "unlockHint": "建造冷却液处理机，建立核能与高能机器的氟化冷却循环", "icon": "annihilation:coolant_processor", "parents": ["e2_key"], "recipes": [{"kind": "工作台合成", "inputs": ["雷纹合金板 ×4", "水桶 ×1", "铝齿轮 ×2", "雷纹合金机械外壳 ×1", "氟化盐粉 ×1"], "output": "冷却液加工器 ×1"}]}, {"id": "acid_leaching", "advancementId": "annihilation:aether/acid_leaching", "era": 2, "track": "energy", "col": 4.8, "row": 1.9, "frame": "task", "title": "浓硫酸与氢氟酸之海", "description": "建造衬铅湿法酸浸与氟化釜，解锁萤石制 AHF 与酸浸工艺", "unlockHint": "建造化学酸浸釜，量产浓硫酸与氢氟酸", "icon": "annihilation:chemical_leaching_reactor", "parents": ["chlor_alkali"], "recipes": [{"kind": "工作台合成", "inputs": ["铅板 ×4", "镍齿轮 ×1", "玻璃 ×2", "钢制机器外壳 ×1", "雷纹合金线圈 ×1"], "output": "酸浸反应釜 ×1"}]}, {"id": "wasteland_gate", "advancementId": "", "era": 2, "track": "explore", "col": 3.2, "row": 6.2, "frame": "goal", "title": "旧世焦土折跃门（核废土）", "description": "跨维折跃至【核废土旧世】(E2-E3)：3× 铀/钨/钴/萤石富矿带，并坐落 地/凋 两座 169×159 超级分研院。", "unlockHint": "建造旧世焦土折跃门，右键前往核废土旧世采集 3× 铀/钨/钴与探索 地/凋 分研院", "icon": "annihilation:wasteland_gate_controller", "parents": ["e2_key"], "recipes": [{"kind": "工作台合成", "inputs": ["雷纹合金板 ×4", "氟化盐粉 ×2", "雷纹合金齿轮 ×2", "雷纹合金机械外壳 ×1"], "output": "旧世焦土折跃门 ×1"}]}, {"id": "hunt_pyroclast", "advancementId": "annihilation:aether/hunt_pyroclast", "era": 2, "track": "explore", "col": 4.3, "row": 6.8, "frame": "task", "title": "熄灭深渊锻造傀儡", "description": "击杀盘踞恶地与下界的【熔核锻造傀儡】，缴获工业钨粉与硫磺", "unlockHint": "在核废土或高温地带讨伐熔核锻造傀儡获取硫与矿渣", "icon": "annihilation:sulfur_dust", "parents": ["wasteland_gate"], "recipes": [{"kind": "机器配方 (centrifuge)", "inputs": ["煤粉 ×1"], "output": "工业硫磺粉 (S) ×1"}, {"kind": "机器配方 (crusher_mk2)", "inputs": ["煤炭 ×1"], "output": "工业硫磺粉 (S) ×1"}, {"kind": "机器配方 (crusher_mk3)", "inputs": ["netherrack ×1"], "output": "工业硫磺粉 (S) ×2"}]}, {"id": "e3_key", "advancementId": "annihilation:aether/e3_key", "era": 3, "track": "industry", "col": 5.6, "row": 0.5, "frame": "goal", "title": "E3 钥匙：暮影合金外壳", "description": "以雷纹外壳升级出【暮影合金外壳】，正式踏入裂变核能与元素提纯纪元", "unlockHint": "合成暮影合金外壳，跨入 E3 核能与元素分离时代", "icon": "annihilation:duskshade_alloy_casing", "parents": ["acid_leaching"], "recipes": [{"kind": "工作台合成", "inputs": ["暮影合金板 ×4", "暮影电路板 ×2", "暮影合金齿轮 ×2", "雷纹合金机械外壳 ×1"], "output": "暮影合金机械外壳 ×2"}]}, {"id": "matter_comp", "advancementId": "annihilation:aether/matter_comp", "era": 3, "track": "industry", "col": 6.5, "row": 0.0, "frame": "task", "title": "重子压实：物质团", "description": "建造重子物质压缩机，为后续正反物质对撞储备重子物质团", "unlockHint": "建造重子物质压缩机，为高阶奇点压制储备物质团", "icon": "annihilation:matter_compressor", "parents": ["e3_key"], "recipes": [{"kind": "工作台合成", "inputs": ["暮影合金板 ×4", "暮影合金齿轮 ×2", "暮影合金机械外壳 ×1", "活塞 ×1", "铁块 ×1"], "output": "重子物质压缩机 ×1"}]}, {"id": "fission_online", "advancementId": "annihilation:aether/fission_online", "era": 3, "track": "energy", "col": 5.8, "row": 2.5, "frame": "goal", "title": "临界点火：裂变反应堆", "description": "制造核裂变反应堆控制器，搭建高功率裂变堆芯", "unlockHint": "建造核裂变反应堆控制器与多方块电站并安全点火", "icon": "annihilation:fission_reactor_controller", "parents": ["e3_key", "coolant_loop"], "recipes": [{"kind": "工作台合成", "inputs": ["反应堆外壳 ×4", "雷纹合金机械外壳 ×1", "雷纹合金线圈 ×2", "红石块 ×1", "冷却液桶 ×1"], "output": "裂变反应堆控制器 ×1"}]}, {"id": "purex_cycle", "advancementId": "annihilation:aether/purex_cycle", "era": 3, "track": "energy", "col": 6.8, "row": 2.1, "frame": "task", "title": "PUREX 乏燃料闭环再生", "description": "在酸浸釜溶解乏燃料棒，并在 P507 萃取箱回收浓缩铀与『凋』相精炼粉", "unlockHint": "乏燃料棒酸浸 + 萃取，再生浓缩铀与高阶凋相原料", "icon": "annihilation:enriched_uranium", "parents": ["fission_online"], "recipes": [{"kind": "机器配方 (centrifuge)", "inputs": ["六氟化铀气瓶 (UF6) ×1"], "output": "浓缩铀 ×3"}, {"kind": "机器配方 (centrifuge)", "inputs": ["铀粉 ×1"], "output": "浓缩铀 ×1"}]}, {"id": "hunt_wraith", "advancementId": "annihilation:aether/hunt_wraith", "era": 3, "track": "explore", "col": 5.8, "row": 7.2, "frame": "task", "title": "净化辐射畸变体", "description": "击杀游荡于幽暗沼泽与荒原的【衰变辐射畸变体】，采集铀粉与『凋』相精粹", "unlockHint": "清理核废土或辐射区的衰变辐射畸变体", "icon": "annihilation:deatho_crude_concentrate", "parents": ["fission_online", "wasteland_gate"], "recipes": [{"kind": "核废土生态讨伐", "inputs": ["前往【核废土旧世】(E2 折跃门)", "携带抗辐装备与元素武装"], "output": "击杀辐射畸变体获取核素战利品"}]}, {"id": "ep_capture", "advancementId": "annihilation:aether/ep_capture", "era": 3, "track": "element", "col": 5.8, "row": 4.2, "frame": "task", "title": "EP 十一相光谱捕集", "description": "建造 EP 环境多相捕集塔，扫描群系 11 元素连续丰度谱", "unlockHint": "建造 EP 元素捕集塔，按群系丰度平等抽取全部 11 元素（水 1×/冷却液 2×/液态以太 4×）", "icon": "annihilation:element_purifier", "parents": ["e3_key"], "recipes": [{"kind": "工作台合成", "inputs": ["铝板 ×2", "4A合成沸石分子筛 ×1", "暮影合金板 ×2", "暮影合金机械外壳 ×1", "银线圈 ×2", "漏斗 ×1"], "output": "EP 环境多相捕集塔 ×1"}]}, {"id": "sx_line", "advancementId": "annihilation:aether/sx_line", "era": 3, "track": "element", "col": 6.8, "row": 3.6, "frame": "task", "title": "湿法 P507 逆流萃取线", "description": "建造 P507 逆流串级萃取箱，精炼火/雷/地相元素并支援 PUREX 核回收", "unlockHint": "搭建湿法 P507 逆流萃取线，精炼 火/雷/地 高纯金属元素", "icon": "annihilation:mixer_settler_bank", "parents": ["ep_capture"], "recipes": [{"kind": "工作台合成", "inputs": ["铅板 ×2", "玻璃 ×1", "暮影合金齿轮 ×2", "暮影合金机械外壳 ×1", "镍板 ×2", "P507有机萃取剂瓶 ×1"], "output": "逆流萃取箱 ×1"}]}, {"id": "cryo_line", "advancementId": "annihilation:aether/cryo_line", "era": 3, "track": "energy", "col": 6.8, "row": 3.0, "frame": "task", "title": "林德双塔深冷精馏线", "description": "建造林德深冷精馏塔，提纯冰/水/风相并副产聚变氘气瓶", "unlockHint": "建造林德双塔深冷精馏塔，分离 冰/水/风 及聚变燃料", "icon": "annihilation:cryogenic_distillation_column", "parents": ["ep_capture"], "recipes": [{"kind": "工作台合成", "inputs": ["铝板 ×4", "冷却液桶 ×1", "暮影合金机械外壳 ×2", "银线圈 ×2"], "output": "深冷精馏塔 ×1"}]}, {"id": "institute_monument", "advancementId": "", "era": 3, "track": "explore", "col": 5.5, "row": 5.7, "frame": "goal", "title": "11 座唯一超级分研院与博物馆", "description": "探索 169×159×90 博物馆级分研院综合体：公共科学博物馆、四层科研楼、停机坪穿梭机与地下金库，85% EP 特富集场！", "unlockHint": "按 K 打开星图定位主世界 7 座、核废土 2 座、以太彼岸 2 座共 11 座唯一 169×159 超级分研院", "icon": "annihilation:sanctum_core_pyro", "parents": ["ep_capture"], "recipes": [{"kind": "全存档 11 座唯一巨构", "inputs": ["主世界 7 座(火/冰/水/雷/风/木/生)", "核废土 2 座(地/凋)", "以太彼岸 2 座(光/空)"], "output": "169×159×90 超级分研院（中庭 85% EP 锚点 + 博物馆 + 金库）"}]}, {"id": "sanctum_discovery", "advancementId": "annihilation:aether/sanctum_discovery", "era": 3, "track": "explore", "col": 6.5, "row": 5.7, "frame": "goal", "title": "上古圣所统御定标", "description": "探索主世界、核废土旧世与以太彼岸的 11 座元素超级分研院，夺取任意【统御定标芯片】", "unlockHint": "攻略分研院中央守卫者，获取对应元素的统御定标芯片", "icon": "annihilation:pyro_mastery_chip", "parents": ["institute_monument"], "recipes": [{"kind": "分研院定标获取", "inputs": ["击败分研院【圣所守卫者】(950 HP)", "或开启地下双层防爆金库展柜"], "output": "11 枚元素统御定标芯片（作模具永不消耗）"}]}, {"id": "hunt_guardian", "advancementId": "annihilation:aether/hunt_guardian", "era": 3, "track": "explore", "col": 7.4, "row": 5.4, "frame": "goal", "title": "解构上古机甲守卫", "description": "击败【上古圣所守卫者】，回收失落的以太相位引擎残骸", "unlockHint": "击败 950 HP 双阶段 11 技能上古圣所机甲守卫，收获相位引擎残片", "icon": "annihilation:phase_engine_scrap", "parents": ["sanctum_discovery"], "recipes": [{"kind": "分研院 Boss 战", "inputs": ["任意 169×159 分研院中庭/地下金库", "50% 血量二阶段用双元素反应破 60% 物理减伤"], "output": "必掉对应元素统御芯片与高阶核心材"}]}, {"id": "lore_collector", "advancementId": "annihilation:aether/lore_collector", "era": 3, "track": "explore", "col": 7.4, "row": 6.2, "frame": "task", "title": "上古联邦黑匣子考古", "description": "收集并破译 UEG 联邦加密黑匣子，拼凑黄金纪元至火种协议真相", "unlockHint": "在分研院与总馆展柜中收集 #01~#08 黄金纪元黑匣子日志芯片", "icon": "annihilation:ueg_lore_chip_1", "parents": ["sanctum_discovery"], "recipes": [{"kind": "文明考古收藏", "inputs": ["11 座分研院公共博物馆展柜", "星港圣殿东翼黄金纪元总博物馆"], "output": "完整集齐 #01~#08 UEG 加密黑匣子（右键或终端[档案]翻阅）"}]}, {"id": "hunt_phase_jelly", "advancementId": "annihilation:aether/hunt_phase_jelly", "era": 3, "track": "explore", "col": 6.7, "row": 6.9, "frame": "task", "title": "高空相位猎手", "description": "击杀漂浮于高山云海的【相位织网水母】，采集高空风/光本征晶粉", "unlockHint": "在高空/彼岸讨伐相位织网水母收集风相精矿", "icon": "annihilation:anemo_crude_concentrate", "parents": ["ep_capture"], "recipes": [{"kind": "以太彼岸高空狩猎", "inputs": ["穿越【以太彼岸相位门】抵达浮岛星海", "推荐电磁导轨弩 44m 瞬发对空狙击"], "output": "击杀相位浮灵掉落相位引擎残片"}]}, {"id": "e4_key", "advancementId": "annihilation:aether/e4_key", "era": 4, "track": "industry", "col": 7.6, "row": 0.5, "frame": "goal", "title": "E4 钥匙：恒星合金外壳", "description": "由暮影外壳升级出【恒星合金外壳】，进入高维芯片、以太与反物质纪元", "unlockHint": "合成恒星合金外壳，解锁 E4 聚变、单晶硅与以太彼岸", "icon": "annihilation:starheart_alloy_casing", "parents": ["e3_key"], "recipes": [{"kind": "工作台合成", "inputs": ["星核合金板 ×4", "恒星电路板 ×2", "星核合金齿轮 ×2", "暮影合金机械外壳 ×1"], "output": "恒星合金外壳 ×2"}]}, {"id": "cz_wafer", "advancementId": "annihilation:aether/cz_wafer", "era": 4, "track": "industry", "col": 8.5, "row": 0.0, "frame": "task", "title": "9N 悬浮区熔单晶硅", "description": "建造柴氏单晶炉，拉制多晶硅晶锭与高维相位光刻晶圆", "unlockHint": "建造柴氏单晶拉晶炉，制备 9N 悬浮区熔单晶硅与光相晶体", "icon": "annihilation:czochralski_puller", "parents": ["e4_key"], "recipes": [{"kind": "工作台合成", "inputs": ["星核合金板 ×4", "玻璃 ×2", "恒星合金线圈 ×2", "恒星合金外壳 ×1"], "output": "单晶拉制炉 ×1"}]}, {"id": "antimatter_sky", "advancementId": "annihilation:aether/antimatter_sky", "era": 4, "track": "industry", "col": 8.5, "row": 1.0, "frame": "goal", "title": "云端捕手：高空反物质", "description": "建造高空反物质捕集器（须置于 Y≥128 露天）收集反物质团", "unlockHint": "在高空架设反物质捕集器，为 E5 对撞反应积累反物质", "icon": "annihilation:antimatter_collector", "parents": ["e4_key"], "recipes": [{"kind": "工作台合成", "inputs": ["重子磁约束衬套 (冰+地) ×4", "恒星合金线圈 ×2", "零阻超导线圈 (冰+雷) ×2", "恒星合金外壳 ×1"], "output": "高空反物质捕集器 ×1"}]}, {"id": "deuterium_tritium", "advancementId": "annihilation:aether/deuterium_tritium", "era": 4, "track": "energy", "col": 7.8, "row": 2.9, "frame": "task", "title": "聚变之种：氘与氚", "description": "从深冷精馏获得氘气瓶，迈向人工太阳的能源跃迁", "unlockHint": "深冷提纯氘与氚气瓶，点亮受控核聚变之种", "icon": "annihilation:deuterium_cell", "parents": ["cryo_line"], "recipes": [{"kind": "深冷精馏塔（副产氘）", "inputs": ["水相 1N 粗相 ×1", "空耐压钢瓶 ×1", "冷却液 200 mB"], "output": "水相精炼晶粉 ×2 + 聚变氘气瓶 ×1"}, {"kind": "以太相位反应塔（锂增殖氚）", "inputs": ["锂粉 ×2", "空耐压钢瓶 ×1"], "output": "聚变氚气瓶 ×1"}]}, {"id": "tokamak_fusion", "advancementId": "annihilation:aether/tokamak_fusion", "era": 4, "track": "energy", "col": 8.7, "row": 2.9, "frame": "challenge", "title": "人工太阳：托卡马克聚变堆", "description": "建成【托卡马克氘氚聚变产能堆】，输出 500k~1M E/t 级超核能源！", "unlockHint": "启动托卡马克聚变反应堆，跨入百万瓦级清洁能源", "icon": "annihilation:tokamak_fusion_reactor", "parents": ["deuterium_tritium", "e4_key"], "recipes": [{"kind": "工作台合成", "inputs": ["暮影合金板 ×4", "冷却液桶 ×1", "暮影合金线圈 ×2", "暮影合金机械外壳 ×1", "钨板 ×1"], "output": "托卡马克氘氚聚变产能堆 ×1"}]}, {"id": "aether_siphon", "advancementId": "annihilation:aether/aether_siphon", "era": 4, "track": "energy", "col": 8.5, "row": 2.0, "frame": "goal", "title": "以太相位虹吸与潘宁阱", "description": "建造以太相位反应塔虹吸液态以太（断冷将引发亚空间噬元入侵！）", "unlockHint": "建造以太相位反应堆，虹吸并稳定高维以太能量", "icon": "annihilation:aether_phase_reactor", "parents": ["e4_key"], "recipes": [{"kind": "工作台合成", "inputs": ["星核合金板 ×4", "上古相位引擎残片 ×2", "恒星合金线圈 ×2", "恒星合金外壳 ×1"], "output": "以太相位反应塔 ×1"}]}, {"id": "liquid_aether_get", "advancementId": "annihilation:aether/liquid_aether_get", "era": 4, "track": "energy", "col": 9.4, "row": 2.0, "frame": "task", "title": "星钢靛蓝：液态以太", "description": "装桶获取液态以太，可用于裂变堆 2× 超频、托卡马克增压与以太神装", "unlockHint": "获得星钢靛蓝液态以太，可将 EP 塔捕集效率提升至 4×", "icon": "annihilation:liquid_aether_bucket", "parents": ["aether_siphon"], "recipes": [{"kind": "以太相位反应塔", "inputs": ["相位引擎残片 ×1", "冷却液 250 mB（防失超刷噬元生物）"], "output": "以太粉 ×2 + 液态以太 1000 mB"}]}, {"id": "infinite_aether", "advancementId": "annihilation:aether/infinite_aether", "era": 4, "track": "energy", "col": 10.3, "row": 2.0, "frame": "goal", "title": "永动虹吸泉：无限以太", "description": "合成无限以太源，自动向相邻裂变堆与化工塔泵送液态以太", "unlockHint": "构筑无限以太虹吸泉，彻底解放后期流体与能源供给", "icon": "annihilation:infinite_aether", "parents": ["liquid_aether_get"], "recipes": [{"kind": "工作台合成", "inputs": ["以太相位晶块 ×4", "液态以太桶 ×2", "零阻超导线圈 (冰+雷) ×2", "恒星合金外壳 ×1"], "output": "无限液态以太源 ×1"}]}, {"id": "sfe_bio", "advancementId": "annihilation:aether/sfe_bio", "era": 4, "track": "element", "col": 7.8, "row": 3.8, "frame": "task", "title": "-80°C 超临界生命冻干", "description": "建造超临界萃取与真空冻干机，安全提炼木/生/凋热敏相（切忌入电炉！）", "unlockHint": "建造 -80°C 超临界冻干机，无损提纯 木/生/凋 生物法则元素", "icon": "annihilation:supercritical_lyophilizer", "parents": ["e4_key", "ep_capture"], "recipes": [{"kind": "工作台合成", "inputs": ["星核合金板 ×4", "冷却液桶 ×2", "钨齿轮 ×2", "恒星合金外壳 ×1"], "output": "超临界真空冻干机 ×1"}]}, {"id": "ec_sinter", "advancementId": "annihilation:aether/ec_sinter", "era": 4, "track": "element", "col": 8.6, "row": 4.3, "frame": "task", "title": "EC 热等静压本征烧结", "description": "建造 EC 热等静压烧结机，用上古统御芯片压制 11 本征元素稳态块", "unlockHint": "使用热等静压机将高纯元素烧结为本征压块", "icon": "annihilation:hip_element_compressor", "parents": ["e4_key", "sx_line", "sfe_bio"], "recipes": [{"kind": "工作台合成", "inputs": ["钨板 ×4", "铁砧 ×2", "星核合金齿轮 ×2", "恒星合金外壳 ×1"], "output": "EC 热等静压烧结机 ×1"}]}, {"id": "dual_catalysts", "advancementId": "annihilation:aether/dual_catalysts", "era": 4, "track": "element", "col": 9.4, "row": 3.6, "frame": "task", "title": "六大双元素工业合晶", "description": "在以太反应塔合成超导线圈、星壁、重子衬套、跃迁棱镜与生灭催化剂", "unlockHint": "合成六大双元素工业合晶，驱动高阶奇点配方", "icon": "annihilation:duality_catalyst", "parents": ["aether_siphon", "ec_sinter"], "recipes": [{"kind": "以太相位反应塔（E4 四大母材）", "inputs": ["冰+雷→超导线圈×4", "火+水→王水×4", "地+火→第一壁×4", "冰+地→约束衬套×4"], "output": "对应双元素工业高阶母材"}, {"kind": "以太相位反应塔（E5 两大终局母材）", "inputs": ["空压块+光压块 → 跨维折跃棱镜×2", "生压块+凋压块 → 生灭双极奇点媒质×2"], "output": "终局奇点压制与湮灭合金核心原料"}]}, {"id": "first_blade", "advancementId": "annihilation:aether/first_blade", "era": 4, "track": "element", "col": 9.4, "row": 4.6, "frame": "task", "title": "元素魔导战刃", "description": "铸造任意一把本征元素魔导战刃，激活 55 种双元素战斗反应", "unlockHint": "锻造首把元素魔导战刃（置于通用能量充能底座或携带供能核心高速补能）", "icon": "annihilation:pyro_blade", "parents": ["ec_sinter"], "recipes": [{"kind": "工作台合成", "inputs": ["本征[火]稳态压块 ×2", "星核合金锭 ×1"], "output": "炽热之舞 ×1"}]}, {"id": "first_railbow", "advancementId": "annihilation:aether/first_railbow", "era": 4, "track": "element", "col": 10.2, "row": 4.1, "frame": "task", "title": "44m 电磁相位狙击", "description": "铸造任意一把本征元素电磁导轨弓弩，专克高空相位护盾", "unlockHint": "制造 44m 电磁相位轨道狙击弓，远程触发 55 种元素反应", "icon": "annihilation:optico_railbow", "parents": ["first_blade"], "recipes": [{"kind": "工作台合成", "inputs": ["虚界合金锭 ×2", "本征[光]稳态压块 ×3", "虚界合金线圈 ×1"], "output": "「中子星」 ×1"}]}, {"id": "first_artifact", "advancementId": "annihilation:aether/first_artifact", "era": 4, "track": "element", "col": 10.2, "row": 4.8, "frame": "task", "title": "法器与辐射净化术", "description": "铸造任意一件本征元素法器（水/生法器可瞬间净化裂变核辐射中毒！）", "unlockHint": "制造元素法器，支持范围元素附着与核辐射净化术", "icon": "annihilation:hydro_artifact", "parents": ["first_blade"], "recipes": [{"kind": "工作台合成", "inputs": ["恒星合金线圈 ×2", "本征[水]稳态压块 ×2", "星核合金锭 ×1"], "output": "天一校注 ×1"}]}, {"id": "energy_core", "advancementId": "annihilation:aether/energy_core", "era": 4, "track": "element", "col": 10.2, "row": 5.4, "frame": "task", "title": "随身无线用能核", "description": "制作能量恢复接口/协议/传输核心，从厂区产能口抽能为全身神兵无损续航", "unlockHint": "制作随身无线供能核心，放背包自动为全套神兵补能", "icon": "annihilation:energy_recovery_protocol", "parents": ["first_blade"], "recipes": [{"kind": "工作台合成", "inputs": ["虚界合金板 ×4", "高维相位集成电路 ×2", "以太相位锭 ×2", "能量恢复接口 ×1"], "output": "能量恢复协议 ×1"}]}, {"id": "aether_gate", "advancementId": "", "era": 4, "track": "explore", "col": 8.3, "row": 6.2, "frame": "goal", "title": "以太彼岸相位门（能量界）", "description": "跨维折跃至【能量界·以太彼岸】(E4-E6)：抵达南侧接驳台，正面仰望 249×245 双界沙漏总控星港圣殿！", "unlockHint": "建造以太彼岸相位门，前往能量界探索 光/空 分研院与中心星港圣殿", "icon": "annihilation:aether_realm_gate_controller", "parents": ["e4_key"], "recipes": [{"kind": "工作台合成", "inputs": ["星核合金板 ×4", "以太相位锭 ×2", "光刻高维相位晶圆 ×2", "恒星合金外壳 ×1"], "output": "以太彼岸相位门 ×1"}]}, {"id": "hunt_voidspawn", "advancementId": "annihilation:aether/hunt_voidspawn", "era": 4, "track": "explore", "col": 9.1, "row": 6.9, "frame": "task", "title": "驱逐厂区噬能蛭", "description": "击杀亚空间渗透而来的【噬元生物】，守护你的化工能网", "unlockHint": "清剿以太断冷或能量界滋生的噬元生物群", "icon": "annihilation:aether_dust", "parents": ["aether_siphon", "aether_gate"], "recipes": [{"kind": "机器配方 (crusher_mk5)", "inputs": ["以太相位锭 ×1"], "output": "以太相位晶粉 ×1"}]}, {"id": "monument_beacon", "advancementId": "", "era": 4, "track": "explore", "col": 9.1, "row": 5.7, "frame": "task", "title": "UEG 遗迹重构信标（防坏档）", "description": "当唯一巨构意外被核爆摧毁时，携跨维补足物料在原址 180 格内右键，即可无损重建整座超级巨构（不重复刷箱）。", "unlockHint": "防坏档终极保险：集齐跨维物料在被毁唯一遗迹原址 180 格内应急重构", "icon": "annihilation:monument_restoration_beacon", "parents": ["aether_gate"], "recipes": [{"kind": "工作台合成", "inputs": ["视界奇点稳定器 ×2", "以太相位锭 ×2", "光刻高维相位晶圆 ×2", "恒星合金外壳 ×1", "上古相位引擎残片 ×2"], "output": "UEG 遗迹重构信标 ×1"}]}, {"id": "e5_key", "advancementId": "annihilation:aether/e5_key", "era": 5, "track": "industry", "col": 9.6, "row": 0.5, "frame": "goal", "title": "E5 钥匙：虚界合金外壳", "description": "以恒星合金外壳与超导线圈铸成【虚界合金外壳】，触碰宇宙底层视界", "unlockHint": "合成虚界合金外壳，开启 E5 正反物质湮灭纪元", "icon": "annihilation:voidreach_alloy_casing", "parents": ["antimatter_sky", "cz_wafer"], "recipes": [{"kind": "工作台合成", "inputs": ["虚界合金板 ×4", "虚界电路板 ×2", "虚界合金齿轮 ×2", "恒星合金外壳 ×1"], "output": "虚界合金外壳 ×2"}]}, {"id": "collider_online", "advancementId": "annihilation:aether/collider_online", "era": 5, "track": "energy", "col": 10.4, "row": 1.1, "frame": "goal", "title": "磁约束正反物质对撞", "description": "建造湮灭反应腔并环绕 4 座磁约束环，安全合成湮灭粒", "unlockHint": "在 4 座磁约束环保护下启动正反物质湮灭反应腔（0% 爆炸率）", "icon": "annihilation:annihilation_chamber", "parents": ["e5_key"], "recipes": [{"kind": "工作台合成", "inputs": ["虚界合金板 ×4", "超导磁约束环 ×2", "抗中子恒星第一壁 (地+火) ×2", "虚界合金外壳 ×1"], "output": "正反物质湮灭反应腔 ×1"}]}, {"id": "annihilation_power", "advancementId": "annihilation:aether/annihilation_power", "era": 5, "track": "energy", "col": 11.2, "row": 1.5, "frame": "challenge", "title": "亿级引擎：正反物质产能核", "description": "建成【正反物质湮灭产能核】，最高输出 250,000,000 E/t 驱动空元造物炉！", "unlockHint": "建造亿瓦级正反物质湮灭产能核，实现终极海量供能", "icon": "annihilation:annihilation_power_core", "parents": ["collider_online"], "recipes": [{"kind": "工作台合成", "inputs": ["湮灭物质锭 ×4", "视界奇点稳定器 ×1", "超导磁约束环 ×2", "虚界合金外壳 ×1", "以太相位锭 ×1"], "output": "正反物质湮灭产能核 ×1"}]}, {"id": "singularity_forge", "advancementId": "annihilation:aether/singularity_forge", "era": 5, "track": "industry", "col": 11.1, "row": 0.5, "frame": "challenge", "title": "视界奇点坍缩", "description": "建造视界奇点压制机，将湮灭锭压制为【湮灭奇点】", "unlockHint": "以奇点压制机坍缩出第一颗湮灭奇点", "icon": "annihilation:singularity_press", "parents": ["collider_online", "matter_comp"], "recipes": [{"kind": "工作台合成", "inputs": ["虚界合金板 ×4", "视界奇点稳定器 ×2", "生灭双极奇点媒质 (生+凋) ×2", "虚界合金外壳 ×1"], "output": "视界奇点压制机 ×1"}]}, {"id": "nexus_starport", "advancementId": "", "era": 5, "track": "explore", "col": 10.1, "row": 6.2, "frame": "goal", "title": "双界沙漏总控星港圣殿 (249×245)", "description": "以太彼岸中心全档唯一太空城巨构：120 格星环决战场、4 座裂爪磁极尖塔、黄金纪元总博物馆、12 舱生态休眠穹顶与三层舰桥。", "unlockHint": "登上 249×245×171 双界沙漏总控星港圣殿，在 120 格天体星盘祭坛迎战最终 Boss", "icon": "annihilation:aether_altar_core", "parents": ["aether_gate", "singularity_forge"], "recipes": [{"kind": "工作台合成", "inputs": ["以太相位板 ×4", "亚空间折跃棱镜 (空+光) ×1", "虚界合金板 ×2", "湮灭奇点 ×1", "高维相位集成电路 ×1"], "output": "以太相位祭坛核心 ×1"}]}, {"id": "slay_devourer", "advancementId": "annihilation:aether/slay_devourer", "era": 5, "track": "explore", "col": 11.1, "row": 6.2, "frame": "challenge", "title": "终局讨伐：以太吞噬者", "description": "搭建祭坛召唤并击破四环旋转巨构 Boss【以太吞噬者】的 11 相护盾！", "unlockHint": "在星港祭坛投入奇点激活 4200 HP 三阶段巨构 Boss【以太吞噬者】，夺回失控相位核心", "icon": "annihilation:rogue_phase_core", "parents": ["nexus_starport", "singularity_forge"], "recipes": [{"kind": "星港圣殿 5×5 奇点祭坛", "inputs": ["磁约束环 ×4", "奇点稳定器 ×4", "手持湮灭奇点右键祭坛核心"], "output": "召唤 4200 HP 三阶段【以太吞噬者】→ 必掉失控相位核心"}]}, {"id": "e6_key", "advancementId": "annihilation:aether/e6_key", "era": 6, "track": "industry", "col": 12.1, "row": 0.5, "frame": "challenge", "title": "E6 钥匙：湮灭合金外壳", "description": "升级出白金终局【湮灭合金外壳】，掌握重塑宇宙物质的终极权限", "unlockHint": "合成终极湮灭合金外壳，破译 E6 黄金纪元终局科技", "icon": "annihilation:annihilation_alloy_casing", "parents": ["slay_devourer"], "recipes": [{"kind": "工作台合成", "inputs": ["湮灭合金板 ×4", "湮灭电路板 ×2", "湮灭合金齿轮 ×2", "虚界合金外壳 ×1"], "output": "湮灭合金外壳 ×2"}]}, {"id": "annihilation_sword", "advancementId": "annihilation:aether/annihilation_sword", "era": 6, "track": "element", "col": 12.1, "row": 4.1, "frame": "challenge", "title": "终焉裁决：造就一个『不存在』", "description": "锻造至高奇点神兵【湮灭之剑】，一剑抹除 25% 最大生命并击碎相位盾！", "unlockHint": "锻造冠名超模终局神剑【湮灭之剑】", "icon": "annihilation:annihilation_sword", "parents": ["singularity_forge", "e6_key"], "recipes": [{"kind": "工作台合成", "inputs": ["湮灭合金锭 ×2", "湮灭奇点 ×1"], "output": "湮灭之剑 ×1"}]}, {"id": "annihilation_armor", "advancementId": "annihilation:aether/annihilation_armor", "era": 6, "track": "element", "col": 12.1, "row": 4.9, "frame": "challenge", "title": "不存在之躯：湮灭四件套", "description": "集齐湮灭合金四件套，激活全天候创造飞行与绝境相位回溯护盾！", "unlockHint": "锻造四件套星辉飞行神甲【湮灭战甲】", "icon": "annihilation:annihilation_chestplate", "parents": ["singularity_forge", "e6_key"], "recipes": [{"kind": "工作台合成", "inputs": ["湮灭合金板 ×8", "湮灭奇点 ×1"], "output": "湮灭奇点胸甲 ×1"}]}, {"id": "e6_graduation", "advancementId": "annihilation:aether/e6_graduation", "era": 6, "track": "industry", "col": 13.0, "row": 2.0, "frame": "challenge", "title": "火种重燃：纪元毕业", "description": "建造空元造物炉、世界环境库还原终端或世界基因库复苏终端，执掌重启世界之力！", "unlockHint": "点亮空元造物炉与重启世界终端，封堵双界连接点！", "icon": "annihilation:void_creation_furnace", "parents": ["e6_key", "annihilation_power"], "recipes": [{"kind": "工作台合成", "inputs": ["湮灭奇点 ×4", "失控以太相位引擎核心 ×2", "以太相位晶块 ×2", "湮灭合金外壳 ×1"], "output": "空元造物炉 ×1"}]}, {"id": "world_reboot_dual_ring", "advancementId": "annihilation:aether/world_reboot_dual_ring", "era": 6, "track": "explore", "col": 13.0, "row": 3.6, "frame": "challenge", "title": "重塑蔚蓝：世界重启双环", "description": "集齐世界环境库还原终端与世界基因库复苏终端，将破碎荒芜的主世界逐环（最高 96m）复原为绿意盎然的正常主世界！", "unlockHint": "同时运行世界环境库还原终端（逐环重建岩层沃土清泉）与世界基因库复苏终端（覆绿生林复苏生灵），将破碎主世界长回正常世界！", "icon": "annihilation:world_environment_bank", "parents": ["e6_graduation"], "recipes": [{"kind": "工作台合成", "inputs": ["本征[地]稳态压块 ×2", "本征[水]稳态压块 ×1", "以太相位晶块 ×2", "失控以太相位引擎核心 ×1", "本征[风]稳态压块 ×2", "湮灭合金外壳 ×1"], "output": "世界环境库还原终端 ×1"}]}], "webIcons": {"annihilation:data_research_terminal": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA9klEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBCcT4+P4Nw6O718H0wzvXwFg/PBaFhmFktSDA6OAT8//+rStkueD9mxcMLCAGv6AI2ERBEQmiNYL0wA1ABvcePWLAB5Tk5FD4TPgUi0elodDYABMuCf+icoaXy2aB2SAaxCfaAPGoNIaNfZ1wg0AAxifKgJdQm/FphAEWdIG/n17h1cDAQEQgTl2whoFXRAoFg8SwAUZQQgIlZXLSwYPbVyBeePHkPsOvnz8Yvn/9TJQByGrhXmBj5wDT/NG5YIwOkMVhasFeAGVnUK4iB/z68Y0BAO1PeWk8spfdAAAAAElFTkSuQmCC", "annihilation:ueg_element_orrery": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABOUlEQVR4nKWTy26EMAxFQwivDXv+rN/cb2AFElskQEB4jo4ro6HTStXUkmfi2L6+tkOwfH6c5h/i+Jnn+a3kpmmMVaMsS5OmqRmGwWzbJqB934s9TZMZx9F470U1FglogeB93yXwcgSB/K/rKr7zPE0cx3JvrTVd10m8UwYgE0CCc+5KVAnDUGwFU7F6iKJIkAk4jkMSsiyTikmSiI87FPsFwHsvVWGBMAfACKYiPkAAfxb7nQFA2i/BKEDaFveA39aIaKDOAYUuYJpAS9g64BuDbdvEoUMiGZvKKOyWZRFg2L4AIFRHCSZI2QCEDSjyvB2nB+ixV4J4CzCCCWCcdY3K8scZJEkiFXXSDJQEbQf/r1uoqsrkeS5nXiZ961vQ1epM6ro2RVF83elTbtv2hvwXuZ4yX9W78gB/k+rMSYxQogAAAABJRU5ErkJggg==", "annihilation:steel_casing": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAo0lEQVR4nGNgoBAwwhjTlmz9T4rGrBhvsF5GmGY7GwuiNWdnpDM8fnCH4d6NC4wsyBLHT5xmOHv2LF7NxsbGKHwmZA4hzdjUMDFQCJiwCe7avBrsVBCNzMYGWLAJuvmGotDobKJcAAIwF8DYNHEBCzZBZJuRbcdmCAs+FxADmJA56IkEG0BXA3cBKHkSA65fPo/Ch2cmJQ0DkjITKB+Qoh4nAADTckCtf/4MLwAAAABJRU5ErkJggg==", "annihilation:furnace_generator": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA8UlEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBBcT4+P4Nw8d3rxn4hUQZPrx9BVfwYYEug0DCZRRNAsJicLUgwAKTgAmAFMCAQvFLFD66WrgB/IIiYFcIikgQ5fT3b16A9YBoFnTJ21fO4NWsqmOCwmfCpsjYwg4rjQ0wMVAImCg1gAWb4MHcrwwMJmwMDJaoNM+UX0S64PhlBgZLXUyaaC9YYtEMorEARgefmP+gpExOOnhw+wokDF48uc/w6+cPhu9fPxNlALJauBfY2DnA9Mv472CMDpDFYWrBXgBlZ1CuIgf8+vGNAQA6KmKG4xsvmAAAAABJRU5ErkJggg==", "annihilation:ueg_wireless_power_hub": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAuklEQVR4nGM0cQj4/+PbFwYOLh4GcmgmSjSDaBYYZ0vGI4aEDVYMT+7fZMAHNPTNGRYEHGMIWaQF1seoY+byH2QID58AXNGNiydxaoaBNy+egF3ABHMBsiZkhdjEQGoxwgAEcBmCrhkEYPqYYCahK4BpxKYZBLC6AF8YoIvhdAGxAK8LNAgEIl4XaKD5GVfAYnWBBo4Aw2YITB8jLC+ISMhg1YDLG18+fUB1ASh54tOMLAdSi+GCAcuNAEzC6ksvUDyFAAAAAElFTkSuQmCC", "annihilation:compute_module_mk1": "", "annihilation:thundervein_alloy_casing": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABiUlEQVR4nKVTTUsCURQ9o290mNLBD5KsKGNokYStpCBw0zraBi3bWuC6H+F/aBltw1UfUEFBhGlIZJl9IC0iGmU0nZx4b5hphAYMz+bey+Occ+997wEDgjOT8+2k3i9pJZvHW+OLcYlJTm6k+3aVdzZp0KkIsR9kw+soLY+DAweB5zDi90COighLHiiqhkKlDt/uPQAmwEDsApQcedKsuoU2ilcNlmtbGQgxYC8e7OmG2AvqTPHQ6eBR1DGlGjXNxcs8GoEQ2loXAnH9LSDw1k6RkiVUrxVoPj9SMaB6mMMCzyP3y2Vw2Qs6s4nj8ieLEycFK6eQBOIsIEdFY17qKkssryUmrZxiOiQ4C4QlD2rpDBbPDNfRfLWnG4qxgNdZQFE1DHHAwdoqc31emrP2YaLZ/nYWKFTquKi8IHFbxB2ZxUyriWmeh7tkRDaS0ukRIPaCPhJ3PIh9rgvXzSk+RMJmpm1TZ0qeP3pF2fYW2L1Fhr26HDIW2C/K7yr7D9bFU5H/CJifaWD8AOQ/grzTyggeAAAAAElFTkSuQmCC", "annihilation:industrial_electrolyzer": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA3UlEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBCcT4+P4Nw6O718H0wzvXwNgkKR2FhmFktSDA6OAT8//+rStkueD9mxcMLCAGv6AI2ERBEQmiNYL0gGgmdMnbV84wFJVVgWkQ/mLlCqYNTMzANDpgwmdTePd0huez2vG6hgmf5MrSTLyaCRoAcwVFBqwk4AomSmynShgwghISKCmTkw4e3L4CSUgvntxn+PXzB8P3r5+JMgBZLdwLbOwcYJovMguM0QGyOEwt2Aug7AzKVeSAXz++MQAAGtd3ul0N+W8AAAAASUVORK5CYII=", "annihilation:coolant_processor": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABD0lEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBBcT4+P4Nw8d3rxn4hUQZPrx9BZac/uY2Q6aIKpyGAQFhMbhaEGB08In5f//WFbJc8P7NC4gL+AVFwK4QFJEgWiNID9wAZHD/0SM4+88niHcYRYTgYioSSijqWVB4DAwMtTuuwtn1VhB/7rl7CS6WYR2A34D5BxFsaTU9MJ3y+g5ODUwMeID5viKGDac341PCgNeAk059DAGmvngNYMEn+fQWxO+K5LqAGMCCLsC61BPOVtUxgTACSvAb8OLJfYZfP38wfP/6mShbkdXCvcDGzgGmxc5vBGN0gCwOUwsCjKDsDMpV5IBfP74xAABG113s0nkloQAAAABJRU5ErkJggg==", "annihilation:chemical_leaching_reactor": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA90lEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBCcT4+P4Nw6O718H0wzvXwNgkKR2FhmFktSDA6OAT8//+rStkueD9mxcMLCAGv6AI2ERBEQmiNYL0wA1ABrevnGHAB1R1TFD4TNgUTV+0Ds6WTKsE06EJWVgNZMJnW3j3dIbns9rxuogJn+TK0kwGQoAFn+2Hbj9isFOVA9MMvz6S5oJDIE1INEku2LdvD4MNXm14DFDVMWG4cOYUVsXoUQg34MWT+wy/fv5g+P71M1G2IquFhwEbOweY5ovMAmN0gCwOUwsCjKDsDMpV5IBfP74xAADrA295Jj2puwAAAABJRU5ErkJggg==", "annihilation:wasteland_gate_controller": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAmUlEQVR4nGPUsgv6z0ABYAERb57cI0uziIwSxAAQeLlOh4Hf9RBRGj/utmMQD7qCcAEIgDSDJIgBILUcvEKoBsAAp80OBnzg+xEPFD4LNkVvJ0hh1Sxc8AxDjAWXTVze3ij8b1u3YlXHxEAhYBpwA1hwSeDyM1EGCGMJbaIN+I4Wz0QbAEqFFCVlkAAseRICMM1wA0C5ilwAAJDVJxQXJ6TWAAAAAElFTkSuQmCC", "annihilation:sulfur_dust": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABBUlEQVR4nGNgGN7A3Zb3f0oY3398apjwaV6/tovh81cIG5c6RlyaMyLZGXj5WBkOHf/OcPLSX7D4zsOfGQm6wB2q+f3Hfwxfv/xhePb6H0OcPytcDq8B7ra8/w00mRhu3vvDsO3gHwZ2dmYGQ01mhkUbfzNwcTBiNYQJxvj+ZjFYQk6SieH+k/8Mn7/+Z+if95UhrXw/Ay83RDOMRjaEEdl2LRUmhpdvIHJJ4dwM+49+Zzhz5S/Y9m8/IOIwNiw8mJCdc+3OPwZxEUYGkEE3b/9gePz8H1jcWAehDGYQhguQnRbty8qwdPNvBlwAOTaYsEmgawalBxiNHpVY0wGya7DZOrgAAAoQcMYwqjTnAAAAAElFTkSuQmCC", "annihilation:duskshade_alloy_casing": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABdUlEQVR4nGNgoBAwwhhxeSv+E6tp9Zx8hu/fXoL1ssA0h0eFE23rzrV9IOo/yBAWZIkbBg8ZZptXgh3GzMLGwM0rxCAqIcvAwyfA8OP7V4anD+8wRO4qQDGMBZkD0iz8Tgch8IqB4cPdbwy3vV4x/Jb/w/BPnYWhSxnVpUzYguT9r9sMd/5tBNPfkkUYPm7Zy8CqL8sgM1OQ4e+fH7hdwMzCBmdLyBozNG4tB7Prd1xgYMy7xcDAIsnAyIhqJxMyB+RnGHjx+CwK+9e/L2A2KzsPbgNEJWRRXICNzSsgjdsAHj4BnC5AqBHDHQY/vn8F0/87TRgkZnAyVGzbwsBUcoZBQtGY4ff972C5379+4jbg6cM7DO+i2Rj+Pn7P8N2Dm0G66iMDA5sqA8NTBgYGaPh+//oGtwGRuwrA8QyKKlBo32fnAfsZ5GyQzSDNGWd6GbqUw+B6wBHPySX+n09QHsVkQuDT+4fg/ADPTCBDSDEAlpkoBgCD+oMLCNb+PgAAAABJRU5ErkJggg==", "annihilation:matter_compressor": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA2ElEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBCcT4+P4Nw6O718H0wzvXGEoyFLHSIIysFgQYHXxi/t+/dYUsF7x/84KBBcTgFxQBmygoIkG0RpAeuAHI4PaVMwz4gKqOCQqfCZui6YvWESWG04DMuCAUDSA2SAwbYMHlVLAhEwPhbFyABZcEsq34XMBESDPcNaSGATogOgxU0aKJEAAb8OLJfYZfP38wfP/6mShNyGrhXmBj5wDTyZFcYIwOkMVhakGAEZSdQbmKHPDrxzcGAAd1bRw0oFUhAAAAAElFTkSuQmCC", "annihilation:fission_reactor_controller": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA5ElEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBBcT4+P4Nw8d3rxn4hUQZPrx9BZaUOvAURfEzB2kwLSAsBlcLAiwwBTABkAIQ+BZsiGIATBxZLdwAfkERsCsERSSIcvr7Ny/AekA0C7rk7Stn8GpW1TFB4TPhU9z9xBmM8QEWfJKlMnvxasbrgu4nzgxfPr5mqL/1Gq8rWPDZXsogSr4L6BYGLOgC6NFElAEvntxn+PXzB8P3r5+J0oSsFh4GbOwcDP/+/mZ42fKTIA1SCwOMoOwMylXkgF8/vjEAAOw/ZptWIBjqAAAAAElFTkSuQmCC", "annihilation:enriched_uranium": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA4ElEQVR4nGNgGN5A2lrkPwjjU8OCT7NWlATDz49/QNz/T4++YSTaAGlrkf8njqwEs0u2VzB8ePQDpyEs2DSrB4mB2SteTmHQUBNleKf7neH/n/9YDWFCN0DVX5RBWp+PYemzSQwGAmYMOlKaDHK6/AzsAiwMQprcGK5lQhf48+Mfw69ff8H4x/9vDD/+fQOz//zEHpYs6AL3d75l+PX1Lxh/1/7N8PnrT4a7h98x/P3+l+Hd9a+EDXgK8eP/X9/+gQ0BxcLnpz/BmokKRGRD/v74x8Dw/z9OzVRJSAxDHwAAIVh4GaHw+q8AAAAASUVORK5CYII=", "annihilation:deatho_crude_concentrate": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABBklEQVR4nN1SS2vCQBD+siYYX1VoqYoGqSKI/l5B8Oqx0FsPPfkTei1FRKK1pta3bbYxTXHoymKTeC3OZZ7fzLc7A5y3GPmcVyuXvLAaFgZut5pwdi7ZQXVKELh+U0RM12GOLViLFcXN8atykoHxC7b5Fzjn2HKOajF7yIU2MPI57/IiiflqA9N6h6qp2PvPwwnUCPNtwoTRfbinRCIWxebTprc/PvXRub2DpkaoRmi5iSJPz6TisLlDfqNSwuBlgulyTdN37jfFhS3+g8l0FusP6FENmWQcb7M5tjan+FU6dagRjf4wkKlVCtfojSwEibwN5pc4Bu/vQejjVfregczGb+r/kh/YjnAKloGQaQAAAABJRU5ErkJggg==", "annihilation:element_purifier": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA5UlEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBCcT4+P4Nw6O718H0wzvXGEoyFLHSIIysFgQYHXxi/t+/dYUsF7x/84KBBcTgFxQBmygoIkG0RpAeuAHI4PaVMwz4gKqOCQqfCZui4KwMDDGdLAOsBjLhtY6BgcE7KwGvPBMuCXGVKAyxzKxMwgZkijNjaoxlJt0FIBDDgmkjyWFACDCCEhIoKZOTDh7cvgJJBy+e3Gf49fMHw/evn4kyAFkt3Ats7BxgOjmSC4zRAbI4TC3YC6DsDMpV5IBfP74xAAApBmUCb39l5QAAAABJRU5ErkJggg==", "annihilation:mixer_settler_bank": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAxUlEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBCcT4+P4Nw6O718H0wzvXGEoyFLHSIIysFgQYHXxi/t+/dYUsF7x/84KBBcTgFxQBmygoIkG0RpAeuAHI4PaVMwz4gKqOCQqfCZuiUncxrDQ2wMRAIWCiiQGrhBWx0vRzwcNlJ7HS2AALugB6NBECYANePLnP8OvnD4bvXz8TpQlZLdwLbOwcYDo5kguM0QGyOEwtCDCCsjMoV5EDfv34xgAAV91dbQ/TuQEAAAAASUVORK5CYII=", "annihilation:cryogenic_distillation_column": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA9klEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBCcT4+P4Nw6O718H0wzvXGEoyFLHSIIysFgQYHXxi/t+/dYUsF7x/84KBBcTgFxQBmygoIkG0RpAeuAHI4PaVMwzTF61j2LdvD8PqBdMY0IGqjgkKnwlDBQMDg5q/NYN5oBsDMYCJGEUgF4UmZJFvwPUj2QxOhs/JNwAfYGKghQG3Nh5lOLl+F5yvaTOVYd95SawGMIISEigpk5MOHty+AkkHL57cZ/j18wfD96+fiTIAWS3cC2zsHGA6OZILjNEBsjhMLdgLoOwMylXkgF8/vjEAAFEgcyJ9DMLeAAAAAElFTkSuQmCC", "annihilation:sanctum_core_pyro": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAz0lEQVR4nGP0jsz7z0AmOLl/EwMLiPHs0R1yzWAAGwACj+9eY+ATEiNK06d3rxhklbXAbCaYILGa0dWywBj8giJg+ubF4wxfVd4zcN8RxKpZXd8Shc8EY3x8/waMQQCmGWQQDMDYyOpQDEAH6JpxuYgJm6DPF6hmxwCGr6n2WDViGMAvKAIPB3yGoqtjgTGQ/QUH+zdgCMHUwQxhwWbbFh5BhvAL7zHEsAEWXE7GpQGnAfxQJ+ELB7wGkJuU4QbABIgByK5kFJFQIDs7gwwAAOLQRG0Ju8pWAAAAAElFTkSuQmCC", "annihilation:pyro_mastery_chip": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA50lEQVR4nGNgoDb4/2XHf2R6R7MECo0OGGEMK58krAqwgQtHtjF8+/ACrJcFWeLNL7h5RAMWEPHhiOt/rw6IwJNj6xi+qrxn4L4jiFUDj5wuA8xLHrUvGJlAHAGb3ShWwzSDDIIBGPvrmydgGqQZRDPBXIBuE7pmmKHcIjJwF8ANEEBzgc8XqGYzZ4avUUaoBhPrAnQAM5QoF8DBqb0QTKoLtvAIMoRfYEDBIDFsLmBETkigdACKRnyAkUuQ4f+vb/CExISuABTPIEW4aJgL4AbCGFwC2NM6LgBzAQbI8+AAG4SLpjoAAC7SdiFnhncPAAAAAElFTkSuQmCC", "annihilation:phase_engine_scrap": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAyUlEQVR4nGNgoDb4/2XHf2R6R7MECo0OGGEMK58krAqwgQtHtjF8+/ACrJcFWeLNL7h5RAMmEPHhiCvc9g9PbjM8vbAfL43sJUZkL4BcAFJkaRSE1bZLj04xfH3zhOH/r29wLzChu4BbRAZMh4U6gbG8gjQYgwBIM0we5gImECFgsxvuEpAiXACkGSbvUUvABdgAfV2wavU+MH744CkY43IBI7ZYgNmEi8aIBQYszsRHIwO4C7gEsKd1XADmAgyQ58EBNggXTXUAAAY2qS8engUhAAAAAElFTkSuQmCC", "annihilation:ueg_lore_chip_1": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAx0lEQVR4nGNgoDb4/2XHf2R6R7MECo0OGGEMK58krAqwgQtHtjF8+/ACrJcFWeLNL7h5RAMmEPHhiCvc9g9PbjM8vbAfL43sJUZkL4BcAFL09P5drLapmdozfH3zhOH/r29wLzChu4BbRAZM83+NguCXjGAMAiDNMHmYC5hAhIDNbrhLQIpwAZBmmLxHLQEXYAP0dcFH7mUQLP4fjHG5gBFbLMBswkVjxAIDFmfio5EB3AVcAtjTOi4AcwEGyPPgABuEi6Y6AABcNKkvA5AAPwAAAABJRU5ErkJggg==", "annihilation:anemo_crude_concentrate": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABCElEQVR4nGNgGN7AITr8f2hl0X98apjwae7qaGP4/ukLmE2SAQ7R4f89UqIYDt69xiCjoQwXI8oAB6jmH1+/Mfz7/4/h7bOXDK4JYTgNYULXrGyow/D83kOGk1v2MDAyMjKoGOow7F6wioGdixOrIUwwxoVnD8ESYnLSDC/vP2b4/vkLw7bZSxnyPIIYOHl5wGpgNLIhjMi2y2urM7x/+RrMtw30Yrh94TLDrdMXwbb//PYdLA5jH1i6khHDCw+v3mQQFBdlkNdWY3j36jXD60fPwOJqpvpwNTCDMFyA7DSnmGCGfUvWMuACMNsxDGDAEdKg9FBWUQWmzWSVUfRgGIDLIGRbBxcAAHtQbn8BAgK8AAAAAElFTkSuQmCC", "annihilation:starheart_alloy_casing": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABg0lEQVR4nKVTz0sCQRh9666oay6lacgWBtoho0OXMG8eJegQXoPuInT2b/AQdIhOHbtEhy51ETpVaKcshUSkglzwsK6K+SPbmBEXt1oy/GCY931v3vvmYxhgwmCGoH65qY4rCu2kka+2qZYbih0bibG7hn03ZFOJCadjel0cJ+JgGIC3mDA3a4MYcEJw2dFqdFDOSYgkUzoJN5oQ8QfvoFgpVaBwQTzdASjeAn4vPX4S3dUZmEYT0pnE8sIUMk0Gsb0oXQSTGh23/WlswFtMQKmCle0txNanMRNM0EUwqRGO1Sm+GZCZsRQCWAGnmZpWp5gVKOdxcMYGYsCpYdL1N7w6bzM2EFx2wFMD+vWfN+jXKbfo1Rtwowl5KkgKHs/OaVc5f6DdgNQgNdE294wNyjmJlgqvTaAk42X/YkAUZaBjHZypdo1HiCRTyN5LSGfecCWryBeyYBsP8K+5IZrf0a0piB8d6gzoywfdVjXs43XEX3H93KL/QftMxOQ/BsPPNHF8AfDNhyKJVAg/AAAAAElFTkSuQmCC", "annihilation:czochralski_puller": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA30lEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBCcT4+P4Nw6O718F0ilc6w8M713DSyGpBgNHBJ+b//VtXyHLB+zcvGFhADH5BEbCJgiISRGsE6YEbgAxuXzkDZ09ftI5h3749DKsXTIOLqeqYoKhnYqAQMA19A1iwCYabVoLpA5NPMzAx8MP5K0+3E2fAP+2P2K07TYQLVHVMGC6cOYVVP3oUwg148eQ+w6+fPxi+f/2M3WY0gKwWHohs7Bxg2kcjC4zRAbI4TC0IMIKyMyhXkQN+/fjGAACgMGKfALjK8QAAAABJRU5ErkJggg==", "annihilation:antimatter_collector": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA4klEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBCcT4+P4Nw6O718F0ilc6w8M713DSyGpBgNHBJ+b//VtXyHLB+zcvGFhADH5BEbCJgiISRGsE6YEbgAxuXznDgA+o6pig8JmwKZq+aB2Ybi+ezhBuWokihg5YsAlmxgWBNYBomGYYmygDkA2BsXEBFpwyDAwM+/btYSAEmBgoBCz4JFcvmEa6Aapo0USUAS+e3Gf49fMHw/evn4nShKwWHgZs7Bxg2kcjC4zRAbI4TC0IMIKyMyhXkQN+/fjGAACJYGZOSwqK3wAAAABJRU5ErkJggg==", "annihilation:deuterium_cell": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA50lEQVR4nGNgoBUIseL5///Dsv+Ptzj9B7FxqWPBJSFi28Cw4pgyw8HDXgwP2QQYGBjWYVXHiE3Q1CEIq42nD6xjJOgCU4eg/0Vl5XB+X1cnnC0pr/n/+cPrKIYwYbPp69evDDoaigxiIoIMASFhDDJyCgzfvnzE6gUmrKIMDAx1H0UZ2FRVGc5YhzOclnfBpYwBpwHEAiaaGfDg1SeG7a8h9N/3LwfABcQCFlwSi1R/Mrx6c5uB+/Y5hjOfLjPcIsUAbm5uhis37oPZG9asAtNcPPwM714/w1CLNSmDUhw2cfRUSBUAABSAR43sjcVUAAAAAElFTkSuQmCC", "annihilation:tokamak_fusion_reactor": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA90lEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBBcT4+P4Nw8d3rxn4hUQZPrx9xfDhYRqDgPwsDBoEBITF4GpBgNHBJ+b//VtXyHLB+zcvIC7gFxQBu4JXQIwojZ8/vALrgRuADO5cPQWm9ZLSUMQvzYN4QUXbDEWciQELQNeMSwyrAXpQhSAbPxzcB8Yw27EZwsRAIWCi1AAWdAGQc0FORXaugL0TXI6oQLwE9TMhMawuUIHa8O3kBaziWA148eQ+w6+fPxi+f/2MVRE6QFYL9wIbOweYPr+TDYzRAbI4TC0IMIKyMyhXkQN+/fjGAAAcQ2czrTu3tgAAAABJRU5ErkJggg==", "annihilation:aether_phase_reactor": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA7ElEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBCcT4+P4Nw6O718F0ilc6w8M713DSyGpBgNHBJ+b//VtXyHLB+zcvGFhADH5BEbCJgiISRGsE6YEbgAxuXzkDZ4ebVoLplafb4WKqOiYo6pkYcACQ5kesz8EYZhA2wIRPMwzgM4SJkGZChjChC4D8K/dbEkMhSAw5LPB6YSWaIbg04zQA2RB8mkGABV0AOZrOfd+NIYbVgBdP7jP8+vmD4fvXzzgVIgNktXAvsLFzgGkfjSwwRgfI4jC1IMAIys6gXEUO+PXjGwMA8+R6nDw6EvoAAAAASUVORK5CYII=", "annihilation:liquid_aether_bucket": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABC0lEQVR4nGNgGLRg3bZD/28+eAXGIDbJmhnQQFlNO1ZDGNEVdTZXoChYv/0wCv/EsaMMXS2VjFgNuPng1f93L98yiInyw8Vevf4Ipg8eugym9+1fwbBr2zq4PhZszoJpQtaIC7CgC2DTcPb8TeIN8HAzZvjx8xfDx4/fGN69/8zw5s0nBm0tRYZPn76B5T9+QFXPiG4AKBw+fvrE8PLlK4ZHDx8xPHr4gOHVyxdguadPHqH4HwSYsDnr9+8/DL9+/Wb49esnw6+fP3E6H48Bv8Eaf/78yfDr1y/SDJg7Zy7YgJ+/YAbgdwFGIEITyX9lVVWGD+/fM/z58wcsjs3/WA2AgbUrl+G1mWoAAFtAkvZcE5wFAAAAAElFTkSuQmCC", "annihilation:infinite_aether": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA4UlEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBBcT4+P4Nw8d3rxn4hUQZPrx9BZYMCS1FUbxmdTeYFhAWg6sFAUYHn5j/929dIcsF79+8gLiAX1AE7ApBEQmiNYL0wA1ABiJ8Oih8F09rMJ0QHwCmPbw8UeSZGPAAdM0LFm7AUMNEiWacBrjg0Lxn+1HCBriQoBmnCxKI1IzVgAQSNIMAC7oAejQRAmADXjy5z/Dr5w+G718/E6UJWS3cC2zsHGDa1zcHjNEBsjhMLQgwgrIzKFeRA379+MYAAPd2X19SwShuAAAAAElFTkSuQmCC", "annihilation:supercritical_lyophilizer": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA6ElEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBCcT4+P4Nw6O718F0ilc6w8M713DSyGpBgNHBJ+b//VtXyHLB+zcvGFhADH5BEbCJgiISRGsE6YEbgAxuXzkDZ4cmZDGsXjANRV5VxwSFz8RAIWDCK3mVn6ABLNgEQU4Hg6sMDOGmlQz/tD+CuejewWnAaqhCkEEgV2DTCHclAwGw8nQ7XnkmfJL4bMbpBVW0aCLKgBdP7jP8+vmD4fvXz0RpQlYL9wIbOweY9tHIAmN0gCwOUwsCjKDsDMpV5IBfP74xAACl72UYt7JsPAAAAABJRU5ErkJggg==", "annihilation:hip_element_compressor": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA8klEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBCcT4+P4Nw6O718F0ilc6w8M713DSyGpBgNHBJ+b//VtXyHLB+zcvGFhADH5BEbCJgiISRGsE6YEbgAxuXznDMH3ROgZsIDMuiEFVxwRFjAVdUWhCFlghNgCSu3DmFH4DYCDctJIBGaw83c6ADTAx4AEGdnJgjA+w4JO8cOgRXs14DViJw8kEDVi9YBo4sLABkBzBWFDVMcEIaWQ5rC548eQ+w6+fPxi+f/1MlLOR1cJjgY2dA0z7aGSBMTpAFoepBQFGUHYG5SpywK8f3xgAGkFqNpOXq/IAAAAASUVORK5CYII=", "annihilation:duality_catalyst": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA40lEQVR4nGNgoCVI/V9gBsL41DDi0sjAwCCkPsd0O4h/M+W0JwMDw7vZjBNOETQg9X+BB0zjubXTGbiW6jNorLNigBk0m3HCDpwGpEI1gzQiA5AhIAAyCN0QRmRnq88xPYmuGd2QHYY7GTwf+pjDvMOEpEaIgXgghOKCVBy2L91+GOK6dzko4siuYGKgEDDiCkCYn9EB1HZ4QDIhyb0jwWK4WiYYA+QfUBQZBWeC+d+iL+KzHSNBMSB7RUZO5T8IR3nY/E95mw1mgzBIDl093qS8XX4LOEWCbMWVlPECYjITxQAAQFh2KhPlc6gAAAAASUVORK5CYII=", "annihilation:pyro_blade": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAqElEQVR4nGNgoAD8v3j8P8maGngY/v/vL/1PvubmtP//j+/6r8PO+Z90zWVh///vXUem5iz3//83LSRTc5zF//8rppCpOVDz//95HWRqdpX6/39KNZmaLbn//+/KI17z1iM3/sM0/9Rj+P+/PpF0m7ceufH/mSYoukJJ1wwCYtIq4BRGimYmGAOkWV5Vj4FR35KR09KTWP0IzaYOQSi2ovPxArIyBrUAAAgQbZ3jv8pLAAAAAElFTkSuQmCC", "annihilation:optico_railbow": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAkklEQVR4nK1RyQ2AMAxLKmbgw5cp4A8zAPPBUnz5MIVRqIJQ1dJD+BW1sRzbRH8CAIp3AaBuWhQLwWLNJRsd+nFOUmZm/lpYQzmE3o37IJe4y1FlhWbQDdMdSG4z9A5RGkkhm9DHeexeOy6qwCWP5360DSdnAI/ilx12lYloiwkx85J81RvajkDmLLJC7BSTfbgADgyCX3L1COIAAAAASUVORK5CYII=", "annihilation:hydro_artifact": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA4klEQVR4nGNgGGjAiE1w2or9/0H0y9daDHu3FjNEJSSDxbMiHLGqx9Bs4xHzv37yS7AhIABig8RgBuME01bs/8/FI4gXi0mroBjChKx52YK5cImUyqtY2Wq6FgzIhjAhm+bs3Qum1V1PMRw+8xUuDmKDxJDVYBjw8rUWQ2OuOEoggTTBNMIASA3IFRgG7N1ajBEmN3ebgTE6QHcFPAxAoU0oEEFqkMOAhQEJgFwBcvL9e7sZFJVcsdLoLmVEd0VV+3UGfIDtTR/Dq6d3cCcoMWkVnAkJPQ3gNQTZIBifKM10BwCIDosJOGdUkAAAAABJRU5ErkJggg==", "annihilation:energy_recovery_protocol": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABKElEQVR4nGNgQAMdE9c7o4vhk2NCVyAvL7EHm0JcckzoCvfsOIHLAQxzZ6zFEGMhxbnYAAsOcV0GBoZ+EKOvvQosUFTZVohNISMWmwtuXbvfLy4lwsDHx8Pw/dsPhscPnzM8ffKCwcndqrAiP3ACvkCMRNesqa0I1vzhw2uGZQuX9YPUYDWgA+LnZeg2gwBI848fXxmYmJhAXlqGHD5M6F4AaVZQlATb7OZlBRYrLEsHa+bi4icciN+//WDYte0Y3NkgzZ0tE8CaRUTEGe7cQlXPhMwBhTgswGDOBgGYZiFhfvyx0DFxfeS+nceWIfsZWfPvX38YdI3UoyryA5djdUFFfuByJ3erKGI14wQgl4hJaP5HxujRh9ULaIagJOWK/MC9BG0mBwAAZaOaZ1o17Z0AAAAASUVORK5CYII=", "annihilation:aether_realm_gate_controller": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAlklEQVR4nGPUsgv6z0ABYAERb57cI0uziIwSxAAQkNpxnuGetTxRGpWOPmR45mGIcAEIgDSDJIgBILUcvEKoBsDADSNRBnxA49xrFD4LNkVtAaiKYKBqA6bhLLhs8vZG5W/dil0dEwOFgGnADWDBJYHLz0QZUIUltIk2QAMtnok2AJQKKUrKIAFY8iQEYJrhBoByFbkAAA+kJTjiVrrWAAAAAElFTkSuQmCC", "annihilation:aether_dust": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABO0lEQVR4nGNgGN7A3jnnv5Nb4X8Q+8O3//uwqWHCp9nQWI/h////DMmZff8FuBidiDbA3jnn/8bNk/ffu/OIQUlFnoGDg40hv3wG2CXogBGbZj4+AYa/f/8y1DakgV2wdu0+hnOnLzP8+/eX4eDeKYw4XWDvnPOflZWD4devXww19alg0xkZGRmCgx3BBsHUYDWgqHIOWIKVlYXh9+8/DAwM/xn+/f8H5sMcysjIhGEIE4xx9tQFBhYWdoYfP74zMDD8Y1izZj9YI8g1VeUTGP7//wfGMENggAWZ8/fvLwZmZjYGbT1VBkZGBoblK3YyXD5/nYGNjYPh589vYDUgQ3AGYkJa938ubk4GTi5OsM1XLtwABxw6QA5IJmSJBbNKGUF+PnfqEopmUHqA0eixgBGNMIAe2ugaBw8AALuig1I2yIC4AAAAAElFTkSuQmCC", "annihilation:monument_restoration_beacon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAl0lEQVR4nGPUsgv6z0ABYAERb57cI0uziIwSxAAQeLlFgoHf/hpRGj8e1GIQ93mBcAEIgDSDJIgBILUcvEKoBsAAp9kZBnzg+ykTFD4LNkVqV15j1XxLRxRDjAWXTd7yqPytD7GrY2KgEDANuAEsuCRw+ZkoA25hCW2iDfiOFs9EGwBKhRQlZZAALHkSAjDNcANAuYpcAADluSUYQmzdkQAAAABJRU5ErkJggg==", "annihilation:voidreach_alloy_casing": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABcUlEQVR4nGNgoBAwwhgL0178J1ZTwRIzhvffHoH1ssA0uySJE22r9BYdEPUfZAgLssSv+wwMua1VYIexsXAwCHFLMiiIazII8YozfPn+geH64zMMdXkZKIaxIHNAmj+/BhvOwMDwneEtwz2G23fuMahIijBwc7AyCDIxMfgV+6AYwIQtSD78fsTwlvkimLZVMWc4+Wovg7KQJsPZu08Zfv79itsFbCwcYJtBQE/KhaG5MwXMvld+j2HxqVUM3MwiDIwMzLhdIMQtCWdferYHhf373zcwm4ddELcBCuKacDbIBdjYEnwqeFzAK47TBTAgyiOH24Av3z+A6RiTGLCtG7qOMwSFZqK44Mfvb7gNuP74DIOOvATDsy93GURZWRk2XTjAIMAqx/D08WswDQLvvj3FHQt1eRngeAZFFSi0QQEG8jPI2SCbQZpn1vUx+BZ7w/WAI16QS+6/tAA4eRINnn64As4P8MwEMoQUA2CZiWIAAMacfrEFD3tOAAAAAElFTkSuQmCC", "annihilation:annihilation_chamber": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA20lEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBCcT4+P4Nw6O718H0wzvXGEq0tXHSyGpBgNHBJ+b//VtXyHLB+zcvGFhADH5BEbCJgiISRGsE6YEbgAxuXznDgA+o6pig8JkYKARM+CSnh0QTNIAFXSA0IQvOjp3YCKb38fDDxS6cOYXfgNULpqGwQa5AFiM5DDLXLMUrz8RAIWBBF0B3IlEGvHhyn+HXzx8M379+JkoTslq4F9jYOcB0Hr8YGKMDZHGYWhBgBGVnUK4iB/z68Y0BAB1ZXn5uoTlXAAAAAElFTkSuQmCC", "annihilation:annihilation_power_core": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAz0lEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBCcT4+P4Nw6O718H0wzvXGI4vsMZJI6sFAUYHn5j/929dIcsF79+8YGABMfgFRcAm8gqIEaXx84dXYD1wA5CB3eNnDPjAIVkpFD4LLoXzPj1B4SfxyWBVx4JLM7oGbGIgwMRAIWCi1AAWbIIgp1IUBvg0EDTgEFo0EWXAiyf3GX79/MHw/etnojQhq4UHIhs7B5h+KawAxugAWRymFgQYQdkZlKvIAb9+fGMAAF1WYVevRtLqAAAAAElFTkSuQmCC", "annihilation:singularity_press": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA70lEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBCcT4+P4Nw6O718H0wzvXGEq0tXHSyGpBgNHBJ+b//VtXyHLB+zcvGFhADH5BEbCJgiISRGsE6YEbgAxuXzkDZ08PiQbTmWuWwsVUdUxQ1DMx4AAgzUmLpoMxzCBsgAmfZhjAZwgTNsFHJ04RJYbTAFIAEzbB9ie3GRrUjOF8EBskhg2w4DIZ2RBcmrEaoIoUTWtgYgKoUYdhwIsn9xl+/fzB8P3rZ5wKkQGyWngYsLFzgOk8fjEwRgfI4jC1IMAIys6gXEUO+PXjGwMAOfNuZQdnPJwAAAAASUVORK5CYII=", "annihilation:aether_altar_core": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA/UlEQVR4nGNgoBAwInMWrDpsSIymhDDb8zA2C5JmxxcfP+wjpLmzOgek1ikhzHY/is0dszf/v/HsKxh/+PofzkYXUzNw+C8oJv8f5loWdBscjDTh7G/fPoNpLi5euBifhBKKeiZkjgQ/F4rmjx/fgTHMIBA4dXQ/bgNefPwG16yhocvAzy8ExiA2zBAza0cUA1jQvQCzGaQRBm7cuAwX40NTz8RAIWBCFwAFGMzZMADzDnJgYvWCBDQQQQphzgYBZM2gQFRUVMBuwAtoICK7BMaGAfRAZIIxQCnMz8sbHM837j4E0xJK+mCMLIYTgJIyKIURg0FqYfoozkwUAwApxI/zPszQrAAAAABJRU5ErkJggg==", "annihilation:rogue_phase_core": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA8ElEQVR4nGNgoCX4rxXjDcLkak5etOrw/+SM/v8gNi51TLg0p9gZzwGxP378zABi4zKECZdmYVFBBp9DRxkIGcKESzM6ABki/u4shiFM+DRvsbNmmCXMBufbOUZiGMIE1eyNzWaQF9Le/sJlCDh2WJA1nDt9Bc5epSICccGhowwOx85ieAnFBYzXlmydc+hsiryCNFwi7M4bMI2u+cWzKwwvhYxTQHpQwoDx2pK56IbAYgGL5rkwMRZkBSCJ/wwMYD/qGXiDvcAAdQE2zTjBf62YZDEJzf+glKhnFPofxMaXGnEaAjKALM1IhpCfmYgFAOcwkBLV7w16AAAAAElFTkSuQmCC", "annihilation:annihilation_alloy_casing": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABoklEQVR4nKWTy0sCURTGvxnvzKgXShFrE0kEYURQu+hFLVv1WPUHtA7aRGQgGLiIoIg2umgTRMtatepBtohW0oMeu6IgMklEs5o7Y9xLilJThmcz3zy+3zmcby5QZUkFsdg1lq/UFDzdQ/Y1JbykYJ5YDlXcdXXknF/yHEJKX9Re3aNvfk4Mpsgy3IoGn53CTVRkDIbrXBpb04EyGCm94eaepC40ddfAzOlgyWfkGINkmPADaJqZtAbgayXjze0YfTjBzfoGEIujJbqAqNSAXZaEbuhQbErRIZfa+di8c9v2EvwuL+hQP2h4UuiBwV7INhmSVNz7d4Bb0WDqDLi8xVUqUXwudGsjbITASTRrgM9OwTggFhddCyV0XweIQuB10F8mICoMxie4+2ECH2SFwKM6rAEZg8E0TBzsH4mu2dkVZHcOhb4YnkL2JY1307BO4TqXFlHxbXcmZIQiEZA1gm6FYPPxTHyT+nizBmxNB0TOPCq+badNg1ej8KgE7/VUmI+D4bJ/QWRCna68t6aujPxXJdJP4jwUQ+WQ/wAKh6nq+gSWo5MlV/gZQwAAAABJRU5ErkJggg==", "annihilation:annihilation_sword": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA10lEQVR4nGNkIBG8UGvwhjIlxG/Wz2EkUXOy0rMpcwSE5RkuS7sx/H7DnkKSZi4ekf9S8sb/n3u0/AexkVxDvObzbRtgmpNJ0pxavuL/pvOPyde86Os/8jWvevSRPM1S8sb/jyw6TL7mB9ETydf8zqKCdM2m9glgzU/9O4jWzALV7O0r+WDOzp8SDFuuz2dQFRNl0Db2YWB4zvCCkAFMUFri6tktDO7sLxh8nCrBmjc/V0iRuNWwlRine8P8/UKtoQbkDaL9DTNg0bf/cE1Ep290Q0jWBAUAkP+ZOjW/UYsAAAAASUVORK5CYII=", "annihilation:annihilation_chestplate": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABRElEQVR4nGNgoBAwwhgPFcoskCXkH3SdQObjkmeESYbIvzqOrGDNQzFLmCJ88izIgv/+/QXTTEzMWJ3749snho/vXzC8eXGLgUEkCSzGgq6IjZ2T4c/vXyCmMJKzhUEESPOvn99Q1LOgaxYUkWJY+PoPg5f8ky3IcttYZBh0f15gYGSEBxvEtQxIAKRZUlYVzDax8WbI2T4fjF8+vQUWA2nm5BbAbYCkrCqDuLgomH3/1iW4OMzZIM2CwtK4Dbh0ajfD+/cfweynD67CxWHOBmm+fmEH3nQgHCL/agvIv8YP94Fthjn7pJQ1g/zJGQzXRZJ8GBgY3sKimAlmAFTgLbKzYZrRnA3XjOEFZICsWURCngEXYEEXuHp2C4OekCyK5p8/vjG4fH1GnAEg8PHdYzB+8fgyTpvhLkUXQM806AA9k1EMAJzPfqwKfDL2AAAAAElFTkSuQmCC", "annihilation:void_creation_furnace": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABDUlEQVR4nGPk4OL7b+Hkx0AOOLFvEwMLSPO71y/IMoCNg4uBBcT4+P4Nw8d3rxn4hUQZPrx9xZCTXwxWoMh7HUzf/6wJpqdM7GUQEBaDqwUBRgefmP/3b10hywXv37yAuIBfUATsCkERCaI1gvTADUAGt6+cgbMLSirB3siv3wAXU9UxQVHPxIADgDRP6GkHa57YGIBLGQMTPs3TF60DY3yGMGEThIU+MoDFBFEG3MeiGJuhIMCCTRDkfJA3MuOCwHyQ85EDkqAByIagxwJBA1SRomnrjt0YYlgNePHkPsOvnz8Yvn/9jFMhMkBWCw9ENnYOMJ2angXG6ABZHKYWBBhB2RmUq8gBv358YwAAgGVuBL0PYQgAAAAASUVORK5CYII=", "annihilation:world_environment_bank": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAtUlEQVR4nGPUswv6z0ABYAER7969I0uzkJAQxAAQ+PXtE4OSkRVRGu+dO8bAxsWHcAEMXDu0jYEYwMEjAGez4FIkZubB8O3NCwYuEQkw/eXeBazqmIjRDKJ5lAyIM0AMi2Z8hjChC+DSDKMJGsCFRzOIproLWNAFIKFtgFXzq1M7CBuAyxBsmvGmgy/3LjB8uQdj41KFZoCWnRdulUgAlJQxDACl7Sc3rhBlACwfwA0A5SpyAQBRPWubDE+I7gAAAABJRU5ErkJggg==", "annihilation:ueg_emblem_pyro": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABTUlEQVR4nKVTPU/DMBC9OKZxxJahExIDBTIiJMrXytCNXw2IIMRKEWpRxdLMoMSO01TvQj6oSEHlSc754vO7d5eLczS8KugfkHhorTe6PJ/PSwJgOp1S9Pn+p4vD7R0Kw7BRAODy9eCE90VRkJSSjDHk+z4rdByHXNflffT2RKM44FhBLSwWCw4UQrBVStGze8OE8HG+CtF2kAGXsay1NJa3ZdCXD7uWAKiyTPwHtqt7lLRWgbWWLRDml3SQnfPe8zzKsoxXJ4ExhpuHuiu/UvSydcfEeZ53Eyil6jqRHdJfvftaBdQhpg3ZdsCObh/aCxrLUkWVfd+ckVKCkiTpVqC15k+WpintpcP6/UCfcu046/V63QqEEKwCnUbw7scxN68o8npG0JcfCTCe0eTx22EXeJT7fZrNZg1BEAQ0Csrx/A2IiuO4UYC/alMsAZdil5ulWpuRAAAAAElFTkSuQmCC", "annihilation:ueg_emblem_cryo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABV0lEQVR4nKWTzS7EUBTHz739fg+kBLFgEjKsLMUOiYnxAOIZvICdNxAEa2/gK1gKEyyadNdld/2u/A8ddzRNxvgnbXJue373f865V8y1Vkv6h3S84jgeKTkIgi8A5HkeHd1cDZW4314j13V/HEBIPuzsUZIkJISgoigoz3NyHIfSNOXYtm12i38P1ruDAKgsS350XWfI+dsDr3emljgG0LIsUiXVAHQkYccsy/rrSMZz8nJb65dUA9jEboDASSUAT1/vaHtykUGqdDVAjVJK2hxfoMuPp/76xfsj7Uy3+ZsKrgGKomCLAP0W6keyaZrNJUDY5fj5mjbG5qkSrJ/17knTtJoDqQaoFfXDLsanOgMQTYyiqBmgaRp1Z5a5DCRVwlih3dkVdtjYA/E9a9QJN1sTLZ47DpdhGAxVwQMAHM+/HmXf90ngNsJyGIZDJatCP9gBbtWo+gQszKnj5glV6QAAAABJRU5ErkJggg==", "annihilation:ueg_emblem_hydro": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABVElEQVR4nKVTS0rEQBCtzj+MIIJk43okIogrT+AZ/GycG3gGN15gbjCCCB7Hz0YXwSyEBD8EFNJJdyJVTcc2YUYZHyRNurpevXqpZrt7+y38Aw6+OOdLJWdZpggQSZKAiKZ/q5qfQhzH3woQmLzBzqFpGvq2bZtWy7JACEGrjj1HU8jzMxUHA57n0UFcpZSwtn0Fq1uX4LouJWPM930zBToFpEIIOug4DhFoYCIqwn2tootBj4AxRqZidY2VzQuK4b5JPCAIw5Aqmcka6zvXFFtIIKUkBRqfjxN4vz/+oRD9mesBY4z61RiNZzAy4mggxesFHnDO4e3uaNACqkGF/aGzoFehbdVkfzycdPuvt4dQVVVn8twWhBD0z9Gsuq7h5eYAgiCgvvUePmBwdAQ4nk96lIU2BS9KrxemzkZxDGmaAsPbiH0VRTHo+zeUZakU4K1aFl8Hy5Qk/eCoaAAAAABJRU5ErkJggg==", "annihilation:ueg_emblem_electro": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABUklEQVR4nKVTS0rEQBCtdCYTsnHpCQTjDwRh/G0Exw9ewI0XmAt4p1xgEBTUhaCgrgT/BLKLu7gISecnr4bWToaRcXzQ6XRVv+pXVd3Gcqdb0T/QwidN04nIYRgOAgC+75P32R+LeDh1QK7r/igAQD5e6lGWZVRVFbXbbZ6Boih4wAa/99yn3sdRPQCgyHmekxCCbaeP16SwM7fGQXSI2kIIJgNSyhp5a2aF/c16iWYAx3HINE26fL//tnfdVT4ZQZUyhZa+QJ5I4+Ltrrbp7OmG5+3ZTs0+FADA6XsLG2QYBp08XJECbKUsqQmhLyBRFUkn786vc3Ft26ayLEcrsG2bkiSh89fbWvEc0+F/+H7tgpSSpeuyLcuiOI65O0hP9w8pEEIwYX9xk9tVpYOLBCJ8GCNTwPX0Xv5wladdCoKADLxGnBZF0VhkHagJK8CrmhRfOgSSxBcQhcsAAAAASUVORK5CYII=", "annihilation:ueg_emblem_anemo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABTklEQVR4nKWTu0rEUBCGJ8nJ5vIcghEWsbKyFAQVFytLH0DwwmIjWFmqiMi2gk+gIiL2PoGKiAiBdCnThFzPkX9kNW7Iuq5/kXBy5p/5MnOONjM7r+gfEnikaTqWOQzDzwSQ7/u0/3AxkvFgbp08z/smgGA+X9sjpRRJKcmyLIrjmDRN42+u6zKprusc21vZ+ZkAyrKMjTAdPl7SoDYnFzl5VaIWRUQnLzf83vKWyDRNJjh+vqayLGuxorqwbZuDYMRbCEFHT1e81213OJlhGMMJRMVUFQi2p5aH/0KSJNR7v//Cb7ValOc5V0VfYP61B912h6udvt7WKHanV2tnRlQXjuMwxcbEAlfHyDCZs7c73sdYMc7GBFJKRsUoQTFIhqRFUTQnUEpxp4EJin7XYerTNE4Bx/OvRzkIAtJwG1ExiqKRzFWhX0yAWzWuPgC9EpddRj3OzgAAAABJRU5ErkJggg==", "annihilation:ueg_emblem_geo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABO0lEQVR4nKVTTUvEMBCdlJa0Vw+eREVX7FFXrOJZV10X/4G/wYM/af+BIKh7X9iieBaEavDSY0/9SqhMov2wjSzrg7aTad6bN2FCdrzjAv4BE19pmi5EDsNQCSCCIAB//DkX0btaAdd1KwcIJI9u+jK2bRsIIZDnOViWBUVRyEcI8b3Xh7PrpaYAAjcjMcsyCO6foI7Vk135z3GcRt6oL3AD57xFRrDJiywQx7FeQAjRIK8N+rBxvl+u3+5mskgdJmiwfroHH4/PZfz+oOLfAoZOgFJaVTHNznzLgWFUeq+3U+hdHMgDZZNZmU+S5G8H25dHjZ7x8H6wOfQabloCnHP53RodQpcwktGRtgVKaTnWKIItoWVVVYlrzwDH0x9PW5W7oEZ5GRhjQPA2YtUoiuYi1yHdYYC3alF8Aa8Uc9naofCJAAAAAElFTkSuQmCC", "annihilation:ueg_emblem_dendro": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABTElEQVR4nKVTTUvEMBCdtNvSgLBacRVZQcVDjz3pTRRW8SeriB9XL/oD1EpdkVZUBKHpVyoz3Wa3xa6yvkMz6eS9vGQmzN0eFPAPdPATx/FM5CAISgGE53kw5w7/RPy67YPjOGMHCCR3X3eggpQSNE2DJEmAMUZxURSg6zqAew2hb9cFKqRpSiPnnAhbR58q93y1AlEUwSQ6TbJhGJDnOazuvkAT6Mo0TZiU0H5atHHwruYPpwsqxuOgK2gT4JzXko9ni7B5+FHLZ1nWLhCNznd33KVxffCmcsPLZRoty5ruIM9zWvR00VP/MUbruLsQol0AgZeEWNsPlRssXVXGqQ6EEFSJ/l5Ac/98iQh4sQh0hz3RWkYpJR3j/mSedmMspZ2RVDVWs+2VALYnuDe1GrehbOUe+L4/FrBtG2DUnr8Bl4ZheUckgK9qVnwDifSPYe1fW5oAAAAASUVORK5CYII=", "annihilation:ueg_emblem_optico": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABQ0lEQVR4nKVTuU7DUBAc23Fk/wU3BhoKCCBRUiCQkOiR+Eu+IFyBijMJh1E6l26cxHbeQ7ORjSNiCGEkX+s3s7P79hnrtT2Nf6DCW7/fn4ocBMFQgPB9H4362UTE2u4BPM/7ckCQfHh8Ctu2UankYcRxLDGtNQaDgVxcu390Iv/NfCWAarUKpZRc3W4Xrftz+K0bmKYpQoTrukUKRgSYmQSCWTMwK0Xem41caKxAFEWYWdqAYRh4e77O4y+Pl1LCnFcbKU+SogDHcdB+uMA4fLRv5UmRUgda/z4SxdK+OVBKYWF1W2rOepFhcW0HlmUhTdNyB7Zt4/XpSnowu7w5QmaseVcX8R8dzK9syTuzZWDnKcD62adSgSRJZBa4mJmyHeEW8pvkUgccz7+OcqfTgcHTyMMUhuFE5CJ6vd7QAU/VtPgEf3mNcQyisY8AAAAASUVORK5CYII=", "annihilation:ueg_emblem_birtho": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABR0lEQVR4nKVTy0rDUBCdmxch/yGND0pXxUehqBVcufNjxfqg1BduBPFREALZxV3cJCG5N3KmXE1qU6UeSDIzzDlzmNwrOt1BSf+AhVeWZUuRoyiaCgBBEFBn3PoT8aE3Id/3vx0AIEfHH2TbNgkhSErJzjzPo6IouAf1PM+5Nzx6rwsAhmFQkiQcH771qYrT1pgsyyKlVK1uVJOyLNmBJl+s39L52g3HB5MeD3Acp1lAKUX7L9tf5N2nTdp73qKTlRHX+o9dHtIo0ARM1lgoIISgUfueY0w/W72my407tg8gror9WKJSipeIRmx+8LrD9aF/xTmWuHAHruuyRTyaDCAGEQ7TNG0WkFLyFD1VA44gCvuzv9GqJqZpcgPs4gsRCCKHuN7TXAEcz+lRdmsN86CPchiGJHAbcWTjOP6VOAvsgx3gVi2LT/Frm7CgGnGBAAAAAElFTkSuQmCC", "annihilation:ueg_emblem_deatho": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABRklEQVR4nKWTu06EQBSGz3CHxoRGrdaKUFroVtrxBGqlz6eNlyew08ZLtrKyQbdQQWNhTLgOmH+UBQQ2Zv0SODOZM//5OTOw9bFX0j9Q8EqSZKHNQRB8CwDf98lzzD9tPL+PyHXd2gHA5ruPJSqKgsqyJEmSxFjXdbGeZZmYm6ZJnvNKkzBsCwBVVYlzTnme0/7WiJocXT6KiLUmUnOCCrIs08H2Gv0GgpZlCSdzBfbGq62K4PTmRcSdjWUyDGNYQJblVsWK3c2VjqNeAc45HV48DCafXD/PF9A0TTTy+OqpZf3sNhAxjmPxNFGaEzSoOkLAGJs5A/h+9GnQAWNM9AEisJum6cw2Io5QUZRhAfpxgSRYhRgqQghzjKMo6v8EXE/Pea9XxGl9dppW5bruiKbTaS1g2zZN3nrzO9i2SWHzKuOvWpQv96SYG8cQeukAAAAASUVORK5CYII=", "annihilation:ueg_emblem_voido": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABQElEQVR4nKVTuW6DUBBcHub6E8pU+YE4J/h2l9J1Shcp/SEuU/qSRQ5F+RYkOko6DgHRrA3BFkSOMxK8Y5ndecNb6eKyndM/0MIriqKzyL7v7xIAruvSfP5yEnEyeSTTNH8UACDPZs8UxzEpilKOSZJQlmUkSRJpmkZhGPK30+nTYQIAQVVVmbDdflIVlnXFo2EYB/uiukCVPM9ptXrjdadzTb3eLc8d54sTI96YQNf1ktzt3rCKzeaD+v073kPsOEGLaoDKIA+HDySEoPX6nefL5St706ggSZLdphDliGMBkA/A2EYFyj4I2TAN5wYGg3tWUQdx/BcKt0EejSxeF76Mx3apqDaB2EtHRWCxcEoVtt1mA381UZZlStO0NLK4UKiKB7FGD3A9/3qVPc8jCd2IZgqC4CRyFfCMFaCrzsU3zoKXa//a8D4AAAAASUVORK5CYII="}};
+const STORE_KEY = "ueg_tech_tree_done_v58";
+let doneSet = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || "[]"));
+let selectedId = "root";
+let activeTrack = "all";
+let searchQuery = "";
+let panX = 36, panY = 24, zoom = 0.82;
+
+const COL_W = 216, ROW_H = 112, PAD_X = 56, PAD_Y = 74;
+const nodeById = Object.fromEntries(DATA.nodes.map(n => [n.id, n]));
+const childrenMap = Object.fromEntries(DATA.nodes.map(n => [n.id, []]));
+DATA.nodes.forEach(n => n.parents.forEach(p => { if (childrenMap[p]) childrenMap[p].push(n.id); }));
+
+function nodePos(n) {
+  return { x: PAD_X + n.col * COL_W, y: PAD_Y + n.row * ROW_H };
+}
+
+function saveDone() {
+  localStorage.setItem(STORE_KEY, JSON.stringify([...doneSet]));
+  document.getElementById("stat-pill").textContent = `已点亮 ${doneSet.size} / ${DATA.nodes.length}`;
+}
+
+function renderTree() {
+  const world = document.getElementById("canvas-world");
+  world.querySelectorAll(".era-band, .node").forEach(e => e.remove());
+
+  // Era background columns
+  const eraBounds = {};
+  DATA.nodes.forEach(n => {
+    const p = nodePos(n);
+    if (!eraBounds[n.era]) eraBounds[n.era] = { min: p.x, max: p.x + 190 };
+    eraBounds[n.era].min = Math.min(eraBounds[n.era].min, p.x);
+    eraBounds[n.era].max = Math.max(eraBounds[n.era].max, p.x + 190);
+  });
+  const jumpBox = document.getElementById("era-jumps");
+  jumpBox.innerHTML = "";
+  DATA.eras.forEach(e => {
+    const b = eraBounds[e.era];
+    if (!b) return;
+    const band = document.createElement("div");
+    band.className = "era-band";
+    band.style.left = (b.min - 14) + "px";
+    band.style.width = (b.max - b.min + 28) + "px";
+    band.innerHTML = `<div class="era-header" style="color:${e.color}">${e.code} · ${e.name}<span>${e.subtitle}</span></div>`;
+    world.appendChild(band);
+
+    const jb = document.createElement("button");
+    jb.className = "chip";
+    jb.textContent = e.code;
+    jb.onclick = () => {
+      const st = document.getElementById("tree-stage");
+      panX = st.clientWidth * 0.14 - (b.min - 20) * zoom;
+      applyTransform();
+    };
+    jumpBox.appendChild(jb);
+  });
+
+  // SVG edges
+  const svg = document.getElementById("edges-svg");
+  svg.innerHTML = "";
+  const trackColor = Object.fromEntries(DATA.tracks.map(t => [t.id, t.color]));
+  DATA.nodes.forEach(n => {
+    const p2 = nodePos(n);
+    n.parents.forEach(pid => {
+      const pn = nodeById[pid];
+      if (!pn) return;
+      const p1 = nodePos(pn);
+      const x1 = p1.x + 186, y1 = p1.y + 31;
+      const x2 = p2.x, y2 = p2.y + 31;
+      const mx = (x1 + x2) * 0.5;
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);
+      path.setAttribute("fill", "none");
+      const active = doneSet.has(pid) || selectedId === n.id || selectedId === pid;
+      path.setAttribute("stroke", doneSet.has(pid) && doneSet.has(n.id) ? "#5CE89A" : (active ? trackColor[n.track] : "#2A4366"));
+      path.setAttribute("stroke-width", active ? "2.6" : "1.6");
+      path.setAttribute("opacity", active ? "0.95" : "0.55");
+      svg.appendChild(path);
+    });
+  });
+
+  // Nodes
+  const q = searchQuery.trim().toLowerCase();
+  DATA.nodes.forEach(n => {
+    const pos = nodePos(n);
+    const el = document.createElement("div");
+    const matchTrack = activeTrack === "all" || n.track === activeTrack;
+    const matchSearch = !q || n.title.toLowerCase().includes(q) || n.description.toLowerCase().includes(q) || n.id.toLowerCase().includes(q);
+    el.className = "node frame-" + n.frame
+      + (doneSet.has(n.id) ? " done" : "")
+      + (selectedId === n.id ? " selected" : "")
+      + ((!matchTrack || !matchSearch) ? " dimmed" : "");
+    el.style.left = pos.x + "px";
+    el.style.top = pos.y + "px";
+    const uri = DATA.webIcons[n.icon] || "";
+    const tcol = trackColor[n.track] || "#38D4F8";
+    el.innerHTML = `
+      <div class="node-icon" style="border-color:${tcol}66">
+        ${uri ? `<img src="${uri}" alt="" />` : `<span style="color:${tcol};font-weight:800;">◈</span>`}
+        <div class="check-dot">✓</div>
+      </div>
+      <div class="node-meta">
+        <div class="node-title">${n.title}</div>
+        <div class="node-sub"><span class="era-badge">E${n.era}</span><span>${n.track === "industry" ? "工业" : n.track === "energy" ? "能源" : n.track === "element" ? "元素" : "探索"}</span></div>
+      </div>`;
+    el.onclick = (ev) => { ev.stopPropagation(); selectNode(n.id); };
+    world.appendChild(el);
+  });
+  saveDone();
+}
+
+function selectNode(id, centerOn = false) {
+  const n = nodeById[id];
+  if (!n) return;
+  selectedId = id;
+  if (centerOn) {
+    const st = document.getElementById("tree-stage");
+    const p = nodePos(n);
+    panX = st.clientWidth * 0.45 - (p.x + 93) * zoom;
+    panY = st.clientHeight * 0.45 - (p.y + 31) * zoom;
+    applyTransform();
+  }
+  const eraInfo = DATA.eras[n.era] || DATA.eras[0];
+  const trackInfo = DATA.tracks.find(t => t.id === n.track);
+  document.getElementById("d-icon").src = DATA.webIcons[n.icon] || "";
+  document.getElementById("d-title").textContent = n.title;
+  document.getElementById("d-tags").innerHTML = `
+    <span class="tag" style="color:${eraInfo.color}">${eraInfo.code} · ${eraInfo.name}</span>
+    <span class="tag">${trackInfo ? trackInfo.name : n.track}</span>
+    <span class="tag">${n.icon.split(":")[1]}</span>`;
+  document.getElementById("d-desc").textContent = n.description;
+  document.getElementById("d-hint").textContent = n.unlockHint;
+
+  const btn = document.getElementById("d-toggle");
+  const isDone = doneSet.has(n.id);
+  btn.className = "toggle-done" + (isDone ? " is-done" : "");
+  btn.textContent = isDone ? "✓ 已完成（点击取消）" : "✓ 标记为已完成 / 已破译";
+  btn.onclick = () => {
+    if (doneSet.has(n.id)) doneSet.delete(n.id); else doneSet.add(n.id);
+    selectNode(n.id);
+    renderTree();
+  };
+
+  const pBox = document.getElementById("d-parents");
+  pBox.innerHTML = n.parents.length ? "" : `<span style="font-size:12px;color:var(--muted)">起始节点（无前置）</span>`;
+  n.parents.forEach(pid => {
+    const pn = nodeById[pid];
+    if (!pn) return;
+    const b = document.createElement("button");
+    b.className = "node-link";
+    b.textContent = `E${pn.era} · ${pn.title}`;
+    b.onclick = () => selectNode(pid, true);
+    pBox.appendChild(b);
+  });
+
+  const cBox = document.getElementById("d-children");
+  const kids = childrenMap[n.id] || [];
+  cBox.innerHTML = kids.length ? "" : `<span style="font-size:12px;color:var(--muted)">终局分支末端</span>`;
+  kids.forEach(cid => {
+    const cn = nodeById[cid];
+    if (!cn) return;
+    const b = document.createElement("button");
+    b.className = "node-link";
+    b.textContent = `E${cn.era} · ${cn.title}`;
+    b.onclick = () => selectNode(cid, true);
+    cBox.appendChild(b);
+  });
+
+  const rBox = document.getElementById("d-recipes");
+  rBox.innerHTML = (n.recipes || []).map(r => `<div class="recipe-item"><div class="rk">${r.kind}</div><div>条件/输入：${r.inputs.join(" + ")}</div><div style="color:var(--emerald)">产物/效果：${r.output}</div></div>`).join("");
+  renderTree();
+}
+
+function applyTransform() {
+  document.getElementById("canvas-world").style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+}
+
+function fitView() {
+  const st = document.getElementById("tree-stage");
+  zoom = Math.max(0.45, Math.min(1.0, Math.min(st.clientWidth / 2980, st.clientHeight / 980) * 1.15));
+  panX = 24; panY = 18;
+  applyTransform();
+}
+
+// Pan & Zoom
+const stage = document.getElementById("tree-stage");
+let dragging = false, sx = 0, sy = 0;
+stage.addEventListener("mousedown", e => { dragging = true; sx = e.clientX - panX; sy = e.clientY - panY; });
+window.addEventListener("mouseup", () => { dragging = false; });
+window.addEventListener("mousemove", e => {
+  if (!dragging) return;
+  panX = e.clientX - sx; panY = e.clientY - sy;
+  applyTransform();
+});
+stage.addEventListener("wheel", e => {
+  e.preventDefault();
+  const rect = stage.getBoundingClientRect();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  const oldZoom = zoom;
+  zoom = Math.max(0.35, Math.min(1.75, zoom * (e.deltaY < 0 ? 1.12 : 0.89)));
+  panX = mx - (mx - panX) * (zoom / oldZoom);
+  panY = my - (my - panY) * (zoom / oldZoom);
+  applyTransform();
+}, { passive: false });
+
+// Tabs & filters
+document.querySelectorAll(".vtab").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".vtab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const v = btn.dataset.view;
+    document.getElementById("view-tree").style.display = v === "tree" ? "flex" : "none";
+    document.getElementById("tree-subbar").style.display = v === "tree" ? "flex" : "none";
+    document.getElementById("view-elements").classList.toggle("active", v === "elements");
+    document.getElementById("view-monuments").classList.toggle("active", v === "monuments");
+  };
+});
+document.querySelectorAll("[data-track]").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("[data-track]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeTrack = btn.dataset.track;
+    renderTree();
+  };
+});
+document.getElementById("search").addEventListener("input", e => { searchQuery = e.target.value; renderTree(); });
+document.getElementById("btn-fit").onclick = fitView;
+document.getElementById("btn-reset").onclick = () => { doneSet.clear(); saveDone(); selectNode(selectedId); };
+
+// Render 11 elements & 55 reaction matrix
+function renderElementsPage() {
+  const grid = document.getElementById("el-grid");
+  DATA.elements.forEach(el => {
+    const uri = DATA.webIcons["annihilation:ueg_emblem_" + el.id] || "";
+    const d = document.createElement("div");
+    d.className = "el-card";
+    d.innerHTML = `<img src="${uri}" alt="" /><div><div style="font-weight:800;color:${el.color}">${el.zh} (${el.en}) · E${el.era}</div><div style="font-size:11px;color:var(--muted)">${el.route} · 分研院：${el.dim}</div></div>`;
+    grid.appendChild(d);
+  });
+  const rxMap = {};
+  DATA.reactions.forEach(r => {
+    rxMap[r.a + "|" + r.b] = r;
+    rxMap[r.b + "|" + r.a] = r;
+  });
+  const tbl = document.getElementById("rx-table");
+  let html = "<tr><th>元素</th>" + DATA.elements.map(e => `<th style="color:${e.color}">${e.zh}</th>`).join("") + "</tr>";
+  DATA.elements.forEach(rEl => {
+    html += `<tr><th style="color:${rEl.color}">${rEl.zh}</th>`;
+    DATA.elements.forEach(cEl => {
+      if (rEl.id === cEl.id) {
+        html += `<td style="color:#445B7A">—</td>`;
+      } else {
+        const rx = rxMap[rEl.id + "|" + cEl.id];
+        html += `<td class="rx-cell" data-a="${rEl.zh}" data-b="${cEl.zh}" data-name="${rx ? rx.name : ''}" data-desc="${rx ? rx.desc : ''}">${rx ? rx.name : ''}</td>`;
+      }
+    });
+    html += "</tr>";
+  });
+  tbl.innerHTML = html;
+  tbl.querySelectorAll(".rx-cell").forEach(td => {
+    td.onclick = () => {
+      document.getElementById("rx-detail").innerHTML = `<strong style="color:var(--gold);font-size:15px;">【${td.dataset.name}】</strong>（${td.dataset.a} + ${td.dataset.b}）：${td.dataset.desc}`;
+    };
+  });
+}
+
+renderElementsPage();
+fitView();
+selectNode("root");
+</script>
+</body>
+</html>

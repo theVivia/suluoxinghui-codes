@@ -68,29 +68,42 @@ public class EnergyRecoveryCoreItem extends Item implements PoweredCombatItem {
         if (player == null) {
             return ActionResult.PASS;
         }
-
-        if (!world.isClient()) {
-            EnergyStorage storage = findEnergyAt(world, pos, context.getSide());
-            if (storage != null) {
-                if (supportsWirelessLink() && player.isSneaking()) {
-                    String dimId = world.getRegistryKey().getValue().toString();
-                    AetherChargeHelper.setBoundSource(stack, pos, dimId);
-                    world.playSound(null, pos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.PLAYERS, 1.0f, 1.4f);
-                    player.sendMessage(Text.literal("◈ 跨维以太无线链路已锚定 -> [" + dimId + " @ " + pos.toShortString() + "]")
-                            .formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD), true);
-                    return ActionResult.SUCCESS;
-                }
-                long pulled = pullFromStorage(storage, capacity - AetherChargeHelper.getEnergy(stack));
-                if (pulled > 0) {
-                    AetherChargeHelper.addEnergy(stack, pulled, capacity);
-                    world.playSound(null, pos, SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.8f, 1.5f);
-                    player.sendMessage(Text.literal("⚡ 以太快充 +" + pulled + " E (" + AetherChargeHelper.getEnergy(stack) + " / " + capacity + " E)")
-                            .formatted(Formatting.AQUA), true);
-                    return ActionResult.SUCCESS;
-                }
-            }
+        EnergyStorage storage = findEnergyAt(world, pos, context.getSide());
+        if (storage == null) {
+            return ActionResult.PASS;
         }
-        return ActionResult.PASS;
+        if (world.isClient()) {
+            return ActionResult.SUCCESS;
+        }
+        if (supportsWirelessLink() && player.isSneaking()) {
+            String dimId = world.getRegistryKey().getValue().toString();
+            AetherChargeHelper.setBoundSource(stack, pos, dimId);
+            long pulled = pullFromStorage(storage, capacity - AetherChargeHelper.getEnergy(stack));
+            if (pulled > 0) {
+                AetherChargeHelper.addEnergy(stack, pulled, capacity);
+            }
+            world.playSound(null, pos, SoundEvents.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.PLAYERS, 1.0f, 1.4f);
+            player.sendMessage(Text.literal("◈ 跨维以太无线链路已锚定 -> [" + dimId + " @ " + pos.toShortString() + "]")
+                    .formatted(Formatting.LIGHT_PURPLE, Formatting.BOLD), true);
+            return ActionResult.SUCCESS;
+        }
+        long need = capacity - AetherChargeHelper.getEnergy(stack);
+        if (need <= 0) {
+            player.sendMessage(Text.literal("⚡ 以太供能核心已满能 (" + capacity + " E)")
+                    .formatted(Formatting.GREEN), true);
+            return ActionResult.SUCCESS;
+        }
+        long pulled = pullFromStorage(storage, need);
+        if (pulled > 0) {
+            AetherChargeHelper.addEnergy(stack, pulled, capacity);
+            world.playSound(null, pos, SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.8f, 1.5f);
+            player.sendMessage(Text.literal("⚡ 以太快充 +" + pulled + " E (" + AetherChargeHelper.getEnergy(stack) + " / " + capacity + " E)")
+                    .formatted(Formatting.AQUA), true);
+        } else {
+            player.sendMessage(Text.literal("⚠ 该供能口当前无余能（推荐站上【UEG 通用能量充能底座】快充）")
+                    .formatted(Formatting.YELLOW), true);
+        }
+        return ActionResult.SUCCESS;
     }
 
     @Override
@@ -185,9 +198,9 @@ public class EnergyRecoveryCoreItem extends Item implements PoweredCombatItem {
         long cur = AetherChargeHelper.getEnergy(stack);
         tooltip.add(Text.literal("◈ 以太供能核心 (非元素本源 · 驱动全系神兵)")
                 .formatted(Formatting.AQUA));
-        tooltip.add(Text.literal("◈ 储电: " + cur + " / " + capacity + " E")
+        tooltip.add(Text.literal("◈ 储能: " + cur + " / " + capacity + " E")
                 .formatted(Formatting.YELLOW));
-        tooltip.add(Text.literal("• 对任意发电机 / 反应堆能量口右键即可快速充能").formatted(Formatting.GRAY));
+        tooltip.add(Text.literal("• 站上【UEG 通用能量充能底座】或潜行右键供能口即可快充").formatted(Formatting.GRAY));
         if (refundsOnReaction()) {
             tooltip.add(Text.literal("• 协议特效：触发 55 双元素反应时双倍回收溢散以太能").formatted(Formatting.GREEN));
         }
@@ -198,7 +211,7 @@ public class EnergyRecoveryCoreItem extends Item implements PoweredCombatItem {
                 tooltip.add(Text.literal("• 无线传输锚点: " + dim + " [" + bp.toShortString() + "]")
                         .formatted(Formatting.LIGHT_PURPLE));
             } else {
-                tooltip.add(Text.literal("• 潜行右键供电端口可建立跨维度无限无线供电链路")
+                tooltip.add(Text.literal("• 潜行右键供能端口可建立跨维度无限无线供能链路")
                         .formatted(Formatting.LIGHT_PURPLE));
             }
         }

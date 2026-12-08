@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:gear_cutter_mk1",
+  "ingredients": [
+    {
+      "item": "annihilation:nickel_ingot"
+    }
+  ],
+  "counts": [
+    1
+  ],
+  "output": {
+    "id": "annihilation:nickel_gear",
+    "count": 1
+  }
+}

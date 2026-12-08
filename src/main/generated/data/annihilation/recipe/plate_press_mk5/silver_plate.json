@@ -2,7 +2,7 @@
   "type": "annihilation:plate_press_mk5",
   "ingredients": [
     {
-      "item": "annihilation:silver_ingot"
+      "item": "annihilation:silver_block"
     }
   ],
   "counts": [

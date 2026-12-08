@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CGC",
+    "GPG",
+    "CGC"
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:voidreach_alloy_plate"
+    },
+    "G": {
+      "item": "annihilation:voidreach_alloy_glass_pane"
+    },
+    "P": {
+      "item": "annihilation:liquid_pipe_4"
+    }
+  },
+  "result": {
+    "id": "annihilation:liquid_pipe_5",
+    "count": 16
+  }
+}

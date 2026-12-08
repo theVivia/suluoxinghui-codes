@@ -2,7 +2,7 @@
   "type": "annihilation:coil_former_mk5",
   "ingredients": [
     {
-      "item": "annihilation:tungsten_ingot"
+      "item": "annihilation:tungsten_nugget"
     }
   ],
   "counts": [

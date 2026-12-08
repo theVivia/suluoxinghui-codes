@@ -1,6 +1,7 @@
 package com.annihilation.Block.Machines;
 
 import com.annihilation.Block.Machines.Entity.FissionReactorControllerBlockEntity;
+import com.annihilation.aether.wire.WireInteractions;
 import com.annihilation.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.BlockEntityProvider;
@@ -11,10 +12,13 @@ import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.state.StateManager;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -53,17 +57,31 @@ public class FissionReactorControllerBlock extends HorizontalFacingBlock impleme
     }
 
     @Override
-    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        if (!world.isClient() && world.getBlockEntity(pos) instanceof FissionReactorControllerBlockEntity reactor) {
-            if (player.getMainHandStack().isOf(Items.STICK) && !player.isSneaking()
+    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
+                                             PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (WireInteractions.isOmniWrench(stack)) {
+            return WireInteractions.handleUseOnNode(stack, world, pos, player, hand, hit.getSide());
+        }
+        if (stack.isOf(Items.STICK) && !player.isSneaking()) {
+            if (!world.isClient() && world.getBlockEntity(pos) instanceof FissionReactorControllerBlockEntity reactor
                     && player instanceof ServerPlayerEntity serverPlayer) {
                 FissionReactorBuilder.tryBuild(serverPlayer, world, pos, reactor);
-                return ActionResult.SUCCESS;
             }
+            return ItemActionResult.success(world.isClient());
+        }
+        if (hand != Hand.MAIN_HAND) {
+            return ItemActionResult.CONSUME;
+        }
+        return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
+    @Override
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+        if (!world.isClient() && world.getBlockEntity(pos) instanceof FissionReactorControllerBlockEntity reactor) {
             reactor.requestScan();
             player.openHandledScreen(reactor);
         }
-        return ActionResult.SUCCESS;
+        return ActionResult.success(world.isClient());
     }
 
     @Nullable

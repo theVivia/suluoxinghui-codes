@@ -6,6 +6,10 @@
 		"ExampleMixin",
 		"CraftingResultSlotMixin"
 	],
+	"client": [
+		"client.FabricCreativeButtonMixin",
+		"client.TooltipBackgroundMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	},

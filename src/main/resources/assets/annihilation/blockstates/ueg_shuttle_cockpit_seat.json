@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "annihilation:block/ueg_shuttle_cockpit_seat"
+    },
+    "facing=east": {
+      "model": "annihilation:block/ueg_shuttle_cockpit_seat",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "annihilation:block/ueg_shuttle_cockpit_seat",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "annihilation:block/ueg_shuttle_cockpit_seat",
+      "y": 270
+    }
+  }
+}

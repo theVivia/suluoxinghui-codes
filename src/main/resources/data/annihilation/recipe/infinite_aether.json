@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ALA",
+    "SCS",
+    "ALA"
+  ],
+  "key": {
+    "A": {
+      "item": "annihilation:aether_crystal_block"
+    },
+    "L": {
+      "item": "annihilation:liquid_aether_bucket"
+    },
+    "S": {
+      "item": "annihilation:superconducting_coil"
+    },
+    "C": {
+      "item": "annihilation:starheart_alloy_casing"
+    }
+  },
+  "result": {
+    "id": "annihilation:infinite_aether",
+    "count": 1
+  }
+}

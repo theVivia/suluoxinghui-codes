@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PRP",
+    "DCD",
+    "PBP"
+  ],
+  "key": {
+    "P": {
+      "item": "annihilation:thundervein_alloy_plate"
+    },
+    "R": {
+      "item": "annihilation:empty_fuel_rod"
+    },
+    "D": {
+      "item": "annihilation:lead_plate"
+    },
+    "C": {
+      "item": "annihilation:thundervein_alloy_casing"
+    },
+    "B": {
+      "item": "minecraft:piston"
+    }
+  },
+  "result": {
+    "id": "annihilation:fuel_assembler",
+    "count": 1
+  }
+}

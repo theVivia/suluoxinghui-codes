@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SAS",
+    "ECE",
+    "PAP"
+  ],
+  "key": {
+    "S": {
+      "item": "annihilation:singularity_stabilizer"
+    },
+    "A": {
+      "item": "annihilation:aether_ingot"
+    },
+    "E": {
+      "item": "annihilation:etched_phase_wafer"
+    },
+    "C": {
+      "item": "annihilation:starheart_alloy_casing"
+    },
+    "P": {
+      "item": "annihilation:phase_engine_scrap"
+    }
+  },
+  "result": {
+    "id": "annihilation:monument_restoration_beacon",
+    "count": 1
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PAP",
+    "WMW",
+    "PGP"
+  ],
+  "key": {
+    "P": {
+      "item": "annihilation:starheart_alloy_plate"
+    },
+    "A": {
+      "item": "annihilation:aether_coil"
+    },
+    "W": {
+      "item": "annihilation:warp_prism"
+    },
+    "M": {
+      "item": "annihilation:compute_module_t3"
+    },
+    "G": {
+      "item": "annihilation:starheart_alloy_glass_pane"
+    }
+  },
+  "result": {
+    "id": "annihilation:compute_module_t4",
+    "count": 1
+  }
+}

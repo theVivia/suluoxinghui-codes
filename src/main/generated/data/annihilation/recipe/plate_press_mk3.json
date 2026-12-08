@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BAB",
+    "PCP",
+    "GTG"
+  ],
+  "key": {
+    "B": {
+      "item": "annihilation:duskshade_circuit_board"
+    },
+    "A": {
+      "item": "annihilation:duskshade_alloy_gear"
+    },
+    "P": {
+      "item": "annihilation:iron_plate"
+    },
+    "C": {
+      "item": "annihilation:duskshade_alloy_casing"
+    },
+    "G": {
+      "item": "annihilation:steel_gear"
+    },
+    "T": {
+      "item": "annihilation:forging_hammer"
+    }
+  },
+  "result": {
+    "id": "annihilation:plate_press_mk3",
+    "count": 1
+  }
+}

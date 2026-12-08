@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:tokamak_fusion_reactor"
+    },
+    "title": {
+      "text": "人工太阳：托卡马克聚变堆"
+    },
+    "description": {
+      "text": "建成【托卡马克氘氚聚变产能堆】，输出 500k~1M E/t 级超核能源！"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:tokamak_fusion_reactor"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/deuterium_tritium"
+}

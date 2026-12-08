@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:crusher_mk4",
+  "ingredients": [
+    {
+      "item": "annihilation:aluminium_ore"
+    }
+  ],
+  "output": {
+    "id": "annihilation:aluminium_dust",
+    "count": 4
+  }
+}

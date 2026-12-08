@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:electric_furnace_mk1",
+  "ingredients": [
+    {
+      "item": "annihilation:tungsten_dust"
+    }
+  ],
+  "output": {
+    "id": "annihilation:tungsten_ingot",
+    "count": 1
+  }
+}

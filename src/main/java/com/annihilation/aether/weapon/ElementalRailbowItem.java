@@ -2,6 +2,7 @@ package com.annihilation.aether.weapon;
 
 import com.annihilation.aether.core.ElementReactionEngine;
 import com.annihilation.aether.core.ElementType;
+import com.annihilation.aether.registry.AetherSounds;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -57,22 +58,7 @@ public class ElementalRailbowItem extends Item implements PoweredCombatItem {
 
     @Override
     public ActionResult useOnBlock(ItemUsageContext context) {
-        PlayerEntity player = context.getPlayer();
-        if (player != null && player.isSneaking() && !context.getWorld().isClient()) {
-            EnergyStorage storage = EnergyRecoveryCoreItem.findEnergyAt(
-                    context.getWorld(), context.getBlockPos(), context.getSide());
-            if (storage != null) {
-                ItemStack stack = context.getStack();
-                long got = EnergyRecoveryCoreItem.pullFromStorage(
-                        storage, energyCapacity - AetherChargeHelper.getEnergy(stack));
-                if (got > 0) {
-                    AetherChargeHelper.addEnergy(stack, got, energyCapacity);
-                    player.sendMessage(Text.literal("⚡ 导轨电容已补充 +" + got + " E").formatted(Formatting.AQUA), true);
-                    return ActionResult.SUCCESS;
-                }
-            }
-        }
-        return ActionResult.PASS;
+        return AetherChargeHelper.tryChargeFromBlock(context, energyCapacity, "导轨电容", Formatting.AQUA);
     }
 
     @Override
@@ -92,9 +78,7 @@ public class ElementalRailbowItem extends Item implements PoweredCombatItem {
 
         if (world instanceof ServerWorld sw) {
             sw.playSound(null, user.getX(), user.getY(), user.getZ(),
-                    SoundEvents.ITEM_CROSSBOW_SHOOT, SoundCategory.PLAYERS, 1.2f, 1.6f);
-            sw.playSound(null, user.getX(), user.getY(), user.getZ(),
-                    SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS, 0.5f, 2.0f);
+                    AetherSounds.WEAPON_RAILBOW_FIRE, SoundCategory.PLAYERS, 1.1f, 1.0f);
 
             Vec3d start = user.getEyePos();
             Vec3d dir = user.getRotationVec(1.0f).normalize();
@@ -147,6 +131,6 @@ public class ElementalRailbowItem extends Item implements PoweredCombatItem {
         tooltip.add(Text.literal("◈ 电容储量: " + AetherChargeHelper.getEnergy(stack) + " / " + energyCapacity + " E")
                 .formatted(Formatting.AQUA));
         tooltip.add(Text.literal("• 右键（" + SHOT_COST_E + " E）：发射 44m 贯穿相位束，触发 55 双元素反应").formatted(Formatting.YELLOW));
-        tooltip.add(Text.literal("• 潜行右键供电方块可直接快充").formatted(Formatting.GRAY));
+        tooltip.add(Text.literal("• 潜行右键供能方块可直接快充").formatted(Formatting.GRAY));
     }
 }

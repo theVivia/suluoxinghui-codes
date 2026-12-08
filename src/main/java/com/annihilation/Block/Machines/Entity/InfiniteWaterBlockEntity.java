@@ -15,12 +15,14 @@ import net.minecraft.world.World;
 
 public class InfiniteWaterBlockEntity extends BlockEntity {
 
+    public final InfiniteFluidStorage fluidStorage = new InfiniteFluidStorage(Fluids.WATER);
+
     public InfiniteWaterBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.INFINITE_WATER_BLOCK_ENTITY, pos, state);
     }
 
     public void tick(World world, BlockPos pos) {
-        if (world.isClient() || world.getTime() % 20 != 0) {
+        if (world.isClient() || world.getTime() % 4 != 0) {
             return;
         }
         FluidVariant water = FluidVariant.of(Fluids.WATER);

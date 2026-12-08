@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PDP",
+    "WMW",
+    "PGP"
+  ],
+  "key": {
+    "P": {
+      "item": "annihilation:duskshade_alloy_plate"
+    },
+    "D": {
+      "item": "annihilation:duskshade_alloy_coil"
+    },
+    "W": {
+      "item": "annihilation:phase_circuit"
+    },
+    "M": {
+      "item": "annihilation:compute_module_t2"
+    },
+    "G": {
+      "item": "annihilation:duskshade_alloy_glass_pane"
+    }
+  },
+  "result": {
+    "id": "annihilation:compute_module_t3",
+    "count": 1
+  }
+}

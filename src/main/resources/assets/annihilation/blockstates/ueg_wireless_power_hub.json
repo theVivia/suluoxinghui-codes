@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "annihilation:block/ueg_wireless_power_hub"
+    },
+    "powered=true": {
+      "model": "annihilation:block/ueg_wireless_power_hub_on"
+    }
+  }
+}

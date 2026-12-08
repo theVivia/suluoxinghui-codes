@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "annihilation:block/ueg_bench_museum"
+    },
+    "facing=east": {
+      "model": "annihilation:block/ueg_bench_museum",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "annihilation:block/ueg_bench_museum",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "annihilation:block/ueg_bench_museum",
+      "y": 270
+    }
+  }
+}

@@ -1,6 +1,9 @@
 package com.annihilation.aether.core;
 
+import com.annihilation.aether.network.ElementVisualPayload;
+import com.annihilation.aether.registry.AetherSounds;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -12,8 +15,6 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 
@@ -112,10 +113,14 @@ public final class ElementReactionEngine {
                 boss.onElementalEvent(incoming, null, attacker, baseDamage);
             }
             spawnElementMarkParticles(world, target, incoming);
-            if (attacker instanceof ServerPlayerEntity sp) {
-                sp.sendMessage(Text.literal("◈ 附着印记 [" + incoming.nameZh() + "]")
-                        .styled(s -> s.withColor(incoming.primaryColor())), true);
-            }
+            broadcastVisual(world, target, new ElementVisualPayload(
+                    target.getId(),
+                    incoming.ordinal(),
+                    MARK_DURATION_TICKS,
+                    incoming.primaryColor(),
+                    "",
+                    target.getX(), target.getY() + target.getHeight() + 0.6, target.getZ()
+            ));
             return null;
         }
 
@@ -137,16 +142,57 @@ public final class ElementReactionEngine {
             shieldMod = boss.onElementalEvent(incoming, reaction, attacker, baseDamage);
         }
 
-        executeReaction(world, attacker, target, reaction, baseDamage * shieldMod, state, now);
+        float dealtDamage = executeReaction(world, attacker, target, reaction, baseDamage * shieldMod, state, now);
 
-        if (attacker instanceof ServerPlayerEntity sp) {
-            sp.sendMessage(Text.literal("⚡ 元素反应 【" + reaction.nameZh() + " · " + reaction.nameEn().toUpperCase() + "】 (" + reaction.archetype().labelZh() + ")")
-                    .formatted(Formatting.AQUA, Formatting.BOLD), true);
-        }
+        String shortEffect = shortArchetypeTag(reaction.archetype());
+        String popup = reaction.nameZh() + " -" + String.format(java.util.Locale.ROOT, "%.0f", dealtDamage)
+                + (shortEffect.isEmpty() ? "" : (" " + shortEffect));
+        int rxnColor = reactionColor(reaction.archetype(), incoming);
+        broadcastVisual(world, target, new ElementVisualPayload(
+                target.getId(),
+                -1,
+                0,
+                rxnColor,
+                popup,
+                target.getX() + (world.random.nextDouble() - 0.5) * 0.4,
+                target.getY() + target.getHeight() + 0.72,
+                target.getZ() + (world.random.nextDouble() - 0.5) * 0.4
+        ));
         return reaction;
     }
 
-    private static void executeReaction(
+    private static void broadcastVisual(ServerWorld world, Entity target, ElementVisualPayload payload) {
+        double maxDistSq = 56.0 * 56.0;
+        for (ServerPlayerEntity sp : world.getPlayers()) {
+            if (sp.squaredDistanceTo(target) <= maxDistSq) {
+                ServerPlayNetworking.send(sp, payload);
+            }
+        }
+    }
+
+    private static String shortArchetypeTag(ElementReaction.Archetype arch) {
+        return switch (arch) {
+            case BLAST -> "聚爆";
+            case BREACH -> "破甲";
+            case FIELD -> "控场";
+            case ENTROPY -> "侵蚀";
+            case RESONANCE -> "充能";
+            case COLLAPSE -> "真伤";
+        };
+    }
+
+    private static int reactionColor(ElementReaction.Archetype arch, ElementType fallback) {
+        return switch (arch) {
+            case BLAST -> 0xFF7B38;
+            case BREACH -> 0xB870FF;
+            case FIELD -> 0x62E6FF;
+            case ENTROPY -> 0x9DFF5C;
+            case RESONANCE -> 0xFFE866;
+            case COLLAPSE -> 0xFF4CE0;
+        };
+    }
+
+    private static float executeReaction(
             ServerWorld world,
             LivingEntity attacker,
             LivingEntity target,
@@ -158,13 +204,16 @@ public final class ElementReactionEngine {
         double tx = target.getX();
         double ty = target.getBodyY(0.5);
         double tz = target.getZ();
+        world.playSound(null, tx, ty, tz, AetherSounds.REACTION_TRIGGER, SoundCategory.PLAYERS, 0.7f, 1.0f + world.random.nextFloat() * 0.25f);
         float bonusDmg = Math.max(4.0f, baseDamage * (reaction.damageMultiplier() - 1.0f));
         var magicSrc = attacker != null
                 ? world.getDamageSources().indirectMagic(attacker, attacker)
                 : world.getDamageSources().magic();
 
+        float reportedDamage = bonusDmg;
         switch (reaction.archetype()) {
             case BLAST -> {
+                reportedDamage = bonusDmg * 1.25f;
                 // A. 聚爆冲击：高倍率范围爆破与冲击击退
                 world.playSound(null, tx, ty, tz, SoundEvents.ENTITY_GENERIC_EXPLODE,
                         SoundCategory.PLAYERS, 1.2f, 1.25f);
@@ -233,7 +282,8 @@ public final class ElementReactionEngine {
                 if (reaction == ElementReaction.FROSTBITE) {
                     state.antiHealUntilTick = nowTick + dur;
                 }
-                target.damage(magicSrc, bonusDmg * (1.0f + state.entropyStacks * 0.2f));
+                reportedDamage = bonusDmg * (1.0f + state.entropyStacks * 0.2f);
+                target.damage(magicSrc, reportedDamage);
                 target.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, dur, 2));
                 if (reaction == ElementReaction.WILDFIRE) {
                     target.setOnFireFor(6);
@@ -290,13 +340,16 @@ public final class ElementReactionEngine {
                 boolean isBoss = target.getMaxHealth() >= 150.0f || target instanceof PhaseShieldReactive;
                 if (reaction == ElementReaction.ERASURE && !isBoss
                         && target.getHealth() <= target.getMaxHealth() * 0.18f) {
+                    reportedDamage = target.getHealth();
                     target.damage(world.getDamageSources().outOfWorld(), target.getHealth() + 100.0f);
                 } else {
                     float pctCut = Math.min(60.0f, target.getMaxHealth() * 0.10f);
-                    target.damage(world.getDamageSources().outOfWorld(), bonusDmg * 1.35f + pctCut);
+                    reportedDamage = bonusDmg * 1.35f + pctCut;
+                    target.damage(world.getDamageSources().outOfWorld(), reportedDamage);
                 }
             }
         }
+        return reportedDamage;
     }
 
     private static void spawnElementMarkParticles(ServerWorld world, Entity target, ElementType type) {

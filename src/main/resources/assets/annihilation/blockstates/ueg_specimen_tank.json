@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "annihilation:block/ueg_specimen_tank"
+    },
+    "facing=east": {
+      "model": "annihilation:block/ueg_specimen_tank",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "annihilation:block/ueg_specimen_tank",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "annihilation:block/ueg_specimen_tank",
+      "y": 270
+    }
+  }
+}

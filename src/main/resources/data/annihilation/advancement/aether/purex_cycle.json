@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:enriched_uranium"
+    },
+    "title": {
+      "text": "PUREX 乏燃料闭环再生"
+    },
+    "description": {
+      "text": "在酸浸釜溶解乏燃料棒，并在 P507 萃取箱回收浓缩铀与『凋』相精炼粉"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:spent_fuel_rod"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/fission_online"
+}

@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CIC",
+    "GFG",
+    "WRW"
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:steel_casing"
+    },
+    "I": {
+      "item": "annihilation:steel_plate"
+    },
+    "G": {
+      "item": "annihilation:iron_gear"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "W": {
+      "item": "annihilation:copper_coil"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "id": "annihilation:furnace_generator",
+    "count": 1
+  }
+}

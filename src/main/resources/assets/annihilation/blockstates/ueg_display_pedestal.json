@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "annihilation:block/ueg_display_pedestal"
+    },
+    "facing=east": {
+      "model": "annihilation:block/ueg_display_pedestal",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "annihilation:block/ueg_display_pedestal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "annihilation:block/ueg_display_pedestal",
+      "y": 270
+    }
+  }
+}

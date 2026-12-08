@@ -4,5 +4,167 @@
     "sounds": [
       "annihilation:aether_pulse"
     ]
+  },
+  "machine_electrolyzer_hum": {
+    "subtitle": "subtitles.annihilation.machine_electrolyzer_hum",
+    "sounds": [
+      "annihilation:machine_electrolyzer_hum"
+    ]
+  },
+  "machine_chemical_bubble": {
+    "subtitle": "subtitles.annihilation.machine_chemical_bubble",
+    "sounds": [
+      "annihilation:machine_chemical_bubble"
+    ]
+  },
+  "machine_cryo_hiss": {
+    "subtitle": "subtitles.annihilation.machine_cryo_hiss",
+    "sounds": [
+      "annihilation:machine_cryo_hiss"
+    ]
+  },
+  "machine_press_thump": {
+    "subtitle": "subtitles.annihilation.machine_press_thump",
+    "sounds": [
+      "annihilation:machine_press_thump"
+    ]
+  },
+  "machine_collider_charge": {
+    "subtitle": "subtitles.annihilation.machine_collider_charge",
+    "sounds": [
+      "annihilation:machine_collider_charge"
+    ]
+  },
+  "machine_void_genesis": {
+    "subtitle": "subtitles.annihilation.machine_void_genesis",
+    "sounds": [
+      "annihilation:machine_void_genesis"
+    ]
+  },
+  "weapon_blade_slash": {
+    "subtitle": "subtitles.annihilation.weapon_blade_slash",
+    "sounds": [
+      "annihilation:weapon_blade_slash"
+    ]
+  },
+  "weapon_railbow_fire": {
+    "subtitle": "subtitles.annihilation.weapon_railbow_fire",
+    "sounds": [
+      "annihilation:weapon_railbow_fire"
+    ]
+  },
+  "weapon_annihilation_erase": {
+    "subtitle": "subtitles.annihilation.weapon_annihilation_erase",
+    "sounds": [
+      "annihilation:weapon_annihilation_erase"
+    ]
+  },
+  "reaction_trigger": {
+    "subtitle": "subtitles.annihilation.reaction_trigger",
+    "sounds": [
+      "annihilation:reaction_trigger"
+    ]
+  },
+  "entity_voidspawn_screech": {
+    "subtitle": "subtitles.annihilation.entity_voidspawn_screech",
+    "sounds": [
+      "annihilation:entity_voidspawn_screech"
+    ]
+  },
+  "ui_open_boot": {
+    "subtitle": "subtitles.annihilation.ui_open_boot",
+    "sounds": [
+      "annihilation:ui_open_boot"
+    ]
+  },
+  "ui_close_shut": {
+    "subtitle": "subtitles.annihilation.ui_close_shut",
+    "sounds": [
+      "annihilation:ui_close_shut"
+    ]
+  },
+  "ui_click_blip": {
+    "subtitle": "subtitles.annihilation.ui_click_blip",
+    "sounds": [
+      "annihilation:ui_click_blip"
+    ]
+  },
+  "ui_research_unlock": {
+    "subtitle": "subtitles.annihilation.ui_research_unlock",
+    "sounds": [
+      "annihilation:ui_research_unlock"
+    ]
+  },
+  "music_menu": {
+    "sounds": [
+      {
+        "name": "annihilation:music/bgm_menu_aether_era",
+        "stream": true,
+        "volume": 0.85
+      }
+    ]
+  },
+  "music_overworld_shattered": {
+    "sounds": [
+      {
+        "name": "annihilation:music/bgm_overworld_shattered_horizon",
+        "stream": true,
+        "volume": 0.85
+      }
+    ]
+  },
+  "music_overworld_industrial": {
+    "sounds": [
+      {
+        "name": "annihilation:music/bgm_overworld_industrial_pulse",
+        "stream": true,
+        "volume": 0.85
+      }
+    ]
+  },
+  "music_overworld_rebirth": {
+    "sounds": [
+      {
+        "name": "annihilation:music/bgm_overworld_rebirth_dawn",
+        "stream": true,
+        "volume": 0.85
+      }
+    ]
+  },
+  "music_underwater": {
+    "sounds": [
+      {
+        "name": "annihilation:music/bgm_underwater_hydro_sanctum",
+        "stream": true,
+        "volume": 0.85
+      }
+    ]
+  },
+  "music_wasteland": {
+    "sounds": [
+      {
+        "name": "annihilation:music/bgm_wasteland_irradiated_ash",
+        "stream": true,
+        "volume": 0.85
+      }
+    ]
+  },
+  "music_aether_realm": {
+    "sounds": [
+      {
+        "name": "annihilation:music/bgm_aether_expanse_starport",
+        "stream": true,
+        "volume": 0.85
+      }
+    ]
+  },
+  "music_boss_devourer": {
+    "sounds": [
+      {
+        "name": "annihilation:music/bgm_boss_aether_devourer",
+        "stream": true,
+        "volume": 0.85
+      }
+    ]
   }
 }

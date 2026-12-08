@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CIC",
+    "IPI",
+    "CIC"
+  ],
+  "key": {
+    "C": {
+      "item": "annihilation:voidreach_alloy_plate"
+    },
+    "I": {
+      "item": "annihilation:starheart_alloy_plate"
+    },
+    "P": {
+      "item": "annihilation:item_pipe_4"
+    }
+  },
+  "result": {
+    "id": "annihilation:item_pipe_5",
+    "count": 16
+  }
+}

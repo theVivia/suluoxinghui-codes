@@ -6,6 +6,7 @@ import com.annihilation.aether.core.PurityGrade;
 import com.annihilation.aether.item.ElementMaterialItem;
 import com.annihilation.aether.item.SanctumMasteryChipItem;
 import com.annihilation.aether.item.UegLoreLogItem;
+import com.annihilation.aether.item.UegOmniWrenchItem;
 import com.annihilation.aether.weapon.AnnihilationArmorItem;
 import com.annihilation.aether.weapon.AnnihilationArmorMaterial;
 import com.annihilation.aether.weapon.AnnihilationSwordItem;
@@ -13,6 +14,8 @@ import com.annihilation.aether.weapon.ElementalArtifactItem;
 import com.annihilation.aether.weapon.ElementalBladeItem;
 import com.annihilation.aether.weapon.ElementalRailbowItem;
 import com.annihilation.aether.weapon.EnergyRecoveryCoreItem;
+import com.annihilation.aether.wire.UegWireSpoolItem;
+import com.annihilation.registry.ModMachines;
 import com.annihilation.registry.ModItems;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
@@ -83,7 +86,11 @@ public final class AetherItems {
     public static final Item WARP_PRISM = new Item(new Item.Settings().rarity(Rarity.EPIC));
     public static final Item DUALITY_CATALYST = new Item(new Item.Settings().rarity(Rarity.EPIC));
 
-    /* ===== 5. 以太高维本源金属系、终局核心与 UEG 纪元黑匣子 (12) ===== */
+    /* ===== 5. 以太高维本源金属系、高阶阶梯机壳（复用 ModItems 单一注册防重名）、终局核心与 UEG 纪元黑匣子 (19) ===== */
+    public static final Item STARHEART_ALLOY_CASING = com.annihilation.registry.ModItems.STARHEART_ALLOY_CASING;
+    public static final Item VOIDREACH_ALLOY_CASING = com.annihilation.registry.ModItems.VOIDREACH_ALLOY_CASING;
+    public static final Item ANNIHILATION_ALLOY_CASING = com.annihilation.registry.ModItems.ANNIHILATION_ALLOY_CASING;
+
     public static final Item PHASE_ENGINE_SCRAP = new Item(new Item.Settings().rarity(Rarity.UNCOMMON));
     public static final Item AETHER_DUST = new Item(new Item.Settings().rarity(Rarity.RARE));
     public static final Item AETHER_INGOT = new Item(new Item.Settings().rarity(Rarity.RARE));
@@ -93,33 +100,68 @@ public final class AetherItems {
     public static final Item ROGUE_PHASE_CORE = new Item(new Item.Settings().maxCount(16).fireproof().rarity(Rarity.EPIC));
     public static final Item WORLD_GENE_SEED = new Item(new Item.Settings().maxCount(16).fireproof().rarity(Rarity.EPIC));
 
+    /* ===== 5b. 《UEG 数据衍化算力终端》启动光盘与 4 档可升级算力配件 ===== */
+    public static final Item POD_BOOT_DISC = new Item(new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON));
+    public static final Item COMPUTE_MODULE_T1 = new Item(new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON));
+    public static final Item COMPUTE_MODULE_T2 = new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE));
+    public static final Item COMPUTE_MODULE_T3 = new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE));
+    public static final Item COMPUTE_MODULE_T4 = new Item(new Item.Settings().maxCount(1).rarity(Rarity.EPIC));
+
     public static final Item UEG_LORE_CHIP_1 = new UegLoreLogItem(1,
-            "黄金纪元 · 以太相位引擎与地球联邦",
+            "镜像宇宙假说 · 物质界、能量界与以太媒介",
             List.of(
-                    "[联邦科学院档案 A-01] 当人类首次从亚空间真空涨落中虹吸出『液态以太』，能源危机在一夜间终结。",
-                    "需切记：以太并非物质元素，而是凌驾于十一种本征物相之上的高维激发本源。",
-                    "我们在全球极端群系建立了十一座元素分研院，将深冷空分、湿法萃取与柴氏单晶推向了 9N 极限。"
+                    "[UEG 宇宙学档案 A-01] 我们所栖居的「物质宇宙」之外，存在一片以纯能量法则构筑的镜像「能量宇宙」。",
+                    "『以太』并非任何一种普通元素，而是贯穿双宇宙连接通道的跨维基础媒介——在物质界显现为高能激发源，在对岸则凝结为实体物质。",
+                    "十一大本征元素天生平等共存于世界各处；区分文明层级的从不是元素高低，而是解析、提纯并约束它们的应用技术。"
             ), new Item.Settings());
     public static final Item UEG_LORE_CHIP_2 = new UegLoreLogItem(2,
-            "混乱纪元 · 失控主机与噬元灾变",
+            "黄金时代 · 双界沙漏引擎的诞生",
             List.of(
-                    "[紧急事故报告 B-19] 中央零号『以太相位引擎』在全功率自催化增殖时遭遇冷却剂断流。",
-                    "失超撕裂了现实维度，亚空间畸变体『噬元生物』涌入厂区啃食电网，而引擎主机自我演化成了四环巨构【以太吞噬者】。",
-                    "以太神教将其奉为神罚，而统一共合体决定启动最后的『世界基因库』封存协议。"
+                    "[联邦能源署档案 B-04] 依靠深冷精馏、湿法酸浸与单晶拉制构建的精密管网，前文明在连接点上架设了【以太相位引擎】。",
+                    "它像一只完美的双界沙漏：温和地从能量宇宙虹吸以太，支撑起覆盖全星球的近无限洁净能网。",
+                    "然而，学术界发出警告：空间对以太密度的承载存在绝对上限——「空间以太奇变阈值」。"
             ), new Item.Settings());
     public static final Item UEG_LORE_CHIP_3 = new UegLoreLogItem(3,
-            "新纪元 · 十一份统御芯片与五十五相反应",
+            "沙漏翻面 · 奇变阈值与以太吞噬者",
             List.of(
-                    "[总工程师留言 C-07] 为防止吞噬者夺取高纯本征块，我将十一枚《统御定标芯片》锁进了各地分研院的防卫构装体核心。",
-                    "若后来者重建了氯碱、酸浸、深冷精馏与超临界冻干管网，请切勿将『木/生/凋』投入高温电炉——那只会烧成废灰！",
-                    "唯有集齐统御芯片在 EC 热等静压机中压制本征块，铸造 33 把元素神兵触发 55 种异相反应，方能击碎吞噬者的相位防护协议！"
+                    "[绝密事故黑匣子 C-19] 贪婪的无节制虹吸终于击穿了「空间以太奇变阈值」。通道没有闭合，而是像失衡的沙漏猛然翻面！",
+                    "原本向外吐出以太的引擎反转成了只吃不吐的恐怖奇点，在能量潮汐中自我畸变为四环巨构——【以太吞噬者】。",
+                    "它开始疯狂倒吸物质宇宙的一切能源、热能与元素结构，并从裂隙里甩出啃食能网的亚空间畸变体『噬元生物』。"
             ), new Item.Settings());
     public static final Item UEG_LORE_CHIP_4 = new UegLoreLogItem(4,
-            "末法世代 · 正反物质对撞与『不存在』之剑",
+            "失落终局 · 休眠舱火种与重启光盘",
             List.of(
-                    "[绝密蓝图 D-00 · 湮灭计划] 即便拥有以太与十一元素，想要彻底终结吞噬者，仍需触碰宇宙终极法则——",
-                    "在 Y>=128 高空捕集反物质，于四座磁约束环与奇点稳定器拱卫下同物质团对撞凝结『湮灭物质』，再以生灭媒质将其坍缩为【湮灭奇点】！",
-                    "当你用奇点铸出超模《湮灭合金》，击败以太吞噬者夺回火种，请点亮【世界基因库】与【空元造物炉】，替我们看一眼重启后的蓝天。"
+                    "[休眠舱日志 D-00 · BAD ENDING] 前文明倾尽最后一座世界基因库的算力，也未能合上撕裂的双界连接点。",
+                    "在能网彻底熄灭前，总工程师把你——最后的火种——封入休眠舱，并在舱内留下一台基础版【UEG 数据衍化算力终端】与一枚【启动光盘】。",
+                    "你醒来时一切工业蓝图都已加密休眠；重燃星辉重工的燃炉与核裂变、升级算力配件，才能一步步把失落的技术树重新演算出来。"
+            ), new Item.Settings());
+    public static final Item UEG_LORE_CHIP_5 = new UegLoreLogItem(5,
+            "合金阶梯 · 能源驱动新材的工业铁律",
+            List.of(
+                    "[星辉重工规范 E-05] 合金限制时代，能源限制合金。燃炉起步，跨入 E2 雷纹合金后即可率先建立【核裂变反应堆】托起整座化工厂；",
+                    "从钢外壳 → 雷纹外壳 → 暮影外壳 → 恒星外壳 → 虚界外壳 → 湮灭外壳，每一代壳体都对应更庞大的产能与更精密的管网吞吐。",
+                    "合理布设物品、流体、能量与导能复合管道，是把零散单机蜕变为全自动工业基地的唯一途径。"
+            ), new Item.Settings());
+    public static final Item UEG_LORE_CHIP_6 = new UegLoreLogItem(6,
+            "十一圣所 · 平等元素的破盾协议",
+            List.of(
+                    "[UEG 分研院备忘 F-11] 十一座风格各异的元素超级分研院分布于破碎主世界、核废土旧世与以太彼岸，各由一名本征守卫者看守【统御定标芯片】。",
+                    "将芯片送入【UEG 数据衍化算力终端】可极速破译对应分支，也可直接作为 EC 热等静压机的定标模具（不消耗），压制本征压块。",
+                    "唯有掌握 11 种平等元素的复合神兵与 55 种异相反应，才能击穿【以太吞噬者】的多层跨维护盾。"
+            ), new Item.Settings());
+    public static final Item UEG_LORE_CHIP_7 = new UegLoreLogItem(7,
+            "核聚变与正反物质 · 封堵连接点的终极能源",
+            List.of(
+                    "[UEG 能源司档案 G-09] 想要永久封堵撕裂的双界连接点，单靠裂变远远不够。",
+                    "用深冷精馏副产的『氘』与锂增殖『氚』点亮 E3【托卡马克聚变堆】，再在 Y>=128 高空捕集反物质、以磁约束环压制【湮灭奇点】，",
+                    "借由 2.5亿 E/t 的【湮灭产能核】与终局【湮灭合金】，你将握有把翻面沙漏强行掰回正轨的绝对力量。"
+            ), new Item.Settings());
+    public static final Item UEG_LORE_CHIP_8 = new UegLoreLogItem(8,
+            "封堵彼岸 · 世界双环与新纪元",
+            List.of(
+                    "[终章日志 H-99] 击败四环巨构【以太吞噬者】、夺回【失控相位核心】的那一刻，双界连接点终于停止倒吸，被永久封堵。",
+                    "将你从吞噬者核心提取的火种注入【世界环境库还原终端】与【世界基因库复苏终端】，双环共振将让破碎荒芜的主世界重新复原为蔚蓝大地。",
+                    "前文明没能走完的结局，由你亲手画上了句号。"
             ), new Item.Settings());
 
     /* ===== 6. 11 大本征元素 1N -> 3N -> 5N/9N -> 本征压块 + 遗迹硬门禁芯片 ===== */
@@ -137,6 +179,8 @@ public final class AetherItems {
     public static Item ENERGY_RECOVERY_INTERFACE;
     public static Item ENERGY_RECOVERY_PROTOCOL;
     public static Item ENERGY_RECOVERY_TRANSMISSION;
+    public static Item UEG_WIRE_SPOOL;
+    public static Item UEG_OMNI_WRENCH;
 
     public static Item ANNIHILATION_SWORD;
     public static Item ANNIHILATION_HELMET;
@@ -147,6 +191,9 @@ public final class AetherItems {
     public static Item VOIDSPAWN_SPAWN_EGG;
     public static Item SANCTUM_GUARDIAN_SPAWN_EGG;
     public static Item AETHER_DEVOURER_SPAWN_EGG;
+    public static Item PHASE_JELLY_SPAWN_EGG;
+    public static Item PYROCLAST_AUTOMATON_SPAWN_EGG;
+    public static Item ISOTOPE_WRAITH_SPAWN_EGG;
 
     public static ItemGroup AETHER_GROUP;
 
@@ -193,6 +240,8 @@ public final class AetherItems {
         regChem("warp_prism", WARP_PRISM);
         regChem("duality_catalyst", DUALITY_CATALYST);
 
+        // starheart / voidreach / annihilation_alloy_casing 已统一归口 ModItems.register() 注册，避免重名崩溃
+
         regChem("phase_engine_scrap", PHASE_ENGINE_SCRAP);
         regChem("aether_dust", AETHER_DUST);
         regChem("aether_ingot", AETHER_INGOT);
@@ -202,10 +251,20 @@ public final class AetherItems {
         regChem("rogue_phase_core", ROGUE_PHASE_CORE);
         regChem("world_gene_seed", WORLD_GENE_SEED);
 
+        regChem("pod_boot_disc", POD_BOOT_DISC);
+        regChem("compute_module_t1", COMPUTE_MODULE_T1);
+        regChem("compute_module_t2", COMPUTE_MODULE_T2);
+        regChem("compute_module_t3", COMPUTE_MODULE_T3);
+        regChem("compute_module_t4", COMPUTE_MODULE_T4);
+
         regChem("ueg_lore_chip_1", UEG_LORE_CHIP_1);
         regChem("ueg_lore_chip_2", UEG_LORE_CHIP_2);
         regChem("ueg_lore_chip_3", UEG_LORE_CHIP_3);
         regChem("ueg_lore_chip_4", UEG_LORE_CHIP_4);
+        regChem("ueg_lore_chip_5", UEG_LORE_CHIP_5);
+        regChem("ueg_lore_chip_6", UEG_LORE_CHIP_6);
+        regChem("ueg_lore_chip_7", UEG_LORE_CHIP_7);
+        regChem("ueg_lore_chip_8", UEG_LORE_CHIP_8);
 
         for (ElementType el : ElementType.VALUES) {
             PurityGrade refinedGrade = el.eraTier() == 3 ? PurityGrade.GRADE_3N
@@ -248,6 +307,12 @@ public final class AetherItems {
         ENERGY_RECOVERY_TRANSMISSION = regCombat("energy_recovery_transmission",
                 new EnergyRecoveryCoreItem(3, 100_000_000L, new Item.Settings().rarity(Rarity.EPIC)));
 
+        // 终末地式高空架空输电拉线卷轴 & UEG 多功能工程调试拆解器（同时加入机器标签页方便随取）
+        UEG_WIRE_SPOOL = regChem("ueg_wire_spool", new UegWireSpoolItem(new Item.Settings().rarity(Rarity.UNCOMMON)));
+        ModMachines.MACHINE_ITEMS.add(UEG_WIRE_SPOOL);
+        UEG_OMNI_WRENCH = regChem("ueg_omni_wrench", new UegOmniWrenchItem(new Item.Settings().rarity(Rarity.UNCOMMON)));
+        ModMachines.MACHINE_ITEMS.add(UEG_OMNI_WRENCH);
+
         // 11 × 3 = 33 把元素神兵
         for (ElementType el : ElementType.VALUES) {
             Rarity r = el.eraTier() == 3 ? Rarity.UNCOMMON : (el.eraTier() == 4 ? Rarity.RARE : Rarity.EPIC);
@@ -259,13 +324,19 @@ public final class AetherItems {
                     new ElementalArtifactItem(el, new Item.Settings().rarity(r))));
         }
 
-        // 刷怪蛋
+        // 6 种独立生物刷怪蛋
         VOIDSPAWN_SPAWN_EGG = regChem("voidspawn_spawn_egg",
-                new SpawnEggItem(AetherEntities.VOIDSPAWN, 0x1E1035, 0x38F2E6, new Item.Settings()));
+                new SpawnEggItem(AetherEntities.VOIDSPAWN, 0x18181C, 0x8891AF, new Item.Settings()));
         SANCTUM_GUARDIAN_SPAWN_EGG = regChem("sanctum_guardian_spawn_egg",
-                new SpawnEggItem(AetherEntities.SANCTUM_GUARDIAN, 0x2B3340, 0xFFD24C, new Item.Settings()));
+                new SpawnEggItem(AetherEntities.SANCTUM_GUARDIAN, 0x2B3340, 0xFFDE00, new Item.Settings()));
         AETHER_DEVOURER_SPAWN_EGG = regChem("aether_devourer_spawn_egg",
-                new SpawnEggItem(AetherEntities.AETHER_DEVOURER, 0x0E1624, 0xB84DFF, new Item.Settings()));
+                new SpawnEggItem(AetherEntities.AETHER_DEVOURER, 0x444874, 0xDE00FF, new Item.Settings()));
+        PHASE_JELLY_SPAWN_EGG = regChem("phase_jelly_spawn_egg",
+                new SpawnEggItem(AetherEntities.PHASE_JELLY, 0x63688F, 0xB2FFEA, new Item.Settings()));
+        PYROCLAST_AUTOMATON_SPAWN_EGG = regChem("pyroclast_automaton_spawn_egg",
+                new SpawnEggItem(AetherEntities.PYROCLAST_AUTOMATON, 0x3D2622, 0xFF3000, new Item.Settings()));
+        ISOTOPE_WRAITH_SPAWN_EGG = regChem("isotope_wraith_spawn_egg",
+                new SpawnEggItem(AetherEntities.ISOTOPE_WRAITH, 0x243326, 0x65FF70, new Item.Settings()));
     }
 
     public static void registerCreativeTab() {
@@ -305,7 +376,11 @@ public final class AetherItems {
             case 1 -> UEG_LORE_CHIP_1;
             case 2 -> UEG_LORE_CHIP_2;
             case 3 -> UEG_LORE_CHIP_3;
-            default -> UEG_LORE_CHIP_4;
+            case 4 -> UEG_LORE_CHIP_4;
+            case 5 -> UEG_LORE_CHIP_5;
+            case 6 -> UEG_LORE_CHIP_6;
+            case 7 -> UEG_LORE_CHIP_7;
+            default -> UEG_LORE_CHIP_8;
         };
     }
 

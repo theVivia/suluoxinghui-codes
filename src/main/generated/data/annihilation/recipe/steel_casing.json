@@ -11,10 +11,10 @@
       "item": "annihilation:steel_plate"
     },
     "C": {
-      "item": "annihilation:iron_coil"
+      "item": "annihilation:basic_circuit_board"
     },
     "G": {
-      "item": "annihilation:iron_gear"
+      "item": "annihilation:steel_gear"
     },
     "S": {
       "item": "annihilation:steel_block"

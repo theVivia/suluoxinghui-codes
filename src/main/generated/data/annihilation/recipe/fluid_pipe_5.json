@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:liquid_pipe_5"
+    },
+    {
+      "item": "annihilation:gas_pipe_5"
+    }
+  ],
+  "result": {
+    "id": "annihilation:fluid_pipe_5",
+    "count": 2
+  }
+}

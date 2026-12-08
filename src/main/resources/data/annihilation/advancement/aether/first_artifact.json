@@ -1,0 +1,41 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:hydro_artifact"
+    },
+    "title": {
+      "text": "法器与辐射净化术"
+    },
+    "description": {
+      "text": "铸造任意一件本征元素法器（水/生法器可瞬间净化裂变核辐射中毒！）"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:pyro_artifact",
+              "annihilation:cryo_artifact",
+              "annihilation:hydro_artifact",
+              "annihilation:electro_artifact",
+              "annihilation:anemo_artifact",
+              "annihilation:geo_artifact",
+              "annihilation:dendro_artifact",
+              "annihilation:optico_artifact",
+              "annihilation:birtho_artifact",
+              "annihilation:deatho_artifact",
+              "annihilation:voido_artifact"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/first_blade"
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGP",
+    "BCB",
+    "PLP"
+  ],
+  "key": {
+    "P": {
+      "item": "annihilation:lead_plate"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "B": {
+      "item": "minecraft:bucket"
+    },
+    "C": {
+      "item": "annihilation:thundervein_alloy_casing"
+    },
+    "L": {
+      "item": "annihilation:copper_coil"
+    }
+  },
+  "result": {
+    "id": "annihilation:wet_acid_synthesizer",
+    "count": 1
+  }
+}

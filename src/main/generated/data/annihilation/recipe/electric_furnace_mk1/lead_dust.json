@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:electric_furnace_mk1",
+  "ingredients": [
+    {
+      "item": "annihilation:lead_dust"
+    }
+  ],
+  "output": {
+    "id": "annihilation:lead_ingot",
+    "count": 1
+  }
+}

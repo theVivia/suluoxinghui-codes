@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:duality_catalyst"
+    },
+    "title": {
+      "text": "六大双元素工业合晶"
+    },
+    "description": {
+      "text": "在以太反应塔合成超导线圈、星壁、重子衬套、跃迁棱镜与生灭催化剂"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:superconducting_coil",
+              "annihilation:stellar_first_wall",
+              "annihilation:baryon_confinement_lining",
+              "annihilation:warp_prism",
+              "annihilation:duality_catalyst"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/aether_siphon"
+}

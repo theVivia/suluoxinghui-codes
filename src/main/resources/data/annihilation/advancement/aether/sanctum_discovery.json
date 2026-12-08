@@ -1,0 +1,41 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:pyro_mastery_chip"
+    },
+    "title": {
+      "text": "上古圣所统御定标"
+    },
+    "description": {
+      "text": "探索主世界、核废土旧世与以太彼岸的 11 座元素超级分研院，夺取任意【统御定标芯片】"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:pyro_mastery_chip",
+              "annihilation:cryo_mastery_chip",
+              "annihilation:hydro_mastery_chip",
+              "annihilation:electro_mastery_chip",
+              "annihilation:anemo_mastery_chip",
+              "annihilation:geo_mastery_chip",
+              "annihilation:dendro_mastery_chip",
+              "annihilation:optico_mastery_chip",
+              "annihilation:birtho_mastery_chip",
+              "annihilation:deatho_mastery_chip",
+              "annihilation:voido_mastery_chip"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/ep_capture"
+}

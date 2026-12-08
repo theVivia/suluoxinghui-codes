@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:czochralski_puller"
+    },
+    "title": {
+      "text": "9N 悬浮区熔单晶硅"
+    },
+    "description": {
+      "text": "建造柴氏单晶炉，拉制多晶硅晶锭与高维相位光刻晶圆"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:czochralski_puller"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/e4_key"
+}

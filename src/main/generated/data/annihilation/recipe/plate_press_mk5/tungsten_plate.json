@@ -2,7 +2,7 @@
   "type": "annihilation:plate_press_mk5",
   "ingredients": [
     {
-      "item": "annihilation:tungsten_ingot"
+      "item": "annihilation:tungsten_block"
     }
   ],
   "counts": [

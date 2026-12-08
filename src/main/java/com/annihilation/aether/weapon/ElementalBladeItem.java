@@ -2,11 +2,13 @@ package com.annihilation.aether.weapon;
 
 import com.annihilation.aether.core.ElementReactionEngine;
 import com.annihilation.aether.core.ElementType;
+import com.annihilation.aether.registry.AetherSounds;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.UnbreakableComponent;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.particle.ParticleTypes;
@@ -14,6 +16,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
@@ -21,6 +24,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import team.reborn.energy.api.EnergyStorage;
 
 import java.util.List;
 
@@ -58,6 +62,11 @@ public class ElementalBladeItem extends SwordItem implements PoweredCombatItem {
     }
 
     @Override
+    public ActionResult useOnBlock(ItemUsageContext context) {
+        return AetherChargeHelper.tryChargeFromBlock(context, energyCapacity, "战刃电容", Formatting.AQUA);
+    }
+
+    @Override
     public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (attacker.getWorld() instanceof ServerWorld sw) {
             float baseDmg = 10.0f + element.eraTier() * 3.0f;
@@ -80,7 +89,7 @@ public class ElementalBladeItem extends SwordItem implements PoweredCombatItem {
         }
         if (!AetherChargeHelper.tryConsume(user, stack, energyCapacity, SKILL_COST_E)) {
             if (!world.isClient()) {
-                user.sendMessage(Text.literal("⚠ 以太电容不足（需 " + SKILL_COST_E + " E，请携带能量恢复接口或对供电口充能）")
+                user.sendMessage(Text.literal("⚠ 以太电容不足（需 " + SKILL_COST_E + " E，请携带能量恢复接口或对供能口充能）")
                         .formatted(Formatting.RED), true);
             }
             return TypedActionResult.fail(stack);
@@ -91,7 +100,7 @@ public class ElementalBladeItem extends SwordItem implements PoweredCombatItem {
 
         if (world instanceof ServerWorld sw) {
             sw.playSound(null, user.getX(), user.getY(), user.getZ(),
-                    SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 1.2f, 1.35f);
+                    AetherSounds.WEAPON_BLADE_SLASH, SoundCategory.PLAYERS, 1.0f, 1.05f);
             Vec3d look = user.getRotationVec(1.0f);
             Vec3d origin = user.getEyePos().add(0, -0.35, 0);
             for (int step = 1; step <= 6; step++) {

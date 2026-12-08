@@ -2,7 +2,7 @@
   "type": "annihilation:plate_press_mk5",
   "ingredients": [
     {
-      "item": "annihilation:thundervein_alloy_ingot"
+      "item": "annihilation:thundervein_alloy_block"
     }
   ],
   "counts": [

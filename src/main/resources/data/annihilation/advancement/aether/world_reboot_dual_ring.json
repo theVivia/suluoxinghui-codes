@@ -1,0 +1,43 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:world_environment_bank"
+    },
+    "title": {
+      "text": "重塑蔚蓝：世界重启双环"
+    },
+    "description": {
+      "text": "集齐世界环境库还原终端与世界基因库复苏终端，将破碎荒芜的主世界逐环（最高 96m）复原为绿意盎然的正常主世界！"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_env": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:world_environment_bank"
+            ]
+          }
+        ]
+      }
+    },
+    "has_gene": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:world_gene_bank"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/e6_graduation"
+}

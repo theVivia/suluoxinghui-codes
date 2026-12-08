@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BAB",
+    "PCP",
+    "GTG"
+  ],
+  "key": {
+    "B": {
+      "item": "annihilation:basic_circuit_board"
+    },
+    "A": {
+      "item": "annihilation:steel_gear"
+    },
+    "P": {
+      "item": "annihilation:aluminium_plate"
+    },
+    "C": {
+      "item": "annihilation:steel_casing"
+    },
+    "G": {
+      "item": "annihilation:copper_gear"
+    },
+    "T": {
+      "item": "annihilation:pliers"
+    }
+  },
+  "result": {
+    "id": "annihilation:coil_former_mk1",
+    "count": 1
+  }
+}

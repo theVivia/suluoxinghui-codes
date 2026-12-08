@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:deuterium_cell"
+    },
+    "title": {
+      "text": "聚变之种：氘与氚"
+    },
+    "description": {
+      "text": "从深冷精馏获得氘气瓶，迈向人工太阳的能源跃迁"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:deuterium_cell"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/cryo_line"
+}

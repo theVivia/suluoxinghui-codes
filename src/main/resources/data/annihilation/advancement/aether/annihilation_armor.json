@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:annihilation_chestplate"
+    },
+    "title": {
+      "text": "不存在之躯：湮灭四件套"
+    },
+    "description": {
+      "text": "集齐湮灭合金四件套，激活全天候创造飞行与绝境相位回溯护盾！"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:annihilation_chestplate"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/singularity_forge"
+}

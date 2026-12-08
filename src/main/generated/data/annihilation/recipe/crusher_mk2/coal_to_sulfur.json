@@ -1,0 +1,15 @@
+{
+  "type": "annihilation:crusher_mk2",
+  "ingredients": [
+    {
+      "item": "minecraft:coal"
+    }
+  ],
+  "counts": [
+    2
+  ],
+  "output": {
+    "id": "annihilation:sulfur_dust",
+    "count": 1
+  }
+}

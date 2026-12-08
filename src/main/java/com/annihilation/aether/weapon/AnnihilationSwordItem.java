@@ -3,11 +3,13 @@ package com.annihilation.aether.weapon;
 import com.annihilation.aether.core.ElementReaction;
 import com.annihilation.aether.core.ElementReactionEngine;
 import com.annihilation.aether.core.ElementType;
+import com.annihilation.aether.registry.AetherSounds;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.UnbreakableComponent;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.particle.ParticleTypes;
@@ -15,12 +17,14 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import team.reborn.energy.api.EnergyStorage;
 
 import java.util.List;
 
@@ -54,6 +58,11 @@ public class AnnihilationSwordItem extends SwordItem implements PoweredCombatIte
     }
 
     @Override
+    public ActionResult useOnBlock(ItemUsageContext context) {
+        return AetherChargeHelper.tryChargeFromBlock(context, CAPACITY_E, "湮灭之剑", Formatting.LIGHT_PURPLE);
+    }
+
+    @Override
     public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (attacker.getWorld() instanceof ServerWorld sw && target.isAlive()) {
             target.timeUntilRegen = 0;
@@ -67,7 +76,7 @@ public class AnnihilationSwordItem extends SwordItem implements PoweredCombatIte
             sw.spawnParticles(ParticleTypes.PORTAL,
                     target.getX(), target.getBodyY(0.5), target.getZ(), 32, 0.6, 0.8, 0.6, 0.35);
             sw.playSound(null, target.getX(), target.getY(), target.getZ(),
-                    SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.PLAYERS, 0.75f, 1.55f);
+                    AetherSounds.WEAPON_ANNIHILATION_ERASE, SoundCategory.PLAYERS, 0.85f, 1.15f);
         }
         return super.postHit(stack, target, attacker);
     }
@@ -91,7 +100,7 @@ public class AnnihilationSwordItem extends SwordItem implements PoweredCombatIte
 
         if (world instanceof ServerWorld sw) {
             sw.playSound(null, user.getX(), user.getY(), user.getZ(),
-                    SoundEvents.BLOCK_END_PORTAL_SPAWN, SoundCategory.PLAYERS, 0.9f, 1.5f);
+                    AetherSounds.WEAPON_ANNIHILATION_ERASE, SoundCategory.PLAYERS, 1.2f, 0.85f);
             for (int deg = 0; deg < 360; deg += 12) {
                 double rad = Math.toRadians(deg);
                 sw.spawnParticles(ParticleTypes.REVERSE_PORTAL,

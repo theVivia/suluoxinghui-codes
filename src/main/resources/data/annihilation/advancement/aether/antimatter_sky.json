@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:antimatter_collector"
+    },
+    "title": {
+      "text": "云端捕手：高空反物质"
+    },
+    "description": {
+      "text": "建造高空反物质捕集器（须置于 Y≥128 露天）收集反物质团"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:antimatter_collector"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/e4_key"
+}

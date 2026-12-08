@@ -257,64 +257,98 @@ public final class UegPrimitives {
         return raw * gain;
     }
 
-    /** 真实 CRT 示波器扫描波形（左→右荧光束扫描 + 静止余辉衰减 + 连续连线，绝非整条平动的"蛇"） */
+    /** 实时速率遥测示波器历史缓冲（按位置+模式记录真实采样点，待机归零直线，运行真实反映输出/消耗负载） */
+    private static final java.util.Map<Long, float[]> TELEMETRY_HISTORY = new java.util.HashMap<>();
+    private static final java.util.Map<Long, Long> TELEMETRY_LAST_MS = new java.util.HashMap<>();
+
+    /**
+     * 真实工业速率示波器（取代纯装饰正弦波）：
+     * - 待机（value01 <= 0.005）时显示平直暗线基线与 "IDLE 0%"，不伪造跳动波形；
+     * - 运行时按每 120ms 采样一次真实实时比率（发电输出率 / 耗电加工率 / 冷却流速），绘制滚屏阶梯面积图与实时百分比读数。
+     */
     public static void drawWaveform(
-            DrawContext ctx, int x, int y, int w, int h, float amplitude01, String mode, UegTheme theme
+            DrawContext ctx, int x, int y, int w, int h, float value01, String mode, UegTheme theme
     ) {
         int innerW = w - 4;
-        if (innerW <= 4) {
+        int innerH = h - 4;
+        if (innerW <= 6 || innerH <= 4) {
             return;
         }
-        int midY = y + h / 2;
-        int minY = y + 2;
-        int maxY = y + h - 3;
-        int maxAmp = Math.max(2, (h / 2) - 3);
-        float amp = Math.max(0.08f, Math.min(1.0f, amplitude01)) * maxAmp;
+        float clamped = Math.max(0.0f, Math.min(1.0f, value01));
+        int baseBottom = y + h - 2;
+        int topLimit = y + 2;
 
+        // 50% 中位参考虚线 + 底部零基准线
+        int midLine = y + h / 2;
+        for (int gx = x + 2; gx < x + w - 2; gx += 4) {
+            ctx.fill(gx, midLine, Math.min(x + w - 2, gx + 2), midLine + 1, UegTheme.withAlpha(theme.borderDim(), 0.45f));
+        }
+        ctx.fill(x + 2, baseBottom - 1, x + w - 2, baseBottom, UegTheme.withAlpha(theme.borderMid(), 0.65f));
+
+        // 采样真实滚动历史缓冲（最多 48 槽）
+        int samples = Math.min(48, Math.max(12, innerW / 2));
+        long key = (((long) x & 0xFFFFL) << 32) | (((long) y & 0xFFFFL) << 16) | (mode != null ? (mode.hashCode() & 0xFFFFL) : 0L);
+        float[] hist = TELEMETRY_HISTORY.computeIfAbsent(key, k -> new float[samples]);
+        if (hist.length != samples) {
+            hist = new float[samples];
+            TELEMETRY_HISTORY.put(key, hist);
+        }
         long nowMs = Util.getMeasuringTimeMs();
-        long sweepPeriodMs = 1500L;
-        long cycle = nowMs / sweepPeriodMs;
-        int headDx = (int) (((nowMs % sweepPeriodMs) / (double) sweepPeriodMs) * innerW);
-        headDx = Math.max(0, Math.min(innerW - 1, headDx));
-        int gapW = Math.max(3, innerW / 10);
-        int traceSpan = Math.max(1, innerW - gapW);
-
-        boolean hasPrev = false;
-        int prevY = midY;
-        int headY = midY;
-
-        for (int i = 0; i < innerW; i++) {
-            int age = (headDx - i + innerW) % innerW;
-            if (age >= traceSpan) {
-                hasPrev = false;
-                continue;
-            }
-            long colCycle = (i <= headDx) ? cycle : (cycle - 1L);
-            double sample = sampleOscilloscope(i, colCycle, mode);
-            int py = Math.max(minY, Math.min(maxY, midY - Math.round((float) (sample * amp))));
-            if (i == headDx) {
-                headY = py;
-            }
-
-            float decay = 1.0f - (age / (float) traceSpan);
-            float alpha = 0.20f + 0.80f * decay * decay;
-            int col = UegTheme.withAlpha(theme.accentPrimary(), alpha);
-
-            int segTop = (hasPrev && i != headDx + 1) ? Math.min(prevY, py) : py;
-            int segBot = (hasPrev && i != headDx + 1) ? Math.max(prevY, py) : py;
-            ctx.fill(x + 2 + i, segTop, x + 3 + i, segBot + 1, col);
-
-            prevY = py;
-            hasPrev = true;
+        long prevMs = TELEMETRY_LAST_MS.getOrDefault(key, 0L);
+        if (nowMs - prevMs >= 120L) {
+            System.arraycopy(hist, 1, hist, 0, hist.length - 1);
+            hist[hist.length - 1] = clamped;
+            TELEMETRY_LAST_MS.put(key, nowMs);
         }
 
-        // 扫描荧光束前缘（微弱竖光幕 + 亮青/琥珀光晕 + 1px 白热磷光点）
-        int hx = x + 2 + headDx;
-        ctx.fill(hx, minY, hx + 1, maxY + 1, UegTheme.withAlpha(theme.accentSecondary(), 0.16f));
-        ctx.fill(Math.max(x + 2, hx - 1), Math.max(minY, headY - 1),
-                Math.min(x + w - 2, hx + 2), Math.min(maxY + 1, headY + 2),
-                UegTheme.withAlpha(theme.accentSecondary(), 0.55f));
-        ctx.fill(hx, headY, hx + 1, headY + 1, 0xFFFFFFFF);
+        // 检查是否全零待机
+        boolean anyActive = clamped > 0.005f;
+        if (!anyActive) {
+            for (float v : hist) {
+                if (v > 0.005f) {
+                    anyActive = true;
+                    break;
+                }
+            }
+        }
+
+        if (!anyActive) {
+            // 待机态：清晰零位平线 + 右侧极简 0% 读数
+            ctx.fill(x + 2, baseBottom - 1, x + w - 2, baseBottom, UegTheme.withAlpha(theme.statusIdle(), 0.85f));
+            var tr = net.minecraft.client.MinecraftClient.getInstance().textRenderer;
+            if (tr != null && w >= 36) {
+                drawTelemetryText(ctx, tr, "IDLE 0%", x + 3, y + 3, w - 6, "right", theme.textSecondary());
+            }
+            return;
+        }
+
+        // 绘制真实滚动面积与阶梯速率曲线
+        int fillCol = UegTheme.withAlpha(theme.accentPrimary(), 0.24f);
+        int lineCol = theme.accentPrimary();
+        int peakCol = theme.accentSecondary();
+        int prevPy = baseBottom - 1;
+        for (int i = 0; i < innerW; i++) {
+            int idx = Math.min(hist.length - 1, (i * hist.length) / innerW);
+            float v = hist[idx];
+            int barH = Math.round(v * (innerH - 2));
+            int py = Math.max(topLimit, Math.min(baseBottom - 1, baseBottom - 1 - barH));
+            int px = x + 2 + i;
+            if (barH > 0) {
+                ctx.fill(px, py, px + 1, baseBottom - 1, fillCol);
+            }
+            int segTop = (i > 0) ? Math.min(prevPy, py) : py;
+            int segBot = (i > 0) ? Math.max(prevPy, py) : py;
+            ctx.fill(px, segTop, px + 1, segBot + 1, i >= innerW - 3 ? peakCol : lineCol);
+            prevPy = py;
+        }
+
+        // 右上角实时负载百分比读数
+        var tr = net.minecraft.client.MinecraftClient.getInstance().textRenderer;
+        if (tr != null && w >= 36) {
+            String prefix = "electric".equals(mode) ? "PWR " : ("wind".equals(mode) ? "FLOW " : "RATE ");
+            drawTelemetryText(ctx, tr, prefix + Math.round(clamped * 100) + "%",
+                    x + 3, y + 3, w - 6, "right", theme.accentSecondary());
+        }
     }
 
     /** MOSS / UEG 状态心跳灯 */

@@ -54,22 +54,7 @@ public class ElementalArtifactItem extends Item implements PoweredCombatItem {
 
     @Override
     public ActionResult useOnBlock(ItemUsageContext context) {
-        PlayerEntity player = context.getPlayer();
-        if (player != null && player.isSneaking() && !context.getWorld().isClient()) {
-            EnergyStorage storage = EnergyRecoveryCoreItem.findEnergyAt(
-                    context.getWorld(), context.getBlockPos(), context.getSide());
-            if (storage != null) {
-                ItemStack stack = context.getStack();
-                long got = EnergyRecoveryCoreItem.pullFromStorage(
-                        storage, energyCapacity - AetherChargeHelper.getEnergy(stack));
-                if (got > 0) {
-                    AetherChargeHelper.addEnergy(stack, got, energyCapacity);
-                    player.sendMessage(Text.literal("⚡ 法器矩阵已补充 +" + got + " E").formatted(Formatting.AQUA), true);
-                    return ActionResult.SUCCESS;
-                }
-            }
-        }
-        return ActionResult.PASS;
+        return AetherChargeHelper.tryChargeFromBlock(context, energyCapacity, "法器矩阵", Formatting.AQUA);
     }
 
     @Override
@@ -122,6 +107,7 @@ public class ElementalArtifactItem extends Item implements PoweredCombatItem {
             case CRYO -> user.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 200, 1));
             case HYDRO -> {
                 user.extinguish();
+                user.removeStatusEffect(StatusEffects.POISON);
                 user.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 160, 1));
             }
             case ELECTRO -> user.addStatusEffect(new StatusEffectInstance(StatusEffects.HASTE, 240, 2));
@@ -141,6 +127,8 @@ public class ElementalArtifactItem extends Item implements PoweredCombatItem {
                 user.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 200, 2));
             }
             case BIRTHO -> {
+                user.removeStatusEffect(StatusEffects.POISON);
+                user.removeStatusEffect(StatusEffects.WITHER);
                 user.heal(14.0f);
                 user.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 300, 4));
                 user.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 200, 2));

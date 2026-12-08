@@ -1,6 +1,8 @@
 package com.annihilation.Block.Machines;
 
 import com.annihilation.Block.Machines.Entity.FurnaceGeneratorBlockEntity;
+import com.annihilation.aether.wire.WireInteractions;
+import com.annihilation.aether.wire.WireNetworkState;
 import com.annihilation.registry.ModBlockEntities;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.*;
@@ -8,8 +10,12 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.screen.NamedScreenHandlerFactory;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -51,9 +57,24 @@ public class FurnaceGenerator extends BlockWithEntity implements BlockEntityProv
                 ItemScatterer.spawn(world, pos, (FurnaceGeneratorBlockEntity) blockEntity);
                 world.updateComparators(pos, this);
             }
+            if (world instanceof ServerWorld sw) {
+                WireNetworkState.removeAllFor(sw, pos);
+            }
         }
         super.onStateReplaced(state, world, pos, newState, moved);
     }
+    @Override
+    protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
+                                             PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (WireInteractions.isWireSpool(stack)) {
+            return WireInteractions.handleUseOnNode(stack, world, pos, player, hand);
+        }
+        if (hand != Hand.MAIN_HAND) {
+            return ItemActionResult.CONSUME;
+        }
+        return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
+
     //设置使用方法
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit){
@@ -63,7 +84,7 @@ public class FurnaceGenerator extends BlockWithEntity implements BlockEntityProv
                 player.openHandledScreen(screenHandlerFactory);
             }
         }
-        return ActionResult.SUCCESS;
+        return ActionResult.success(world.isClient());
     }
     //设置Ticker
     @Nullable

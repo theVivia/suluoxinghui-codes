@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "annihilation:block/ueg_wall_pipe_copper"
+    },
+    "facing=east": {
+      "model": "annihilation:block/ueg_wall_pipe_copper",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "annihilation:block/ueg_wall_pipe_copper",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "annihilation:block/ueg_wall_pipe_copper",
+      "y": 270
+    }
+  }
+}

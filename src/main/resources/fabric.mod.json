@@ -2,7 +2,8 @@
 	"schemaVersion": 1,
 	"id": "annihilation",
 	"version": "${version}",
-	"name": "Annihilation Sword",
+	"name": "湮灭：以太纪元",
+	"description": "Annihilation: Aether Era — 灾变破碎主世界 × 六纪元重工业 × 十一大平等本征元素 × 11+1 座独立风格 UEG 超级巨构遗迹与世界双环复原。",
 	"authors": [
 		"溯落星回"
 	],

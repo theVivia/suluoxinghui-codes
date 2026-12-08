@@ -1,0 +1,41 @@
+{
+  "display": {
+    "icon": {
+      "id": "annihilation:pyro_blade"
+    },
+    "title": {
+      "text": "元素魔导战刃"
+    },
+    "description": {
+      "text": "铸造任意一把本征元素魔导战刃，激活 55 种双元素战斗反应"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "annihilation:pyro_blade",
+              "annihilation:cryo_blade",
+              "annihilation:hydro_blade",
+              "annihilation:electro_blade",
+              "annihilation:anemo_blade",
+              "annihilation:geo_blade",
+              "annihilation:dendro_blade",
+              "annihilation:optico_blade",
+              "annihilation:birtho_blade",
+              "annihilation:deatho_blade",
+              "annihilation:voido_blade"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "parent": "annihilation:aether/ec_sinter"
+}

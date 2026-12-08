@@ -1,0 +1,78 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.6,
+  "downfall": 0.0,
+  "effects": {
+    "sky_color": 4861208,
+    "fog_color": 8017458,
+    "water_color": 5395762,
+    "water_fog_color": 2763022,
+    "grass_color": 6711354,
+    "foliage_color": 6118966,
+    "mood_sound": {
+      "sound": "minecraft:ambient.basalt_deltas.mood",
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "music": {
+      "sound": "annihilation:music_wasteland",
+      "min_delay": 3600,
+      "max_delay": 9000,
+      "replace_current_music": true
+    }
+  },
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "annihilation:uranium_ore",
+      "annihilation:tungsten_ore",
+      "annihilation:cobalt_ore",
+      "annihilation:chromium_ore",
+      "annihilation:fluorite_ore",
+      "annihilation:lead_ore",
+      "annihilation:nickel_ore",
+      "annihilation:lithium_ore"
+    ],
+    [],
+    [],
+    [],
+    []
+  ],
+  "spawners": {
+    "ambient": [],
+    "axolotls": [],
+    "creature": [],
+    "misc": [],
+    "monster": [
+      {
+        "type": "annihilation:isotope_wraith",
+        "weight": 45,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "annihilation:pyroclast_automaton",
+        "weight": 35,
+        "minCount": 1,
+        "maxCount": 2
+      },
+      {
+        "type": "minecraft:skeleton",
+        "weight": 15,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ],
+    "underground_water_creature": [],
+    "water_ambient": [],
+    "water_creature": []
+  },
+  "spawn_costs": {}
+}

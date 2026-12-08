@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "minecraft:glass"
+  },
+  "result": {
+    "id": "annihilation:ueg_crystal_cluster_display",
+    "count": 4
+  }
+}

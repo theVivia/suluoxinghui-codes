@@ -16,12 +16,14 @@ import net.minecraft.world.World;
 
 public class InfiniteCoolantBlockEntity extends BlockEntity {
 
+    public final InfiniteFluidStorage fluidStorage = new InfiniteFluidStorage(ModFluids.COOLANT);
+
     public InfiniteCoolantBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.INFINITE_COOLANT_BLOCK_ENTITY, pos, state);
     }
 
     public void tick(World world, BlockPos pos) {
-        if (world.isClient() || world.getTime() % 20 != 0) {
+        if (world.isClient() || world.getTime() % 4 != 0) {
             return;
         }
         FluidVariant coolant = FluidVariant.of(ModFluids.COOLANT);

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "minecraft:smooth_quartz"
+  },
+  "result": {
+    "id": "annihilation:ueg_ceiling_coffer_tile",
+    "count": 4
+  }
+}
