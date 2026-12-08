@@ -102,7 +102,7 @@ NODE_SPECS: list[tuple[str, int, str, float, float, list[str] | None, str, dict[
       "icon": "annihilation:ueg_wireless_power_hub", "frame": "goal"}),
     ("cat_upgrades", 1, "industry", 2.2, 1.3, ["e1_power"], "在终端 CAT 槽依次安装 Mk.I~Mk.IV 算力配件以解锁 E2~E6 纪元",
      {"title": "算力配件 Mk.I ~ Mk.IV", "description": "制造并插入算力终端 CAT 槽，逐阶破译 E2 化工与核能、E3 裂变与元素、E4 聚变与以太彼岸、E5-E6 终局科技。",
-      "icon": "annihilation:compute_module_mk1", "frame": "goal"}),
+      "icon": "annihilation:compute_module_t1", "frame": "goal"}),
 
     # ---- E2 ----
     ("e2_key", 2, "industry", 3.0, 0.5, ["e1_power", "cat_upgrades"], "合成雷纹合金外壳，解锁 E2 化工与核能设备", None),

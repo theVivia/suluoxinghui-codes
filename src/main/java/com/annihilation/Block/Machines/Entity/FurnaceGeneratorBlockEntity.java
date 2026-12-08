@@ -43,8 +43,8 @@ public class FurnaceGeneratorBlockEntity extends BlockEntity implements Extended
                 }
             };
 
-    // 每 tick 发电量：120 E/t
-    private static final int ENERGY_PER_TICK = 1_200;
+    // 每 tick 发电量（与同事 5fcf3fa 设定一致：1,200 E/t）
+    public static final int ENERGY_PER_TICK = 1_200;
 
     // 当前燃料剩余燃烧 tick
     private int burnTime = 0;
@@ -139,7 +139,7 @@ public class FurnaceGeneratorBlockEntity extends BlockEntity implements Extended
     protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
         super.readNbt(nbt, registryLookup);
         Inventories.readNbt(nbt, this.inventory, registryLookup);
-        energyStorage.amount = nbt.getLong("energy");
+        energyStorage.amount = Math.max(0L, Math.min(CAPACITY, nbt.getLong("energy")));
         // 读回燃烧状态
         burnTime = nbt.getInt("burnTime");
         burnTimeTotal = nbt.getInt("burnTimeTotal");

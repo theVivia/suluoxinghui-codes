@@ -46,46 +46,50 @@ public class AnnihilationClient implements ClientModInitializer {
 
                             @Override
                             public float energyRatio() {
-                                return handler.getEnergyScaled(100) / 100.0f;
+                                long cap = handler.getCapacityLong();
+                                if (cap <= 0L) {
+                                    return 0.0f;
+                                }
+                                return Math.max(0.0f, Math.min(1.0f, (float) ((double) handler.getEnergyLong() / cap)));
                             }
 
                             @Override
                             public long energyNow() {
-                                return handler.getEnergy();
+                                return handler.getEnergyLong();
                             }
 
                             @Override
                             public long energyMax() {
-                                return handler.getCapacity();
+                                return handler.getCapacityLong();
                             }
 
                             @Override
                             public int powerRate() {
-                                return 120;
+                                return com.annihilation.Block.Machines.Entity.FurnaceGeneratorBlockEntity.ENERGY_PER_TICK;
                             }
 
                             @Override
                             public UegMotion.MachineStatus status() {
-                                if (handler.getCapacity() > 0 && handler.getEnergy() >= handler.getCapacity()) {
+                                if (handler.getCapacityLong() > 0 && handler.getEnergyLong() >= handler.getCapacityLong()) {
                                     return UegMotion.MachineStatus.FULL;
                                 }
-                                return progress() > 0.0f
+                                return handler.getBurnTime() > 0
                                         ? UegMotion.MachineStatus.ACTIVE
                                         : UegMotion.MachineStatus.IDLE;
                             }
 
                             @Override
                             public String format(String template) {
-                                int energy = handler.getEnergy();
-                                int capacity = handler.getCapacity();
+                                long energy = handler.getEnergyLong();
+                                long capacity = handler.getCapacityLong();
                                 int burnPct = Math.round(burnRatio() * 100);
-                                int energyPct = capacity == 0 ? 0 : energy * 100 / capacity;
+                                int energyPct = capacity <= 0 ? 0 : (int) Math.max(0L, Math.min(100L, (energy * 100L) / capacity));
                                 return template
                                         .replace("{burn_pct}", String.valueOf(burnPct))
                                         .replace("{energy_pct}", String.valueOf(energyPct))
                                         .replace("{energy_now}", String.valueOf(energy))
                                         .replace("{energy_max}", String.valueOf(capacity))
-                                        .replace("{power_rate}", "120");
+                                        .replace("{power_rate}", String.valueOf(powerRate()));
                             }
                         }));
 

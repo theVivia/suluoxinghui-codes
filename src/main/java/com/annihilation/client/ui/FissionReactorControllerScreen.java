@@ -93,6 +93,8 @@ public class FissionReactorControllerScreen extends UegMachineScreen<FissionReac
         float fuel = fuelRatio();
 
         if (this.scramButton != null) {
+            this.scramButton.setX(left + 28);
+            this.scramButton.setY(top + 68);
             this.scramButton.setMessage(Text.literal(stopped ? "解除停堆 // RESET" : "紧急停堆 // SCRAM"));
             this.scramButton.setStyle(stopped ? UegButtonWidget.Style.SAFE : UegButtonWidget.Style.DANGER);
         }

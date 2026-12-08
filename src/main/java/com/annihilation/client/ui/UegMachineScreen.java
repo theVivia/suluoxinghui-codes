@@ -83,11 +83,17 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
     private static final int DRAWER_TAB_H = 44;
     private static final int DRAWER_W = 166;
     private static final int CARDS_PER_PAGE = 1;
+    private static final int PLAQUE_TOP_OVERHEAD = 18;
+    private static final int SCREEN_MARGIN = 4;
     private boolean drawerOpen = false;
     private long drawerAnimStartMs = 0L;
     private int drawerPage = 0;
     private List<MachineRecipeCatalog.RecipeCard> cachedRecipes = List.of();
     private ItemStack hoveredDrawerStack = ItemStack.EMPTY;
+
+    // 响应式视口自适应缩放（GUI Scale 3/4/5 或小窗口下自动居中/缩放，绝不超出屏幕边缘）
+    private float uiScale = 1.0f;
+    private boolean suppressSuperBackdrop = false;
 
     protected UegMachineScreen(
             T handler,
@@ -120,6 +126,78 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
         // UEG 顶栏由程序化底图与遥测组件绘制，隐藏原版左上/背包灰字避免重叠
         this.titleX = -10000;
         this.playerInventoryTitleX = -10000;
+        recomputeResponsiveLayout(Util.getMeasuringTimeMs());
+    }
+
+    /**
+     * 响应式布局引擎：
+     * 1) 视口足够时保持 1.0× 原生像素清晰度，抽屉展开仅按需向左平移，避免右侧越界；
+     * 2) 高 GUI Scale（如 3/4/Auto）或小窗口下自动等比缩放到视口安全区内，确保铭牌、主机与蓝图抽屉 100% 完整可见且槽位精准可点。
+     */
+    protected void recomputeResponsiveLayout(long nowMs) {
+        boolean hasRecipes = !this.cachedRecipes.isEmpty();
+        float slide = hasRecipes ? drawerSlide01(nowMs) : 0.0f;
+        int animRightExtra = hasRecipes ? (DRAWER_TAB_W + Math.round((DRAWER_W + 2) * slide)) : 0;
+        int needW = this.backgroundWidth + animRightExtra;
+        int needH = this.backgroundHeight + PLAQUE_TOP_OVERHEAD;
+
+        float availW = Math.max(120.0f, this.width - SCREEN_MARGIN * 2.0f);
+        float availH = Math.max(100.0f, this.height - SCREEN_MARGIN * 2.0f);
+        this.uiScale = Math.min(1.0f, Math.min(availW / needW, availH / needH));
+
+        float virtW = this.width / this.uiScale;
+        float virtH = this.height / this.uiScale;
+
+        int centeredX = Math.round((virtW - this.backgroundWidth) / 2.0f);
+        int maxX = Math.max(SCREEN_MARGIN, Math.round(virtW) - SCREEN_MARGIN - needW);
+        this.x = Math.max(SCREEN_MARGIN, Math.min(maxX, centeredX));
+
+        int minY = PLAQUE_TOP_OVERHEAD + SCREEN_MARGIN;
+        int idealY = Math.round((virtH - this.backgroundHeight) / 2.0f);
+        int maxY = Math.max(minY, Math.round(virtH) - SCREEN_MARGIN - this.backgroundHeight);
+        this.y = Math.max(minY, Math.min(maxY, idealY));
+    }
+
+    public float uegUiScale() {
+        return this.uiScale;
+    }
+
+    /** 供 JEI / REI 避让区域使用：返回顶部铭牌与右侧蓝图抽屉的真实屏幕像素边界 [x, y, w, h]。 */
+    public int[] getTopPlaqueScreenRect() {
+        int vx = this.x;
+        int vy = Math.max(0, this.y - PLAQUE_TOP_OVERHEAD);
+        return new int[]{
+                (int) Math.floor(vx * this.uiScale),
+                (int) Math.floor(vy * this.uiScale),
+                (int) Math.ceil(this.backgroundWidth * this.uiScale),
+                (int) Math.ceil(PLAQUE_TOP_OVERHEAD * this.uiScale)
+        };
+    }
+
+    public int[] getBlueprintDrawerScreenRect() {
+        if (this.cachedRecipes.isEmpty()) {
+            return null;
+        }
+        float slide = drawerSlide01(Util.getMeasuringTimeMs());
+        int visW = Math.round(DRAWER_W * slide);
+        int vx = this.x + this.backgroundWidth;
+        int vy = this.y + 4;
+        int vw = (visW > 0 ? visW + 2 : 0) + DRAWER_TAB_W;
+        int vh = drawerHeight();
+        return new int[]{
+                (int) Math.floor(vx * this.uiScale),
+                (int) Math.floor(vy * this.uiScale),
+                (int) Math.ceil(vw * this.uiScale) + 2,
+                (int) Math.ceil(vh * this.uiScale) + 2
+        };
+    }
+
+    private int toVirtualX(int screenX) {
+        return Math.round(screenX / this.uiScale);
+    }
+
+    private int toVirtualY(int screenY) {
+        return Math.round(screenY / this.uiScale);
     }
 
     @Override
@@ -191,13 +269,18 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        long nowMs = Util.getMeasuringTimeMs();
+        recomputeResponsiveLayout(nowMs);
+        double smx = mouseX / this.uiScale;
+        double smy = mouseY / this.uiScale;
         if (button == 0 && !this.cachedRecipes.isEmpty()) {
-            int slidePx = Math.round(DRAWER_W * drawerSlide01(Util.getMeasuringTimeMs()));
+            int slidePx = Math.round(DRAWER_W * drawerSlide01(nowMs));
             int tabX = this.x + this.backgroundWidth + (slidePx > 0 ? slidePx + 2 : 0);
             int tabY = this.y + 22;
-            if (mouseX >= tabX && mouseX <= tabX + DRAWER_TAB_W && mouseY >= tabY && mouseY <= tabY + DRAWER_TAB_H) {
+            if (smx >= tabX && smx <= tabX + DRAWER_TAB_W && smy >= tabY && smy <= tabY + DRAWER_TAB_H) {
                 this.drawerOpen = !this.drawerOpen;
-                this.drawerAnimStartMs = Util.getMeasuringTimeMs();
+                this.drawerAnimStartMs = nowMs;
+                recomputeResponsiveLayout(nowMs);
                 playUegUiSound(AetherSounds.UI_CLICK_BLIP, 0.5f, this.drawerOpen ? 1.15f : 0.9f);
                 return true;
             }
@@ -207,7 +290,7 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
                 int dh = drawerHeight();
                 int footY = dy + dh - 17;
                 // 上一页 ◀
-                if (mouseX >= dx + 6 && mouseX <= dx + 26 && mouseY >= footY && mouseY <= footY + 13) {
+                if (smx >= dx + 6 && smx <= dx + 26 && smy >= footY && smy <= footY + 13) {
                     if (this.drawerPage > 0) {
                         this.drawerPage--;
                         playUegUiSound(AetherSounds.UI_CLICK_BLIP, 0.45f, 1.05f);
@@ -215,19 +298,40 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
                     return true;
                 }
                 // 下一页 ▶
-                if (mouseX >= dx + DRAWER_W - 26 && mouseX <= dx + DRAWER_W - 6 && mouseY >= footY && mouseY <= footY + 13) {
+                if (smx >= dx + DRAWER_W - 26 && smx <= dx + DRAWER_W - 6 && smy >= footY && smy <= footY + 13) {
                     if (this.drawerPage + 1 < drawerTotalPages()) {
                         this.drawerPage++;
                         playUegUiSound(AetherSounds.UI_CLICK_BLIP, 0.45f, 1.15f);
                     }
                     return true;
                 }
-                if (mouseX >= dx && mouseX <= dx + DRAWER_W && mouseY >= dy && mouseY <= dy + dh) {
+                if (smx >= dx && smx <= dx + DRAWER_W && smy >= dy && smy <= dy + dh) {
                     return true;
                 }
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(smx, smy, button);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        return super.mouseReleased(mouseX / this.uiScale, mouseY / this.uiScale, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        return super.mouseDragged(
+                mouseX / this.uiScale,
+                mouseY / this.uiScale,
+                button,
+                deltaX / this.uiScale,
+                deltaY / this.uiScale
+        );
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        return super.mouseScrolled(mouseX / this.uiScale, mouseY / this.uiScale, horizontalAmount, verticalAmount);
     }
 
     private void renderBlueprintDrawer(DrawContext context, int left, int top, int mouseX, int mouseY, long nowMs) {
@@ -609,32 +713,66 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
     }
 
     @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        if (!this.suppressSuperBackdrop) {
+            super.renderBackground(context, mouseX, mouseY, delta);
+        }
+    }
+
+    @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         long nowMs = Util.getMeasuringTimeMs();
         this.frameNowMs = nowMs;
-        super.render(context, mouseX, mouseY, delta);
+        recomputeResponsiveLayout(nowMs);
 
+        // 全屏暗幕/模糊背景始终按原生 1:1 视口绘制
+        super.renderBackground(context, mouseX, mouseY, delta);
+
+        int smx = toVirtualX(mouseX);
+        int smy = toVirtualY(mouseY);
+        boolean scaled = this.uiScale < 0.999f;
         boolean booting = this.motion.isBooting(nowMs);
-        if (!booting && this.motion.spec().hoverReticleEnabled() && this.focusedSlot != null) {
+
+        if (scaled) {
             context.getMatrices().push();
-            try {
-                context.getMatrices().translate(0.0f, 0.0f, 300.0f);
-                UegPrimitives.drawSlotBrackets(
-                        context,
-                        this.x + this.focusedSlot.x - 1,
-                        this.y + this.focusedSlot.y - 1,
-                        18,
-                        18,
-                        this.theme
-                );
-            } finally {
+            context.getMatrices().scale(this.uiScale, this.uiScale, 1.0f);
+        }
+        this.suppressSuperBackdrop = true;
+        try {
+            super.render(context, smx, smy, delta);
+
+            if (!booting && this.motion.spec().hoverReticleEnabled() && this.focusedSlot != null) {
+                context.getMatrices().push();
+                try {
+                    context.getMatrices().translate(0.0f, 0.0f, 300.0f);
+                    UegPrimitives.drawSlotBrackets(
+                            context,
+                            this.x + this.focusedSlot.x - 1,
+                            this.y + this.focusedSlot.y - 1,
+                            18,
+                            18,
+                            this.theme
+                    );
+                } finally {
+                    context.getMatrices().pop();
+                }
+            }
+
+            renderBootOverlay(context, this.x, this.y, nowMs);
+            renderBlueprintDrawer(context, this.x, this.y, smx, smy, nowMs);
+
+            if (!booting && this.hoveredDrawerStack.isEmpty()
+                    && this.focusedSlot == null && this.handler.getCursorStack().isEmpty()) {
+                renderUegTooltips(context, this.x, this.y, smx, smy);
+            }
+        } finally {
+            this.suppressSuperBackdrop = false;
+            if (scaled) {
                 context.getMatrices().pop();
             }
         }
 
-        renderBootOverlay(context, this.x, this.y, nowMs);
-        renderBlueprintDrawer(context, this.x, this.y, mouseX, mouseY, nowMs);
-
+        // 物品 Tooltip 与空槽位指引卡按原生 1:1 清晰度绘制在真实鼠标位置
         if (!booting) {
             if (!this.hoveredDrawerStack.isEmpty()) {
                 context.drawItemTooltip(this.textRenderer, this.hoveredDrawerStack, mouseX, mouseY);
@@ -642,17 +780,13 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
                     && !this.focusedSlot.hasStack()
                     && !(this.focusedSlot.inventory instanceof PlayerInventory)
                     && this.handler.getCursorStack().isEmpty()) {
-                // 空机器槽位悬停指引卡：明确告诉玩家主输入/副输入/催化/流体/输出槽该填什么！
                 List<Text> guide = MachineRecipeCatalog.slotGuideFor(resolveMachineId(), this.focusedSlot.getIndex());
                 if (!guide.isEmpty()) {
                     UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY,
                             this.width, this.height, this.theme, guide);
                 }
-            } else {
+            } else if (this.focusedSlot != null) {
                 drawMouseoverTooltip(context, mouseX, mouseY);
-                if (this.focusedSlot == null && this.handler.getCursorStack().isEmpty()) {
-                    renderUegTooltips(context, this.x, this.y, mouseX, mouseY);
-                }
             }
         }
     }
