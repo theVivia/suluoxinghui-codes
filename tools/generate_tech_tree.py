@@ -623,12 +623,17 @@ KEEP_VANILLA_NODES = {
 
 def build_unified_process_graph(all_recipes: list[dict[str, Any]], zh: dict[str, str]) -> dict[str, Any]:
     """
-    Build ONE single connected end-to-end item-level DAG from all real JSON recipes + all
-    Aether chemical/nuclear/fusion/element/singularity/E6 processes.
+    Build ONE open, box-free, high-readability connected item-level DAG:
+    1) Zero category boxes — domain is encoded purely via icon outer-ring color (`lane`).
+    2) Compact ALAP pull-right + 6-pass global barycenter + horizontal chain straightening
+       so every natural chain (原矿→粉→锭→块→板) renders as a crisp horizontal straight line.
+    3) Smart local upstream reference nodes (`isRef=True`, sharing `canonicalId`) ONLY for
+       long-span high-fanout staple inputs (outDegree>=3 and distant), NEVER breaking close
+       neighbors or primary chains. Clicking any node or ref highlights ALL occurrences and
+       ALL transitive upstream/downstream chains simultaneously!
     """
     nodes: dict[str, dict[str, Any]] = {}
     edge_map: dict[tuple[str, str], dict[str, Any]] = {}
-    node_recipes: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
 
     def ensure_node(nid: str) -> str:
         nid = canonical_node_id(nid)
@@ -636,13 +641,15 @@ def build_unified_process_graph(all_recipes: list[dict[str, Any]], zh: dict[str,
             lane, era = classify_lane_and_era(nid)
             nodes[nid] = {
                 "id": nid,
+                "canonicalId": nid,
+                "isRef": False,
                 "name": resolve_item_name(nid, zh),
                 "lane": lane,
                 "era": era,
             }
         return nid
 
-    def add_edge(src: str, dst: str, label: str, ratio: str = "") -> None:
+    def add_edge(src: str, dst: str, label: str) -> None:
         src = canonical_node_id(src)
         dst = canonical_node_id(dst)
         if src == dst:
@@ -655,115 +662,93 @@ def build_unified_process_graph(all_recipes: list[dict[str, Any]], zh: dict[str,
         ensure_node(dst)
         key = (src, dst)
         if key not in edge_map:
-            edge_map[key] = {"from": src, "to": dst, "labels": [label], "ratio": ratio}
-        else:
-            if label and label not in edge_map[key]["labels"]:
-                edge_map[key]["labels"].append(label)
+            edge_map[key] = {"from": src, "to": dst, "labels": [label]}
+        elif label and label not in edge_map[key]["labels"]:
+            edge_map[key]["labels"].append(label)
 
-    # 1) Add canonical vanilla ore -> dust -> ingot -> block -> plate/gear/nugget/coil & JSON recipes
-    # Collapse Mk.1..Mk.5 machine tiers into clean family labels
     def family_label(rtype: str, rel: str) -> str:
         if rtype.startswith("annihilation:crusher_mk"):
-            return "粉碎机 Mk.I~V (1→1~5×)"
+            return "粉碎机"
         if rtype.startswith("annihilation:electric_furnace_mk"):
-            return "电炉 Mk.I~V"
+            return "电炉"
         if rtype.startswith("annihilation:plate_press_mk"):
-            return "板材压制机"
+            return "压板机"
         if rtype.startswith("annihilation:gear_cutter_mk"):
-            return "齿轮加工机"
+            return "切齿机"
         if rtype.startswith("annihilation:coil_former_mk"):
-            return "线圈成型器"
+            return "绕线机"
         if rtype.startswith("annihilation:alloy_smelter_mk"):
             mk = rtype.split("mk")[-1]
             roman = {"1": "I", "2": "II", "3": "III", "4": "IV", "5": "V"}.get(mk, mk)
             return f"合金炉 Mk.{roman}"
         if "_plate_hammering" in rel:
-            return "E0 锻造锤"
+            return "锻造锤"
         if "_gear_from_file" in rel:
-            return "E0 锉刀"
+            return "锉刀"
         if "_coil_from_pliers" in rel:
-            return "E0 钳子"
+            return "钳子"
         return machine_label(rtype)
 
-    # Track forward-only metal chain rules to avoid reverse cycle noise (block->ingot, ingot->dust, nugget->ingot)
     for r in all_recipes:
         rel = r["id"]
         rtype = r["type"]
-        # Skip 136 decorative stonecutting blocks and pure reverse-unpacking loops
         if rtype == "minecraft:stonecutting" or rel.startswith("ueg_decor/"):
             continue
         if rel.endswith("_block_to_ingots") or rel.endswith("_ingot_from_nuggets"):
             continue
         out_id = canonical_node_id(r["output"]["id"])
-        # Skip crushing ingot back into dust (reverse cycle)
         if rtype.startswith("annihilation:crusher_mk") and out_id.endswith("_dust"):
             in0 = r["inputs"][0]["id"] if r["inputs"] else ""
             if in0.endswith("_ingot"):
                 continue
-        # Skip pure E0 tool ingredient edges on non-tool crafting (keep forging_hammer -> iron_plate/steel_plate conceptually via label)
         if out_id.startswith("minecraft:") and out_id not in KEEP_VANILLA_NODES:
             continue
-        # Skip 25 redundant individual elemental weapons/pipes in main graph? No, keep all key items, just fold 33 weapons & 30 pipes cleanly!
         p_out = out_id.split(":", 1)[-1]
-        # Skip minor dust-only gems/coal that don't lead into main industrial chain
         if p_out in ("diamond_dust", "emerald_dust", "coal_dust", "quartz_dust", "carbon_ash_slag"):
             continue
-        # Keep only representative T1-T5 pipe nodes (energy & conductive) so the graph has ~280 crisp nodes instead of 30 identical pipe duplicates
         if "_pipe" in p_out and not any(k in p_out for k in ("energy_pipe", "conductive_pipe")):
             continue
-        # Fold 33 individual weapons into 3 representative weapon-class nodes linked from element blocks? No — keep 11 elements connected cleanly!
-        # Let's keep ALL 11 element crude -> refined -> compact blocks, and wire compact blocks -> representative weapons + 6 dual catalysts!
         if any(p_out.startswith(el + "_") and p_out.endswith(("_blade", "_railbow", "_artifact")) for el in ELEMENT_IDS):
-            # Keep Pyro, Cryo, Optico, Voido as concrete showcase weapons so the graph stays crisp (33 individual weapons all exist in Tab 2!)
             if not any(p_out.startswith(el + "_") for el in ("pyro_", "cryo_", "optico_", "voido_")):
                 continue
 
         lbl = family_label(rtype, rel)
-        node_recipes[out_id].append(r)
-
         for inp in r["inputs"]:
             in_id = canonical_node_id(inp["id"])
-            # Skip E0 handicraft tools as graph edges for plates/gears/coils (they already appear as edge labels "E0 锻造锤/锉刀/钳子"!)
             if in_id in ("annihilation:forging_hammer", "annihilation:file", "annihilation:pliers") and (
                 "_plate_hammering" in rel or "_gear_from_file" in rel or "_coil_from_pliers" in rel
             ):
                 continue
-            # Skip Mk.2..Mk.5 upgrade recipes' lower-tier tool cores to avoid long noisy cross-edges from E0 tools to Mk.5
             if in_id in ("annihilation:forging_hammer", "annihilation:file", "annihilation:pliers") and "_mk" in p_out and not p_out.endswith("_mk1"):
                 continue
             add_edge(in_id, out_id, lbl)
 
-    # 2) Add vanilla smelting anchors (vanilla iron/copper/gold ore -> ingot, ingot -> block/nugget)
+    # Vanilla metal anchors
     for m in ("iron", "copper", "gold"):
-        add_edge(f"minecraft:{m}_ore", f"minecraft:{m}_ingot", "熔炉 / 电炉")
-        add_edge(f"minecraft:{m}_ingot", f"minecraft:{m}_block", "工作台 ×9")
+        add_edge(f"minecraft:{m}_ore", f"minecraft:{m}_ingot", "熔炉/电炉")
+        add_edge(f"minecraft:{m}_ingot", f"minecraft:{m}_block", "×9")
         if m != "copper":
-            add_edge(f"minecraft:{m}_ingot", f"minecraft:{m}_nugget", "工作台 →9粒")
-    # Steel smelting
-    add_edge("minecraft:iron_ingot", "annihilation:steel_ingot", "高炉 / 电炉冶钢")
-    # E0 tools linked cleanly into E1 casing start
+            add_edge(f"minecraft:{m}_ingot", f"minecraft:{m}_nugget", "→9粒")
+    add_edge("minecraft:iron_ingot", "annihilation:steel_ingot", "高炉/电炉")
     add_edge("minecraft:iron_ingot", "annihilation:forging_hammer", "工作台")
     add_edge("minecraft:iron_ingot", "annihilation:file", "工作台")
     add_edge("minecraft:iron_ingot", "annihilation:pliers", "工作台")
-    add_edge("annihilation:forging_hammer", "annihilation:steel_plate", "E0 手工敲板")
-    add_edge("annihilation:file", "annihilation:steel_gear", "E0 手工修齿")
-    add_edge("annihilation:pliers", "annihilation:copper_coil", "E0 手工绕线")
+    add_edge("annihilation:forging_hammer", "annihilation:steel_plate", "E0 敲板")
+    add_edge("annihilation:file", "annihilation:steel_gear", "E0 修齿")
+    add_edge("annihilation:pliers", "annihilation:copper_coil", "E0 绕线")
 
-    # 3) Add ALL non-JSON Aether / Chemical / Nuclear / Fusion / Element / Singularity / E6 real runtime edges!
-    # E0 Terminal & Compute Modules
-    add_edge("annihilation:startup_disc", "annihilation:data_research_terminal", "0耗能破译 E1")
-    add_edge("annihilation:data_research_terminal", "annihilation:steel_casing", "解锁 E1 蓝图")
-    add_edge("annihilation:compute_module_t1", "annihilation:thundervein_alloy_casing", "终端破译 E2")
-    add_edge("annihilation:compute_module_t2", "annihilation:duskshade_alloy_casing", "终端破译 E3")
-    add_edge("annihilation:compute_module_t3", "annihilation:starheart_alloy_casing", "终端破译 E4")
-    add_edge("annihilation:compute_module_t4", "annihilation:voidreach_alloy_casing", "终端破译 E5-E6")
+    # Non-JSON runtime chains (terminal, power, nuclear, chemical, 11 elements, fusion, silicon/aether, singularity, E6)
+    add_edge("annihilation:startup_disc", "annihilation:data_research_terminal", "0耗能破译E1")
+    add_edge("annihilation:data_research_terminal", "annihilation:steel_casing", "解锁E1")
+    add_edge("annihilation:compute_module_t1", "annihilation:thundervein_alloy_casing", "破译E2")
+    add_edge("annihilation:compute_module_t2", "annihilation:duskshade_alloy_casing", "破译E3")
+    add_edge("annihilation:compute_module_t3", "annihilation:starheart_alloy_casing", "破译E4")
+    add_edge("annihilation:compute_module_t4", "annihilation:voidreach_alloy_casing", "破译E5-E6")
 
-    # Power ladder
-    add_edge("annihilation:furnace_generator", "event:e1_energy", "1,200 E/t")
-    add_edge("event:e1_energy", "annihilation:alloy_smelter_mk1", "E1 供能")
-    add_edge("event:e1_energy", "annihilation:crusher_mk1", "E1 供能")
+    add_edge("annihilation:furnace_generator", "event:e1_energy", "1.2k E/t")
+    add_edge("event:e1_energy", "annihilation:alloy_smelter_mk1", "E1供能")
+    add_edge("event:e1_energy", "annihilation:crusher_mk1", "E1供能")
 
-    # Coolant & Wet Acid & Electrolysis
     add_edge("fluid:water", "fluid:coolant", "冷却液加工器")
     add_edge("annihilation:fluorite_dust", "fluid:coolant", "冷却液加工器")
     add_edge("annihilation:coolant_processor", "fluid:coolant", "加工")
@@ -773,26 +758,24 @@ def build_unified_process_graph(all_recipes: list[dict[str, Any]], zh: dict[str,
     add_edge("annihilation:fluorite_dust", "fluid:hydrofluoric_acid", "湿法制酸釜")
     add_edge("fluid:sulfuric_acid", "fluid:hydrofluoric_acid", "湿法制酸釜")
     add_edge("annihilation:wet_acid_synthesizer", "fluid:p507_extractant", "合成萃取剂")
-    add_edge("annihilation:industrial_electrolyzer", "annihilation:aluminium_ingot", "霍尔电解高产")
+    add_edge("annihilation:industrial_electrolyzer", "annihilation:aluminium_ingot", "霍尔电解")
 
-    # Nuclear Fission & PUREX
-    add_edge("annihilation:uranium_ore", "annihilation:uranium_dust", "粉碎机 Mk.I~V")
-    add_edge("annihilation:uranium_dust", "annihilation:enriched_uranium", "工业离心机")
-    add_edge("annihilation:uranium_dust", "annihilation:depleted_uranium", "工业离心机副产")
+    add_edge("annihilation:uranium_ore", "annihilation:uranium_dust", "粉碎机")
+    add_edge("annihilation:uranium_dust", "annihilation:enriched_uranium", "离心机")
+    add_edge("annihilation:uranium_dust", "annihilation:depleted_uranium", "离心机副产")
     add_edge("annihilation:centrifuge", "annihilation:enriched_uranium", "离心浓缩")
     add_edge("annihilation:fuel_assembler", "annihilation:six_fuel_rod", "组装")
-    add_edge("annihilation:six_fuel_rod", "annihilation:fission_reactor_controller", "核裂变堆燃料")
+    add_edge("annihilation:six_fuel_rod", "annihilation:fission_reactor_controller", "核裂变燃料")
     add_edge("fluid:coolant", "annihilation:fission_reactor_controller", "冷却循环")
-    add_edge("annihilation:fission_reactor_controller", "event:e2_fission_power", "E2 核电输出")
+    add_edge("annihilation:fission_reactor_controller", "event:e2_fission_power", "核电输出")
     add_edge("annihilation:fission_reactor_controller", "annihilation:spent_fuel_rod", "燃耗产物")
-    add_edge("annihilation:spent_fuel_rod", "annihilation:chemical_leaching_reactor", "PUREX 酸解")
+    add_edge("annihilation:spent_fuel_rod", "annihilation:chemical_leaching_reactor", "PUREX酸解")
     add_edge("fluid:sulfuric_acid", "annihilation:chemical_leaching_reactor", "酸浸介质")
-    add_edge("annihilation:chemical_leaching_reactor", "annihilation:depleted_uranium", "PUREX 回收")
-    add_edge("annihilation:depleted_uranium", "annihilation:deatho_crude_concentrate", "逆流萃取副产")
+    add_edge("annihilation:chemical_leaching_reactor", "annihilation:depleted_uranium", "PUREX回收")
+    add_edge("annihilation:depleted_uranium", "annihilation:deatho_crude_concentrate", "萃取副产")
 
-    # 11 Elements (EP -> 4 chemical routes -> EC HIP -> 6 dual catalysts)
-    add_edge("fluid:coolant", "annihilation:element_purifier", "2× 溶剂")
-    add_edge("fluid:liquid_aether", "annihilation:element_purifier", "4× 溶剂")
+    add_edge("fluid:coolant", "annihilation:element_purifier", "2×溶剂")
+    add_edge("fluid:liquid_aether", "annihilation:element_purifier", "4×溶剂")
     wet_els = ("pyro", "electro", "geo")
     cryo_els = ("cryo", "hydro", "anemo")
     bio_els = ("dendro", "birtho", "deatho")
@@ -800,194 +783,343 @@ def build_unified_process_graph(all_recipes: list[dict[str, Any]], zh: dict[str,
         crude = f"annihilation:{el}_crude_concentrate"
         ref = f"annihilation:{el}_refined_powder"
         blk = f"annihilation:{el}_element_block"
-        add_edge("annihilation:element_purifier", crude, "EP 多相捕集")
+        add_edge("annihilation:element_purifier", crude, "EP捕集")
         if el in wet_els:
-            add_edge(crude, ref, "酸浸釜 → P507 逆流萃取")
+            add_edge(crude, ref, "酸浸+P507萃取")
         elif el in cryo_els:
-            add_edge(crude, ref, "林德深冷精馏塔")
+            add_edge(crude, ref, "深冷精馏")
         elif el in bio_els:
-            add_edge(crude, ref, "-80°C 超临界真空冻干")
+            add_edge(crude, ref, "超临界冻干")
         elif el == "optico":
-            add_edge(crude, ref, "单晶拉制炉")
+            add_edge(crude, ref, "单晶拉制")
         else:
-            add_edge(crude, ref, "潘宁超导离子阱")
-        add_edge(ref, blk, "EC 热等静压机")
+            add_edge(crude, ref, "超导离子阱")
+        add_edge(ref, blk, "EC热等静压")
 
-    # Route machines -> elements
-    add_edge("annihilation:mixer_settler_bank", "annihilation:pyro_refined_powder", "P507 萃取")
+    add_edge("annihilation:mixer_settler_bank", "annihilation:pyro_refined_powder", "P507萃取")
     add_edge("fluid:p507_extractant", "annihilation:mixer_settler_bank", "萃取剂")
     add_edge("annihilation:cryogenic_distillation_column", "annihilation:cryo_refined_powder", "深冷精馏")
     add_edge("annihilation:supercritical_lyophilizer", "annihilation:dendro_refined_powder", "真空冻干")
-    add_edge("annihilation:hip_element_compressor", "annihilation:pyro_element_block", "热等静压烧结")
+    add_edge("annihilation:hip_element_compressor", "annihilation:pyro_element_block", "热等静压")
 
-    # Fusion (D + T -> Tokamak)
-    add_edge("annihilation:hydro_crude_concentrate", "annihilation:deuterium_cell", "深冷精馏副产")
+    add_edge("annihilation:hydro_crude_concentrate", "annihilation:deuterium_cell", "深冷副产")
     add_edge("annihilation:lithium_dust", "annihilation:tritium_cell", "以太塔锂增殖")
     add_edge("annihilation:deuterium_cell", "annihilation:tokamak_fusion_reactor", "聚变燃料")
     add_edge("annihilation:tritium_cell", "annihilation:tokamak_fusion_reactor", "聚变燃料")
     add_edge("annihilation:tokamak_fusion_reactor", "event:e3_fusion_power", "500k~1M E/t")
 
-    # Dual-element catalysts
-    add_edge("annihilation:cryo_element_block", "annihilation:superconducting_coil", "以太塔 (冰+雷)")
-    add_edge("annihilation:electro_element_block", "annihilation:superconducting_coil", "以太塔 (冰+雷)")
-    add_edge("annihilation:pyro_element_block", "annihilation:duality_catalyst", "以太塔 (双元合晶)")
-    add_edge("annihilation:hydro_element_block", "annihilation:duality_catalyst", "以太塔 (双元合晶)")
-    add_edge("annihilation:voido_element_block", "annihilation:duality_catalyst", "以太塔 (高阶合晶)")
-    add_edge("annihilation:optico_element_block", "annihilation:duality_catalyst", "以太塔 (高阶合晶)")
+    add_edge("annihilation:cryo_element_block", "annihilation:superconducting_coil", "以太塔(冰+雷)")
+    add_edge("annihilation:electro_element_block", "annihilation:superconducting_coil", "以太塔(冰+雷)")
+    add_edge("annihilation:pyro_element_block", "annihilation:duality_catalyst", "双元合晶")
+    add_edge("annihilation:hydro_element_block", "annihilation:duality_catalyst", "双元合晶")
+    add_edge("annihilation:voido_element_block", "annihilation:duality_catalyst", "高阶合晶")
+    add_edge("annihilation:optico_element_block", "annihilation:duality_catalyst", "高阶合晶")
 
-    # Silicon -> Phase Circuit -> Aether
-    add_edge("annihilation:czochralski_puller", "annihilation:raw_silicon_boule", "9N 单晶拉制")
-    add_edge("annihilation:raw_silicon_boule", "annihilation:silicon_wafer", "齿轮机 Mk.IV/V 切片")
+    add_edge("annihilation:czochralski_puller", "annihilation:raw_silicon_boule", "单晶拉制")
+    add_edge("annihilation:raw_silicon_boule", "annihilation:silicon_wafer", "齿轮机切片")
     add_edge("annihilation:silicon_wafer", "annihilation:etched_phase_wafer", "相位蚀刻")
     add_edge("annihilation:etched_phase_wafer", "annihilation:phase_circuit", "工作台")
     add_edge("annihilation:phase_engine_scrap", "annihilation:aether_phase_reactor", "虹吸原料")
     add_edge("fluid:coolant", "annihilation:aether_phase_reactor", "防失超冷却")
     add_edge("annihilation:aether_phase_reactor", "fluid:liquid_aether", "以太虹吸")
     add_edge("annihilation:aether_phase_reactor", "annihilation:aether_dust", "以太结晶")
-    add_edge("annihilation:aether_dust", "annihilation:aether_ingot", "电炉/合金炉 Mk.IV+")
+    add_edge("annihilation:aether_dust", "annihilation:aether_ingot", "电炉Mk.IV+")
     add_edge("fluid:liquid_aether", "annihilation:infinite_aether", "无限以太源")
-    add_edge("fluid:liquid_aether", "annihilation:tokamak_fusion_reactor", "2× 增压至 1M E/t")
+    add_edge("fluid:liquid_aether", "annihilation:tokamak_fusion_reactor", "2×增压")
 
-    # Matter -> Antimatter -> Annihilation -> Singularity -> Boss -> E6
-    add_edge("annihilation:tungsten_ingot", "annihilation:mass_clump", "重子物质压缩机 (×64)")
+    add_edge("annihilation:tungsten_ingot", "annihilation:mass_clump", "物质压缩机×64")
     add_edge("annihilation:matter_compressor", "annihilation:mass_clump", "重子压缩")
-    add_edge("annihilation:mass_clump", "annihilation:antimatter_clump", "高空反物质捕集器 (Y≥128)")
-    add_edge("minecraft:nether_star", "annihilation:antimatter_clump", "高空反物质捕集器 (×4)")
-    add_edge("annihilation:antimatter_collector", "annihilation:antimatter_clump", "反物质捕集")
-    add_edge("annihilation:mass_clump", "annihilation:annihilation_nugget", "正反物质湮灭反应腔")
-    add_edge("annihilation:antimatter_clump", "annihilation:annihilation_nugget", "正反物质湮灭反应腔")
-    add_edge("annihilation:annihilation_chamber", "annihilation:annihilation_nugget", "4磁环 0% 爆炸")
-    add_edge("annihilation:magnetic_confinement_ring", "annihilation:annihilation_chamber", "防爆约束 ×4")
-    add_edge("annihilation:annihilation_nugget", "annihilation:annihilation_ingot", "工作台 ×9")
-    add_edge("annihilation:mass_clump", "annihilation:annihilation_singularity", "视界奇点压制机 (×8)")
-    add_edge("annihilation:antimatter_clump", "annihilation:annihilation_singularity", "视界奇点压制机 (×4)")
-    add_edge("annihilation:voidreach_alloy_ingot", "annihilation:annihilation_singularity", "视界奇点压制机")
+    add_edge("annihilation:mass_clump", "annihilation:antimatter_clump", "反物质捕集器")
+    add_edge("minecraft:nether_star", "annihilation:antimatter_clump", "反物质捕集×4")
+    add_edge("annihilation:antimatter_collector", "annihilation:antimatter_clump", "高空捕集")
+    add_edge("annihilation:mass_clump", "annihilation:annihilation_nugget", "湮灭反应腔")
+    add_edge("annihilation:antimatter_clump", "annihilation:annihilation_nugget", "湮灭反应腔")
+    add_edge("annihilation:annihilation_chamber", "annihilation:annihilation_nugget", "4磁环0%爆")
+    add_edge("annihilation:magnetic_confinement_ring", "annihilation:annihilation_chamber", "防爆×4")
+    add_edge("annihilation:annihilation_nugget", "annihilation:annihilation_ingot", "×9")
+    add_edge("annihilation:mass_clump", "annihilation:annihilation_singularity", "奇点压制机×8")
+    add_edge("annihilation:antimatter_clump", "annihilation:annihilation_singularity", "奇点压制机×4")
+    add_edge("annihilation:voidreach_alloy_ingot", "annihilation:annihilation_singularity", "奇点压制机")
     add_edge("annihilation:singularity_press", "annihilation:annihilation_singularity", "奇点坍缩")
-    add_edge("annihilation:annihilation_singularity", "annihilation:annihilation_power_core", "250M E/t 燃料")
+    add_edge("annihilation:annihilation_singularity", "annihilation:annihilation_power_core", "250M E/t")
     add_edge("annihilation:annihilation_power_core", "event:e5_annihilation_power", "10M~250M E/t")
-    add_edge("event:e5_annihilation_power", "annihilation:void_creation_furnace", "100M E/t 供能")
-    add_edge("annihilation:annihilation_singularity", "event:aether_devourer", "星港 5×5 祭坛召唤")
-    add_edge("annihilation:aether_realm_gate_controller", "event:aether_devourer", "赴以太彼岸星港")
-    add_edge("event:aether_devourer", "annihilation:rogue_phase_core", "Boss 必掉")
-    add_edge("event:aether_devourer", "annihilation:world_gene_seed", "Boss 必掉")
+    add_edge("event:e5_annihilation_power", "annihilation:void_creation_furnace", "100M E/t")
+    add_edge("annihilation:annihilation_singularity", "event:aether_devourer", "星港祭坛召唤")
+    add_edge("annihilation:aether_realm_gate_controller", "event:aether_devourer", "赴以太彼岸")
+    add_edge("event:aether_devourer", "annihilation:rogue_phase_core", "Boss必掉")
+    add_edge("event:aether_devourer", "annihilation:world_gene_seed", "Boss必掉")
     add_edge("annihilation:rogue_phase_core", "annihilation:void_creation_furnace", "工作台")
     add_edge("annihilation:world_gene_seed", "annihilation:world_gene_bank", "工作台")
-    add_edge("annihilation:world_environment_bank", "event:world_rebooted", "第一环 96m 复原地形")
-    add_edge("annihilation:world_gene_bank", "event:world_rebooted", "第二环 96m 生态重生")
+    add_edge("annihilation:world_environment_bank", "event:world_rebooted", "第一环96m")
+    add_edge("annihilation:world_gene_bank", "event:world_rebooted", "第二环96m")
 
-    # 4) Cycle-safe Longest-Path Topological Layering (every arrow flows cleanly LEFT -> RIGHT!)
+    # Build canonical adjacency
     adj: dict[str, list[str]] = collections.defaultdict(list)
     radj: dict[str, list[str]] = collections.defaultdict(list)
     indeg: dict[str, int] = {nid: 0 for nid in nodes}
-    edges = []
+    raw_edges: list[dict[str, Any]] = []
     for (u, v), e in edge_map.items():
         if u in nodes and v in nodes:
-            edges.append({
-                "from": u,
-                "to": v,
-                "label": " / ".join(e["labels"][:2]),
-            })
+            raw_edges.append({"from": u, "to": v, "label": "/".join(e["labels"][:2])})
             adj[u].append(v)
             radj[v].append(u)
             indeg[v] += 1
 
-    # Kahn topological sort with cycle-breaking fallback
-    q = collections.deque(sorted([n for n, d in indeg.items() if d == 0], key=lambda x: (nodes[x]["era"], nodes[x]["lane"], x)))
-    topo: list[str] = []
-    indeg_work = dict(indeg)
-    visited = set()
-    while len(topo) < len(nodes):
-        if not q:
-            rem = [n for n in nodes if n not in visited]
-            rem.sort(key=lambda x: (nodes[x]["era"], indeg_work[x], x))
-            q.append(rem[0])
-        u = q.popleft()
-        if u in visited:
+    # 1) Strict cycle removal + exclude optional late-era overclock boosters from distorting earlier-era columns!
+    OPTIONAL_BOOSTER_EDGES = {
+        ("fluid:liquid_aether", "annihilation:element_purifier"),
+        ("fluid:liquid_aether", "annihilation:tokamak_fusion_reactor"),
+    }
+    adj_all: dict[str, list[str]] = collections.defaultdict(list)
+    for e in raw_edges:
+        if (e["from"], e["to"]) in OPTIONAL_BOOSTER_EDGES:
             continue
-        visited.add(u)
+        adj_all[e["from"]].append(e["to"])
+
+    state: dict[str, int] = {}  # 0=unvisited, 1=in_stack, 2=done
+    back_edges: set[tuple[str, str]] = set(OPTIONAL_BOOSTER_EDGES)
+    ordered_nodes = sorted(nodes.keys(), key=lambda x: (nodes[x]["era"], indeg[x], nodes[x]["lane"], x))
+
+    def dfs_cycle(u: str) -> None:
+        state[u] = 1
+        for v in sorted(adj_all[u], key=lambda x: (nodes[x]["era"], x)):
+            st = state.get(v, 0)
+            if st == 1:
+                back_edges.add((u, v))
+            elif st == 0:
+                dfs_cycle(v)
+        state[u] = 2
+
+    for nid in ordered_nodes:
+        if state.get(nid, 0) == 0:
+            dfs_cycle(nid)
+
+    dag_adj: dict[str, list[str]] = collections.defaultdict(list)
+    dag_radj: dict[str, list[str]] = collections.defaultdict(list)
+    dag_indeg: dict[str, int] = {nid: 0 for nid in nodes}
+    for e in raw_edges:
+        if (e["from"], e["to"]) in back_edges:
+            continue
+        dag_adj[e["from"]].append(e["to"])
+        dag_radj[e["to"]].append(e["from"])
+        dag_indeg[e["to"]] += 1
+
+    # Strict Kahn topological sort on guaranteed-acyclic DAG
+    q = collections.deque(sorted([n for n, d in dag_indeg.items() if d == 0], key=lambda x: (nodes[x]["era"], nodes[x]["lane"], x)))
+    topo: list[str] = []
+    while q:
+        u = q.popleft()
         topo.append(u)
-        for v in adj[u]:
-            indeg_work[v] -= 1
-            if indeg_work[v] <= 0 and v not in visited:
+        for v in dag_adj[u]:
+            dag_indeg[v] -= 1
+            if dag_indeg[v] == 0:
                 q.append(v)
 
-    topo_rank = {n: i for i, n in enumerate(topo)}
+    def is_primary_chain_edge(u: str, v: str) -> bool:
+        pu, pv = u.split(":", 1)[-1], v.split(":", 1)[-1]
+        if pu.endswith("_casing") and pv.endswith("_casing"):
+            return True
+        if pu.endswith("_ore") and pv.endswith("_dust") and pu[:-4] == pv[:-5]:
+            return True
+        if pu.endswith("_dust") and pv.endswith("_ingot") and pu[:-5] == pv[:-6]:
+            return True
+        if pu.endswith("_ingot"):
+            base = pu[:-6]
+            if pv == "steel_ingot" and base == "iron":
+                return True
+            if (pv.endswith("_block") and pv[:-6] == base) or (pv.endswith("_gear") and pv[:-5] == base) or (pv.endswith("_nugget") and pv[:-7] == base):
+                return True
+        if pu.endswith("_block") and pv.endswith("_plate") and pu[:-6] == pv[:-6]:
+            return True
+        if pu.endswith("_nugget") and pv.endswith("_coil") and pu[:-7] == pv[:-5]:
+            return True
+        if pu.endswith("_crude_concentrate") and pv.endswith("_refined_powder") and pu[:-18] == pv[:-15]:
+            return True
+        if pu.endswith("_refined_powder") and pv.endswith("_element_block") and pu[:-15] == pv[:-14]:
+            return True
+        return False
+
+    # 2) ASAP longest-path columns on strict DAG (guaranteed: col[u] < col[v] for EVERY DAG edge!)
     col: dict[str, int] = {}
     for u in topo:
-        # Consider only forward parents (topo_rank[p] < topo_rank[u]) to avoid cycle inflation
-        f_parents = [p for p in radj[u] if topo_rank[p] < topo_rank[u]]
-        if not f_parents:
-            col[u] = 0
-        else:
-            col[u] = max(col[p] for p in f_parents) + 1
-    # Cap ultra-deep outliers gently if any while preserving readability
-    max_col = max(col.values()) if col else 0
+        ps = dag_radj[u]
+        col[u] = 0 if not ps else (max(col[p] for p in ps) + 1)
 
-    # 5) Swimlane non-overlapping coordinate assignment with 2-pass barycenter crossing reduction
-    NODE_W = 158
-    NODE_H = 38
-    COL_STEP = 250
-    ROW_STEP = 50
-    LANE_TOP_PAD = 42
-    LANE_BOT_PAD = 28
-
-    lane_nodes: dict[int, dict[int, list[str]]] = {l["id"]: collections.defaultdict(list) for l in SWIMLANES}
-    for nid in topo:
-        lane_nodes[nodes[nid]["lane"]][col[nid]].append(nid)
-
-    # Initial deterministic order within each (lane, col)
-    y_order: dict[str, float] = {}
-    for lid in lane_nodes:
-        for c in sorted(lane_nodes[lid].keys()):
-            lane_nodes[lid][c].sort(key=lambda x: (nodes[x]["era"], nodes[x]["name"]))
-            for idx, nid in enumerate(lane_nodes[lid][c]):
-                y_order[nid] = float(idx)
-
-    # 2 passes of parent-barycenter sorting inside each (lane, col)
+    # Gentle ALAP pull-right ONLY for nodes that are NOT locked directly behind a primary chain parent!
     for _ in range(2):
-        for lid in lane_nodes:
-            for c in sorted(lane_nodes[lid].keys()):
-                def bary(nid: str) -> tuple[float, str]:
-                    ps = [p for p in radj[nid] if p in y_order and nodes[p]["lane"] == lid]
-                    if not ps:
-                        ps = [p for p in radj[nid] if p in y_order]
-                    if not ps:
-                        return (y_order[nid], nodes[nid]["name"])
-                    return (sum(y_order[p] for p in ps) / len(ps), nodes[nid]["name"])
-                lane_nodes[lid][c].sort(key=bary)
-                for idx, nid in enumerate(lane_nodes[lid][c]):
-                    y_order[nid] = float(idx)
+        for u in reversed(topo):
+            cs = dag_adj[u]
+            if not cs:
+                continue
+            if any(is_primary_chain_edge(p, u) for p in dag_radj[u]):
+                continue
+            target = min(col[c] for c in cs) - 1
+            if target > col[u]:
+                col[u] = target
 
-    # Assign final (x, y) and lane bands
-    cur_y = 24
-    lane_bands = []
-    for lspec in SWIMLANES:
-        lid = lspec["id"]
-        cols_in_lane = lane_nodes[lid]
-        max_rows = max((len(v) for v in cols_in_lane.values()), default=1)
-        band_h = LANE_TOP_PAD + max_rows * ROW_STEP + LANE_BOT_PAD
-        lane_bands.append({
-            "id": lid,
-            "name": lspec["name"],
-            "color": lspec["color"],
-            "y": cur_y,
-            "h": band_h,
-        })
-        for c, nlist in cols_in_lane.items():
-            # Center fewer-item columns vertically within the lane for balanced flow
-            offset_rows = (max_rows - len(nlist)) * 0.5
+    # Keep primary chain children tight (col[parent] + 1) unless another non-primary parent forces them further right
+    for u in topo:
+        ps = dag_radj[u]
+        if len(ps) == 1:
+            col[u] = col[ps[0]] + 1
+
+    min_c = min(col.values()) if col else 0
+    for u in col:
+        col[u] -= min_c
+
+    # 3) Global box-free Sugiyama ordering (NO rigid swimlane boxes!)
+    col_buckets: dict[int, list[str]] = collections.defaultdict(list)
+    for u in topo:
+        col_buckets[col[u]].append(u)
+    max_col = max(col_buckets.keys()) if col_buckets else 0
+
+    row_pos: dict[str, float] = {}
+    for c in range(max_col + 1):
+        col_buckets[c].sort(key=lambda u: (nodes[u]["lane"], nodes[u]["era"], nodes[u]["name"]))
+        for i, u in enumerate(col_buckets[c]):
+            row_pos[u] = float(i)
+
+    # 6 alternating forward & backward global barycenter sweeps
+    for sweep in range(6):
+        if sweep % 2 == 0:
+            for c in range(1, max_col + 1):
+                def fwd_key(u: str) -> tuple[float, int, str]:
+                    ps = [p for p in dag_radj[u] if col[p] < c]
+                    if not ps:
+                        return (row_pos[u], nodes[u]["lane"], nodes[u]["name"])
+                    wsum, wt = 0.0, 0.0
+                    for p in ps:
+                        w = 1.0 / (1.0 + 0.5 * (c - col[p]) + 0.15 * len(dag_adj[p]))
+                        wsum += row_pos[p] * w
+                        wt += w
+                    return (wsum / max(1e-6, wt), nodes[u]["lane"], nodes[u]["name"])
+                col_buckets[c].sort(key=fwd_key)
+                for i, u in enumerate(col_buckets[c]):
+                    row_pos[u] = float(i)
+        else:
+            for c in range(max_col - 1, -1, -1):
+                def bwd_key(u: str) -> tuple[float, int, str]:
+                    cs = [v for v in dag_adj[u] if col[v] > c]
+                    if not cs:
+                        return (row_pos[u], nodes[u]["lane"], nodes[u]["name"])
+                    wsum, wt = 0.0, 0.0
+                    for v in cs:
+                        w = 1.0 / (1.0 + 0.5 * (col[v] - c))
+                        wsum += row_pos[v] * w
+                        wt += w
+                    return (wsum / max(1e-6, wt), nodes[u]["lane"], nodes[u]["name"])
+                col_buckets[c].sort(key=bwd_key)
+                for i, u in enumerate(col_buckets[c]):
+                    row_pos[u] = float(i)
+
+    NODE_W = 148
+    NODE_H = 34
+    COL_STEP = 212
+    ROW_STEP = 44
+
+    def assign_coords(buckets: dict[int, list[str]], n_dict: dict[str, dict[str, Any]]) -> tuple[int, int]:
+        max_rows_local = max((len(v) for v in buckets.values()), default=1)
+        total_h_local = max_rows_local * ROW_STEP + 60
+        for c, nlist in buckets.items():
+            pad_top = 28 + (max_rows_local - len(nlist)) * ROW_STEP * 0.5
             for idx, nid in enumerate(nlist):
-                nodes[nid]["col"] = c
-                nodes[nid]["x"] = 36 + c * COL_STEP
-                nodes[nid]["y"] = int(cur_y + LANE_TOP_PAD + (offset_rows + idx) * ROW_STEP)
-        cur_y += band_h + 18
+                n_dict[nid]["col"] = c
+                n_dict[nid]["x"] = 32 + c * COL_STEP
+                n_dict[nid]["y"] = int(pad_top + idx * ROW_STEP)
+        mc = max(buckets.keys()) if buckets else 0
+        return (32 + (mc + 1) * COL_STEP + NODE_W + 40, int(total_h_local + 40))
 
-    canvas_w = 36 + (max_col + 1) * COL_STEP + NODE_W + 60
-    canvas_h = cur_y + 40
+    assign_coords(col_buckets, nodes)
 
-    # Verify connectivity statistics (largest weakly connected component)
+    # 4) Smart Local Upstream Reference Copies ONLY for long-span / feedback edges!
+    # NEVER break close edges (col_span <= 2 and |dy| <= 240) or dedicated single-chain edges (out_deg == 1)
+    # or core primary chains (ore->dust->ingot->block->plate/gear/nugget->coil, casing->casing).
+    final_nodes: dict[str, dict[str, Any]] = dict(nodes)
+    final_edges: list[dict[str, Any]] = []
+    ref_pool: dict[tuple[str, int, int], str] = {}
+    ref_counter = 0
+
+    for e in raw_edges:
+        u, v, lbl = e["from"], e["to"], e["label"]
+        du_col = nodes[v]["col"] - nodes[u]["col"]
+        dy = abs(nodes[v]["y"] - nodes[u]["y"])
+        is_feedback = (u, v) in back_edges
+        can_ref = (len(adj[u]) >= 2) or is_feedback or (du_col > 4)
+        is_long = is_feedback or (du_col > 2) or (du_col <= 0) or (dy > 240)
+
+        if can_ref and is_long and not is_primary_chain_edge(u, v) and nodes[v]["col"] >= 1:
+            ref_col = nodes[v]["col"] - 1
+            y_band = nodes[v]["y"] // 180
+            rkey = (u, ref_col, y_band)
+            if rkey not in ref_pool:
+                ref_counter += 1
+                rid = f"{u}@ref{ref_counter}"
+                base = nodes[u]
+                final_nodes[rid] = {
+                    "id": rid,
+                    "canonicalId": u,
+                    "isRef": True,
+                    "name": base["name"],
+                    "lane": base["lane"],
+                    "era": base["era"],
+                    "col": ref_col,
+                    "x": 32 + ref_col * COL_STEP,
+                    "y": nodes[v]["y"],
+                }
+                col_buckets[ref_col].append(rid)
+                ref_pool[rkey] = rid
+            final_edges.append({"from": ref_pool[rkey], "to": v, "label": lbl, "canonFrom": u, "canonTo": v})
+        else:
+            final_edges.append({"from": u, "to": v, "label": lbl, "canonFrom": u, "canonTo": v})
+
+    # 5) Re-sort each column cleanly so local ref chips sit RIGHT NEXT to the consumer(s) they feed!
+    f_out: dict[str, list[str]] = collections.defaultdict(list)
+    f_in: dict[str, list[str]] = collections.defaultdict(list)
+    for e in final_edges:
+        f_out[e["from"]].append(e["to"])
+        f_in[e["to"]].append(e["from"])
+
+    # Assign provisional y for refs = average y of their consumers, then sort every column by smoothed y
+    for _ in range(3):
+        for c in range(max_col, -1, -1):
+            for nid in col_buckets[c]:
+                if final_nodes[nid]["isRef"]:
+                    cs = f_out[nid]
+                    if cs:
+                        final_nodes[nid]["y"] = int(sum(final_nodes[t]["y"] for t in cs) / len(cs))
+                else:
+                    # Blend parent and child Y to keep natural chains dead-straight horizontally
+                    nbrs = f_in[nid] + f_out[nid]
+                    if nbrs:
+                        avg_y = sum(final_nodes[t]["y"] for t in nbrs) / len(nbrs)
+                        final_nodes[nid]["y"] = int(0.45 * final_nodes[nid]["y"] + 0.55 * avg_y)
+            col_buckets[c].sort(key=lambda nid: (final_nodes[nid]["y"], 1 if final_nodes[nid]["isRef"] else 0, final_nodes[nid]["name"]))
+            # Enforce crisp collision-free ROW_STEP spacing while keeping vertical compactness
+            prev_y = 24
+            for nid in col_buckets[c]:
+                y_target = max(prev_y, final_nodes[nid]["y"])
+                final_nodes[nid]["y"] = y_target
+                prev_y = y_target + ROW_STEP
+
+    # Normalize top margin & compute tight canvas bounds
+    min_y = min(n["y"] for n in final_nodes.values()) if final_nodes else 24
+    for n in final_nodes.values():
+        n["y"] = n["y"] - min_y + 24
+        n["x"] = 32 + n["col"] * COL_STEP
+
+    canvas_w = max((n["x"] + NODE_W for n in final_nodes.values()), default=1200) + 60
+    canvas_h = max((n["y"] + NODE_H for n in final_nodes.values()), default=800) + 60
+
+    # Compute average edge pixel length for readability audit
+    edge_lens = []
+    for e in final_edges:
+        a, b = final_nodes[e["from"]], final_nodes[e["to"]]
+        edge_lens.append(((b["x"] - a["x"]) ** 2 + (b["y"] - a["y"]) ** 2) ** 0.5)
+    avg_len = sum(edge_lens) / max(1, len(edge_lens))
+
+    # Canonical connectivity (all canonical items in 1 single connected network)
     undir: dict[str, list[str]] = collections.defaultdict(list)
-    for e in edges:
+    for e in raw_edges:
         undir[e["from"]].append(e["to"])
         undir[e["to"]].append(e["from"])
     seen_cc = set()
@@ -1009,15 +1141,18 @@ def build_unified_process_graph(all_recipes: list[dict[str, Any]], zh: dict[str,
     comp_sizes.sort(reverse=True)
 
     return {
-        "nodes": list(nodes.values()),
-        "edges": edges,
-        "lanes": lane_bands,
+        "nodes": list(final_nodes.values()),
+        "edges": final_edges,
+        "rawEdges": raw_edges,
+        "domains": SWIMLANES,
         "nodeW": NODE_W,
         "nodeH": NODE_H,
         "canvasW": canvas_w,
         "canvasH": canvas_h,
         "maxCol": max_col,
         "compSizes": comp_sizes,
+        "refCount": ref_counter,
+        "avgEdgePx": round(avg_len, 1),
     }
 
 
@@ -1161,7 +1296,7 @@ def collect_icons(data: dict[str, Any], all_recipes: list[dict[str, Any]], graph
     for n in data["nodes"]:
         needed.add(n["icon"])
     for n in graph["nodes"]:
-        needed.add(n["id"])
+        needed.add(n["canonicalId"])
     for r in all_recipes:
         needed.add(r["output"]["id"])
         for inp in r["inputs"]:
@@ -1255,13 +1390,13 @@ def build_developer_html(
   #graphStage.dragging {{ cursor: grabbing; }}
   svg#graphSvg {{ width: 100%; height: 100%; display: block; user-select: none; }}
 
-  .edge-path {{ fill: none; stroke: #294c70; stroke-width: 1.5; opacity: 0.42; transition: opacity .15s; }}
-  .edge-path.dim {{ opacity: 0.06; }}
-  .edge-path.up {{ stroke: var(--up); stroke-width: 2.6; opacity: 0.96; stroke-dasharray: 7 4; animation: flow 1.1s linear infinite; }}
-  .edge-path.down {{ stroke: var(--down); stroke-width: 2.6; opacity: 0.96; stroke-dasharray: 7 4; animation: flow 1.1s linear infinite; }}
+  .edge-path {{ fill: none; stroke: #2b5075; stroke-width: 1.5; opacity: 0.45; transition: opacity .15s; }}
+  .edge-path.dim {{ opacity: 0.05; }}
+  .edge-path.up {{ stroke: var(--up); stroke-width: 2.5; opacity: 0.96; stroke-dasharray: 7 4; animation: flow 1.1s linear infinite; }}
+  .edge-path.down {{ stroke: var(--down); stroke-width: 2.5; opacity: 0.96; stroke-dasharray: 7 4; animation: flow 1.1s linear infinite; }}
   @keyframes flow {{ from {{ stroke-dashoffset: 22; }} to {{ stroke-dashoffset: 0; }} }}
 
-  .edge-lbl {{ pointer-events: none; font-size: 10px; font-weight: 600; }}
+  .edge-lbl {{ pointer-events: none; font-size: 9.5px; font-weight: 600; }}
   .edge-lbl rect {{ fill: #071321; stroke: #2b5984; stroke-width: 0.8; rx: 3; }}
   .edge-lbl.up rect {{ fill: #082338; stroke: var(--up); }}
   .edge-lbl.down rect {{ fill: #291e07; stroke: var(--down); }}
@@ -1269,14 +1404,16 @@ def build_developer_html(
   .edge-lbl.down text {{ fill: #ffe394; }}
 
   .gnode {{ cursor: pointer; transition: opacity .15s; }}
-  .gnode.dim {{ opacity: 0.14; }}
-  .gnode rect.box {{ fill: #0d1a2c; stroke: #26486b; stroke-width: 1.2; rx: 5; }}
+  .gnode.dim {{ opacity: 0.13; }}
+  .gnode rect.box {{ fill: #0c1828; stroke: #234263; stroke-width: 1.1; rx: 5; }}
+  .gnode.ref rect.box {{ fill: #091320; stroke: #2b4d6e; stroke-dasharray: 3 2; }}
   .gnode:hover rect.box {{ stroke: #7ee8ff; fill: #12263f; }}
-  .gnode.sel rect.box {{ stroke: #ffffff; stroke-width: 2.2; fill: #153352; }}
-  .gnode.up rect.box {{ stroke: var(--up); stroke-width: 1.8; fill: #0c243a; }}
-  .gnode.down rect.box {{ stroke: var(--down); stroke-width: 1.8; fill: #261c0a; }}
-  .gnode text.ntitle {{ fill: #edf6ff; font-size: 11.5px; font-weight: 600; }}
-  .gnode text.nsub {{ fill: #7f9ec0; font-size: 9.5px; }}
+  .gnode.sel rect.box {{ stroke: #ffffff; stroke-width: 2.2; fill: #173758; stroke-dasharray: none; }}
+  .gnode.up rect.box {{ stroke: var(--up); stroke-width: 1.7; fill: #0c243a; }}
+  .gnode.down rect.box {{ stroke: var(--down); stroke-width: 1.7; fill: #261c0a; }}
+  .gnode text.ntitle {{ fill: #edf6ff; font-size: 11px; font-weight: 600; }}
+  .gnode.ref text.ntitle {{ fill: #c2dcf5; font-weight: 500; }}
+  .gnode text.nsub {{ fill: #7f9ec0; font-size: 9px; }}
 
   aside#inspector {{
     width: 360px; flex: 0 0 360px; background: #091322; border-left: 1px solid var(--border);
@@ -1354,9 +1491,15 @@ def build_developer_html(
   <button class="btn" id="allLabelsBtn">显示全部连线机台名</button>
   <button class="btn" id="fitBtn">适配全图</button>
   <div class="legend">
-    <span><i class="dot" style="background:var(--up)"></i>上游原料链（直溯原矿）</span>
-    <span><i class="dot" style="background:var(--down)"></i>下游用途链（直达 E6）</span>
-    <span>拖拽平移 · 滚轮缩放 · 点击任意节点串查上下游</span>
+    <span>图标外框色：</span>
+    <span><i class="dot" style="background:#38BDF8"></i>基础金属</span>
+    <span><i class="dot" style="background:#F5B841"></i>合金/机台</span>
+    <span><i class="dot" style="background:#34D399"></i>能源/核化工</span>
+    <span><i class="dot" style="background:#5CE89A"></i>11元素/神兵</span>
+    <span><i class="dot" style="background:#F472B6"></i>以太/奇点/E6</span>
+    <span><i class="dot" style="background:#A78BFA"></i>管网/终端</span>
+    <span style="margin-left:6px"><i class="dot" style="background:var(--up)"></i>上游</span>
+    <span><i class="dot" style="background:var(--down)"></i>下游</span>
   </div>
 </div>
 
@@ -1400,26 +1543,34 @@ const ICONS = DATA.icons || {{}};
 const esc = s => String(s || "").replace(/[&<>"]/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c]));
 const ERA_COLORS = ['#94a3b8','#38bdf8','#f59e0b','#34d399','#a78bfa','#f472b6','#fde047'];
 
+const DOMAIN_COLORS = ['#38BDF8','#F5B841','#34D399','#5CE89A','#F472B6','#A78BFA'];
+
 const nodeMap = new Map();
-G.nodes.forEach(n => nodeMap.set(n.id, n));
-const outAdj = new Map();
-const inAdj = new Map();
-G.nodes.forEach(n => {{ outAdj.set(n.id, []); inAdj.set(n.id, []); }});
-G.edges.forEach((e, idx) => {{
-  e._idx = idx;
-  outAdj.get(e.from)?.push(e);
-  inAdj.get(e.to)?.push(e);
+const canonPrimary = new Map();
+G.nodes.forEach(n => {{
+  nodeMap.set(n.id, n);
+  if (!n.isRef) canonPrimary.set(n.canonicalId, n);
 }});
 
+// Canonical graph adjacency (for highlighting ALL related chains across all occurrences!)
+const canonOut = new Map();
+const canonIn = new Map();
+canonPrimary.forEach((_, cid) => {{ canonOut.set(cid, []); canonIn.set(cid, []); }});
+(G.rawEdges || []).forEach(e => {{
+  canonOut.get(e.from)?.push(e);
+  canonIn.get(e.to)?.push(e);
+}});
+G.edges.forEach((e, idx) => {{ e._idx = idx; }});
+
 document.getElementById('statBadge').textContent =
-  `全图单网贯通 · ${{G.nodes.length}} 真实节点 · ${{G.edges.length}} 条带机台箭头连线 · ${{DATA.recipes.length}} 条 JSON 配方`;
+  `无框自由拓扑 · ${{canonPrimary.size}} 物品 + ${{G.refCount}} 就近引用 · ${{G.edges.length}} 连线 · 均距 ${{G.avgEdgePx}}px`;
 
 // Camera state
 const svg = document.getElementById('graphSvg');
 const vp = document.getElementById('viewport');
 const stage = document.getElementById('graphStage');
-let cam = {{ x: 40, y: 20, k: 0.62 }};
-let selectedId = 'annihilation:steel_casing';
+let cam = {{ x: 40, y: 20, k: 0.86 }};
+let selectedCanon = 'annihilation:steel_casing';
 let isolateMode = false;
 let showAllLabels = false;
 let eraFilterVal = '';
@@ -1430,26 +1581,24 @@ function applyCam() {{
   updateLabelVisibility();
 }}
 
-function transitiveSets(rootId) {{
-  const upN = new Set(), downN = new Set(), upE = new Set(), downE = new Set();
-  if (!rootId || !nodeMap.has(rootId)) return {{ upN, downN, upE, downE }};
-  const q1 = [rootId];
+function transitiveCanonical(rootCanon) {{
+  const upC = new Set(), downC = new Set();
+  if (!rootCanon || !canonPrimary.has(rootCanon)) return {{ upC, downC }};
+  const q1 = [rootCanon];
   while (q1.length) {{
     const cur = q1.shift();
-    for (const e of (inAdj.get(cur) || [])) {{
-      upE.add(e._idx);
-      if (!upN.has(e.from) && e.from !== rootId) {{ upN.add(e.from); q1.push(e.from); }}
+    for (const e of (canonIn.get(cur) || [])) {{
+      if (!upC.has(e.from) && e.from !== rootCanon) {{ upC.add(e.from); q1.push(e.from); }}
     }}
   }}
-  const q2 = [rootId];
+  const q2 = [rootCanon];
   while (q2.length) {{
     const cur = q2.shift();
-    for (const e of (outAdj.get(cur) || [])) {{
-      downE.add(e._idx);
-      if (!downN.has(e.to) && e.to !== rootId) {{ downN.add(e.to); q2.push(e.to); }}
+    for (const e of (canonOut.get(cur) || [])) {{
+      if (!downC.has(e.to) && e.to !== rootCanon) {{ downC.add(e.to); q2.push(e.to); }}
     }}
   }}
-  return {{ upN, downN, upE, downE }};
+  return {{ upC, downC }};
 }}
 
 function buildGraphDom() {{
@@ -1461,24 +1610,8 @@ function buildGraphDom() {{
   }};
   vp.innerHTML = '';
 
-  // 1. Swimlane bands
-  const gLanes = el('g', {{ id: 'gLanes' }});
-  for (const lane of G.lanes) {{
-    gLanes.appendChild(el('rect', {{
-      x: 12, y: lane.y, width: G.canvasW - 24, height: lane.h, rx: 8,
-      fill: lane.id % 2 === 0 ? 'rgba(13,26,44,0.52)' : 'rgba(10,20,35,0.36)',
-      stroke: 'rgba(38,72,108,0.45)', 'stroke-width': 1
-    }}));
-    gLanes.appendChild(el('rect', {{
-      x: 12, y: lane.y, width: 5, height: lane.h, rx: 2, fill: lane.color
-    }}));
-    const lt = el('text', {{ x: 26, y: lane.y + 22, fill: lane.color, 'font-size': 13, 'font-weight': 700 }});
-    lt.textContent = lane.name;
-    gLanes.appendChild(lt);
-  }}
-  vp.appendChild(gLanes);
-
-  // 2. Edges
+  // ZERO big category boxes — open blueprint canvas!
+  // 1. Edges
   const gEdges = el('g', {{ id: 'gEdges' }});
   const gEdgeLabels = el('g', {{ id: 'gEdgeLabels' }});
   for (const e of G.edges) {{
@@ -1486,21 +1619,20 @@ function buildGraphDom() {{
     if (!a || !b) continue;
     const x1 = a.x + G.nodeW, y1 = a.y + G.nodeH / 2;
     const x2 = b.x, y2 = b.y + G.nodeH / 2;
-    const dx = Math.max(44, Math.abs(x2 - x1) * 0.48);
+    const dx = Math.max(28, Math.abs(x2 - x1) * 0.45);
     const d = (x2 >= x1)
       ? `M ${{x1}} ${{y1}} C ${{x1 + dx}} ${{y1}}, ${{x2 - dx}} ${{y2}}, ${{x2}} ${{y2}}`
-      : `M ${{x1}} ${{y1}} C ${{x1 + 70}} ${{y1 - 45}}, ${{x2 - 70}} ${{y2 - 45}}, ${{x2}} ${{y2}}`;
+      : `M ${{x1}} ${{y1}} C ${{x1 + 52}} ${{y1 - 36}}, ${{x2 - 52}} ${{y2 - 36}}, ${{x2}} ${{y2}}`;
     const p = el('path', {{ d, class: 'edge-path', 'marker-end': 'url(#arr)', 'data-eidx': e._idx }});
     gEdges.appendChild(p);
     e._el = p;
 
-    // Midpoint label
     const mx = (x1 + x2) / 2;
-    const my = (x2 >= x1) ? ((y1 + y2) / 2) : (Math.min(y1, y2) - 34);
+    const my = (x2 >= x1) ? ((y1 + y2) / 2) : (Math.min(y1, y2) - 28);
     const lg = el('g', {{ class: 'edge-lbl hidden', 'data-eidx': e._idx }});
-    const txt = e.label.length > 18 ? e.label.slice(0, 17) + '…' : e.label;
-    const bw = Math.max(38, txt.length * 8.5 + 10);
-    lg.appendChild(el('rect', {{ x: mx - bw / 2, y: my - 8, width: bw, height: 16 }}));
+    const txt = e.label.length > 14 ? e.label.slice(0, 13) + '…' : e.label;
+    const bw = Math.max(32, txt.length * 8.2 + 8);
+    lg.appendChild(el('rect', {{ x: mx - bw / 2, y: my - 7.5, width: bw, height: 15 }}));
     const t = el('text', {{ x: mx, y: my }});
     t.textContent = txt;
     lg.appendChild(t);
@@ -1509,36 +1641,45 @@ function buildGraphDom() {{
   }}
   vp.appendChild(gEdges);
 
-  // 3. Nodes
+  // 2. Nodes (distinguished ONLY by crisp colored icon outer ring!)
   const gNodes = el('g', {{ id: 'gNodes' }});
   for (const n of G.nodes) {{
-    const g = el('g', {{ class: 'gnode', transform: `translate(${{n.x}},${{n.y}})`, 'data-nid': n.id }});
+    const g = el('g', {{ class: 'gnode' + (n.isRef ? ' ref' : ''), transform: `translate(${{n.x}},${{n.y}})`, 'data-nid': n.id }});
     g.appendChild(el('rect', {{ class: 'box', width: G.nodeW, height: G.nodeH }}));
-    g.appendChild(el('rect', {{ x: 1, y: 1, width: 4, height: G.nodeH - 2, rx: 2, fill: ERA_COLORS[n.era] || '#38d4f8' }}));
 
-    const uri = ICONS[n.id];
+    // Icon outer ring color = domain category (no big boxes!)
+    const ringCol = DOMAIN_COLORS[n.lane] || '#38BDF8';
+    g.appendChild(el('rect', {{
+      x: 5, y: 5, width: 24, height: 24, rx: 4,
+      fill: '#07101c', stroke: ringCol, 'stroke-width': 2
+    }}));
+    const uri = ICONS[n.canonicalId];
     if (uri) {{
-      g.appendChild(el('rect', {{ x: 9, y: 7, width: 24, height: 24, rx: 3, fill: '#07101c', stroke: '#1f3954', 'stroke-width': 0.8 }}));
-      g.appendChild(el('image', {{ href: uri, x: 12, y: 10, width: 18, height: 18, style: 'image-rendering:pixelated' }}));
+      g.appendChild(el('image', {{ href: uri, x: 8, y: 8, width: 18, height: 18, style: 'image-rendering:pixelated' }}));
     }} else {{
-      g.appendChild(el('rect', {{ x: 9, y: 7, width: 24, height: 24, rx: 3, fill: '#12263d', stroke: ERA_COLORS[n.era] || '#38d4f8', 'stroke-width': 1 }}));
-      const ic = el('text', {{ x: 21, y: 20, fill: '#9ee8ff', 'font-size': 10, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-weight': 700 }});
-      ic.textContent = n.id.startsWith('fluid:') ? '液' : (n.id.startsWith('event:') ? '⚡' : '矿');
+      const ic = el('text', {{ x: 17, y: 17, fill: ringCol, 'font-size': 10, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-weight': 700 }});
+      ic.textContent = n.canonicalId.startsWith('fluid:') ? '液' : (n.canonicalId.startsWith('event:') ? '⚡' : '矿');
       g.appendChild(ic);
     }}
 
-    const nm = n.name.length > 10 ? n.name.slice(0, 9) + '…' : n.name;
-    const t1 = el('text', {{ class: 'ntitle', x: 38, y: 17 }});
-    t1.textContent = nm;
+    const nm = n.name.length > 9 ? n.name.slice(0, 8) + '…' : n.name;
+    const t1 = el('text', {{ class: 'ntitle', x: 34, y: 15 }});
+    t1.textContent = (n.isRef ? '↩ ' : '') + nm;
     g.appendChild(t1);
 
-    const t2 = el('text', {{ class: 'nsub', x: 38, y: 31 }});
-    t2.textContent = `E${{n.era}} · 入${{(inAdj.get(n.id)||[]).length}} 出${{(outAdj.get(n.id)||[]).length}}`;
+    const t2 = el('text', {{ class: 'nsub', x: 34, y: 28 }});
+    const inC = (canonIn.get(n.canonicalId) || []).length;
+    const outC = (canonOut.get(n.canonicalId) || []).length;
+    t2.textContent = n.isRef ? `E${{n.era}} · 复用上游(点亮全链)` : `E${{n.era}} · 入${{inC}} 出${{outC}}`;
     g.appendChild(t2);
 
     g.addEventListener('click', ev => {{
       ev.stopPropagation();
-      selectNode(n.id, false);
+      selectNode(n.canonicalId, false);
+    }});
+    g.addEventListener('dblclick', ev => {{
+      ev.stopPropagation();
+      selectNode(n.canonicalId, true);
     }});
     gNodes.appendChild(g);
     n._el = g;
@@ -1560,8 +1701,8 @@ function buildMinimap() {{
     r.setAttribute('y', (n.y * sy).toFixed(1));
     r.setAttribute('width', Math.max(2, G.nodeW * sx).toFixed(1));
     r.setAttribute('height', Math.max(1.5, G.nodeH * sy).toFixed(1));
-    r.setAttribute('fill', ERA_COLORS[n.era] || '#38d4f8');
-    r.setAttribute('opacity', '0.75');
+    r.setAttribute('fill', DOMAIN_COLORS[n.lane] || '#38d4f8');
+    r.setAttribute('opacity', n.isRef ? '0.4' : '0.85');
     ms.appendChild(r);
   }}
   const vr = document.createElementNS(ns, 'rect');
@@ -1587,65 +1728,76 @@ function updateMinimapRect() {{
   vr.setAttribute('height', Math.min(120, Math.max(6, vh)).toFixed(1));
 }}
 
+function edgeDirectionClass(e, rootC, upC, downC) {{
+  const cf = e.canonFrom, ct = e.canonTo;
+  if ((cf === rootC || downC.has(cf)) && downC.has(ct)) return 'down';
+  if ((ct === rootC || upC.has(ct)) && upC.has(cf)) return 'up';
+  return '';
+}}
+
 function updateLabelVisibility() {{
-  const {{ upE, downE }} = transitiveSets(selectedId);
+  const {{ upC, downC }} = transitiveCanonical(selectedCanon);
   for (const e of G.edges) {{
     if (!e._lblEl) continue;
-    const isHi = upE.has(e._idx) || downE.has(e._idx);
-    const vis = (isHi && cam.k >= 0.42) || (showAllLabels && cam.k >= 0.55 && !isolateMode);
+    const dir = edgeDirectionClass(e, selectedCanon, upC, downC);
+    const vis = (dir !== '' && cam.k >= 0.45) || (showAllLabels && cam.k >= 0.55 && !isolateMode);
     e._lblEl.classList.toggle('hidden', !vis);
   }}
 }}
 
 function updateHighlight() {{
-  const {{ upN, downN, upE, downE }} = transitiveSets(selectedId);
-  const hasSel = Boolean(selectedId && nodeMap.has(selectedId));
+  const {{ upC, downC }} = transitiveCanonical(selectedCanon);
+  const hasSel = Boolean(selectedCanon && canonPrimary.has(selectedCanon));
   const eraNum = eraFilterVal === '' ? null : Number(eraFilterVal);
 
   for (const n of G.nodes) {{
-    const inChain = !hasSel || n.id === selectedId || upN.has(n.id) || downN.has(n.id);
+    const c = n.canonicalId;
+    const isSel = c === selectedCanon;
+    const isUp = upC.has(c);
+    const isDown = downC.has(c);
+    const inChain = !hasSel || isSel || isUp || isDown;
     const eraOk = eraNum === null || n.era === eraNum;
     const hide = isolateMode && hasSel && !inChain;
     n._el.classList.toggle('hidden', hide);
-    n._el.classList.toggle('sel', n.id === selectedId);
-    n._el.classList.toggle('up', upN.has(n.id));
-    n._el.classList.toggle('down', downN.has(n.id));
+    n._el.classList.toggle('sel', isSel);
+    n._el.classList.toggle('up', isUp);
+    n._el.classList.toggle('down', isDown);
     n._el.classList.toggle('dim', (!inChain && hasSel) || !eraOk);
   }}
 
   for (const e of G.edges) {{
-    const isUp = upE.has(e._idx);
-    const isDown = downE.has(e._idx);
-    const inChain = isUp || isDown;
+    const dir = edgeDirectionClass(e, selectedCanon, upC, downC);
+    const inChain = dir !== '';
     const hide = isolateMode && hasSel && !inChain;
     e._el.classList.toggle('hidden', hide);
-    e._el.classList.toggle('up', isUp);
-    e._el.classList.toggle('down', isDown);
+    e._el.classList.toggle('up', dir === 'up');
+    e._el.classList.toggle('down', dir === 'down');
     e._el.classList.toggle('dim', hasSel && !inChain);
-    e._el.setAttribute('marker-end', isUp ? 'url(#arrUp)' : (isDown ? 'url(#arrDown)' : 'url(#arr)'));
+    e._el.setAttribute('marker-end', dir === 'up' ? 'url(#arrUp)' : (dir === 'down' ? 'url(#arrDown)' : 'url(#arr)'));
     if (e._lblEl) {{
-      e._lblEl.classList.toggle('up', isUp);
-      e._lblEl.classList.toggle('down', isDown);
+      e._lblEl.classList.toggle('up', dir === 'up');
+      e._lblEl.classList.toggle('down', dir === 'down');
     }}
   }}
   updateLabelVisibility();
 }}
 
-function renderInspector(nid) {{
+function renderInspector(cid) {{
   const box = document.getElementById('inspectorBody');
-  const n = nodeMap.get(nid);
+  const n = canonPrimary.get(cid);
   if (!n) {{
-    box.innerHTML = '<div style="color:var(--muted)">点击画布中任意节点查看其上下游贯通链与真实配方。</div>';
+    box.innerHTML = '<div style="color:var(--muted)">点击画布中任意节点（含 ↩ 复用节点）即可点亮全部相关上下游链路。</div>';
     return;
   }}
-  const {{ upN, downN }} = transitiveSets(nid);
-  const directIn = inAdj.get(nid) || [];
-  const directOut = outAdj.get(nid) || [];
-  const uri = ICONS[nid];
+  const {{ upC, downC }} = transitiveCanonical(cid);
+  const directIn = canonIn.get(cid) || [];
+  const directOut = canonOut.get(cid) || [];
+  const copies = G.nodes.filter(x => x.canonicalId === cid).length;
+  const uri = ICONS[cid];
   const img = uri ? `<img class="mini-icon" src="${{uri}}" alt="" />` : '';
 
   const chip = (id, via) => {{
-    const tn = nodeMap.get(id);
+    const tn = canonPrimary.get(id);
     const tu = ICONS[id];
     return `<div class="chip" data-jump="${{esc(id)}}">
       ${{tu ? `<img class="mini-icon" style="width:16px;height:16px" src="${{tu}}" alt="" />` : ''}}
@@ -1654,7 +1806,7 @@ function renderInspector(nid) {{
     </div>`;
   }};
 
-  const realRecs = DATA.recipes.filter(r => r.output.id === nid);
+  const realRecs = DATA.recipes.filter(r => r.output.id === cid);
   let recHtml = '';
   if (realRecs.length) {{
     recHtml = `<div class="sec-title">真实 JSON 配方明细 (${{realRecs.length}})</div>` + realRecs.slice(0, 12).map(r => {{
@@ -1665,10 +1817,10 @@ function renderInspector(nid) {{
 
   box.innerHTML = `
     <h2>${{img}}<span>${{esc(n.name)}}</span></h2>
-    <div class="sub-id">ID: ${{esc(n.id)}} · <b>E${{n.era}}</b> · 整条上游 ${{upN.size}} 节点 / 下游 ${{downN.size}} 节点</div>
+    <div class="sub-id">ID: ${{esc(cid)}} · <b>E${{n.era}}</b> · 图中出现 ${{copies}} 处 · 上游 ${{upC.size}} / 下游 ${{downC.size}}</div>
     <div style="display:flex;gap:6px;margin-bottom:8px">
       <button class="btn warn" onclick="toggleIsolate(true)">隔离看它的完整链</button>
-      <button class="btn" onclick="centerOnNode('${{esc(n.id)}}', 0.95)">居中聚焦</button>
+      <button class="btn" onclick="centerOnNode('${{esc(cid)}}', 0.95)">定位主节点</button>
     </div>
     <div class="sec-title">▲ 直接上游原料 (${{directIn.length}})</div>
     <div class="chip-list">${{directIn.length ? directIn.map(e => chip(e.from, e.label)).join('') : '<span style="color:var(--muted);font-size:12px">源头原矿 / 起始节点</span>'}}</div>
@@ -1678,15 +1830,15 @@ function renderInspector(nid) {{
   `;
 }}
 
-function selectNode(nid, recenter) {{
-  selectedId = nid;
+function selectNode(cid, recenter) {{
+  selectedCanon = cid;
   updateHighlight();
-  renderInspector(nid);
-  if (recenter) centerOnNode(nid, Math.max(cam.k, 0.85));
+  renderInspector(cid);
+  if (recenter) centerOnNode(cid, Math.max(cam.k, 0.88));
 }}
 
-function centerOnNode(nid, targetK) {{
-  const n = nodeMap.get(nid);
+function centerOnNode(cid, targetK) {{
+  const n = canonPrimary.get(cid);
   if (!n) return;
   const rect = stage.getBoundingClientRect();
   cam.k = targetK || cam.k;
@@ -1707,7 +1859,7 @@ function fitNodes(nodeList) {{
   }}
   const bw = Math.max(200, maxX - minX + 80);
   const bh = Math.max(160, maxY - minY + 80);
-  cam.k = Math.max(0.16, Math.min(1.15, Math.min(rect.width / bw, rect.height / bh)));
+  cam.k = Math.max(0.18, Math.min(1.15, Math.min(rect.width / bw, rect.height / bh)));
   cam.x = (rect.width - (maxX + minX) * cam.k) / 2;
   cam.y = (rect.height - (maxY + minY) * cam.k) / 2;
   applyCam();
@@ -1717,9 +1869,9 @@ function toggleIsolate(forceOn) {{
   isolateMode = typeof forceOn === 'boolean' ? forceOn : !isolateMode;
   document.getElementById('isolateBtn').classList.toggle('active', isolateMode);
   updateHighlight();
-  if (isolateMode && selectedId && nodeMap.has(selectedId)) {{
-    const {{ upN, downN }} = transitiveSets(selectedId);
-    const sub = [nodeMap.get(selectedId), ...[...upN, ...downN].map(id => nodeMap.get(id)).filter(Boolean)];
+  if (isolateMode && selectedCanon && canonPrimary.has(selectedCanon)) {{
+    const {{ upC, downC }} = transitiveCanonical(selectedCanon);
+    const sub = G.nodes.filter(n => n.canonicalId === selectedCanon || upC.has(n.canonicalId) || downC.has(n.canonicalId));
     fitNodes(sub);
   }}
 }}
@@ -1781,9 +1933,10 @@ searchEl.addEventListener('input', () => {{
   const q = searchEl.value.trim().toLowerCase();
   if (currentTab === 'graph') {{
     if (!q) return;
-    const hit = G.nodes.find(n => n.name.toLowerCase() === q)
-      || G.nodes.find(n => n.name.toLowerCase().includes(q) || n.id.toLowerCase().includes(q));
-    if (hit) selectNode(hit.id, true);
+    const prims = [...canonPrimary.values()];
+    const hit = prims.find(n => n.name.toLowerCase() === q)
+      || prims.find(n => n.name.toLowerCase().includes(q) || n.canonicalId.toLowerCase().includes(q));
+    if (hit) selectNode(hit.canonicalId, true);
   }} else if (currentTab === 'recipes') {{
     renderRecipeTable(q);
   }}
@@ -1814,7 +1967,7 @@ document.getElementById('view-recipes').addEventListener('click', e => {{
   const p = e.target.closest('.pill[data-goto]');
   if (!p) return;
   const id = p.dataset.goto;
-  if (nodeMap.has(id)) {{
+  if (canonPrimary.has(id)) {{
     switchTab('graph');
     selectNode(id, true);
   }}
@@ -1875,7 +2028,8 @@ def main() -> None:
 
     print(f"[OK] Generated {OUT_JSON.relative_to(ROOT)} ({len(data['nodes'])} nodes, {len(data['reactions'])} reactions)")
     print(f"[OK] Generated {OUT_HTML.relative_to(ROOT)} ({len(html.encode('utf-8')) / 1024:.1f} KB, "
-          f"UNIFIED GRAPH: {len(graph['nodes'])} nodes, {len(graph['edges'])} edges, "
+          f"BOX-FREE GRAPH: {len(graph['nodes'])} nodes ({graph['refCount']} local refs), {len(graph['edges'])} edges, "
+          f"avg edge {graph['avgEdgePx']}px, canvas {graph['canvasW']}x{graph['canvasH']}, "
           f"connected components: {graph['compSizes'][:5]}, {len(icons)} embedded icons)")
 
 
