@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:silver_block"
+    },
+    {
+      "item": "annihilation:forging_hammer"
+    }
+  ],
+  "result": {
+    "id": "annihilation:silver_plate",
+    "count": 1
+  }
+}

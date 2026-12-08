@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:lead_nugget"
+    },
+    {
+      "item": "annihilation:pliers"
+    }
+  ],
+  "result": {
+    "id": "annihilation:lead_coil",
+    "count": 1
+  }
+}
