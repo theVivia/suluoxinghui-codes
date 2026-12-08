@@ -7,6 +7,7 @@ import com.annihilation.client.ui.UegTheme;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.DeathScreen;
@@ -49,19 +50,24 @@ public final class VanillaUegOverlay {
 
     public static void register() {
         ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-            // 1) 为所有容器界面挂载 U(查用途) / R(查来源与配方) 快捷反查，并规避搜索框打字误触
+            // 1) 为所有容器界面挂载 U(查用途) / R(查来源与配方) 快捷反查；
+            // 若已安装 JEI 或 REI，则让位于 JEI/REI 原生 R/U 快捷键（玩家仍可用 K 或 [UEG 终端] 按钮打开随身终端）
             if (screen instanceof HandledScreen<?> handled) {
-                ScreenKeyboardEvents.afterKeyPress(screen).register((scr, key, scancode, modifiers) -> {
-                    if (scr.getFocused() instanceof TextFieldWidget) {
-                        return;
-                    }
-                    if (key == GLFW.GLFW_KEY_U || key == GLFW.GLFW_KEY_R) {
-                        ItemStack hovered = findHoveredItem(client, handled);
-                        if (!hovered.isEmpty()) {
-                            UegPortableTerminalScreen.openForItem(scr, hovered, key == GLFW.GLFW_KEY_U);
+                boolean hasRecipeViewer = FabricLoader.getInstance().isModLoaded("jei")
+                        || FabricLoader.getInstance().isModLoaded("roughlyenoughitems");
+                if (!hasRecipeViewer) {
+                    ScreenKeyboardEvents.afterKeyPress(screen).register((scr, key, scancode, modifiers) -> {
+                        if (scr.getFocused() instanceof TextFieldWidget) {
+                            return;
                         }
-                    }
-                });
+                        if (key == GLFW.GLFW_KEY_U || key == GLFW.GLFW_KEY_R) {
+                            ItemStack hovered = findHoveredItem(client, handled);
+                            if (!hovered.isEmpty()) {
+                                UegPortableTerminalScreen.openForItem(scr, hovered, key == GLFW.GLFW_KEY_U);
+                            }
+                        }
+                    });
+                }
             }
 
             // 2) 在生存背包与创造背包底部安全区嵌入 [UEG 终端] + [科技树] 双入口按钮（彻底避开右侧药水栏与左侧配方书）

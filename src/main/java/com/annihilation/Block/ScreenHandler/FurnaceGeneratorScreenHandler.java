@@ -32,20 +32,27 @@ public class FurnaceGeneratorScreenHandler extends ScreenHandler {
 
         this.blockEntity = blockEntity;
 
-        // 3 个同步字段：0 电量、1 剩余燃烧、2 总燃烧
-        final int[] synced = new int[3];
+        // 6 个同步字段（3 组 16 位高低无符号拆包，彻底杜绝 MC PropertyDelegate 有符号 short 超过 32767 变负数的溢出 bug）：
+        // 0/1: 电量低/高 16 位（支持到 42.9 亿 E）；2/3: 剩余燃烧低/高 16 位；4/5: 总燃烧低/高 16 位
+        final int[] synced = new int[6];
         final boolean clientSide = playerInventory.player.getWorld().isClient();
         this.propertyDelegate = new PropertyDelegate() {
             @Override
             public int get(int index) {
                 // 客户端读同步值，服务端读方块实体
                 if (clientSide) {
-                    return synced[index];
+                    return (index >= 0 && index < synced.length) ? synced[index] : 0;
                 }
+                long energy = Math.max(0L, blockEntity.getEnergy());
+                int burn = Math.max(0, blockEntity.getBurnTime());
+                int total = Math.max(0, blockEntity.getBurnTimeTotal());
                 return switch (index) {
-                    case 0 -> (int) blockEntity.getEnergy();
-                    case 1 -> blockEntity.getBurnTime();
-                    case 2 -> blockEntity.getBurnTimeTotal();
+                    case 0 -> (int) (energy & 0xFFFFL);
+                    case 1 -> (int) ((energy >>> 16) & 0xFFFFL);
+                    case 2 -> burn & 0xFFFF;
+                    case 3 -> (burn >>> 16) & 0xFFFF;
+                    case 4 -> total & 0xFFFF;
+                    case 5 -> (total >>> 16) & 0xFFFF;
                     default -> 0;
                 };
             }
@@ -53,12 +60,14 @@ public class FurnaceGeneratorScreenHandler extends ScreenHandler {
             @Override
             public void set(int index, int value) {
                 // 客户端收到服务端同步值
-                synced[index] = value;
+                if (index >= 0 && index < synced.length) {
+                    synced[index] = value;
+                }
             }
 
             @Override
             public int size() {
-                return 3;
+                return 6;
             }
         };
 
@@ -122,42 +131,54 @@ public class FurnaceGeneratorScreenHandler extends ScreenHandler {
         return this.inventory.canPlayerUse(player);
     }
 
-    // 当前电量（同步值）
+    // 当前电量（32 位无符号拼接，绝不溢出成负数）
+    public long getEnergyLong() {
+        return (propertyDelegate.get(0) & 0xFFFFL) | ((propertyDelegate.get(1) & 0xFFFFL) << 16);
+    }
+
+    // 兼容旧调用
     public int getEnergy() {
-        return propertyDelegate.get(0);
+        return (int) Math.min(Integer.MAX_VALUE, getEnergyLong());
     }
 
     // 容量上限
+    public long getCapacityLong() {
+        return blockEntity.getCapacity();
+    }
+
     public int getCapacity() {
-        return (int) blockEntity.getCapacity();
+        return (int) Math.min(Integer.MAX_VALUE, blockEntity.getCapacity());
     }
 
     // 把电量映射到 0~scale，画能量条用
     public int getEnergyScaled(int scale) {
-        int amount = propertyDelegate.get(0);
+        long amount = getEnergyLong();
         long capacity = blockEntity.getCapacity();
-        return capacity == 0 ? 0 : (int) (amount * scale / capacity);
+        if (capacity <= 0) {
+            return 0;
+        }
+        return (int) Math.max(0L, Math.min(scale, (amount * scale) / capacity));
     }
 
     // 把燃烧进度映射到 0~scale，箭头从左到右填充
     public int getBurnProgress(int scale) {
-        int total = propertyDelegate.get(2);
-        int burn = propertyDelegate.get(1);
+        int total = getBurnTimeTotal();
+        int burn = getBurnTime();
         if (total <= 0) {
             return 0;
         }
         // 已燃烧时间 = 总时长 - 剩余时长
-        int elapsed = total - burn;
-        return elapsed * scale / total;
+        int elapsed = Math.max(0, total - burn);
+        return (int) Math.max(0L, Math.min(scale, ((long) elapsed * scale) / total));
     }
 
-    // 界面读剩余燃烧
+    // 界面读剩余燃烧（32 位无符号拼接）
     public int getBurnTime() {
-        return propertyDelegate.get(1);
+        return (propertyDelegate.get(2) & 0xFFFF) | ((propertyDelegate.get(3) & 0xFFFF) << 16);
     }
 
-    // 界面读总燃烧
+    // 界面读总燃烧（32 位无符号拼接）
     public int getBurnTimeTotal() {
-        return propertyDelegate.get(2);
+        return (propertyDelegate.get(4) & 0xFFFF) | ((propertyDelegate.get(5) & 0xFFFF) << 16);
     }
 }

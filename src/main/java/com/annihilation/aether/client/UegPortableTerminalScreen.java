@@ -118,6 +118,11 @@ public class UegPortableTerminalScreen extends Screen {
     private ItemStack hoveredStack = ItemStack.EMPTY;
     private @Nullable Item hoveredClickableItem = null;
 
+    // 响应式视口自适应缩放（任何 GUI Scale / 窗口分辨率下完整适配不裁切）
+    private float uiScale = 1.0f;
+    private int panelLeft = 0;
+    private int panelTop = 0;
+
     private record LookupRecipe(
             String title,
             boolean isCraftingGrid,
@@ -181,9 +186,8 @@ public class UegPortableTerminalScreen extends Screen {
             allIndexedItems.addAll(vanillaList);
         }
 
-        int left = (this.width - PANEL_W) / 2;
-        int top = (this.height - PANEL_H) / 2;
-        this.searchField = new TextFieldWidget(this.textRenderer, left + 10, top + 34, 126, 16, Text.literal("搜索物品"));
+        recomputeResponsiveLayout();
+        this.searchField = new TextFieldWidget(this.textRenderer, this.panelLeft + 10, this.panelTop + 34, 126, 16, Text.literal("搜索物品"));
         this.searchField.setPlaceholder(Text.literal("输入名称筛选..."));
         this.searchField.setChangedListener(s -> {
             itemScroll = 0;
@@ -716,15 +720,38 @@ public class UegPortableTerminalScreen extends Screen {
         // 禁止 MC 1.21.1 Screen.render() 二次绘制原版/网格背景盖住前景终端
     }
 
+    private void recomputeResponsiveLayout() {
+        float availW = Math.max(120.0f, this.width - 8.0f);
+        float availH = Math.max(100.0f, this.height - 8.0f);
+        this.uiScale = Math.min(1.0f, Math.min(availW / PANEL_W, availH / PANEL_H));
+        float virtW = this.width / this.uiScale;
+        float virtH = this.height / this.uiScale;
+        this.panelLeft = Math.round((virtW - PANEL_W) / 2.0f);
+        this.panelTop = Math.round((virtH - PANEL_H) / 2.0f);
+        if (this.searchField != null) {
+            this.searchField.setX(this.panelLeft + 10);
+            this.searchField.setY(this.panelTop + 34);
+        }
+    }
+
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         this.hoveredStack = ItemStack.EMPTY;
         this.hoveredClickableItem = null;
+        recomputeResponsiveLayout();
         context.fill(0, 0, this.width, this.height, 0xB8050A12);
 
-        int left = (this.width - PANEL_W) / 2;
-        int top = (this.height - PANEL_H) / 2;
+        int smx = Math.round(mouseX / this.uiScale);
+        int smy = Math.round(mouseY / this.uiScale);
+        boolean scaled = this.uiScale < 0.999f;
+        int left = this.panelLeft;
+        int top = this.panelTop;
 
+        if (scaled) {
+            context.getMatrices().push();
+            context.getMatrices().scale(this.uiScale, this.uiScale, 1.0f);
+        }
+        try {
         // 外框与深空主面板
         context.fill(left, top, left + PANEL_W, top + PANEL_H, THEME.borderDim());
         context.fill(left + 1, top + 1, left + PANEL_W - 1, top + PANEL_H - 1, THEME.bgOuter());
@@ -740,7 +767,7 @@ public class UegPortableTerminalScreen extends Screen {
         for (int i = 0; i < TABS.length; i++) {
             int bx = tabX + i * (tabW + 3);
             boolean sel = (i == activeTab);
-            boolean hov = UegPrimitives.isInside(mouseX, mouseY, bx, top + 5, tabW, 18);
+            boolean hov = UegPrimitives.isInside(smx, smy, bx, top + 5, tabW, 18);
             context.fill(bx, top + 5, bx + tabW, top + 23, sel ? THEME.accentPrimary() : (hov ? THEME.borderMid() : THEME.borderDim()));
             context.fill(bx + 1, top + 6, bx + tabW - 1, top + 22, sel ? 0xFF14344B : THEME.bgSubpanel());
             int tw = this.textRenderer.getWidth(TABS[i]);
@@ -750,7 +777,7 @@ public class UegPortableTerminalScreen extends Screen {
         // [科技树] 独立交互全屏页快捷按钮
         int treeX = left + PANEL_W - 66;
         int treeW = 42;
-        boolean treeHov = UegPrimitives.isInside(mouseX, mouseY, treeX, top + 5, treeW, 18);
+        boolean treeHov = UegPrimitives.isInside(smx, smy, treeX, top + 5, treeW, 18);
         context.fill(treeX, top + 5, treeX + treeW, top + 23, treeHov ? 0xFFFFE27A : 0xFFF5B841);
         context.fill(treeX + 1, top + 6, treeX + treeW - 1, top + 22, treeHov ? 0xFF2B2410 : 0xFF1B190E);
         int treeTw = this.textRenderer.getWidth("科技树");
@@ -758,17 +785,17 @@ public class UegPortableTerminalScreen extends Screen {
                 0xFFFFE58A, true);
         // 右上关闭 [×]
         int closeX = left + PANEL_W - 20;
-        boolean closeHov = UegPrimitives.isInside(mouseX, mouseY, closeX, top + 5, 15, 16);
+        boolean closeHov = UegPrimitives.isInside(smx, smy, closeX, top + 5, 15, 16);
         context.fill(closeX, top + 5, closeX + 15, top + 21, closeHov ? 0xFF8C2D2D : THEME.borderDim());
         context.drawText(this.textRenderer, Text.literal("×"), closeX + 5, top + 9, 0xFFFFB0B0, false);
 
         switch (activeTab) {
             case 0 -> renderProgressTab(context, left, top);
-            case 1 -> renderMachinesTab(context, left, top, mouseX, mouseY);
-            case 2 -> renderItemLookupTab(context, left, top, mouseX, mouseY);
-            case 3 -> renderElementsTab(context, left, top, mouseX, mouseY);
-            case 4 -> renderStarMapTab(context, left, top, mouseX, mouseY);
-            case 5 -> renderLoreTab(context, left, top, mouseX, mouseY);
+            case 1 -> renderMachinesTab(context, left, top, smx, smy);
+            case 2 -> renderItemLookupTab(context, left, top, smx, smy);
+            case 3 -> renderElementsTab(context, left, top, smx, smy);
+            case 4 -> renderStarMapTab(context, left, top, smx, smy);
+            case 5 -> renderLoreTab(context, left, top, smx, smy);
         }
 
         // 低透明扫描线
@@ -776,7 +803,12 @@ public class UegPortableTerminalScreen extends Screen {
         int scanY = top + 28 + (int) ((elapsed / 42L) % (PANEL_H - 34));
         context.fill(left + 4, scanY, left + PANEL_W - 4, scanY + 1, 0x162ED4FF);
 
-        super.render(context, mouseX, mouseY, delta);
+        super.render(context, smx, smy, delta);
+        } finally {
+            if (scaled) {
+                context.getMatrices().pop();
+            }
+        }
 
         if (!this.hoveredStack.isEmpty()) {
             context.drawItemTooltip(this.textRenderer, this.hoveredStack, mouseX, mouseY);
@@ -1297,10 +1329,13 @@ public class UegPortableTerminalScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        int mx = (int) mouseX;
-        int my = (int) mouseY;
-        int left = (this.width - PANEL_W) / 2;
-        int top = (this.height - PANEL_H) / 2;
+        recomputeResponsiveLayout();
+        double smx = mouseX / this.uiScale;
+        double smy = mouseY / this.uiScale;
+        int mx = (int) Math.round(smx);
+        int my = (int) Math.round(smy);
+        int left = this.panelLeft;
+        int top = this.panelTop;
 
         // 点任何物品图标直接跳转到「查物」反查 3×3 配方与用途
         if (button == 0 && this.hoveredClickableItem != null && activeTab != 2) {
@@ -1429,19 +1464,33 @@ public class UegPortableTerminalScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(smx, smy, button);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        return super.mouseReleased(mouseX / this.uiScale, mouseY / this.uiScale, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        return super.mouseDragged(mouseX / this.uiScale, mouseY / this.uiScale, button,
+                deltaX / this.uiScale, deltaY / this.uiScale);
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        recomputeResponsiveLayout();
+        double smx = mouseX / this.uiScale;
+        double smy = mouseY / this.uiScale;
         int dir = verticalAmount > 0 ? -1 : 1;
-        int left = (this.width - PANEL_W) / 2;
+        int left = this.panelLeft;
         if (activeTab == 1) {
             machineScroll = Math.max(0, Math.min(Math.max(0, machines.size() - 12), machineScroll + dir));
             return true;
         }
         if (activeTab == 2) {
-            if (mouseX < left + 144) {
+            if (smx < left + 144) {
                 itemScroll = Math.max(0, Math.min(Math.max(0, filteredItems.size() - 9), itemScroll + dir));
             } else {
                 List<LookupRecipe> activeList = lookupShowUsages ? itemUsages : itemSources;
@@ -1453,7 +1502,7 @@ public class UegPortableTerminalScreen extends Screen {
             monumentScroll = Math.max(0, Math.min(Math.max(0, ClientMonumentCache.entries().size() - 8), monumentScroll + dir));
             return true;
         }
-        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+        return super.mouseScrolled(smx, smy, horizontalAmount, verticalAmount);
     }
 
     @Override

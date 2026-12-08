@@ -6,10 +6,13 @@ import com.annihilation.aether.registry.AetherSounds;
 import com.annihilation.aether.research.ClientResearchCache;
 import com.annihilation.client.ui.UegPrimitives;
 import com.annihilation.client.ui.UegTheme;
+import com.annihilation.mixin.client.ClientAdvancementManagerAccessor;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import net.minecraft.advancement.AdvancementEntry;
+import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -106,6 +109,9 @@ public class UegTechTreeScreen extends Screen {
     }
 
     private static volatile @Nullable TreeData cachedData = null;
+    /** 无对应原版成就的辅助节点：本存档一旦达成（持有过核心物/推进过子项）即粘性保持已达成，消耗材料不再回退。 */
+    private static final java.util.Set<String> STICKY_ACHIEVED_NODES = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+    private static volatile int stickyWorldIdentity = 0;
 
     private final @Nullable Screen parent;
     private TreeData data;
@@ -297,16 +303,18 @@ public class UegTechTreeScreen extends Screen {
                     return new ItemStack(item);
                 }
             }
-            return new ItemStack(Items.NETHER_STAR);
+            Annihilation.LOGGER.warn("[TechTree] Unknown icon id '{}', falling back to data_research_terminal", id);
+            Item fallback = Registries.ITEM.get(Annihilation.id("data_research_terminal"));
+            return new ItemStack(fallback != Items.AIR ? fallback : Items.BOOK);
         });
     }
 
     private int drawerWidth() {
-        return Math.max(156, Math.min(196, this.width / 3));
+        return Math.max(126, Math.min(196, Math.round(this.width * 0.34f)));
     }
 
     private int canvasWidth() {
-        return Math.max(120, this.width - drawerWidth());
+        return Math.max(110, this.width - drawerWidth());
     }
 
     private int canvasHeight() {
@@ -350,21 +358,114 @@ public class UegTechTreeScreen extends Screen {
         if (ClientResearchCache.isCreativeBypass()) {
             return 2;
         }
-        int curEra = ClientResearchCache.getMaxUnlockedEra();
-        if (node.era() < curEra || (curEra >= 6 && node.era() <= 6)) {
+        // 切换存档/重连时清理无成就辅助节点的粘性缓存
+        if (this.client != null && this.client.world != null) {
+            int wid = System.identityHashCode(this.client.world);
+            if (wid != stickyWorldIdentity) {
+                stickyWorldIdentity = wid;
+                STICKY_ACHIEVED_NODES.clear();
+            }
+        }
+        if (isNodeCompletedRecursive(node, new java.util.HashSet<>())) {
             return 2;
         }
-        if (node.era() == curEra) {
-            if (curEra >= 1 && "e0_terminal".equals(node.id())) {
-                return 2;
-            }
-            // 若玩家背包已持有该节点核心物，视为已达成
-            if (hasItemInInventory(node.iconId())) {
-                return 2;
-            }
+        int curEra = ClientResearchCache.getMaxUnlockedEra();
+        if (node.era() <= curEra) {
             return 1;
         }
+        // 若该节点的所有前置父节点均已完成，也标记为当前可推进目标
+        if (!node.parents().isEmpty()) {
+            boolean allParentsDone = true;
+            for (String pid : node.parents()) {
+                TechNode p = data.nodeMap.get(pid);
+                if (p == null || !isNodeCompletedRecursive(p, new java.util.HashSet<>())) {
+                    allParentsDone = false;
+                    break;
+                }
+            }
+            if (allParentsDone) {
+                return 1;
+            }
+        }
         return 0;
+    }
+
+    private boolean isNodeCompletedRecursive(TechNode node, java.util.Set<String> visiting) {
+        if (node == null || !visiting.add(node.id())) {
+            return false;
+        }
+        if (isNodeDirectlyCompleted(node)) {
+            return true;
+        }
+        // 任意后续子节点已完成，说明本前置节点必然早已推进完成（材料消耗后绝不倒退）
+        List<String> children = data.childrenMap.getOrDefault(node.id(), List.of());
+        for (String cid : children) {
+            TechNode child = data.nodeMap.get(cid);
+            if (child != null && isNodeCompletedRecursive(child, visiting)) {
+                STICKY_ACHIEVED_NODES.add(node.id());
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isNodeDirectlyCompleted(TechNode node) {
+        if (STICKY_ACHIEVED_NODES.contains(node.id())) {
+            return true;
+        }
+        // 1) 优先读取 Minecraft 原版持久化成就进度（服务端存档永久保存，消耗材料绝不丢失）
+        if (isAdvancementDone(node.advancementId())) {
+            STICKY_ACHIEVED_NODES.add(node.id());
+            return true;
+        }
+        // 2) 依据世界级算力破译时代永久判定（跨时代或 E0/E1 基础节点已破译）
+        int curEra = ClientResearchCache.getMaxUnlockedEra();
+        if (node.era() < curEra || (curEra >= 6 && node.era() <= 6)) {
+            return true;
+        }
+        if (curEra >= 1 && "e0_terminal".equals(node.id())) {
+            return true;
+        }
+        if ("cat_upgrades".equals(node.id()) && (curEra >= 2
+                || hasItemInInventory("annihilation:compute_module_t1")
+                || hasItemInInventory("annihilation:compute_module_t2")
+                || hasItemInInventory("annihilation:compute_module_t3")
+                || hasItemInInventory("annihilation:compute_module_t4"))) {
+            STICKY_ACHIEVED_NODES.add(node.id());
+            return true;
+        }
+        // 3) 背包检测仅作正向点亮触发并立即粘性记住，消耗后不再回退
+        if (hasItemInInventory(node.iconId())) {
+            STICKY_ACHIEVED_NODES.add(node.id());
+            return true;
+        }
+        return false;
+    }
+
+    private boolean isAdvancementDone(@Nullable String advancementId) {
+        if (advancementId == null || advancementId.isEmpty()
+                || this.client == null || this.client.player == null
+                || this.client.player.networkHandler == null) {
+            return false;
+        }
+        Identifier targetId = Identifier.tryParse(advancementId);
+        if (targetId == null) {
+            return false;
+        }
+        var handler = this.client.player.networkHandler.getAdvancementHandler();
+        if (!(handler instanceof ClientAdvancementManagerAccessor accessor)) {
+            return false;
+        }
+        Map<AdvancementEntry, AdvancementProgress> progresses = accessor.annihilation$getAdvancementProgresses();
+        if (progresses == null) {
+            return false;
+        }
+        for (Map.Entry<AdvancementEntry, AdvancementProgress> entry : progresses.entrySet()) {
+            if (targetId.equals(entry.getKey().id())) {
+                return entry.getValue() != null && entry.getValue().isDone();
+            }
+        }
+        return false;
     }
 
     private boolean hasItemInInventory(String iconId) {

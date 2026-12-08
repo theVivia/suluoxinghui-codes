@@ -7,6 +7,7 @@
 		"CraftingResultSlotMixin"
 	],
 	"client": [
+		"client.ClientAdvancementManagerAccessor",
 		"client.FabricCreativeButtonMixin",
 		"client.TooltipBackgroundMixin"
 	],

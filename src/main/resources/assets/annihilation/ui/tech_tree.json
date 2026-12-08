@@ -657,20 +657,20 @@
       "title": "算力配件 Mk.I ~ Mk.IV",
       "description": "制造并插入算力终端 CAT 槽，逐阶破译 E2 化工与核能、E3 裂变与元素、E4 聚变与以太彼岸、E5-E6 终局科技。",
       "unlockHint": "在终端 CAT 槽依次安装 Mk.I~Mk.IV 算力配件以解锁 E2~E6 纪元",
-      "icon": "annihilation:compute_module_mk1",
+      "icon": "annihilation:compute_module_t1",
       "parents": [
         "e1_power"
       ],
       "recipes": [
         {
-          "kind": "算力配件阶梯",
+          "kind": "工作台合成",
           "inputs": [
-            "Mk.I(E2·1.5×)",
-            "Mk.II(E3·2.5×)",
-            "Mk.III(E4·4×)",
-            "Mk.IV(E5-6·8×)"
+            "钢板 ×4",
+            "红石 ×2",
+            "铜线圈 ×2",
+            "钢制机器外壳 ×1"
           ],
-          "output": "插入算力终端 CAT 槽不消耗并解锁高阶蓝图"
+          "output": "算力协处理模块 Mk.I ×1"
         }
       ]
     },

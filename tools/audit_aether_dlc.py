@@ -522,6 +522,11 @@ def main():
         errors.append(f"fabric.mod.json name mismatch: {fmod.get('name')} != 湮灭：以太纪元")
     if "UEG 星辉重工" in tt_data.get("title", ""):
         errors.append(f"Stale mod brand in tech_tree.json title: {tt_data.get('title')}")
+    # 校验 tech_tree.json 全部节点 icon 均为真实已注册物品，杜绝回退成下界之星
+    for tn in tt_data.get("nodes", []):
+        tic = tn.get("icon", "")
+        if tic.startswith("annihilation:") and tic not in valid_full_ids:
+            errors.append(f"Invalid tech_tree.json node icon '{tic}' on node '{tn.get('id')}'")
 
     if errors:
         print("AUDIT FAILED:")

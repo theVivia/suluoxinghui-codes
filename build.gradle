@@ -5,6 +5,8 @@ plugins {
 
 repositories {
 	maven { url "https://maven.fabricmc.net/" }
+	maven { url "https://maven.blamejared.com/" }
+	maven { url "https://maven.shedaniel.me/" }
 }
 
 dependencies {
@@ -15,6 +17,16 @@ dependencies {
 	modImplementation "teamreborn:energy:4.1.0"
 	// Fabric API：提供物品栏分组、生物群系修改、生命周期事件等扩展 API
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// JEI / REI 可选配方与界面避让适配（仅编译期依赖，客户端未安装时零崩溃；JEI 使用 intermediary 映射的 fabric jar 供 Loom 重映射到 Yarn）
+	modCompileOnly("mezz.jei:jei-1.21.1-fabric:19.21.0.247") {
+		transitive = false
+	}
+	modCompileOnly("me.shedaniel:RoughlyEnoughItems-api-fabric:16.0.799") {
+		exclude group: "net.fabricmc.fabric-api"
+	}
+	modCompileOnly("me.shedaniel:RoughlyEnoughItems-default-plugin-fabric:16.0.799") {
+		exclude group: "net.fabricmc.fabric-api"
+	}
 }
 
 fabricApi {
