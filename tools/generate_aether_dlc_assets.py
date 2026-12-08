@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-《湮灭物质 Annihilation》×《以太纪元 Aether Era》v5.2 全统一高精像素纹理生成器。
+湮灭：以太纪元（Annihilation: Aether Era）v5.2 全统一高精像素纹理生成器。
 直接复用本仓库官方 generate_item_block_textures.py 与 generate_prestige_alloys.py 的渲染内核：
 - 15 台新机器方块全部基于官方 _ueg_chassis_base（暗钛倒角机壳 + 顶栏时代灯珠 + 底部双接点 + 机械视窗图腾），
   并新增独立 E6 白金星耀（#EAF2FF / #F5D77F）毕业配色；

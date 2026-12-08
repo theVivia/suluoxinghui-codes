@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-《湮灭物质 × 以太纪元》全节点真实配方星图科技树生成器（5400×5400 超高清星图 CONSTELLATION STAR-MAP）：
+湮灭：以太纪元全节点真实配方星图科技树生成器（5400×5400 超高清星图 CONSTELLATION STAR-MAP）：
 - 绝不偷懒归纳！全部 56 台机器（crusher_mk1~5、alloy_smelter_mk1~5、plate_press_mk1~5、
   gear_cutter_mk1~5、coil_former_mk1~5、electric_furnace_mk1~5、火力/冷却液/离心/燃料组装/裂变多方块、
   全部 17 台新机、4 无限源）全部以独立星点参与；
@@ -1001,7 +1001,7 @@ def main():
     # ===== 5. 顶部深空星图标题栏 & 图例 =====
     draw.rectangle([0, 0, SIZE, 146], fill=(9, 13, 24, 245))
     draw.rectangle([0, 142, SIZE, 146], fill=hex_rgba("#29D3FF"))
-    draw.text((48, 16), "《湮灭物质 × 以太纪元》全节点真实配方星图科技树  //  CONSTELLATION CRAFTING STAR-MAP",
+    draw.text((48, 16), "湮灭：以太纪元全节点真实配方星图科技树  //  CONSTELLATION CRAFTING STAR-MAP",
               font=F_TITLE, fill=(246, 250, 255, 255))
     draw.text((50, 96),
               f"零归纳 · 100% 真实配方自动连线：共 {len(nodes)} 颗独立星点（含全部 56 台独立机器、18 项原版工作台/熔炉基础原料、11 条规范元素全链星轨、33 神兵与 6 双元素合晶）× {len(edges)} 条交叉配方星弦！",

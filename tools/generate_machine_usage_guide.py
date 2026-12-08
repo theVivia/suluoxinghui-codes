@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-《湮灭物质 × 以太纪元》全 56 台机器怎么用 · 逐槽放料实操说明书大图生成器（3840×2780）：
+湮灭：以太纪元全 56 台机器怎么用 · 逐槽放料实操说明书大图生成器（3840×2780）：
 - 严格对照 Java 源码（AetherMachineBlockEntity / SimpleMachineBlockEntity /
   FurnaceGeneratorBlockEntity / CoolantProcessorBlockEntity / FissionReactorControllerBlockEntity），
   100% 真实无误地标注每一台机器的【放什么进哪个槽 → 产什么出哪个槽】及避坑提醒；
@@ -137,7 +137,7 @@ def draw_header(canvas: Image.Image, draw: ImageDraw.ImageDraw):
     draw.rectangle([0, 200, W, 204], fill=hex_rgba("#29D3FF"))
     draw.rectangle([0, 0, 14, 200], fill=hex_rgba("#FF7A1A"))
 
-    draw.text((38, 16), "《湮灭物质 × 以太纪元》全 56 台机器怎么用 · 逐槽放料实操手册", font=F_TITLE, fill=(242, 249, 255, 255))
+    draw.text((38, 16), "湮灭：以太纪元全 56 台机器怎么用 · 逐槽放料实操手册", font=F_TITLE, fill=(242, 249, 255, 255))
     draw.text((40, 82), "一眼看懂每一台机器【该往哪个槽放什么、需要什么流体、能不能供电、会产出什么、有哪些坑】", font=F_SUB, fill=(148, 206, 232, 255))
     draw.text((40, 116), "• 耗电机器：只要紧贴发电机 / 裂变能源口 / 聚变堆 / 湮灭发电核（或导线）即可自动吸电；发电机器六面自动向外推电。", font=F_LINE, fill=(208, 224, 240, 255))
     draw.text((40, 144), "• 通用流体槽 [F]（新 17 台机器左下角）：放满桶（水/冷却液/浓硫酸/氢氟酸/P507/液态以太）自动灌进左罐；放空桶自动从右罐接液！", font=F_LINE, fill=hex_rgba("#4DF0C8"))

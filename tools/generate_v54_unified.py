@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-《湮灭物质 × 以太纪元》v5.4 全统一资产、细管多向模型、UI 科技音效、原版 UEG 重绘 GUI、配方与本地化生成器。
+湮灭：以太纪元v5.4 全统一资产、细管多向模型、UI 科技音效、原版 UEG 重绘 GUI、配方与本地化生成器。
 严格不碰任何用户原创资产（aether_devourer.png / aether_devourer.geo.json / aether_pulse.ogg）。
 """
 

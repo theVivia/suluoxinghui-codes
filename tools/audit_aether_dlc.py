@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-《湮灭物质 × 以太纪元》全链路完整性与逻辑自洽自动化审计测试套件：
+湮灭：以太纪元（Annihilation: Aether Era）全链路完整性与逻辑自洽自动化审计测试套件：
 1. 校验 ElementReaction.java 严格覆盖 C(11, 2) = 55 种无重名二字中文反应且对称无遗漏；
 2. 校验 AetherItems / AetherBlocks 注册的全部 128 物品 + 35 方块 100% 拥有：
    - item/block model JSON
@@ -291,6 +291,8 @@ def main():
         mc_res / "textures/gui/sprites/widget/tab_selected.png",
         mc_res / "textures/gui/menu_background.png",
         mc_res / "textures/gui/header_separator.png",
+        mc_res / "textures/gui/title/minecraft.png",
+        mc_res / "textures/gui/title/minceraft.png",
         mc_res / "textures/gui/title/edition.png",
         mc_res / "textures/gui/title/background/panorama_0.png",
         mc_res / "textures/gui/title/background/panorama_5.png",
@@ -397,7 +399,7 @@ def main():
     empty_tt = [n["id"] for n in tt_data.get("nodes", []) if not n.get("recipes")]
     if empty_tt:
         errors.append(f"Tech tree nodes with empty recipes ({len(empty_tt)}): {empty_tt}")
-    banned_terms = ("质量团", "星心合金", "星心外壳", "金属压板机", "精密切齿机", "电磁绕线机", "电线", "输电", "电网", "供电", "储电")
+    banned_terms = ("质量团", "星心合金", "星心外壳", "金属压板机", "精密切齿机", "电磁绕线机", "电线", "输电", "电网", "供电", "储电", "湮灭物质 ×", "湮灭 ×", "Annihilation ×", "Annihilation x")
     for chk_path in (GEN_ASSETS / "lang/zh_cn.json", RES_ASSETS / "ui/tech_tree.json"):
         txt = chk_path.read_text(encoding="utf-8")
         hit = [t for t in banned_terms if t in txt]

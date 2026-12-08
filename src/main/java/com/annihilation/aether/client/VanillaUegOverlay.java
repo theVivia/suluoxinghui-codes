@@ -144,7 +144,7 @@ public final class VanillaUegOverlay {
     }
 
     private static String resolveSystemScreenCode(Screen screen) {
-        if (screen instanceof TitleScreen) return "UEG-OS v5.8 // 湮灭物质 × 以太纪元";
+        if (screen instanceof TitleScreen) return "湮灭：以太纪元";
         if (screen instanceof GameMenuScreen) return "UEG // 休眠态暂停控制台";
         if (screen instanceof SelectWorldScreen) return "UEG // 星区档案索引";
         if (screen instanceof CreateWorldScreen) return "UEG // 新星区创世参数";

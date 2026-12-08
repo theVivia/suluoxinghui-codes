@@ -264,23 +264,8 @@ def generate_menu_backgrounds_and_hud():
 # 3. 保留 MINECRAFT 主字标，高清无模糊重绘金属科幻副标 edition.png (512x64) + 定制闪烁字 splashes.txt
 # ==============================================================================
 def generate_edition_banner():
-    # Minecraft 1.21.1 将 512x64 的 edition.png 缩放到约 128x16 显示，因此必须使用极粗高对比笔画且禁用模糊！
-    w, h = 512, 64
-    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    d.rectangle((14, 4, w - 15, h - 5), fill=(9, 15, 24, 240), outline=(46, 212, 255, 255), width=3)
-    d.rectangle((22, 4, w - 23, 8), fill=(165, 245, 255, 255))
-    d.rectangle((20, 14, 28, h - 15), fill=(46, 212, 255, 255))
-    d.rectangle((w - 29, 14, w - 21, h - 15), fill=(195, 118, 255, 255))
-
-    font = find_open_source_font(36)
-    text = "湮灭：以太纪元"
-    bbox = d.textbbox((0, 0), text, font=font, stroke_width=2)
-    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
-    tx = (w - tw) // 2 - bbox[0]
-    ty = (h - th) // 2 - bbox[1] - 1
-    d.text((tx, ty), text, font=font, fill=(242, 252, 255, 255), stroke_width=2, stroke_fill=(6, 18, 30, 255))
-
+    # 主标题已直接采用定制高清 ANNIHILATION · AETHER ERA 图标 (minecraft.png)，edition.png 保持完全透明以隐藏原版 JAVA EDITION 副标
+    img = Image.new("RGBA", (512, 64), (0, 0, 0, 0))
     save_png(MC_ASSETS / "textures" / "gui" / "title" / "edition.png", img)
 
     # 覆盖原版黄色闪烁文字 splashes.txt（全部替换为《湮灭：以太纪元》世界观与实机提示）

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate complete Deepslate Ore variants (11 ores) for Annihilation x Aether Era:
+Generate complete Deepslate Ore variants (11 ores) for Annihilation: Aether Era:
 1. Extract real MC 1.21.1 deepslate.png & stone.png from minecraft-merged JAR.
 2. Composite mineral veins from each stone *_ore.png onto real deepslate.png -> deepslate_*_ore.png.
 3. Generate blockstates, block models, item models, Fortune/Silk-Touch loot tables,

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-《湮灭物质 × 以太纪元》真实多输入交叉合成依赖树（DAG 有向合成拓扑图）生成器：
+湮灭：以太纪元真实多输入交叉合成依赖树（DAG 有向合成拓扑图）生成器：
 - 不是缩进列表、不是静态表格，而是严格对照游戏内真实合成配方 JSON 与 AetherMachineBlockEntity.java
   构建的多输入有向依赖图（DAG），并通过 Sugiyama 重心法自动最小化连线交叉；
 - 清晰呈现全部跨分支交织依赖（外壳阶梯链 × 冷却液4路分流 × 无机酸碱网 × PUREX 核废料回流 ×
@@ -550,7 +550,7 @@ def main():
     draw.rectangle([0, 0, W, header_h], fill=(11, 16, 26, 255))
     draw.rectangle([0, header_h - 4, W, header_h], fill=hex_rgba("#29D3FF"))
     draw.rectangle([0, 0, 14, header_h - 4], fill=hex_rgba("#FF7A1A"))
-    draw.text((38, 16), "《湮灭物质 × 以太纪元》真实多输入交叉合成树  //  RECIPE DEPENDENCY DAG", font=F_TITLE, fill=(244, 250, 255, 255))
+    draw.text((38, 16), "湮灭：以太纪元真实多输入交叉合成树  //  RECIPE DEPENDENCY DAG", font=F_TITLE, fill=(244, 250, 255, 255))
     draw.text((40, 82),
               "100% 对照真实游戏配方 JSON 与机器逻辑生成的交叉依赖拓扑图（已校验 0 死锁环路）：每条箭头均代表真实配方原料/设备前置，清晰展现全模组多线交织汇流！",
               font=F_SUB, fill=(148, 206, 234, 255))

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-《湮灭物质 × 以太纪元》v5.3 深度联动与打磨一体化资产/音频/配方/成就/Tooltip 生成器：
+湮灭：以太纪元v5.3 深度联动与打磨一体化资产/音频/配方/成就/Tooltip 生成器：
 1. 合成 11 套原创工业/神兵/反应/生物 Ogg Vorbis 音效（严格保留用户原版 aether_pulse.ogg），生成 sounds.json；
 2. 生成 3 款高阶合金阶梯外壳（星心/虚界/湮灭）16 帧 NMM 动态贴图、黑匣子 5~8、3 枚新生物刷怪蛋、
    2 台发电巨构（托卡马克氘氚聚变发电堆 & 正反物质湮灭发电核）方块贴图/模型/战利品表；
@@ -1277,7 +1277,7 @@ def generate_full_lang_and_tooltips():
             el = "EMP-shielded archive from the Golden Era."
         elif pid.endswith("_spawn_egg"):
             zt = "[生态刷怪蛋] 创造模式测试或召唤对应独立建模生态生物"
-            zl = "《以太纪元 × 湮灭物质》专属生态群落成员。"
+            zl = "湮灭：以太纪元专属生态群落成员。"
             et = "[Spawn Egg] Spawns this bespoke ecosystem creature"
             el = "Unique creature of the Aether-Annihilation ecosystem."
         elif pid.endswith("_cell"):
@@ -1314,8 +1314,8 @@ def generate_full_lang_and_tooltips():
             }
             if pid in fallback_map:
                 zt, et = fallback_map[pid]
-                zl = "《湮灭物质 × 以太纪元》核心工业链标准件。"
-                el = "Core industrial component of Annihilation x Aether Era."
+                zl = "湮灭：以太纪元核心工业链标准件。"
+                el = "Core industrial component of Annihilation: Aether Era."
             else:
                 name_z = zh.get(f"item.annihilation.{pid}", zh.get(f"block.annihilation.{pid}", pid))
                 name_e = en.get(f"item.annihilation.{pid}", en.get(f"block.annihilation.{pid}", pid))

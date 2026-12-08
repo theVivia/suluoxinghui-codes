@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-《湮灭物质 × 以太纪元》完整剧情树思维导图生成器（XMind 风格 2× 抗锯齿发光贝塞尔曲线）：
+湮灭：以太纪元完整剧情树思维导图生成器（XMind 风格 2× 抗锯齿发光贝塞尔曲线）：
 - 严格对齐游戏内 8 枚 UEG 加密黑匣子（#01~#08）、11 座上古分研圣所、六大生态生物与 E0~E6 剧情主线；
 - 从第一幕黄金纪元 → 第二幕零号失超灾变 → 第三幕复兴核化闭环 → 第四幕圣所远征 → 第五幕湮灭计划 → 第六幕终局决战与双冠结局。
 """
@@ -38,7 +38,7 @@ OUT_ARTIFACT = Path(
 
 def build_story_tree() -> Node:
     return Node(
-        title="《湮灭物质 × 以太纪元》剧情树",
+        title="湮灭：以太纪元剧情树",
         note="UEG 黑匣子 #01~#08 完整编年史 · 六幕主线 + 阵营/生态/双结局",
         icon="ueg_lore_chip_1",
         color="#29D3FF",
@@ -194,7 +194,7 @@ def main():
     draw.rectangle([0, 0, canvas_w, header_h], fill=(12, 17, 27, 255))
     draw.rectangle([0, header_h - 3, canvas_w, header_h], fill=hex_rgba("#F5D77F"))
     draw.rectangle([0, 0, 12, header_h - 3], fill=hex_rgba("#29D3FF"))
-    draw.text((36, 16), "《湮灭物质 × 以太纪元》完整世界观与六幕剧情树  //  STORY & LORE TREE", font=F_BANNER, fill=(244, 250, 255, 255))
+    draw.text((36, 16), "湮灭：以太纪元完整世界观与六幕剧情树  //  STORY & LORE TREE", font=F_BANNER, fill=(244, 250, 255, 255))
     draw.text((38, 78), "严格同步游戏内 8 枚 UEG 加密黑匣子（#01~#08）与 44 节点成就主线：黄金纪元 → 零号失超灾变 → 核化复兴 → 圣所远征 → 湮灭计划 → 蔚蓝重启", font=F_BANNER_SUB, fill=(176, 212, 236, 255))
 
     scale = 2

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-《湮灭物质 × 以太纪元》真正意义上的 XMind 风格科技树思维导图生成器（高清抗锯齿贝塞尔曲线）：
+湮灭：以太纪元真正意义上的 XMind 风格科技树思维导图生成器（高清抗锯齿贝塞尔曲线）：
 - 彻底告别表格/网格感：采用经典「中心根节点 → 7 大时代与生态主干 → 多级胶囊节点 + 丝滑三次贝塞尔树枝连线」布局；
 - 递归自动计算每个子树高度与节点宽度，保证 100% 零重叠、零穿线、呼吸感充足；
 - 完整囊括 E0~E6 阶梯外壳钥匙链、全部 56 台机器/发电/无限源、PUREX、聚变、正反物质、36 神兵与 6 大独立生物；
@@ -104,7 +104,7 @@ class Node:
 
 def build_mindmap_tree() -> Node:
     return Node(
-        title="《湮灭物质 × 以太纪元》",
+        title="湮灭：以太纪元",
         note="全分支科技树思维导图 · E0→E6 外壳钥匙链 · 全 56 台机器",
         icon="annihilation_singularity",
         color="#29D3FF",
@@ -545,7 +545,7 @@ def main():
     draw.rectangle([0, 0, canvas_w, header_h], fill=(12, 17, 27, 255))
     draw.rectangle([0, header_h - 3, canvas_w, header_h], fill=hex_rgba("#29D3FF"))
     draw.rectangle([0, 0, 12, header_h - 3], fill=hex_rgba("#FF7A1A"))
-    draw.text((36, 16), "《湮灭物质 × 以太纪元》全分支科技树思维导图  //  MIND MAP", font=F_BANNER, fill=(244, 250, 255, 255))
+    draw.text((36, 16), "湮灭：以太纪元全分支科技树思维导图  //  MIND MAP", font=F_BANNER, fill=(244, 250, 255, 255))
     draw.text((38, 78), "从左至右顺着树枝一路展开：E0–E6 阶梯外壳钥匙链 · 全 56 台机器与产能线 · 11 元素精炼 · 36 充能神兵 · 6 大独立建模生物", font=F_BANNER_SUB, fill=(148, 206, 234, 255))
 
     # 2× 超采样抗锯齿贝塞尔曲线图层（丝滑如矢量 XMind！）
