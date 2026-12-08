@@ -4,10 +4,10 @@
       "id": "annihilation:furnace_generator"
     },
     "title": {
-      "text": "第一束工业电流"
+      "text": "第一束工业能流"
     },
     "description": {
-      "text": "制造火力产能机并搭建 E1 Mk.1 重工产线"
+      "text": "制造燃炉产能机并搭建 E1 Mk.I 重工产线"
     },
     "frame": "task",
     "show_toast": true,

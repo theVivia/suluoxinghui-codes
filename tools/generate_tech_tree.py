@@ -51,7 +51,7 @@ CANONICAL_ELEMENTS = [
 
 ERAS = [
     {"era": 0, "code": "E0", "name": "休眠苏醒", "subtitle": "开局算力终端与原始冶金", "color": "#94A3B8"},
-    {"era": 1, "code": "E1", "name": "星辉重工", "subtitle": "钢外壳、火力发电与基础加工", "color": "#38BDF8"},
+    {"era": 1, "code": "E1", "name": "重工重启", "subtitle": "星辉重工钢外壳、燃炉产能与基础加工", "color": "#38BDF8"},
     {"era": 2, "code": "E2", "name": "雷纹与核废土", "subtitle": "氯碱化工、冷却循环与旧世折跃", "color": "#F59E0B"},
     {"era": 3, "code": "E3", "name": "暮影与裂变", "subtitle": "核裂变电站、EP 光谱捕集与分研院", "color": "#34D399"},
     {"era": 4, "code": "E4", "name": "恒星与彼岸", "subtitle": "聚变太阳、单晶硅、元素神兵与以太彼岸", "color": "#A78BFA"},
@@ -446,7 +446,7 @@ def build_tech_tree_data() -> dict[str, Any]:
 
     return {
         "version": "v5.8",
-        "title": "UEG 星辉重工 × 以太纪元 全景科技树",
+        "title": "湮灭：以太纪元 · 全景科技树",
         "eras": ERAS,
         "tracks": TRACKS,
         "elements": CANONICAL_ELEMENTS,
@@ -464,7 +464,7 @@ def write_web_app(data: dict[str, Any]) -> None:
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>UEG 星辉重工 × 以太纪元 — 交互式全景科技树 (v5.8)</title>
+<title>湮灭：以太纪元 — 交互式全景科技树</title>
 <style>
 :root {{
   --bg-deep: #070C16;
@@ -652,7 +652,7 @@ html, body {{
 </head>
 <body>
 <div class="topbar">
-  <div class="brand">◈ UEG 星辉重工 × 以太纪元 <small>v5.8 交互式全景科技树</small></div>
+  <div class="brand">◈ 湮灭：以太纪元 <small>交互式全景科技树</small></div>
   <div class="view-tabs">
     <button class="vtab active" data-view="tree">全景科技树 (52 节点)</button>
     <button class="vtab" data-view="elements">11 本征元素 × 55 双元素反应</button>

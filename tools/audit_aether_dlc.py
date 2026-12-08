@@ -482,6 +482,13 @@ def main():
     if bad_crusher:
         errors.append(f"Crusher ore yield mismatch ({len(bad_crusher)}): {bad_crusher[:8]}")
 
+    # 校验模组正式命名与品牌一致性（UEG / 星辉重工仅作叙事体系，不作 Mod 名）
+    fmod = json.loads((ROOT / "src/main/resources/fabric.mod.json").read_text(encoding="utf-8"))
+    if fmod.get("name") != "湮灭：以太纪元":
+        errors.append(f"fabric.mod.json name mismatch: {fmod.get('name')} != 湮灭：以太纪元")
+    if "UEG 星辉重工" in tt_data.get("title", ""):
+        errors.append(f"Stale mod brand in tech_tree.json title: {tt_data.get('title')}")
+
     if errors:
         print("AUDIT FAILED:")
         for e in errors:

@@ -171,7 +171,7 @@ public class UegOmniWrenchItem extends Item implements WireInteractions.UegOmniW
         Block block = state.getBlock();
         Identifier id = Registries.BLOCK.getId(block);
         if (!Annihilation.MOD_ID.equals(id.getNamespace())) {
-            player.sendMessage(Text.literal("⚠ 快拆模式仅支持拆解本模组机器、管道、能网与建筑方块")
+            player.sendMessage(Text.literal("⚠ 快拆模式仅支持拆解工业机器、管道、能网与 UEG 建筑方块")
                     .formatted(Formatting.YELLOW), true);
             return;
         }

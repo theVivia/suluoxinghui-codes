@@ -423,7 +423,7 @@ public class UegPortableTerminalScreen extends Screen {
             String dim = (el == ElementType.GEO || el == ElementType.DEATHO) ? "核废土旧世"
                     : ((el == ElementType.OPTICO || el == ElementType.VOIDO) ? "能量界·以太彼岸" : "主世界");
             itemSources.add(infoCard("超级分研院 Boss 与地下金库", target, List.of(
-                    "获取位置：" + dim + " 唯一【" + elZh + "相 UEG 超级分研院（169×159）】。",
+                    "获取位置：" + dim + " 唯一【" + elZh + "相 UEG 超级分研院】。",
                     "获取方式：击败分研院镇守 Boss【圣所守卫者】(950 HP) 掉落，或开启地下双层防爆金库展柜。",
                     "快速寻路：点击上方 [星图] 页签直接查看本存档该分研院的精确 (X, Z) 坐标。"
             )));
@@ -452,7 +452,7 @@ public class UegPortableTerminalScreen extends Screen {
             )));
         } else if (target instanceof BlockItem bi && bi.getBlock() instanceof SanctumCoreBlock core) {
             itemSources.add(infoCard("唯一超级分研院中庭核心", target, List.of(
-                    "分布位置：自然预装于对应【" + core.element().nameZh() + "相 UEG 超级分研院】中央子午仪穹顶中庭。",
+                    "分布位置：自然预装于对应【" + core.element().nameZh() + "相 UEG 超级分研院】中央核心圣厅。",
                     "特性：在其半径 12 格内放置【EP 环境多相捕集塔】可锁定 85% 本元素特富集丰度！"
             )));
         } else if (path.equals("infinite_energy") || path.equals("infinite_aether") || path.equals("infinite_coolant")) {
@@ -472,7 +472,7 @@ public class UegPortableTerminalScreen extends Screen {
         } else if (itemSources.isEmpty()) {
             String tipKey = "tooltip.annihilation." + path;
             String tip = I18n.hasTranslation(tipKey) ? I18n.translate(tipKey) : "详见工作台、机器工艺单或探索巨构遗迹获取。";
-            itemSources.add(infoCard("模组物品获取指引", target, List.of(
+            itemSources.add(infoCard("以太纪元 · 物品获取指引", target, List.of(
                     "条目说明：" + tip,
                     "提示：按 H 打开全景科技树查看该物品在 E0~E6 时代链中的准确前置节点。"
             )));
@@ -486,7 +486,7 @@ public class UegPortableTerminalScreen extends Screen {
 
         if (target instanceof UegLoreLogItem chip) {
             itemUsages.add(infoCard("右键解码阅读黑匣子", target, List.of(
-                    "手持右键：在聊天栏直接解码播报第 #0" + chip.chapter() + " 卷《" + chip.titleZh() + "》。",
+                    "手持右键：在聊天栏直接解码播报第 #0" + chip.chapter() + " 卷 · " + chip.titleZh() + "。",
                     "随时回顾：按 K 打开随身终端 → 切到 [档案] 页可永久翻阅全部 8 份宇宙史料。"
             )));
             return;
@@ -511,17 +511,17 @@ public class UegPortableTerminalScreen extends Screen {
         } else if (target instanceof ElementalBladeItem blade) {
             itemUsages.add(infoCard("元素战刃 · 近战与反应破盾", target, List.of(
                     "主攻特性：近战斩击附带【" + blade.element().nameZh() + "】元素头顶印记，与异相神兵连招触发 55 双元素反应并击破 Boss 相位护盾。",
-                    "充能方式：站上【UEG 通用能量充能底座】秒充、右键放底座挂机充，或背包带能量恢复核心自动补电。"
+                    "充能方式：站上【UEG 通用能量充能底座】秒充、右键放底座挂机充，或背包带能量恢复核心自动补能。"
             )));
         } else if (target instanceof ElementalRailbowItem bow) {
             itemUsages.add(infoCard("电磁导轨弩 · 44m 远程瞬发狙击", target, List.of(
                     "右键发射：瞬间射出 44m 直线【" + bow.element().nameZh() + "】高能射线，精准挂印记并触发 55 双元素反应。",
-                    "充能方式：站上【UEG 通用能量充能底座】无线快充，或背包带能量恢复核心自动补电。"
+                    "充能方式：站上【UEG 通用能量充能底座】无线快充，或背包带能量恢复核心自动补能。"
             )));
         } else if (target instanceof ElementalArtifactItem art) {
             itemUsages.add(infoCard("元素法器 · 范围领域引爆", target, List.of(
                     "右键展开：释放【" + art.element().nameZh() + "】范围元素领域，对周围所有敌怪挂附印记并群发双元素反应。",
-                    "充能方式：站上【UEG 通用能量充能底座】无线快充，或背包带能量恢复核心自动补电。"
+                    "充能方式：站上【UEG 通用能量充能底座】无线快充，或背包带能量恢复核心自动补能。"
             )));
         } else if (target instanceof AnnihilationSwordItem) {
             itemUsages.add(infoCard("终局神兵 · 湮灭之剑", target, List.of(
@@ -652,7 +652,7 @@ public class UegPortableTerminalScreen extends Screen {
             )));
         } else if (target instanceof SpawnEggItem) {
             itemUsages.add(infoCard("右键召唤对应实体", target, List.of(
-                    "手持对任意方块表面右键，立即在目标位置生成对应模组生物或 Boss。"
+                    "手持对任意方块表面右键，立即在目标位置生成对应生物或 Boss。"
             )));
         }
 

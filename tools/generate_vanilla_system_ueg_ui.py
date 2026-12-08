@@ -273,8 +273,8 @@ def generate_edition_banner():
     d.rectangle((20, 14, 28, h - 15), fill=(46, 212, 255, 255))
     d.rectangle((w - 29, 14, w - 21, h - 15), fill=(195, 118, 255, 255))
 
-    font = find_open_source_font(34)
-    text = "UEG · 湮灭物质 × 以太纪元"
+    font = find_open_source_font(36)
+    text = "湮灭：以太纪元"
     bbox = d.textbbox((0, 0), text, font=font, stroke_width=2)
     tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
     tx = (w - tw) // 2 - bbox[0]
@@ -283,17 +283,23 @@ def generate_edition_banner():
 
     save_png(MC_ASSETS / "textures" / "gui" / "title" / "edition.png", img)
 
-    # 覆盖原版黄色闪烁文字 splashes.txt（零原版玩梗，全部替换为模组世界观与实机提示）
+    # 覆盖原版黄色闪烁文字 splashes.txt（全部替换为《湮灭：以太纪元》世界观与实机提示）
     splashes = [
+        "湮灭：以太纪元!",
         "UEG 休眠舱已复苏!",
         "11 本征元素全平等!",
         "双界沙漏切勿过载!",
         "55 种异相元素反应!",
-        "250M E/t 湮灭发电核!",
+        "250M E/t 湮灭产能核!",
         "封堵跨维连接点!",
-        "E2 即可建立核裂变电站!",
+        "E2 即可建立核裂变反应堆!",
         "按 K 打开随身 UEG 终端!",
+        "按 H 打开全景科技树!",
         "悬停物品按 U 查用途 / R 查配方!",
+        "站上 UEG 充能底座快充神兵!",
+        "136 种 UEG 科幻建筑与 3D 内饰!",
+        "11 座独立风格元素超研院 + 双界沙漏星港!",
+        "19 种线圈独立物理架空导线!",
         "小心断冷却刷出噬元生物!",
         "木/生/凋严禁投入高温电炉!",
         "30 种工业动态流光管网!",
@@ -304,11 +310,9 @@ def generate_edition_banner():
         "氘氚托卡马克 1M E/t!",
         "镜像双宇宙 · 物质界与能量界!",
         "升级算力配件推演终局蓝图!",
-        "世界基因库重启蔚蓝星球!",
+        "环境库 × 基因库双环复原主世界!",
         "空元造物炉 100M E/t 无损复制!",
-        "统御芯片作为模具绝不消耗!",
         "PUREX 乏燃料闭环提凋相!",
-        "Annihilation × Aether Era v5.4!",
     ]
     sp_path = MC_ASSETS / "texts" / "splashes.txt"
     sp_path.parent.mkdir(parents=True, exist_ok=True)

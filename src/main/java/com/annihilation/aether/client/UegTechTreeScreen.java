@@ -147,7 +147,7 @@ public class UegTechTreeScreen extends Screen {
     }
 
     public UegTechTreeScreen(@Nullable Screen parent, @Nullable String initialNodeId) {
-        super(Text.literal("UEG 全景科技树"));
+        super(Text.literal("湮灭：以太纪元 · 全景科技树"));
         this.parent = parent;
         if (initialNodeId != null && !initialNodeId.isEmpty()) {
             this.selectedNodeId = initialNodeId;
@@ -442,7 +442,7 @@ public class UegTechTreeScreen extends Screen {
         // 标题 + 呼吸灯
         float pulse = 0.55f + 0.45f * (float) Math.sin(elapsed / 320.0);
         ctx.fill(7, 10, 12, 15, UegTheme.withAlpha(0xFF4BFFAE, pulse));
-        String brand = "UEG 科技树";
+        String brand = "湮灭：以太纪元";
         ctx.drawText(this.textRenderer, Text.literal(brand), 16, 9, THEME.accentSecondary(), true);
 
         int x = 16 + this.textRenderer.getWidth(brand) + 10;

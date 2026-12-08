@@ -1,6 +1,6 @@
 {
   "version": "v5.8",
-  "title": "UEG 星辉重工 × 以太纪元 全景科技树",
+  "title": "湮灭：以太纪元 · 全景科技树",
   "eras": [
     {
       "era": 0,
@@ -12,8 +12,8 @@
     {
       "era": 1,
       "code": "E1",
-      "name": "星辉重工",
-      "subtitle": "钢外壳、火力发电与基础加工",
+      "name": "重工重启",
+      "subtitle": "星辉重工钢外壳、燃炉产能与基础加工",
       "color": "#38BDF8"
     },
     {
@@ -567,8 +567,8 @@
       "col": 1.2,
       "row": 0.5,
       "frame": "task",
-      "title": "星辉重工：重启纪元",
-      "description": "锻造第一块【钢外壳】——开启 E1 机械工业与上古联邦遗产的第一把钥匙",
+      "title": "湮灭：以太纪元",
+      "description": "锻造第一块【钢外壳】，承接星辉重工遗产并开启灾变后的机械重工业纪元",
       "unlockHint": "锻造第一块钢外壳，正式步入 E1 重工业纪元",
       "icon": "annihilation:steel_casing",
       "parents": [
@@ -595,8 +595,8 @@
       "col": 1.2,
       "row": 2.2,
       "frame": "task",
-      "title": "第一束工业电流",
-      "description": "制造火力产能机并搭建 E1 Mk.1 重工产线",
+      "title": "第一束工业能流",
+      "description": "制造燃炉产能机并搭建 E1 Mk.I 重工产线",
       "unlockHint": "搭建燃炉产能机与导能管网，输出第一束稳定工业能流",
       "icon": "annihilation:furnace_generator",
       "parents": [
@@ -740,7 +740,7 @@
       "row": 2.9,
       "frame": "task",
       "title": "氟化冷却循环",
-      "description": "制造冷却液加工器，为裂变核电与深冷精馏提供核心冷媒",
+      "description": "制造冷却液加工器，为裂变核能与深冷精馏提供核心冷媒",
       "unlockHint": "建造冷却液处理机，建立核能与高能机器的氟化冷却循环",
       "icon": "annihilation:coolant_processor",
       "parents": [
@@ -921,7 +921,7 @@
       "col": 5.8,
       "row": 2.5,
       "frame": "goal",
-      "title": "临界点火：裂变核电站",
+      "title": "临界点火：裂变反应堆",
       "description": "制造核裂变反应堆控制器，搭建高功率裂变堆芯",
       "unlockHint": "建造核裂变反应堆控制器与多方块电站并安全点火",
       "icon": "annihilation:fission_reactor_controller",
@@ -1126,7 +1126,7 @@
       "row": 5.7,
       "frame": "goal",
       "title": "上古圣所统御定标",
-      "description": "探索主世界/下界/末地 11 元素圣所，获取任意【统御定标芯片】",
+      "description": "探索主世界、核废土旧世与以太彼岸的 11 座元素超级分研院，夺取任意【统御定标芯片】",
       "unlockHint": "攻略分研院中央守卫者，获取对应元素的统御定标芯片",
       "icon": "annihilation:pyro_mastery_chip",
       "parents": [
@@ -1692,7 +1692,7 @@
       "col": 9.1,
       "row": 6.9,
       "frame": "task",
-      "title": "驱逐厂区窃电蛭",
+      "title": "驱逐厂区噬能蛭",
       "description": "击杀亚空间渗透而来的【噬元生物】，守护你的化工能网",
       "unlockHint": "清剿以太断冷或能量界滋生的噬元生物群",
       "icon": "annihilation:aether_dust",
@@ -1804,7 +1804,7 @@
       "col": 11.2,
       "row": 1.5,
       "frame": "challenge",
-      "title": "亿瓦级引擎：正反物质产能核",
+      "title": "亿级引擎：正反物质产能核",
       "description": "建成【正反物质湮灭产能核】，最高输出 250,000,000 E/t 驱动空元造物炉！",
       "unlockHint": "建造亿瓦级正反物质湮灭产能核，实现终极海量供能",
       "icon": "annihilation:annihilation_power_core",
@@ -1948,8 +1948,8 @@
       "col": 12.1,
       "row": 4.1,
       "frame": "challenge",
-      "title": "冠名超模：造就一个『不存在』",
-      "description": "锻造模组至高神兵【湮灭之剑】，一剑抹除 25% 最大生命并碎盾！",
+      "title": "终焉裁决：造就一个『不存在』",
+      "description": "锻造至高奇点神兵【湮灭之剑】，一剑抹除 25% 最大生命并击碎相位盾！",
       "unlockHint": "锻造冠名超模终局神剑【湮灭之剑】",
       "icon": "annihilation:annihilation_sword",
       "parents": [
@@ -1975,7 +1975,7 @@
       "col": 12.1,
       "row": 4.9,
       "frame": "challenge",
-      "title": "星辉降临：四件套飞行神甲",
+      "title": "不存在之躯：湮灭四件套",
       "description": "集齐湮灭合金四件套，激活全天候创造飞行与绝境相位回溯护盾！",
       "unlockHint": "锻造四件套星辉飞行神甲【湮灭战甲】",
       "icon": "annihilation:annihilation_chestplate",
