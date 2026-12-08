@@ -307,7 +307,6 @@ def main():
         RES_DATA / "dimension_type/aether_realm.json",
         RES_DATA / "dimension/aether_realm.json",
         RES_DATA / "worldgen/biome/aether_expanse.json",
-        RES_DATA / "monuments/element_institute.uegstruct",
         RES_DATA / "monuments/hourglass_nexus.uegstruct",
         RES_DATA / "monuments/institute_pyro.uegstruct",
         RES_DATA / "monuments/institute_hydro.uegstruct",

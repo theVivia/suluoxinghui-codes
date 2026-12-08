@@ -501,6 +501,10 @@ def verify_and_export_institute(
     import numpy as np
 
     label = f"institute_{el_id}"
+    # Deep themed interior furnishing pass (v6.0.1) BEFORE palette & 3D BFS validation
+    from furnish_11_institutes import furnish_institute_deep
+    furnish_institute_deep(g, el_id, entrance_pos)
+
     validate_palette(g, label)
 
     # Verify exactly 1 @core block
