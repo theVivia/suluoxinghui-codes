@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:chromium_nugget"
+    },
+    {
+      "item": "annihilation:pliers"
+    }
+  ],
+  "result": {
+    "id": "annihilation:chromium_coil",
+    "count": 1
+  }
+}

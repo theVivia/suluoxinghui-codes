@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:tungsten_nugget"
+    },
+    {
+      "item": "annihilation:pliers"
+    }
+  ],
+  "result": {
+    "id": "annihilation:tungsten_coil",
+    "count": 1
+  }
+}

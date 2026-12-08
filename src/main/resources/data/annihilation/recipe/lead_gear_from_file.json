@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:lead_ingot"
+    },
+    {
+      "item": "annihilation:file"
+    }
+  ],
+  "result": {
+    "id": "annihilation:lead_gear",
+    "count": 1
+  }
+}
