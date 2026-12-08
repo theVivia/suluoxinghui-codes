@@ -287,10 +287,33 @@ def add_soft_aura(frame_img: Image.Image, aura_rgb: RGB, max_alpha: int, pulse01
 # ---------------------------------------------------------------------------
 # Bespoke High-Prestige Item & Block Renderers (Single Frame)
 # ---------------------------------------------------------------------------
+# Authentic chunky 3-face Minecraft ingot silhouette (derived from vanilla iron_ingot 16x16 topology):
+# ' ' = transparent, '#' = outer dark armor outline, 'T' = top face (beveled metallic + live energy fissure),
+# 'H' = bright top-front specular ridge, 'L' = front-left beveled end face, 'R' = front-right thick shadowed side wall
+_INGOT_3D_ROWS = [
+    "................",
+    "................",
+    "..........##....",
+    "........##HH#...",
+    "......##TTTTH#..",
+    "....##TTTTTTTH#.",
+    "..##TTTTTTTTTTR#",
+    ".#HLTTTTTTTTTTR#",
+    ".#LLHHTTTTTTTRR#",
+    ".#LLLLHHTTTTRRR#",
+    ".#LLLLLLHHTTRRR#",
+    "..#LLLLLLRRRRR#.",
+    "...#LLLLLRRRR#..",
+    "....#LLLRRR#....",
+    ".....###RR#.....",
+    "................",
+]
+
+
 def render_prestige_ingot_frame(spec: Dict, frame: int) -> Image.Image:
     """
-    Bespoke armored endgame ingot silhouette (inspired by annihilation_ingot's sharp
-    dark-titanium beveled bar split open by a live energy fissure + white-hot core!).
+    Keep 100% of the original high-prestige dark-armored palette, animated energy fissure shader,
+    orbiting spark & soft outer aura, reshaped onto an unmistakable chunky 3-face 3D Minecraft ingot!
     """
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     armor = spec["armor"]
@@ -298,46 +321,44 @@ def render_prestige_ingot_frame(spec: Dict, frame: int) -> Image.Image:
     phase = (frame / FRAMES) * 2.0 * math.pi
     pulse = 0.5 + 0.5 * math.sin(phase)
 
-    # Diagonal heavy chamfered ingot mask (top-right to bottom-left, crisp 3D bevel bar)
-    # Centerline: y + 0.55*x = 12.2, rotated classic MC ingot angle with sharper faceted bevels!
-    mask = set()
-    for y in range(2, 14):
-        for x in range(1, 15):
-            # Angled hex-chamfered heavy bar (bold commanding silhouette matching E5 annihilation_alloy_ingot)
-            u = (x - 7.5) * 0.85 - (y - 7.5) * 0.52   # along ingot length (-6.2 .. +6.2)
-            v = (x - 7.5) * 0.52 + (y - 7.5) * 0.85   # across ingot thickness (-3.5 .. +3.5)
-            if abs(u) <= 6.2 and abs(v) <= 3.55 and (abs(u) * 0.40 + abs(v)) <= 5.55:
-                mask.add((x, y))
+    for y in range(16):
+        row = _INGOT_3D_ROWS[y]
+        for x in range(16):
+            ch = row[x]
+            if ch == ".":
+                continue
+            # Sample original animated energy field shifted slightly up to sit squarely on the chunky top face
+            e_int, e_col = eval_energy_field(fx, spec, x, min(15, y + 1), frame)
+            d = (x - 7.5) + (y - 6.5)
 
-    for x, y in mask:
-        is_border = any((x + dx, y + dy) not in mask for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)))
-        is_top_face = ((x - 7.5) * 0.52 + (y - 7.5) * 0.85) < -0.55
-        is_bot_side = ((x - 7.5) * 0.52 + (y - 7.5) * 0.85) > 1.35
+            if ch == "#":
+                # Crisp high-contrast dark armored border (lighter on top-left catchlight, deepest on bottom-right)
+                col = armor[1] if (y <= 6 and x <= 11) else armor[0]
+            elif ch == "H":
+                # Bright beveled specular ridge separating top face from front-left end face
+                col = sample_ramp(armor, min(0.99, nmm_glint(d) + 0.30))
+                if e_int > 0.55:
+                    col = lerp_rgb(col, e_col, min(0.85, (e_int - 0.35) / 0.65))
+            elif ch == "T":
+                # Recessed armored top face split open by the original live animated energy fissure / core!
+                metal_c = sample_ramp(armor, min(0.95, nmm_glint(d) * 0.80 + 0.14))
+                col = lerp_rgb(metal_c, e_col, min(1.0, e_int * 1.12))
+            elif ch == "L":
+                # Front-left beveled end face (medium armor shade + subtle internal glow spill)
+                metal_c = sample_ramp(armor, max(0.18, min(0.76, nmm_glint(d + 2.0) * 0.68)))
+                col = lerp_rgb(metal_c, e_col, min(0.55, e_int * 0.48))
+            else:  # 'R' — front-right thick extruded armored wall (gives real 3D ingot thickness!)
+                metal_c = sample_ramp(armor, max(0.06, min(0.44, nmm_glint(d + 4.5) * 0.42)))
+                if e_int > 0.72:
+                    col = lerp_rgb(metal_c, e_col, 0.38)
+                else:
+                    col = metal_c
+            im.putpixel((x, y), (*col, 255))
 
-        if is_border:
-            col = armor[0] if (y > 8 or x > 10) else armor[1]
-        elif is_top_face:
-            d = (x - 6.0) + (y - 5.5)
-            col = sample_ramp(armor, min(0.99, nmm_glint(d) + 0.20))
-        elif is_bot_side:
-            col = armor[1] if (x + y) % 3 != 0 else armor[0]
-        else:
-            # Central recessed energy channel along the spine of the armored ingot!
-            e_int, e_col = eval_energy_field(fx, spec, x, y, frame)
-            d = (x - 7.5) + (y - 7.5)
-            metal_c = sample_ramp(armor, nmm_glint(d) * 0.72)
-            col = lerp_rgb(metal_c, e_col, min(1.0, e_int * 1.15))
-        if not is_border and not is_bot_side:
-            # Allow strong energy surges (lightning/starheart/voidrift) to blaze onto the top bevel too!
-            e_int, e_col = eval_energy_field(fx, spec, x, y, frame)
-            if e_int > 0.62:
-                col = lerp_rgb(col, e_col, (e_int - 0.35) / 0.65)
-        im.putpixel((x, y), (*col, 255))
-
-    # Orbiting energy spark pixel on the outer contour (like annihilation_alloy_ingot)
+    # Orbiting energy spark pixel on the outer contour (original prestige signature)
     sp_ang = phase
-    spx = int(round(7.5 + math.cos(sp_ang) * 5.2))
-    spy = int(round(7.5 + math.sin(sp_ang) * 3.4))
+    spx = int(round(7.8 + math.cos(sp_ang) * 5.6))
+    spy = int(round(7.8 + math.sin(sp_ang) * 4.2))
     if 1 <= spx <= 14 and 1 <= spy <= 14:
         im.putpixel((spx, spy), (*spec["energy_hi"], 240))
 

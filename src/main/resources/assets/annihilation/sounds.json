@@ -94,5 +94,77 @@
     "sounds": [
       "annihilation:ui_research_unlock"
     ]
+  },
+  "music_menu": {
+    "sounds": [
+      {
+        "name": "annihilation:music/bgm_menu_aether_era",
+        "stream": true,
+        "volume": 0.85
+      }
+    ]
+  },
+  "music_overworld_shattered": {
+    "sounds": [
+      {
+        "name": "annihilation:music/bgm_overworld_shattered_horizon",
+        "stream": true,
+        "volume": 0.85
+      }
+    ]
+  },
+  "music_overworld_industrial": {
+    "sounds": [
+      {
+        "name": "annihilation:music/bgm_overworld_industrial_pulse",
+        "stream": true,
+        "volume": 0.85
+      }
+    ]
+  },
+  "music_overworld_rebirth": {
+    "sounds": [
+      {
+        "name": "annihilation:music/bgm_overworld_rebirth_dawn",
+        "stream": true,
+        "volume": 0.85
+      }
+    ]
+  },
+  "music_underwater": {
+    "sounds": [
+      {
+        "name": "annihilation:music/bgm_underwater_hydro_sanctum",
+        "stream": true,
+        "volume": 0.85
+      }
+    ]
+  },
+  "music_wasteland": {
+    "sounds": [
+      {
+        "name": "annihilation:music/bgm_wasteland_irradiated_ash",
+        "stream": true,
+        "volume": 0.85
+      }
+    ]
+  },
+  "music_aether_realm": {
+    "sounds": [
+      {
+        "name": "annihilation:music/bgm_aether_expanse_starport",
+        "stream": true,
+        "volume": 0.85
+      }
+    ]
+  },
+  "music_boss_devourer": {
+    "sounds": [
+      {
+        "name": "annihilation:music/bgm_boss_aether_devourer",
+        "stream": true,
+        "volume": 0.85
+      }
+    ]
   }
 }

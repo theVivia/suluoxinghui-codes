@@ -7,7 +7,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
 
 /**
- * 全模组 16 套专属工业机器、UI 全息交互、魔导神兵、元素反应与亚空间生物音效注册表。
+ * 全模组 16 套专属工业机器/UI/武器/生物音效 + 8 首「湮灭：以太纪元」原创科幻 BGM 曲目注册表。
  */
 public final class AetherSounds {
 
@@ -27,6 +27,15 @@ public final class AetherSounds {
     public static final SoundEvent UI_CLOSE_SHUT = reg("ui_close_shut");
     public static final SoundEvent UI_CLICK_BLIP = reg("ui_click_blip");
     public static final SoundEvent UI_RESEARCH_UNLOCK = reg("ui_research_unlock");
+
+    public static final SoundEvent MUSIC_MENU = reg("music_menu");
+    public static final SoundEvent MUSIC_OVERWORLD_SHATTERED = reg("music_overworld_shattered");
+    public static final SoundEvent MUSIC_OVERWORLD_INDUSTRIAL = reg("music_overworld_industrial");
+    public static final SoundEvent MUSIC_OVERWORLD_REBIRTH = reg("music_overworld_rebirth");
+    public static final SoundEvent MUSIC_UNDERWATER = reg("music_underwater");
+    public static final SoundEvent MUSIC_WASTELAND = reg("music_wasteland");
+    public static final SoundEvent MUSIC_AETHER_REALM = reg("music_aether_realm");
+    public static final SoundEvent MUSIC_BOSS_DEVOURER = reg("music_boss_devourer");
 
     private static SoundEvent reg(String path) {
         Identifier id = Annihilation.id(path);

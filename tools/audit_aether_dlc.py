@@ -345,6 +345,17 @@ def main():
         "ui_open_boot", "ui_close_shut", "ui_click_blip", "ui_research_unlock",
     ):
         required_files.append(RES_ASSETS / f"sounds/{snd}.ogg")
+    for bgm in (
+        "bgm_menu_aether_era",
+        "bgm_overworld_shattered_horizon",
+        "bgm_overworld_industrial_pulse",
+        "bgm_overworld_rebirth_dawn",
+        "bgm_underwater_hydro_sanctum",
+        "bgm_wasteland_irradiated_ash",
+        "bgm_aether_expanse_starport",
+        "bgm_boss_aether_devourer",
+    ):
+        required_files.append(RES_ASSETS / f"sounds/music/{bgm}.ogg")
     for mid, *_ in AETHER_BLUEPRINTS:
         required_files.append(RES_ASSETS / f"textures/gui/machines/{mid}.png")
         required_files.append(RES_ASSETS / f"ui/{mid}.json")
@@ -497,7 +508,7 @@ def main():
             print("  -", e)
         sys.exit(1)
 
-    print(f"[PASS] {len(aether_items)} Aether items, {len(aether_blocks)} Aether blocks, 30 slim pipes, 5 alloy glass panes, {recipe_count} total recipes, {len(adv_files)} advancements, {len(AETHER_BLUEPRINTS)} UEG UIs, 8 vanilla UEG GUIs + HUD, 6 entities (with 592x592 original Devourer Geo), 16 OGG sounds & {len(all_items)} tooltips ALL VERIFIED CLEAN!")
+    print(f"[PASS] {len(aether_items)} Aether items, {len(aether_blocks)} Aether blocks, 30 slim pipes, 5 alloy glass panes, {recipe_count} total recipes, {len(adv_files)} advancements, {len(AETHER_BLUEPRINTS)} UEG UIs, 8 vanilla UEG GUIs + HUD, 6 entities (with 592x592 original Devourer Geo), 16 SFX + 8 stereo BGM OGGs & {len(all_items)} tooltips ALL VERIFIED CLEAN!")
 
 
 if __name__ == "__main__":
