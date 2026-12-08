@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "annihilation:hip_element_compressor"
+      }
+    },
+    "has_mat_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "annihilation:tungsten_plate"
+          }
+        ]
+      }
+    },
+    "has_mat_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "annihilation:starheart_alloy_gear"
+          }
+        ]
+      }
+    },
+    "has_mat_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "annihilation:starheart_alloy_casing"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_mat_0",
+      "has_mat_1",
+      "has_mat_2"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "annihilation:hip_element_compressor"
+    ]
+  }
+}

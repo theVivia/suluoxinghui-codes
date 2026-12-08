@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "annihilation:gas_pipe_1"
+      }
+    },
+    "has_mat_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "annihilation:steel_plate"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_mat_0"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "annihilation:gas_pipe_1"
+    ]
+  }
+}

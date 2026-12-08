@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Unified Tech Tree Data & Standalone Interactive Web App Generator (v5.8)
-------------------------------------------------------------------------
+Unified Tech Tree Data & Developer Line-by-Line Process Chain Manual Generator (v6.2)
+-------------------------------------------------------------------------------------
 Generates BOTH:
   1. `src/main/resources/assets/annihilation/ui/tech_tree.json`
-     — Consumed directly by in-game `UegTechTreeScreen.java` (hotkey H + terminal/inventory buttons);
+     — Consumed by in-game `UegTechTreeScreen.java` (with per-node step-by-step `chains`
+       so players see concrete `A ─(机器)→ B ─(机器)→ C` chains instead of vague summaries);
   2. `docs/tech-tree/index.html`
-     — Zero-dependency, offline-ready, GitHub-Pages-ready interactive sci-fi Tech Tree Web App
-       with real Base64 16x16 mod pixel icons, pan/zoom SVG canvas, live search/filters,
-       localStorage progress tracker, real extracted recipes, 11-element x 55-reaction matrix,
-       and dual-dimension / 11+1 megastructure field guide.
+     — Developer-oriented, zero-dependency, offline-ready complete process-chain reference:
+       * Shows ALL details directly (no fog-of-war hiding on the developer web manual);
+       * Organized line-by-line (`一条一条`):
+         `原矿 ─(粉碎机)→ 矿粉 ─(电炉)→ 金属锭 ─(合成)→ 金属块 ─(压板机)→ 金属板`
+       * Includes every major E0-E6 chain + auto-extracted table of ALL 1017+ real JSON
+         recipes with clickable upstream/downstream dependency inspector + 55-reaction matrix.
 
-Strict font rule: open-source Noto Sans SC / Source Han Sans SC only (no commercial fonts).
+Strict font rule: open-source Noto Sans SC / Source Han Sans SC / sans-serif ONLY (no commercial fonts).
 """
 from __future__ import annotations
 
@@ -34,29 +37,28 @@ ADV_DIR = RES_DATA / "advancement" / "aether"
 OUT_JSON = RES_ASSETS / "ui" / "tech_tree.json"
 OUT_HTML = ROOT / "docs" / "tech-tree" / "index.html"
 
-# Canonical 11 elements (strictly aligned with ElementType.java: 火/冰/水/雷/风/地/木/光/生/凋/空)
 CANONICAL_ELEMENTS = [
-    {"id": "pyro", "zh": "火", "en": "Pyro", "era": 3, "route": "湿法酸浸与逆流萃取", "color": "#FF3000", "dim": "主世界"},
-    {"id": "cryo", "zh": "冰", "en": "Cryo", "era": 3, "route": "深冷精馏", "color": "#C8FFFD", "dim": "主世界"},
-    {"id": "hydro", "zh": "水", "en": "Hydro", "era": 3, "route": "深冷精馏", "color": "#3151DB", "dim": "主世界"},
-    {"id": "electro", "zh": "雷", "en": "Electro", "era": 3, "route": "湿法酸浸与逆流萃取", "color": "#DE00FF", "dim": "主世界"},
-    {"id": "anemo", "zh": "风", "en": "Anemo", "era": 4, "route": "深冷精馏", "color": "#B2FFEA", "dim": "主世界"},
-    {"id": "geo", "zh": "地", "en": "Geo", "era": 4, "route": "湿法酸浸与逆流萃取", "color": "#FFDE00", "dim": "核废土旧世"},
-    {"id": "dendro", "zh": "木", "en": "Dendro", "era": 4, "route": "超临界真空冻干", "color": "#416B22", "dim": "主世界"},
-    {"id": "optico", "zh": "光", "en": "Optico", "era": 4, "route": "单晶拉制", "color": "#FFFFFF", "dim": "以太彼岸"},
-    {"id": "birtho", "zh": "生", "en": "Birtho", "era": 5, "route": "超临界真空冻干", "color": "#65FF70", "dim": "主世界"},
-    {"id": "deatho", "zh": "凋", "en": "Deatho", "era": 5, "route": "超临界真空冻干", "color": "#A88A76", "dim": "核废土旧世"},
+    {"id": "pyro", "zh": "火", "en": "Pyro", "era": 3, "route": "湿法酸浸 + P507 逆流萃取", "color": "#FF3000", "dim": "主世界"},
+    {"id": "cryo", "zh": "冰", "en": "Cryo", "era": 3, "route": "林德双塔深冷精馏", "color": "#C8FFFD", "dim": "主世界"},
+    {"id": "hydro", "zh": "水", "en": "Hydro", "era": 3, "route": "林德双塔深冷精馏", "color": "#3151DB", "dim": "主世界"},
+    {"id": "electro", "zh": "雷", "en": "Electro", "era": 3, "route": "湿法酸浸 + P507 逆流萃取", "color": "#DE00FF", "dim": "主世界"},
+    {"id": "anemo", "zh": "风", "en": "Anemo", "era": 4, "route": "林德双塔深冷精馏", "color": "#B2FFEA", "dim": "主世界"},
+    {"id": "geo", "zh": "地", "en": "Geo", "era": 4, "route": "湿法酸浸 + P507 逆流萃取", "color": "#FFDE00", "dim": "核废土旧世"},
+    {"id": "dendro", "zh": "木", "en": "Dendro", "era": 4, "route": "-80°C 超临界真空冻干（热敏严禁进电炉）", "color": "#416B22", "dim": "主世界"},
+    {"id": "optico", "zh": "光", "en": "Optico", "era": 4, "route": "柴氏单晶拉制炉", "color": "#FFFFFF", "dim": "以太彼岸"},
+    {"id": "birtho", "zh": "生", "en": "Birtho", "era": 5, "route": "-80°C 超临界真空冻干（热敏严禁进电炉）", "color": "#65FF70", "dim": "主世界"},
+    {"id": "deatho", "zh": "凋", "en": "Deatho", "era": 5, "route": "-80°C 超临界真空冻干（热敏严禁进电炉）", "color": "#A88A76", "dim": "核废土旧世"},
     {"id": "voido", "zh": "空", "en": "Voido", "era": 5, "route": "潘宁超导电磁离子阱", "color": "#B8BEDB", "dim": "以太彼岸"},
 ]
 
 ERAS = [
-    {"era": 0, "code": "E0", "name": "休眠苏醒", "subtitle": "开局算力终端与原始冶金", "color": "#94A3B8"},
-    {"era": 1, "code": "E1", "name": "重工重启", "subtitle": "星辉重工钢外壳、燃炉产能与基础加工", "color": "#38BDF8"},
-    {"era": 2, "code": "E2", "name": "雷纹与核废土", "subtitle": "氯碱化工、冷却循环与旧世折跃", "color": "#F59E0B"},
-    {"era": 3, "code": "E3", "name": "暮影与裂变", "subtitle": "核裂变电站、EP 光谱捕集与分研院", "color": "#34D399"},
-    {"era": 4, "code": "E4", "name": "恒星与彼岸", "subtitle": "聚变太阳、单晶硅、元素神兵与以太彼岸", "color": "#A78BFA"},
-    {"era": 5, "code": "E5", "name": "虚界奇点", "subtitle": "反物质对撞、奇点坍缩与双界星港决战", "color": "#F472B6"},
-    {"era": 6, "code": "E6", "name": "湮灭双冠", "subtitle": "湮灭神兵神甲、虚空造物炉与世界基因库", "color": "#FDE047"},
+    {"era": 0, "code": "E0", "name": "休眠苏醒", "subtitle": "开局算力终端与手工冶金", "color": "#94A3B8"},
+    {"era": 1, "code": "E1", "name": "重工重启", "subtitle": "钢外壳、燃炉产能机与 Mk.I 六机", "color": "#38BDF8"},
+    {"era": 2, "code": "E2", "name": "雷纹与核废土", "subtitle": "雷纹外壳、氯碱制酸、冷却液与废土折跃", "color": "#F59E0B"},
+    {"era": 3, "code": "E3", "name": "暮影与裂变", "subtitle": "暮影外壳、核裂变电站、EP 捕集与分研院", "color": "#34D399"},
+    {"era": 4, "code": "E4", "name": "恒星与彼岸", "subtitle": "星核外壳、托卡马克聚变、单晶硅与以太彼岸", "color": "#A78BFA"},
+    {"era": 5, "code": "E5", "name": "虚界奇点", "subtitle": "虚界外壳、反物质对撞、奇点与星港决战", "color": "#F472B6"},
+    {"era": 6, "code": "E6", "name": "湮灭双冠", "subtitle": "湮灭外壳、湮灭神装、空元造物炉与双环复原", "color": "#FDE047"},
 ]
 
 TRACKS = [
@@ -64,6 +66,565 @@ TRACKS = [
     {"id": "energy", "name": "能源、化工与核聚变", "color": "#F5B841"},
     {"id": "element", "name": "11 平等元素与魔导神兵", "color": "#5CE89A"},
     {"id": "explore", "name": "跨维折跃、巨构与终局", "color": "#B57CFF"},
+]
+
+NODE_SPECS: list[tuple[str, int, str, float, float, list[str] | None, str, dict[str, Any] | None]] = [
+    # ---- E0 ----
+    ("e0_terminal", 0, "industry", 0.0, 0.5, [], "放置算力终端并投入启动光盘零耗能解锁 E1",
+     {"title": "UEG 数据衍化算力终端", "description": "放置【UEG 数据衍化算力终端】投入【休眠舱启动光盘】零耗能破译 E1 蓝图；用铁锭制锻造锤/锉刀/钳子手工处理全 12 种基础金属与钢。",
+      "icon": "annihilation:data_research_terminal", "frame": "goal"}),
+    ("ueg_architecture", 0, "explore", 0.0, 6.2, ["e0_terminal"], "使用切石机批量加工 136 种 UEG 科幻建筑与 3D 内饰",
+     {"title": "UEG 136 种科幻建筑与内饰", "description": "切石机加工暗钛装甲、微晶白瓷、氧化铜桁架、11 元素徽章砖与 3D 家具。",
+      "icon": "annihilation:ueg_element_orrery", "frame": "task"}),
+
+    # ---- E1 ----
+    ("root", 1, "industry", 1.2, 0.5, ["e0_terminal"], "锻造第一块钢外壳，正式步入 E1 重工业纪元", None),
+    ("e1_power", 1, "energy", 1.2, 2.2, ["root"], "搭建燃炉产能机与导能管网，输出第一束工业能流", None),
+    ("ueg_wire_grid", 1, "energy", 2.2, 2.8, ["e1_power"], "架设 19 种线圈物理导线、中继塔、12m 无线供能桩与充能底座",
+     {"title": "架空输能能网与无线供能桩", "description": "拉线卷轴消耗 19 种线圈架设物理悬链导线（18~64m，8k~500M E/t），配合中继塔（纯有线）、12m 无线供能桩与充能底座供能。",
+      "icon": "annihilation:ueg_wireless_power_hub", "frame": "goal"}),
+    ("cat_upgrades", 1, "industry", 2.2, 1.3, ["e1_power"], "在终端 CAT 槽依次安装 Mk.I~Mk.IV 算力配件以解锁 E2~E6 纪元",
+     {"title": "算力配件 Mk.I ~ Mk.IV", "description": "制造并插入算力终端 CAT 槽，逐阶破译 E2~E6 纪元蓝图。",
+      "icon": "annihilation:compute_module_t1", "frame": "goal"}),
+
+    # ---- E2 ----
+    ("e2_key", 2, "industry", 3.0, 0.5, ["e1_power", "cat_upgrades"], "合成雷纹合金外壳，解锁 E2 化工与核能设备", None),
+    ("chlor_alkali", 2, "energy", 3.9, 1.9, ["e2_key"], "建造工业电解槽，打通氯碱与霍尔炼铝工艺线", None),
+    ("coolant_loop", 2, "energy", 3.9, 2.9, ["e2_key"], "建造冷却液加工器，建立氟化冷却循环", None),
+    ("acid_leaching", 2, "energy", 4.8, 1.9, ["chlor_alkali"], "建造湿法制酸釜与酸浸反应釜，量产浓硫酸与氢氟酸", None),
+    ("wasteland_gate", 2, "explore", 3.2, 6.2, ["e2_key"], "建造旧世焦土折跃门，前往核废土采集 3× 富矿并探索 地/凋 分研院",
+     {"title": "旧世焦土折跃门（核废土）", "description": "折跃至【核废土旧世】(E2-E3)：3× 铀/钨/钴/萤石富矿带，坐落 地/凋 两座 169×159 超级分研院。",
+      "icon": "annihilation:wasteland_gate_controller", "frame": "goal"}),
+    ("hunt_pyroclast", 2, "explore", 4.3, 6.8, ["wasteland_gate"], "在核废土讨伐熔核锻造傀儡获取硫与矿渣", None),
+
+    # ---- E3 ----
+    ("e3_key", 3, "industry", 5.6, 0.5, ["acid_leaching"], "合成暮影合金外壳，跨入 E3 核能与元素分离时代", None),
+    ("matter_comp", 3, "industry", 6.5, 0.0, ["e3_key"], "建造重子物质压缩机，压缩钨锭制物质团", None),
+    ("fission_online", 3, "energy", 5.8, 2.5, ["e3_key", "coolant_loop"], "建造核裂变反应堆多方块电站并安全点火", None),
+    ("purex_cycle", 3, "energy", 6.8, 2.1, ["fission_online"], "乏燃料棒酸浸 + 逆流萃取，再生浓缩铀与凋相原料", None),
+    ("hunt_wraith", 3, "explore", 5.8, 7.2, ["fission_online", "wasteland_gate"], "清理核废土或辐射区的衰变辐射畸变体", None),
+    ("ep_capture", 3, "element", 5.8, 4.2, ["e3_key"], "建造 EP 环境多相捕集塔平等抽取 11 元素", None),
+    ("sx_line", 3, "element", 6.8, 3.6, ["ep_capture"], "搭建湿法 P507 逆流萃取线精炼 火/雷/地", None),
+    ("cryo_line", 3, "energy", 6.8, 3.0, ["ep_capture"], "建造深冷精馏塔分离 冰/水/风 与聚变氘", None),
+    ("institute_monument", 3, "explore", 5.5, 5.7, ["ep_capture"], "探索 11 座唯一 169×159 超级分研院（85% EP 特富集场）",
+     {"title": "11 座唯一超级分研院与博物馆", "description": "主世界 7 座 + 核废土 2 座 + 以太彼岸 2 座，每座风格独立且内置 85% 元素特富集锚点、博物馆与金库。",
+      "icon": "annihilation:sanctum_core_pyro", "frame": "goal"}),
+    ("sanctum_discovery", 3, "explore", 6.5, 5.7, ["institute_monument"], "攻略分研院获取对应元素统御定标芯片", None),
+    ("hunt_guardian", 3, "explore", 7.4, 5.4, ["sanctum_discovery"], "击败 950 HP 双阶段圣所守卫者收获相位残片", None),
+    ("lore_collector", 3, "explore", 7.4, 6.2, ["sanctum_discovery"], "集齐 #01~#08 黄金纪元黑匣子日志芯片", None),
+    ("hunt_phase_jelly", 3, "explore", 6.7, 6.9, ["ep_capture"], "在高空/彼岸讨伐相位织网水母收集风相与残片", None),
+
+    # ---- E4 ----
+    ("e4_key", 4, "industry", 7.6, 0.5, ["e3_key"], "合成星核合金外壳，解锁 E4 聚变、单晶硅与以太彼岸", None),
+    ("cz_wafer", 4, "industry", 8.5, 0.0, ["e4_key"], "建造单晶拉制炉制备 9N 单晶硅与光相晶体", None),
+    ("antimatter_sky", 4, "industry", 8.5, 1.0, ["e4_key"], "在 Y≥128 高空露天架设反物质捕集器", None),
+    ("deuterium_tritium", 4, "energy", 7.8, 2.9, ["cryo_line"], "深冷提纯氘气瓶 + 锂增殖氚气瓶", None),
+    ("tokamak_fusion", 4, "energy", 8.7, 2.9, ["deuterium_tritium", "e4_key"], "启动托卡马克聚变堆（500k ~ 1M E/t）", None),
+    ("aether_siphon", 4, "energy", 8.5, 2.0, ["e4_key"], "建造以太相位反应塔虹吸稳定高维以太", None),
+    ("liquid_aether_get", 4, "energy", 9.4, 2.0, ["aether_siphon"], "产出液态以太（裂变/聚变 2× 超频、EP 塔 4× 倍率）", None),
+    ("infinite_aether", 4, "energy", 10.3, 2.0, ["liquid_aether_get"], "构筑无限以太源解放后期能源与流体", None),
+    ("sfe_bio", 4, "element", 7.8, 3.8, ["e4_key", "ep_capture"], "建造 -80°C 超临界真空冻干机无损提纯 木/生/凋", None),
+    ("ec_sinter", 4, "element", 8.6, 4.3, ["e4_key", "sx_line", "sfe_bio"], "使用 EC 热等静压烧结机压制本征元素压块", None),
+    ("dual_catalysts", 4, "element", 9.4, 3.6, ["aether_siphon", "ec_sinter"], "合成六大双元素高阶工业合晶", None),
+    ("first_blade", 4, "element", 9.4, 4.6, ["ec_sinter"], "锻造首把元素魔导战刃", None),
+    ("first_railbow", 4, "element", 10.2, 4.1, ["first_blade"], "制造 44m 电磁相位轨道狙击弓", None),
+    ("first_artifact", 4, "element", 10.2, 4.8, ["first_blade"], "制造元素法器支持范围附着与辐射净化", None),
+    ("energy_core", 4, "element", 10.2, 5.4, ["first_blade"], "制作随身无线供能核心自动给神兵补能", None),
+    ("aether_gate", 4, "explore", 8.3, 6.2, ["e4_key"], "建造以太彼岸相位门前往能量界探索星港圣殿",
+     {"title": "以太彼岸相位门（能量界）", "description": "折跃至【能量界·以太彼岸】(E4-E6)，探索 光/空 分研院与 249×245 双界沙漏总控星港圣殿。",
+      "icon": "annihilation:aether_realm_gate_controller", "frame": "goal"}),
+    ("hunt_voidspawn", 4, "explore", 9.1, 6.9, ["aether_siphon", "aether_gate"], "清剿以太彼岸或失超滋生的噬元生物", None),
+    ("monument_beacon", 4, "explore", 9.1, 5.7, ["aether_gate"], "巨构重构信标：遗迹被毁时在原址 180 格内无损重建",
+     {"title": "UEG 遗迹重构信标（防坏档）", "description": "在被毁唯一遗迹原址 180 格内放置并投入跨维物料，流式重建巨构（不重复刷箱）。",
+      "icon": "annihilation:monument_restoration_beacon", "frame": "task"}),
+
+    # ---- E5 ----
+    ("e5_key", 5, "industry", 9.6, 0.5, ["antimatter_sky", "cz_wafer"], "合成虚界合金外壳，开启 E5 正反物质湮灭纪元", None),
+    ("collider_online", 5, "energy", 10.4, 1.1, ["e5_key"], "在 4 座磁约束环保护下启动正反物质湮灭反应腔（0% 爆炸）", None),
+    ("annihilation_power", 5, "energy", 11.2, 1.5, ["collider_online"], "建造正反物质湮灭发电核（10M~250M E/t）", None),
+    ("singularity_forge", 5, "industry", 11.1, 0.5, ["collider_online", "matter_comp"], "视界奇点压制机坍缩出第一颗湮灭奇点", None),
+    ("nexus_starport", 5, "explore", 10.1, 6.2, ["aether_gate", "singularity_forge"], "登上 249×245 双界沙漏总控星港圣殿迎战最终 Boss",
+     {"title": "双界沙漏总控星港圣殿 (249×245)", "description": "以太彼岸中心全档唯一太空城巨构：120 格星环决战场、4 磁极尖塔、黄金纪元总博物馆与 5×5 奇点祭坛。",
+      "icon": "annihilation:aether_altar_core", "frame": "goal"}),
+    ("slay_devourer", 5, "explore", 11.1, 6.2, ["nexus_starport", "singularity_forge"], "星港祭坛投入湮灭奇点击败 4200 HP 以太吞噬者", None),
+
+    # ---- E6 ----
+    ("e6_key", 6, "industry", 12.1, 0.5, ["slay_devourer"], "合成终极湮灭合金外壳，破译 E6 终局科技", None),
+    ("annihilation_sword", 6, "element", 12.1, 4.1, ["singularity_forge", "e6_key"], "锻造终局神剑【湮灭之剑】", None),
+    ("annihilation_armor", 6, "element", 12.1, 4.9, ["singularity_forge", "e6_key"], "锻造四件套飞行神甲【湮灭战甲】", None),
+    ("e6_graduation", 6, "industry", 13.0, 2.0, ["e6_key", "annihilation_power"], "点亮空元造物炉（100M E/t 零损复制）", None),
+    ("world_reboot_dual_ring", 6, "explore", 13.0, 3.6, ["e6_graduation"], "双环共振运行世界环境库与世界基因库将主世界恢复为生机勃勃的世界", None),
+]
+
+# 每个节点的逐步骤明细工艺链（供游戏内科技树详情面板直接一条一条展示）
+NODE_CHAINS: dict[str, list[str]] = {
+    "e0_terminal": [
+        "开局休眠舱启动光盘 ─(算力终端 I1 槽 · 0耗能)→ 解锁 E1 工业蓝图",
+        "铁锭+木棍 ─(工作台)→ 锻造锤(块→板) / 锉刀(锭→齿) / 钳子(粒→圈)",
+        "全 12 种基础金属+钢：原矿 ─(熔炉)→ 金属锭 ─(9×块→锻造锤)→ 金属板 | ─(锉刀)→ 齿轮 | ─(9粒→钳子)→ 线圈",
+    ],
+    "ueg_architecture": [
+        "铁锭 / 铜锭 / 石头 / 玻璃 ─(切石机)→ 136 种 UEG 科幻建筑块与 3D 定制家具",
+    ],
+    "root": [
+        "铁锭 ─(高炉/电炉)→ 钢锭 ─(×9)→ 钢块 ─(锻造锤)→ 钢板",
+        "钢锭 ─(锉刀)→ 钢齿轮；铜锭 ─(工作台)→ 9铜粒 ─(钳子)→ 铜线圈",
+        "红石×6 + 铜线圈×2 + 钢板×1 ─(工作台)→ 基础电路板",
+        "钢板×4 + 基础电路板×2 + 钢齿轮×2 + 钢块×1 ─(工作台)→ 钢外壳 ×2",
+    ],
+    "e1_power": [
+        "钢外壳×2 + 钢板×1 + 铁齿轮×2 + 铜线圈×2 + 熔炉×1 + 红石×1 ─(工作台)→ 燃炉产能机 (1,200 E/t)",
+        "原矿/深板岩矿 ─(粉碎机 Mk.X: 1→X粉)→ 矿粉 ─(电炉)→ 金属锭 ─(×9)→ 金属块 ─(板材压制机)→ 金属板",
+        "金属锭 ─(齿轮加工机)→ 金属齿轮；金属锭→9粒 ─(线圈成型器)→ 金属线圈",
+    ],
+    "ueg_wire_grid": [
+        "19 种金属/合金/以太/超导线圈 + UEG 拉线卷轴 ─(右键中继塔/接线柱/机器)→ 物理架空导线 (8k~500M E/t)",
+        "UEG 无线供能桩 ─(接入导线或能量管)→ 半径 12m × ±6m 自动无线供能整座厂房",
+        "UEG 通用能量充能底座 ─(站立或右键/丢入神兵)→ 高速无线/旋转充能",
+    ],
+    "cat_upgrades": [
+        "算力配件 Mk.I (E2·1.5×) → Mk.II (E3·2.5×) → Mk.III (E4·4×) → Mk.IV (E5-6·8×)",
+        "插入算力终端 CAT 槽 (不消耗) + I1 槽投入时代外壳/样本 ─(演算)→ 全服永久破译高纪元蓝图",
+    ],
+    "e2_key": [
+        "铜锭×3 + 锡锭×3 + 红石块×1 ─(合金冶炼炉 Mk.I)→ 雷纹合金锭",
+        "雷纹合金锭 ─(×9块→压板机)→ 雷纹板 | ─(切齿机)→ 雷纹齿轮 | ─(×9粒→绕线机)→ 雷纹线圈",
+        "红石 + 雷纹板 + 雷纹线圈 ─(工作台)→ 雷纹电路板",
+        "钢外壳 + 雷纹板 + 雷纹齿轮 + 雷纹电路板 ─(工作台)→ 雷纹合金外壳 (解锁 Mk.II 与 E2 化工)",
+    ],
+    "chlor_alkali": [
+        "水 + 盐/矿粉 ─(工业电解槽)→ 烧碱 / 氯气 / 氢气 / 高产铝锭 (霍尔电解)",
+    ],
+    "coolant_loop": [
+        "萤石矿 ─(粉碎机)→ 萤石粉 + 水 ─(冷却液加工器)→ 工业冷却液 (供裂变堆/深冷塔/以太塔)",
+    ],
+    "acid_leaching": [
+        "硫粉 + 水 ─(湿法制酸釜)→ 浓硫酸；萤石粉 + 浓硫酸 ─(湿法制酸釜)→ 氢氟酸 (AHF)",
+        "粗精矿/乏燃料棒 + 浓酸 ─(酸浸反应釜)→ 高纯浸出液 / PUREX 回收空棒与贫铀",
+    ],
+    "wasteland_gate": [
+        "旧世焦土折跃门 ─(右键折跃)→ 核废土旧世 (3× 铀/钨/钴/萤石富矿 + 地/凋 超级分研院)",
+    ],
+    "hunt_pyroclast": [
+        "核废土/高温区 ─(击杀熔核锻造傀儡)→ 工业硫粉与矿渣",
+    ],
+    "e3_key": [
+        "雷纹合金×1 + 铅×3 + 镍×3 + 萤石粉×3 ─(合金冶炼炉 Mk.II)→ 暮影合金锭",
+        "暮影合金锭 ─(压板/切齿/绕线)→ 暮影板/齿/圈 ─(工作台)→ 暮影电路板 + 暮影合金外壳 (升级自雷纹外壳)",
+    ],
+    "matter_comp": [
+        "钨矿 ─(粉碎机→电炉)→ 钨锭×64 ─(重子物质压缩机)→ 物质团 ×1",
+    ],
+    "fission_online": [
+        "铀矿 ─(粉碎机)→ 铀粉 ─(工业离心机)→ 浓缩铀 + 贫铀",
+        "空燃料棒 + 浓缩铀 ─(燃料组装机)→ 单芯/六联核燃料棒",
+        "核燃料棒 + 冷却液/液态以太 ─(核裂变反应堆多方块)→ 大功率电力 (液态以太 2× 超频) + 乏燃料棒",
+    ],
+    "purex_cycle": [
+        "乏燃料棒 ─(酸浸反应釜 PUREX)→ 空燃料棒 + 贫铀 ─(逆流萃取箱)→ 再生浓缩铀 + 凋相原料",
+    ],
+    "hunt_wraith": [
+        "核废土辐射带 ─(讨伐衰变辐射畸变体)→ 凋相粗精矿与核素战利品",
+    ],
+    "ep_capture": [
+        "溶剂 (水 1× / 冷却液 2× / 液态以太 4×) ─(EP 环境多相捕集塔)→ 11 种平等元素粗精矿",
+        "将 EP 塔建在分研院【元素谐振核心】12m 内 ─(谐振)→ 该元素产出概率锁定 85%",
+    ],
+    "sx_line": [
+        "火/雷/地粗精矿 + 酸浸液 ─(酸浸反应釜)→ 酸浸浆料 ─(逆流萃取箱 + P507)→ 火/雷/地精炼体",
+    ],
+    "cryo_line": [
+        "冰/水/风粗精矿 + 冷却液 ─(林德双塔深冷精馏塔)→ 冰/水/风精炼体 (+ 副产聚变氘气瓶)",
+    ],
+    "institute_monument": [
+        "主世界 7 座 (火/冰/水/雷/风/木/生) + 核废土 2 座 (地/凋) + 以太彼岸 2 座 (光/空) = 11 座唯一分研院",
+    ],
+    "sanctum_discovery": [
+        "攻略分研院中庭守卫 / 地下金库 ─(拾取)→ 对应元素统御定标芯片 (作模具永不消耗)",
+    ],
+    "hunt_guardian": [
+        "分研院 Boss 战 (950 HP · 50% 血量需双元素反应破盾) ─(击败)→ 统御定标芯片 + 相位引擎残片",
+    ],
+    "lore_collector": [
+        "探索分研院博物馆与星港总馆展柜 ─(收集)→ #01~#08 UEG 加密黑匣子日志",
+    ],
+    "hunt_phase_jelly": [
+        "高空 / 以太彼岸 ─(击杀相位织网水母)→ 风相粗精矿 + 相位引擎残片",
+    ],
+    "e4_key": [
+        "暮影合金×1 + 铝×3 + 金×3 + 银×3 + 下界之星×1 ─(合金冶炼炉 Mk.III)→ 星核合金锭",
+        "星核合金锭 ─(压板/切齿/绕线)→ 星核板/齿/圈 ─(工作台)→ 星核电路板 + 星核合金外壳 (升级自暮影外壳)",
+    ],
+    "cz_wafer": [
+        "石英/三氯氢硅 ─(柴氏单晶拉制炉)→ 9N 单晶硅棒 ─(齿轮加工机 Mk.IV/V 切片)→ 单晶硅晶圆 ×4~6",
+        "单晶硅晶圆 ─(蚀刻/相位工艺)→ 高维相位晶圆 ─(合成)→ 高维相位集成电路",
+    ],
+    "antimatter_sky": [
+        "物质团×1 + 下界之星×4 ─(高空反物质捕集器 · Y≥128 露天)→ 反物质团 ×1",
+    ],
+    "deuterium_tritium": [
+        "水相粗精矿 + 空耐压钢瓶 + 冷却液 ─(深冷精馏塔)→ 聚变氘气瓶",
+        "锂粉×2 + 空耐压钢瓶 ─(以太相位反应塔)→ 聚变氚气瓶",
+    ],
+    "tokamak_fusion": [
+        "聚变氘气瓶 + 聚变氚气瓶 ─(托卡马克聚变堆)→ 500k E/t (注入液态以太增压至 1M E/t)",
+    ],
+    "aether_siphon": [
+        "相位引擎残片 + 冷却液 ─(以太相位反应塔)→ 以太粉 + 液态以太",
+        "以太粉 ─(电炉/合金炉 Mk.IV+)→ 以太相位锭 ─(压板/切齿/绕线)→ 以太板/齿/线圈",
+    ],
+    "liquid_aether_get": [
+        "液态以太 ─(输入裂变堆/聚变堆)→ 2× 产能超频；─(输入 EP 塔)→ 4× 元素产出",
+    ],
+    "infinite_aether": [
+        "多桶液态以太 + 星核/相位组件 ─(合成)→ 无限以太源 (自动向邻格无限泵送液态以太)",
+    ],
+    "sfe_bio": [
+        "木/生/凋粗精矿 ─(-80°C 超临界真空冻干机)→ 木/生/凋无损精炼体 (严禁入电炉，入炉直接碳化废灰！)",
+    ],
+    "ec_sinter": [
+        "任意元素精炼体 + 任意工业金属/合金板包壳 ─(EC 热等静压烧结机)→ 对应本征元素压块",
+    ],
+    "dual_catalysts": [
+        "冰+雷压块 → 超导线圈；火+水 → 王水；地+火 → 第一壁；冰+地 → 约束衬套",
+        "空+光压块 → 跨维折跃棱镜；生+凋压块 → 生灭双极奇点媒质 (E5 奇点核心料)",
+    ],
+    "first_blade": [
+        "对应元素压块 + 合金组件 ─(工作台)→ 11 元素魔导战刃 (充能底座或无线核心补能)",
+    ],
+    "first_railbow": [
+        "元素压块 + 相位电路 ─(工作台)→ 11 元素 44m 电磁相位轨道狙击弓 (远程瞬发触发 55 反应)",
+    ],
+    "first_artifact": [
+        "元素压块 + 统御定标芯片 ─(工作台)→ 11 元素法器 (范围附着与辐射净化)",
+    ],
+    "energy_core": [
+        "相位电路 + 储能组件 ─(工作台)→ 随身无线供能核心 (放背包自动为全套神兵补能)",
+    ],
+    "aether_gate": [
+        "以太彼岸相位门 ─(右键折跃)→ 能量界·以太彼岸 (光/空分研院 + 249×245 双界沙漏总控星港圣殿)",
+    ],
+    "hunt_voidspawn": [
+        "以太彼岸 / 以太塔断冷失超 ─(清剿噬元生物)→ 以太粉与相位掉落",
+    ],
+    "monument_beacon": [
+        "UEG 遗迹重构信标 ─(放置在被毁遗迹原址 180m 内 + 跨维物料)→ 流式无损重建巨构",
+    ],
+    "e5_key": [
+        "星核合金×1 + 钨×3 + 铬×3 + 锂×3 + 钴×3 + 反物质团×1 ─(合金冶炼炉 Mk.IV)→ 虚界合金锭",
+        "虚界合金锭 ─(压板/切齿/绕线)→ 虚界板/齿/圈 ─(工作台)→ 虚界电路板 + 虚界合金外壳 (升级自星核外壳)",
+    ],
+    "collider_online": [
+        "4 座磁约束环 (5×4×5 内 0% 爆炸) + 物质团 + 反物质团 ─(正反物质湮灭反应腔)→ 湮灭粒 ─(×9)→ 湮灭物质锭",
+    ],
+    "annihilation_power": [
+        "物质团+反物质团 ─(湮灭产能核)→ 10M E/t | 湮灭锭+以太锭 → 50M E/t | 湮灭奇点 → 250M E/t",
+    ],
+    "singularity_forge": [
+        "物质团×8 + 反物质团×4 + 虚界合金×1 + 下界之星×1 (+ 稳定器提速) ─(视界奇点压制机)→ 湮灭奇点",
+    ],
+    "nexus_starport": [
+        "以太彼岸 (0, 96, 0) ─(登临星港圣殿 120m 天体星盘祭坛)→ 布置 4 磁约束环 + 4 奇点稳定器",
+    ],
+    "slay_devourer": [
+        "手持湮灭奇点右键 5×5 祭坛核心 ─(召唤并击败 4200 HP 以太吞噬者)→ 失控相位核心 + 世界基因种",
+    ],
+    "e6_key": [
+        "湮灭物质锭×1 + 钨锭×1 + 虚界合金锭×1 ─(合金冶炼炉 Mk.V)→ 湮灭合金锭",
+        "湮灭合金锭 ─(压板/切齿/绕线)→ 湮灭板/齿/圈 ─(工作台)→ 湮灭电路板 + 湮灭合金外壳 (升级自虚界外壳)",
+    ],
+    "annihilation_sword": [
+        "湮灭合金 + 湮灭奇点 + 失控相位核心 ─(工作台)→ 终局冠名神兵【湮灭之剑】",
+    ],
+    "annihilation_armor": [
+        "湮灭合金板 + 虚界组件 ─(工作台)→ 湮灭战甲四件套 (永不磨损 + 永久飞行 + 负面免疫)",
+    ],
+    "e6_graduation": [
+        "失控相位核心 + 湮灭合金外壳 + 湮灭产能核 250M E/t 供能 ─(空元造物炉 · 100M E/t)→ 零损复制任意物品",
+    ],
+    "world_reboot_dual_ring": [
+        "世界环境库还原终端 (地/水/风压块 + 60k E/t) ─(逐环 6→96m)→ 封堵虚空裂隙、修复岩层沃土清泉",
+        "世界基因库复苏终端 (世界基因种 + 50k E/t · 32m 内双环共振) ─(同步 96m)→ 覆绿生林、和平生灵回归",
+    ],
+}
+
+# 开发者网页版专用：一条一条的结构化工艺流章节（纯开发视角，全量直出！）
+DEV_CHAIN_SECTIONS: list[dict[str, Any]] = [
+    {
+        "id": "basic-metals",
+        "era": 0,
+        "title": "一、基础金属与冶钢加工链（12 种基础金属 + 钢 · E0 手工 & E1~E5 机台全覆盖）",
+        "desc": "所有 12 种基础金属与钢均可被 E0 手工三件套（锻造锤/锉刀/钳子）处理，也均可走 Mk.I~V 工业机器；粉碎机 Mk.X 严格满足 1 原矿 → X 矿粉（锭保持 1×）。",
+        "chains": [
+            {
+                "label": f"{zh}（{mid}）全加工链",
+                "tag": "E0 手工 + Mk.I~V 机台",
+                "steps": [
+                    {"item": ore, "text": f"{ore_zh}", "via": "粉碎机 Mk.I~V (1→1~5粉)"},
+                    {"item": f"annihilation:{mid}_dust", "text": f"{zh}粉", "via": "电炉 / 熔炉"},
+                    {"item": ing, "text": f"{zh}锭", "via": "工作台 ×9"},
+                    {"item": blk, "text": f"{zh}块", "via": "板材压制机 / E0 锻造锤"},
+                    {"item": f"annihilation:{mid}_plate", "text": f"{zh}板", "via": ""},
+                ],
+                "branches": [
+                    f"齿轮支线：{zh}锭 ─(齿轮加工机 / E0 锉刀)→ {zh}齿轮",
+                    f"线圈支线：{zh}锭 ─(工作台)→ 9× {zh}粒 ─(线圈成型器 / E0 钳子)→ {zh}线圈",
+                ],
+            }
+            for mid, zh, ore, ore_zh, ing, blk in [
+                ("iron", "铁", "minecraft:iron_ore", "铁矿 / 深板岩铁矿", "minecraft:iron_ingot", "minecraft:iron_block"),
+                ("copper", "铜", "minecraft:copper_ore", "铜矿 / 深板岩铜矿", "minecraft:copper_ingot", "minecraft:copper_block"),
+                ("gold", "金", "minecraft:gold_ore", "金矿 / 深板岩金矿", "minecraft:gold_ingot", "minecraft:gold_block"),
+                ("tin", "锡", "annihilation:tin_ore", "锡矿 / 深板岩锡矿", "annihilation:tin_ingot", "annihilation:tin_block"),
+                ("silver", "银", "annihilation:silver_ore", "银矿 / 深板岩银矿", "annihilation:silver_ingot", "annihilation:silver_block"),
+                ("aluminium", "铝", "annihilation:aluminium_ore", "铝矿 / 深板岩铝矿", "annihilation:aluminium_ingot", "annihilation:aluminium_block"),
+                ("lead", "铅", "annihilation:lead_ore", "铅矿 / 深板岩铅矿", "annihilation:lead_ingot", "annihilation:lead_block"),
+                ("nickel", "镍", "annihilation:nickel_ore", "镍矿 / 深板岩镍矿", "annihilation:nickel_ingot", "annihilation:nickel_block"),
+                ("cobalt", "钴", "annihilation:cobalt_ore", "钴矿 / 深板岩钴矿", "annihilation:cobalt_ingot", "annihilation:cobalt_block"),
+                ("chromium", "铬", "annihilation:chromium_ore", "铬矿 / 深板岩铬矿", "annihilation:chromium_ingot", "annihilation:chromium_block"),
+                ("tungsten", "钨", "annihilation:tungsten_ore", "钨矿 / 深板岩钨矿", "annihilation:tungsten_ingot", "annihilation:tungsten_block"),
+            ]
+        ] + [
+            {
+                "label": "钢（steel）冶炼与全加工链",
+                "tag": "E0 手工 + E1 钥匙核心",
+                "steps": [
+                    {"item": "minecraft:iron_ingot", "text": "铁锭", "via": "高炉 / 电炉冶钢"},
+                    {"item": "annihilation:steel_ingot", "text": "钢锭", "via": "工作台 ×9"},
+                    {"item": "annihilation:steel_block", "text": "钢块", "via": "板材压制机 / E0 锻造锤"},
+                    {"item": "annihilation:steel_plate", "text": "钢板", "via": "与基础电路板+钢齿轮+钢块合成"},
+                    {"item": "annihilation:steel_casing", "text": "钢外壳 ×2 (E1 钥匙)", "via": ""},
+                ],
+                "branches": [
+                    "齿轮支线：钢锭 ─(齿轮加工机 / E0 锉刀)→ 钢齿轮",
+                    "线圈支线：钢锭 ─(工作台)→ 9× 钢粒 ─(线圈成型器 / E0 钳子)→ 钢线圈",
+                    "基础电路板：红石×6 + 铜线圈×2 + 钢板×1 ─(工作台)→ 基础电路板",
+                ],
+            }
+        ],
+    },
+    {
+        "id": "alloy-ladder",
+        "era": 2,
+        "title": "二、E1~E6 六代时代钥匙链：合金 → 零件 → 电路板 → 机器外壳（严禁 E0 手工）",
+        "desc": "铁律：合金限制时代，能源限制合金。所有合金与以太均不可使用 E0 锻造锤/锉刀/钳子，必须使用对应等级机器加工。",
+        "chains": [
+            {
+                "label": "E2 钥匙 · 雷纹合金链（升级自钢外壳）",
+                "tag": "E1→E2 · 合金炉 Mk.I",
+                "steps": [
+                    {"item": "minecraft:copper_ingot", "text": "3铜+3锡+1红石块", "via": "合金冶炼炉 Mk.I"},
+                    {"item": "annihilation:thundervein_alloy_ingot", "text": "雷纹合金锭", "via": "压板/切齿/绕线 Mk.I+"},
+                    {"item": "annihilation:thundervein_alloy_plate", "text": "雷纹板/齿/圈", "via": "工作台合成电路板"},
+                    {"item": "annihilation:thundervein_circuit_board", "text": "雷纹电路板", "via": "升级钢外壳"},
+                    {"item": "annihilation:thundervein_alloy_casing", "text": "雷纹合金外壳 (E2 钥匙)", "via": ""},
+                ],
+                "branches": ["解锁：Mk.II 六机、冷却液加工器、工业电解槽、湿法制酸釜、酸浸反应釜、核裂变三机、T2 雷纹管道、算力配件 Mk.I"],
+            },
+            {
+                "label": "E3 钥匙 · 暮影合金链（升级自雷纹外壳）",
+                "tag": "E2→E3 · 合金炉 Mk.II",
+                "steps": [
+                    {"item": "annihilation:thundervein_alloy_ingot", "text": "1雷纹+3铅+3镍+3萤石粉", "via": "合金冶炼炉 Mk.II"},
+                    {"item": "annihilation:duskshade_alloy_ingot", "text": "暮影合金锭", "via": "压板/切齿/绕线 Mk.II+"},
+                    {"item": "annihilation:duskshade_alloy_plate", "text": "暮影板/齿/圈", "via": "工作台合成电路板"},
+                    {"item": "annihilation:duskshade_circuit_board", "text": "暮影电路板", "via": "升级雷纹外壳"},
+                    {"item": "annihilation:duskshade_alloy_casing", "text": "暮影合金外壳 (E3 钥匙)", "via": ""},
+                ],
+                "branches": ["解锁：Mk.III 六机、EP 捕集塔、逆流萃取箱、深冷精馏塔、重子物质压缩机、托卡马克聚变堆、T3 暮影管道、算力配件 Mk.II"],
+            },
+            {
+                "label": "E4 钥匙 · 星核/恒星合金链（升级自暮影外壳）",
+                "tag": "E3→E4 · 合金炉 Mk.III",
+                "steps": [
+                    {"item": "annihilation:duskshade_alloy_ingot", "text": "1暮影+3铝+3金+3银+1下界之星", "via": "合金冶炼炉 Mk.III"},
+                    {"item": "annihilation:starheart_alloy_ingot", "text": "星核合金锭", "via": "压板/切齿/绕线 Mk.III+"},
+                    {"item": "annihilation:starheart_alloy_plate", "text": "星核板/齿/圈", "via": "工作台合成电路板"},
+                    {"item": "annihilation:starheart_circuit_board", "text": "星核电路板", "via": "升级暮影外壳"},
+                    {"item": "annihilation:starheart_alloy_casing", "text": "星核合金外壳 (E4 钥匙)", "via": ""},
+                ],
+                "branches": ["解锁：Mk.IV 六机、单晶拉制炉、超临界真空冻干机、EC 热等静压机、以太相位反应塔、高空反物质捕集器、T4 导能复合管、算力配件 Mk.III"],
+            },
+            {
+                "label": "E5 钥匙 · 虚界合金链（升级自星核外壳）",
+                "tag": "E4→E5 · 合金炉 Mk.IV",
+                "steps": [
+                    {"item": "annihilation:starheart_alloy_ingot", "text": "1星核+3钨+3铬+3锂+3钴+1反物质团", "via": "合金冶炼炉 Mk.IV"},
+                    {"item": "annihilation:voidreach_alloy_ingot", "text": "虚界合金锭", "via": "压板/切齿/绕线 Mk.IV+"},
+                    {"item": "annihilation:voidreach_alloy_plate", "text": "虚界板/齿/圈", "via": "工作台合成电路板"},
+                    {"item": "annihilation:voidreach_circuit_board", "text": "虚界电路板", "via": "升级星核外壳"},
+                    {"item": "annihilation:voidreach_alloy_casing", "text": "虚界合金外壳 (E5 钥匙)", "via": ""},
+                ],
+                "branches": ["解锁：Mk.V 七并行六机、正反物质湮灭反应腔、视界奇点压制机、正反物质湮灭发电核、T5 终极导能管、算力配件 Mk.IV"],
+            },
+            {
+                "label": "E6 终极钥匙 · 湮灭合金链（升级自虚界外壳）",
+                "tag": "E5→E6 · 合金炉 Mk.V",
+                "steps": [
+                    {"item": "annihilation:annihilation_ingot", "text": "1湮灭锭+1钨+1虚界合金", "via": "合金冶炼炉 Mk.V"},
+                    {"item": "annihilation:annihilation_alloy_ingot", "text": "湮灭合金锭", "via": "压板/切齿/绕线 Mk.V"},
+                    {"item": "annihilation:annihilation_alloy_plate", "text": "湮灭板/齿/圈", "via": "工作台合成电路板"},
+                    {"item": "annihilation:annihilation_circuit_board", "text": "湮灭电路板", "via": "升级虚界外壳"},
+                    {"item": "annihilation:annihilation_alloy_casing", "text": "湮灭合金外壳 (E6 终局钥匙)", "via": ""},
+                ],
+                "branches": ["解锁：空元造物炉 (100M E/t)、世界环境库 & 世界基因库双环复原终端、湮灭之剑、湮灭战甲四件套"],
+            },
+        ],
+    },
+    {
+        "id": "power-nuclear",
+        "era": 2,
+        "title": "三、能源发电阶梯、核裂变 PUREX 闭环与托卡马克聚变链",
+        "desc": "从 E1 燃炉产能机（1,200 E/t）一路爬坡至 E2 核裂变、E3/E4 托卡马克聚变（1M E/t）、E5 正反物质湮灭发电核（250M E/t）。",
+        "chains": [
+            {
+                "label": "E1 火力发电链（燃炉产能机）",
+                "tag": "1,200 E/t · 300k E 储能",
+                "steps": [
+                    {"item": "minecraft:coal", "text": "煤炭 / 烈焰棒 / 任意燃料", "via": "燃炉产能机"},
+                    {"item": "annihilation:furnace_generator", "text": "+1,200 E/t 六面输出", "via": "T1 钢能管 / 架空导线"},
+                    {"item": "annihilation:crusher_mk1", "text": "驱动 E1 Mk.I 工业线", "via": ""},
+                ],
+                "branches": [],
+            },
+            {
+                "label": "E2 冷却液与核裂变发电 + PUREX 乏燃料闭环",
+                "tag": "E2 主力核电 · 液态以太 2× 超频",
+                "steps": [
+                    {"item": "annihilation:uranium_ore", "text": "铀矿", "via": "粉碎机 Mk.X (1→X粉)"},
+                    {"item": "annihilation:uranium_dust", "text": "铀粉", "via": "工业离心机"},
+                    {"item": "annihilation:enriched_uranium", "text": "浓缩铀 (+贫铀)", "via": "燃料组装机 + 空燃料棒"},
+                    {"item": "annihilation:six_fuel_rod", "text": "单/六联核燃料棒", "via": "核裂变反应堆 (+冷却液/液态以太)"},
+                    {"item": "annihilation:spent_fuel_rod", "text": "发电 + 乏燃料棒", "via": "酸浸反应釜 PUREX"},
+                    {"item": "annihilation:depleted_uranium", "text": "回收空棒 + 贫铀", "via": "逆流萃取箱"},
+                    {"item": "annihilation:enriched_uranium", "text": "再生浓缩铀 + 凋相", "via": ""},
+                ],
+                "branches": [
+                    "冷却液支线：萤石矿 ─(粉碎机)→ 萤石粉 + 水 ─(冷却液加工器)→ 工业冷却液",
+                    "制酸支线：硫粉/萤石粉 + 水 ─(湿法制酸釜)→ 浓硫酸 / AHF / UF6 / P507 萃取剂",
+                ],
+            },
+            {
+                "label": "E3-E4 托卡马克氘氚聚变发电链",
+                "tag": "500k E/t（液态以太增压 1M E/t）",
+                "steps": [
+                    {"item": "annihilation:hydro_crude_concentrate", "text": "水相粗精矿 + 空钢瓶", "via": "深冷精馏塔 (+冷却液)"},
+                    {"item": "annihilation:deuterium_cell", "text": "聚变氘气瓶", "via": "与氚气瓶并入聚变堆"},
+                    {"item": "annihilation:tokamak_fusion_reactor", "text": "托卡马克聚变堆 (500k~1M E/t)", "via": "T4 导能管 / 架空导线"},
+                    {"item": "annihilation:aether_phase_reactor", "text": "驱动 E4 以太/反物质产线", "via": ""},
+                ],
+                "branches": [
+                    "氚气支线：锂矿 ─(粉碎机)→ 锂粉×2 + 空钢瓶 ─(以太相位反应塔)→ 聚变氚气瓶",
+                ],
+            },
+        ],
+    },
+    {
+        "id": "elements-11",
+        "era": 3,
+        "title": "四、十一大平等本征元素四路化工精炼链（EP 捕集 → 精炼 → 热等静压 → 神兵）",
+        "desc": "所有 11 种元素天生平等分布（水 1× / 冷却液 2× / 液态以太 4×；分研院谐振核心 12m 内 85% 特富集），按物化性质分 4 条专业工艺线。",
+        "chains": [
+            {
+                "label": "路线 A · 湿法酸浸 + P507 逆流萃取（火 / 雷 / 地）",
+                "tag": "E3 湿法冶金线",
+                "steps": [
+                    {"item": "annihilation:element_purifier", "text": "EP 环境多相捕集塔", "via": "按地貌/分研院 85% 抽取"},
+                    {"item": "annihilation:pyro_crude_concentrate", "text": "火/雷/地 粗精矿", "via": "酸浸反应釜 (+浓硫酸/AHF)"},
+                    {"item": "annihilation:mixer_settler_bank", "text": "逆流萃取箱 (+P507)", "via": "高纯萃取分离"},
+                    {"item": "annihilation:pyro_refined_powder", "text": "火/雷/地 精炼体", "via": "EC 热等静压机 (+任意金属板)"},
+                    {"item": "annihilation:pyro_element_block", "text": "火/雷/地 本征压块", "via": ""},
+                ],
+                "branches": ["适用元素：火 (Pyro · 沙漠/下界)、雷 (Electro · 山地/雷暴)、地 (Geo · 洞穴/核废土)"],
+            },
+            {
+                "label": "路线 B · 林德双塔深冷精馏（冰 / 水 / 风）",
+                "tag": "E3 深冷低温线",
+                "steps": [
+                    {"item": "annihilation:element_purifier", "text": "EP 环境多相捕集塔", "via": "按地貌/分研院 85% 抽取"},
+                    {"item": "annihilation:cryo_crude_concentrate", "text": "冰/水/风 粗精矿", "via": "林德双塔深冷精馏塔 (+冷却液)"},
+                    {"item": "annihilation:cryo_refined_powder", "text": "冰/水/风 精炼体", "via": "EC 热等静压机 (+任意金属板)"},
+                    {"item": "annihilation:cryo_element_block", "text": "冰/水/风 本征压块", "via": ""},
+                ],
+                "branches": ["水相精馏可放入空钢瓶顺带副产【聚变氘气瓶】；适用元素：冰 (Cryo)、水 (Hydro)、风 (Anemo)"],
+            },
+            {
+                "label": "路线 C · -80°C 超临界真空冻干（木 / 生 / 凋 · ⚠ 热敏严禁进电炉）",
+                "tag": "E4 生物热敏线",
+                "steps": [
+                    {"item": "annihilation:element_purifier", "text": "EP 环境多相捕集塔", "via": "按地貌/分研院 85% 抽取"},
+                    {"item": "annihilation:dendro_crude_concentrate", "text": "木/生/凋 粗精矿", "via": "超临界真空冻干机 (-80°C 无损)"},
+                    {"item": "annihilation:dendro_refined_powder", "text": "木/生/凋 精炼体", "via": "EC 热等静压机 (+任意金属板)"},
+                    {"item": "annihilation:dendro_element_block", "text": "木/生/凋 本征压块", "via": ""},
+                ],
+                "branches": ["⚠ 热敏警告：木/生/凋 粗精矿或精炼体若误入电炉将直接碳化报废为【碳化废灰】！"],
+            },
+            {
+                "label": "路线 D · 9N 单晶拉制 & 超导离子阱（光 / 空）+ 双元素母材",
+                "tag": "E4-E5 高维晶格线",
+                "steps": [
+                    {"item": "annihilation:element_purifier", "text": "EP 塔 (以太彼岸/高空)", "via": "抽取 光/空 粗精矿"},
+                    {"item": "annihilation:czochralski_puller", "text": "单晶拉制炉 (光) / 离子阱 (空)", "via": "高纯晶格拉制"},
+                    {"item": "annihilation:optico_refined_powder", "text": "光/空 精炼体", "via": "EC 热等静压机"},
+                    {"item": "annihilation:optico_element_block", "text": "光/空 本征压块", "via": "以太相位反应塔合成双元素母材"},
+                    {"item": "annihilation:duality_catalyst", "text": "六大双元素高阶母材 & 33 神兵", "via": ""},
+                ],
+                "branches": [
+                    "E4 四大母材：冰+雷→零阻超导线圈 | 火+水→王水 | 地+火→第一壁 | 冰+地→约束衬套",
+                    "E5 两大母材：空+光→跨维折跃棱镜 | 生+凋→生灭双极奇点媒质",
+                ],
+            },
+        ],
+    },
+    {
+        "id": "aether-singularity-e6",
+        "era": 4,
+        "title": "五、单晶硅、以太相位、反物质、湮灭奇点与 E6 双环复原链",
+        "desc": "串联 E4 以太/单晶硅/反物质 → E5 湮灭反应腔/奇点/250M 发电核/以太吞噬者 → E6 空元造物炉与世界基因库/环境库。",
+        "chains": [
+            {
+                "label": "单晶硅 → 相位集成电路 & 以太相位锭链",
+                "tag": "E4 核心电子/以太链",
+                "steps": [
+                    {"item": "annihilation:czochralski_puller", "text": "单晶拉制炉", "via": "石英/三氯氢硅"},
+                    {"item": "annihilation:raw_silicon_boule", "text": "9N 单晶硅棒", "via": "齿轮加工机 Mk.IV/V 切片"},
+                    {"item": "annihilation:silicon_wafer", "text": "单晶硅晶圆 ×4~6", "via": "蚀刻相位晶圆"},
+                    {"item": "annihilation:phase_circuit", "text": "高维相位集成电路", "via": "建造以太相位反应塔"},
+                    {"item": "annihilation:aether_ingot", "text": "液态以太 / 以太粉 → 以太相位锭", "via": ""},
+                ],
+                "branches": [
+                    "以太加工：以太相位锭 ─(压板机/切齿机/绕线机 Mk.IV+)→ 以太板 / 以太齿轮 / 以太线圈",
+                ],
+            },
+            {
+                "label": "重子物质团 → 高空反物质 → 正反物质湮灭 → 湮灭奇点 & 250M 发电核",
+                "tag": "E5 终极能源与奇点链",
+                "steps": [
+                    {"item": "annihilation:tungsten_ingot", "text": "钨锭 ×64", "via": "重子物质压缩机"},
+                    {"item": "annihilation:mass_clump", "text": "物质团 ×1", "via": "高空反物质捕集器 (Y≥128 +4下界之星)"},
+                    {"item": "annihilation:antimatter_clump", "text": "反物质团 ×1", "via": "正反物质湮灭反应腔 (+4磁约束环 0%爆炸)"},
+                    {"item": "annihilation:annihilation_ingot", "text": "湮灭粒 → 湮灭物质锭", "via": "视界奇点压制机 (+8物质+4反物质+虚界+星)"},
+                    {"item": "annihilation:annihilation_singularity", "text": "湮灭奇点", "via": "湮灭产能核 (250M E/t) / 召唤以太吞噬者"},
+                    {"item": "annihilation:rogue_phase_core", "text": "击杀 Boss → 失控相位核心 + 世界基因种", "via": ""},
+                ],
+                "branches": [
+                    "湮灭产能核三档燃料：质量+反物质 = 10M E/t | 湮灭锭+以太锭 = 50M E/t | 湮灭奇点 = 250M E/t",
+                ],
+            },
+            {
+                "label": "E6 毕业闭环 · 空元造物炉 & 世界双环复原终端",
+                "tag": "E6 终局毕业",
+                "steps": [
+                    {"item": "annihilation:rogue_phase_core", "text": "失控相位核心 + 湮灭合金外壳", "via": "工作台"},
+                    {"item": "annihilation:void_creation_furnace", "text": "空元造物炉 (100M E/t 零损复制)", "via": ""},
+                ],
+                "branches": [
+                    "第一环 · 世界环境库还原终端 (60k E/t)：6→96m 逐环封堵破碎主世界虚空裂隙、修复裂沟荒土清泉",
+                    "第二环 · 世界基因库复苏终端 (50k E/t · 32m 内双环共振)：同步 96m 覆绿生林、和平生灵回归",
+                ],
+            },
+        ],
+    },
 ]
 
 
@@ -83,97 +644,6 @@ def load_advancements() -> dict[str, dict[str, Any]]:
     return out
 
 
-# Master 52-node layout: (id, era, track, col, row, parents_override, unlock_hint, extra_meta_if_non_adv)
-# col: 0..11 horizontal progression column, row: 0..7 vertical lane
-NODE_SPECS: list[tuple[str, int, str, float, float, list[str] | None, str, dict[str, Any] | None]] = [
-    # ---- E0 ----
-    ("e0_terminal", 0, "industry", 0.0, 0.5, [], "在破碎废土主世界苏醒：放置算力终端并投入启动光盘零耗能解锁 E1",
-     {"title": "UEG 数据衍化算力终端", "description": "在沙漏裂隙灾变后的破碎主世界苏醒：放置【UEG 数据衍化算力终端】并投入【休眠舱启动光盘】，零耗能破译 E1 蓝图（附 16 份应急口粮）。",
-      "icon": "annihilation:data_research_terminal", "frame": "goal"}),
-    ("ueg_architecture", 0, "explore", 0.0, 6.2, ["e0_terminal"], "使用切石机用常见建材批量加工 136 种 UEG 科幻建筑与 3D 内饰方块",
-     {"title": "UEG 136 种科幻建筑与内饰", "description": "解锁并制造暗钛装甲、微晶白瓷、氧化铜桁架、11 元素发光徽章砖与量子吊灯/休眠舱等 136 种定制 3D 建材。",
-      "icon": "annihilation:ueg_element_orrery", "frame": "task"}),
-
-    # ---- E1 ----
-    ("root", 1, "industry", 1.2, 0.5, ["e0_terminal"], "锻造第一块钢外壳，正式步入 E1 重工业纪元", None),
-    ("e1_power", 1, "energy", 1.2, 2.2, ["root"], "搭建燃炉产能机与导能管网，输出第一束稳定工业能流", None),
-    ("ueg_wire_grid", 1, "energy", 2.2, 2.8, ["e1_power"], "架设 19 种线圈独立物理导线、输能中继塔、12m 无线供能桩、通用充能底座与多功能工程拆解器",
-     {"title": "架空输能能网与无线供能桩", "description": "使用【UEG 超导拉线卷轴】消耗全部 19 种金属/合金/以太/超导线圈拉设对应材质物理悬链导线（18~64m，8k~500M E/t，副手放线圈可直接指定），配合【UEG 输能中继塔】【UEG 无线供能桩】【UEG 通用能量充能底座】与【UEG 多功能工程调试拆解器】构筑全场无管线工业园区。",
-      "icon": "annihilation:ueg_wireless_power_hub", "frame": "goal"}),
-    ("cat_upgrades", 1, "industry", 2.2, 1.3, ["e1_power"], "在终端 CAT 槽依次安装 Mk.I~Mk.IV 算力配件以解锁 E2~E6 纪元",
-     {"title": "算力配件 Mk.I ~ Mk.IV", "description": "制造并插入算力终端 CAT 槽，逐阶破译 E2 化工与核能、E3 裂变与元素、E4 聚变与以太彼岸、E5-E6 终局科技。",
-      "icon": "annihilation:compute_module_t1", "frame": "goal"}),
-
-    # ---- E2 ----
-    ("e2_key", 2, "industry", 3.0, 0.5, ["e1_power", "cat_upgrades"], "合成雷纹合金外壳，解锁 E2 化工与核能设备", None),
-    ("chlor_alkali", 2, "energy", 3.9, 1.9, ["e2_key"], "建造工业电解槽，打通氯碱与霍尔炼铝工艺线", None),
-    ("coolant_loop", 2, "energy", 3.9, 2.9, ["e2_key"], "建造冷却液处理机，建立核能与高能机器的氟化冷却循环", None),
-    ("acid_leaching", 2, "energy", 4.8, 1.9, ["chlor_alkali"], "建造化学酸浸釜，量产浓硫酸与氢氟酸", None),
-    ("wasteland_gate", 2, "explore", 3.2, 6.2, ["e2_key"], "建造旧世焦土折跃门，右键前往核废土旧世采集 3× 铀/钨/钴与探索 地/凋 分研院",
-     {"title": "旧世焦土折跃门（核废土）", "description": "跨维折跃至【核废土旧世】(E2-E3)：3× 铀/钨/钴/萤石富矿带，并坐落 地/凋 两座 169×159 超级分研院。",
-      "icon": "annihilation:wasteland_gate_controller", "frame": "goal"}),
-    ("hunt_pyroclast", 2, "explore", 4.3, 6.8, ["wasteland_gate"], "在核废土或高温地带讨伐熔核锻造傀儡获取硫与矿渣", None),
-
-    # ---- E3 ----
-    ("e3_key", 3, "industry", 5.6, 0.5, ["acid_leaching"], "合成暮影合金外壳，跨入 E3 核能与元素分离时代", None),
-    ("matter_comp", 3, "industry", 6.5, 0.0, ["e3_key"], "建造重子物质压缩机，为高阶奇点压制储备物质团", None),
-    ("fission_online", 3, "energy", 5.8, 2.5, ["e3_key", "coolant_loop"], "建造核裂变反应堆控制器与多方块电站并安全点火", None),
-    ("purex_cycle", 3, "energy", 6.8, 2.1, ["fission_online"], "乏燃料棒酸浸 + 萃取，再生浓缩铀与高阶凋相原料", None),
-    ("hunt_wraith", 3, "explore", 5.8, 7.2, ["fission_online", "wasteland_gate"], "清理核废土或辐射区的衰变辐射畸变体", None),
-    ("ep_capture", 3, "element", 5.8, 4.2, ["e3_key"], "建造 EP 元素捕集塔，按群系丰度平等抽取全部 11 元素（水 1×/冷却液 2×/液态以太 4×）", None),
-    ("sx_line", 3, "element", 6.8, 3.6, ["ep_capture"], "搭建湿法 P507 逆流萃取线，精炼 火/雷/地 高纯金属元素", None),
-    ("cryo_line", 3, "energy", 6.8, 3.0, ["ep_capture"], "建造林德双塔深冷精馏塔，分离 冰/水/风 及聚变燃料", None),
-    ("institute_monument", 3, "explore", 5.5, 5.7, ["ep_capture"], "按 K 打开星图定位主世界 7 座、核废土 2 座、以太彼岸 2 座共 11 座唯一 169×159 超级分研院",
-     {"title": "11 座唯一超级分研院与博物馆", "description": "探索 169×159×90 博物馆级分研院综合体：公共科学博物馆、四层科研楼、停机坪穿梭机与地下金库，85% EP 特富集场！",
-      "icon": "annihilation:sanctum_core_pyro", "frame": "goal"}),
-    ("sanctum_discovery", 3, "explore", 6.5, 5.7, ["institute_monument"], "攻略分研院中央守卫者，获取对应元素的统御定标芯片", None),
-    ("hunt_guardian", 3, "explore", 7.4, 5.4, ["sanctum_discovery"], "击败 950 HP 双阶段 11 技能上古圣所机甲守卫，收获相位引擎残片", None),
-    ("lore_collector", 3, "explore", 7.4, 6.2, ["sanctum_discovery"], "在分研院与总馆展柜中收集 #01~#08 黄金纪元黑匣子日志芯片", None),
-    ("hunt_phase_jelly", 3, "explore", 6.7, 6.9, ["ep_capture"], "在高空/彼岸讨伐相位织网水母收集风相精矿", None),
-
-    # ---- E4 ----
-    ("e4_key", 4, "industry", 7.6, 0.5, ["e3_key"], "合成恒星合金外壳，解锁 E4 聚变、单晶硅与以太彼岸", None),
-    ("cz_wafer", 4, "industry", 8.5, 0.0, ["e4_key"], "建造柴氏单晶拉晶炉，制备 9N 悬浮区熔单晶硅与光相晶体", None),
-    ("antimatter_sky", 4, "industry", 8.5, 1.0, ["e4_key"], "在高空架设反物质捕集器，为 E5 对撞反应积累反物质", None),
-    ("deuterium_tritium", 4, "energy", 7.8, 2.9, ["cryo_line"], "深冷提纯氘与氚气瓶，点亮受控核聚变之种", None),
-    ("tokamak_fusion", 4, "energy", 8.7, 2.9, ["deuterium_tritium", "e4_key"], "启动托卡马克聚变反应堆，跨入百万瓦级清洁能源", None),
-    ("aether_siphon", 4, "energy", 8.5, 2.0, ["e4_key"], "建造以太相位反应堆，虹吸并稳定高维以太能量", None),
-    ("liquid_aether_get", 4, "energy", 9.4, 2.0, ["aether_siphon"], "获得星钢靛蓝液态以太，可将 EP 塔捕集效率提升至 4×", None),
-    ("infinite_aether", 4, "energy", 10.3, 2.0, ["liquid_aether_get"], "构筑无限以太虹吸泉，彻底解放后期流体与能源供给", None),
-    ("sfe_bio", 4, "element", 7.8, 3.8, ["e4_key", "ep_capture"], "建造 -80°C 超临界冻干机，无损提纯 木/生/凋 生物法则元素", None),
-    ("ec_sinter", 4, "element", 8.6, 4.3, ["e4_key", "sx_line", "sfe_bio"], "使用热等静压机将高纯元素烧结为本征压块", None),
-    ("dual_catalysts", 4, "element", 9.4, 3.6, ["aether_siphon", "ec_sinter"], "合成六大双元素工业合晶，驱动高阶奇点配方", None),
-    ("first_blade", 4, "element", 9.4, 4.6, ["ec_sinter"], "锻造首把元素魔导战刃（置于通用能量充能底座或携带供能核心高速补能）", None),
-    ("first_railbow", 4, "element", 10.2, 4.1, ["first_blade"], "制造 44m 电磁相位轨道狙击弓，远程触发 55 种元素反应", None),
-    ("first_artifact", 4, "element", 10.2, 4.8, ["first_blade"], "制造元素法器，支持范围元素附着与核辐射净化术", None),
-    ("energy_core", 4, "element", 10.2, 5.4, ["first_blade"], "制作随身无线供能核心，放背包自动为全套神兵补能", None),
-    ("aether_gate", 4, "explore", 8.3, 6.2, ["e4_key"], "建造以太彼岸相位门，前往能量界探索 光/空 分研院与中心星港圣殿",
-     {"title": "以太彼岸相位门（能量界）", "description": "跨维折跃至【能量界·以太彼岸】(E4-E6)：抵达南侧接驳台，正面仰望 249×245 双界沙漏总控星港圣殿！",
-      "icon": "annihilation:aether_realm_gate_controller", "frame": "goal"}),
-    ("hunt_voidspawn", 4, "explore", 9.1, 6.9, ["aether_siphon", "aether_gate"], "清剿以太断冷或能量界滋生的噬元生物群", None),
-    ("monument_beacon", 4, "explore", 9.1, 5.7, ["aether_gate"], "防坏档终极保险：集齐跨维物料在被毁唯一遗迹原址 180 格内应急重构",
-     {"title": "UEG 遗迹重构信标（防坏档）", "description": "当唯一巨构意外被核爆摧毁时，携跨维补足物料在原址 180 格内右键，即可无损重建整座超级巨构（不重复刷箱）。",
-      "icon": "annihilation:monument_restoration_beacon", "frame": "task"}),
-
-    # ---- E5 ----
-    ("e5_key", 5, "industry", 9.6, 0.5, ["antimatter_sky", "cz_wafer"], "合成虚界合金外壳，开启 E5 正反物质湮灭纪元", None),
-    ("collider_online", 5, "energy", 10.4, 1.1, ["e5_key"], "在 4 座磁约束环保护下启动正反物质湮灭反应腔（0% 爆炸率）", None),
-    ("annihilation_power", 5, "energy", 11.2, 1.5, ["collider_online"], "建造亿瓦级正反物质湮灭产能核，实现终极海量供能", None),
-    ("singularity_forge", 5, "industry", 11.1, 0.5, ["collider_online", "matter_comp"], "以奇点压制机坍缩出第一颗湮灭奇点", None),
-    ("nexus_starport", 5, "explore", 10.1, 6.2, ["aether_gate", "singularity_forge"], "登上 249×245×171 双界沙漏总控星港圣殿，在 120 格天体星盘祭坛迎战最终 Boss",
-     {"title": "双界沙漏总控星港圣殿 (249×245)", "description": "以太彼岸中心全档唯一太空城巨构：120 格星环决战场、4 座裂爪磁极尖塔、黄金纪元总博物馆、12 舱生态休眠穹顶与三层舰桥。",
-      "icon": "annihilation:aether_altar_core", "frame": "goal"}),
-    ("slay_devourer", 5, "explore", 11.1, 6.2, ["nexus_starport", "singularity_forge"], "在星港祭坛投入奇点激活 4200 HP 三阶段巨构 Boss【以太吞噬者】，夺回失控相位核心", None),
-
-    # ---- E6 ----
-    ("e6_key", 6, "industry", 12.1, 0.5, ["slay_devourer"], "合成终极湮灭合金外壳，破译 E6 黄金纪元终局科技", None),
-    ("annihilation_sword", 6, "element", 12.1, 4.1, ["singularity_forge", "e6_key"], "锻造冠名超模终局神剑【湮灭之剑】", None),
-    ("annihilation_armor", 6, "element", 12.1, 4.9, ["singularity_forge", "e6_key"], "锻造四件套星辉飞行神甲【湮灭战甲】", None),
-    ("e6_graduation", 6, "industry", 13.0, 2.0, ["e6_key", "annihilation_power"], "点亮空元造物炉与重启世界终端，封堵双界连接点！", None),
-    ("world_reboot_dual_ring", 6, "explore", 13.0, 3.6, ["e6_graduation"], "同时运行世界环境库还原终端（逐环重建岩层沃土清泉）与世界基因库复苏终端（覆绿生林复苏生灵），将破碎主世界长回正常世界！", None),
-]
-
-
 def parse_55_reactions() -> list[dict[str, str]]:
     src = (ROOT / "src/main/java/com/annihilation/aether/core/ElementReaction.java").read_text(encoding="utf-8")
     pat = re.compile(r'([A-Z0-9_]+)\(ElementType\.([A-Z]+),\s*ElementType\.([A-Z]+),\s*"([^"]+)",\s*"([^"]+)"')
@@ -188,29 +658,80 @@ def load_zh_lang() -> dict[str, str]:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
+VANILLA_ZH = {
+    "iron_ingot": "铁锭", "copper_ingot": "铜锭", "gold_ingot": "金锭", "redstone": "红石",
+    "redstone_block": "红石块", "glass": "玻璃", "glass_pane": "玻璃板", "tinted_glass": "遮光玻璃",
+    "obsidian": "黑曜石", "deepslate": "深板岩", "smooth_quartz": "平滑石英", "sea_lantern": "海晶灯",
+    "glowstone_dust": "荧石粉", "nether_star": "下界之星", "end_crystal": "末地水晶",
+    "hopper": "漏斗", "piston": "活塞", "iron_block": "铁块", "copper_block": "铜块", "gold_block": "金块",
+    "iron_nugget": "铁粒", "gold_nugget": "金粒", "coal": "煤炭", "sand": "沙子", "stick": "木棍",
+    "blast_furnace": "高炉", "furnace": "熔炉", "anvil": "铁砧", "water_bucket": "水桶",
+    "iron_ore": "铁矿", "deepslate_iron_ore": "深板岩铁矿", "copper_ore": "铜矿", "deepslate_copper_ore": "深板岩铜矿",
+    "gold_ore": "金矿", "deepslate_gold_ore": "深板岩金矿", "diamond": "钻石", "emerald": "绿宝石",
+    "quartz": "下界石英", "netherrack": "下界岩", "stone": "石头", "cobblestone": "圆石",
+    "diamond_ore": "钻石矿", "deepslate_diamond_ore": "深板岩钻石矿",
+    "emerald_ore": "绿宝石矿", "deepslate_emerald_ore": "深板岩绿宝石矿",
+    "coal_ore": "煤矿", "deepslate_coal_ore": "深板岩煤矿",
+    "redstone_ore": "红石矿", "deepslate_redstone_ore": "深板岩红石矿",
+    "lapis_ore": "青金石矿", "deepslate_lapis_ore": "深板岩青金石矿",
+    "nether_quartz_ore": "下界石英矿", "lapis_lazuli": "青金石",
+    "ender_pearl": "末影珍珠", "blaze_rod": "烈焰棒", "blaze_powder": "烈焰粉",
+    "lightning_rod": "避雷针", "beacon": "信标", "lodestone": "磁石", "netherite_ingot": "下界合金锭",
+}
+
+RECIPE_TYPE_ZH = {
+    "minecraft:crafting_shaped": "工作台(有序)",
+    "minecraft:crafting_shapeless": "工作台(无序)",
+    "minecraft:smelting": "熔炉熔炼",
+    "minecraft:blasting": "高炉烧炼",
+    "minecraft:stonecutting": "切石机",
+    "annihilation:centrifuge": "工业离心机",
+    "annihilation:fuel_assembler": "核燃料棒组装机",
+}
+
+
+def machine_label(rtype: str) -> str:
+    if rtype in RECIPE_TYPE_ZH:
+        return RECIPE_TYPE_ZH[rtype]
+    short = rtype.split(":")[-1]
+    prefixes = [
+        ("crusher_mk", "粉碎机 Mk."),
+        ("plate_press_mk", "板材压制机 Mk."),
+        ("gear_cutter_mk", "齿轮加工机 Mk."),
+        ("coil_former_mk", "线圈成型器 Mk."),
+        ("electric_furnace_mk", "电炉 Mk."),
+        ("alloy_smelter_mk", "合金冶炼炉 Mk."),
+    ]
+    roman = {"1": "I", "2": "II", "3": "III", "4": "IV", "5": "V"}
+    for pref, zh_p in prefixes:
+        if short.startswith(pref):
+            return zh_p + roman.get(short[len(pref):], short[len(pref):])
+    return short
+
+
 def resolve_item_name(item_id: str, zh: dict[str, str]) -> str:
     if ":" not in item_id:
         return item_id
     ns, path = item_id.split(":", 1)
     if ns == "annihilation":
         return zh.get(f"item.annihilation.{path}") or zh.get(f"block.annihilation.{path}") or path
-    vanilla_zh = {
-        "iron_ingot": "铁锭", "copper_ingot": "铜锭", "gold_ingot": "金锭", "redstone": "红石",
-        "redstone_block": "红石块", "glass": "玻璃", "glass_pane": "玻璃板", "tinted_glass": "遮光玻璃",
-        "obsidian": "黑曜石", "deepslate": "深板岩", "smooth_quartz": "平滑石英", "sea_lantern": "海晶灯",
-        "glowstone_dust": "荧石粉", "nether_star": "下界之星", "end_crystal": "末地水晶",
-        "hopper": "漏斗", "piston": "活塞", "iron_block": "铁块", "coal": "煤炭", "sand": "沙子",
-        "blast_furnace": "高炉", "furnace": "熔炉", "anvil": "铁砧", "water_bucket": "水桶",
-    }
-    return vanilla_zh.get(path, path)
+    return VANILLA_ZH.get(path, path)
 
 
-def extract_recipes_by_output(zh: dict[str, str]) -> dict[str, list[dict[str, Any]]]:
+def extract_all_recipes(zh: dict[str, str]) -> tuple[dict[str, list[dict[str, Any]]], list[dict[str, Any]]]:
+    """Extract ALL real recipes (both by output for tech_tree.json and full flat list for developer web manual)."""
     by_out: dict[str, list[dict[str, Any]]] = {}
+    all_flat: list[dict[str, Any]] = []
+    seen_rel: set[str] = set()
+
     for rec_root in (RES_DATA / "recipe", GEN_DATA / "recipe"):
         if not rec_root.exists():
             continue
-        for rfile in rec_root.rglob("*.json"):
+        for rfile in sorted(rec_root.rglob("*.json")):
+            rel = rfile.relative_to(rec_root).with_suffix("").as_posix()
+            if rel in seen_rel:
+                continue
+            seen_rel.add(rel)
             try:
                 robj = json.loads(rfile.read_text(encoding="utf-8"))
             except Exception:
@@ -218,8 +739,9 @@ def extract_recipes_by_output(zh: dict[str, str]) -> dict[str, list[dict[str, An
             rtype = robj.get("type", "")
             out_id = None
             out_cnt = 1
-            ings: list[str] = []
-            label = rtype.split(":")[-1]
+            in_pairs: list[tuple[str, int]] = []
+            label = machine_label(rtype)
+
             if rtype == "minecraft:crafting_shaped":
                 res = robj.get("result", {})
                 out_id = res.get("id")
@@ -232,38 +754,60 @@ def extract_recipes_by_output(zh: dict[str, str]) -> dict[str, list[dict[str, An
                             iid = key_map[ch].get("item") or key_map[ch].get("tag")
                             if iid:
                                 counts[iid] = counts.get(iid, 0) + 1
-                ings = [f"{resolve_item_name(k, zh)} ×{v}" for k, v in counts.items()]
-                label = "工作台合成"
-            elif rtype == "minecraft:stonecutting":
+                in_pairs = list(counts.items())
+            elif rtype == "minecraft:crafting_shapeless":
+                res = robj.get("result", {})
+                out_id = res.get("id")
+                out_cnt = res.get("count", 1)
+                counts = {}
+                for ing in robj.get("ingredients", []):
+                    if isinstance(ing, dict):
+                        iid = ing.get("item") or ing.get("tag")
+                        if iid:
+                            counts[iid] = counts.get(iid, 0) + 1
+                in_pairs = list(counts.items())
+            elif rtype in ("minecraft:smelting", "minecraft:blasting", "minecraft:stonecutting"):
                 res = robj.get("result", {})
                 out_id = res.get("id")
                 out_cnt = res.get("count", 1)
                 ing = robj.get("ingredient", {})
-                if isinstance(ing, dict) and ing.get("item"):
-                    ings = [resolve_item_name(ing["item"], zh)]
-                label = "切石机加工"
+                if isinstance(ing, dict):
+                    iid = ing.get("item") or ing.get("tag")
+                    if iid:
+                        in_pairs = [(iid, 1)]
             elif rtype.startswith("annihilation:"):
                 out_obj = robj.get("output", {})
                 out_id = out_obj.get("id")
                 out_cnt = out_obj.get("count", 1)
                 for ing in robj.get("ingredients", []):
-                    if ing.get("item"):
-                        ings.append(f"{resolve_item_name(ing['item'], zh)} ×{ing.get('count', 1)}")
-                label = f"机器配方 ({rtype.split(':')[-1]})"
-            if out_id and ings:
-                by_out.setdefault(out_id, []).append({
-                    "kind": label,
-                    "inputs": ings[:6],
-                    "output": f"{resolve_item_name(out_id, zh)} ×{out_cnt}",
-                })
-    return by_out
+                    if isinstance(ing, dict) and ing.get("item"):
+                        in_pairs.append((ing["item"], int(ing.get("count", 1))))
+
+            if not out_id or not in_pairs:
+                continue
+
+            ings_str = [f"{resolve_item_name(k, zh)} ×{v}" for k, v in in_pairs]
+            out_name = resolve_item_name(out_id, zh)
+            by_out.setdefault(out_id, []).append({
+                "kind": label,
+                "inputs": ings_str[:6],
+                "output": f"{out_name} ×{out_cnt}",
+            })
+            all_flat.append({
+                "id": rel,
+                "machine": label,
+                "type": rtype,
+                "inputs": [{"id": k, "name": resolve_item_name(k, zh), "count": v} for k, v in in_pairs],
+                "output": {"id": out_id, "name": out_name, "count": out_cnt},
+            })
+
+    return by_out, all_flat
 
 
 def find_icon_png(item_id: str) -> pathlib.Path | None:
     if not item_id.startswith("annihilation:"):
         return None
     name = item_id.split(":", 1)[1]
-    # 1) Direct item or block texture
     candidates = [
         RES_ASSETS / f"textures/item/{name}.png",
         GEN_ASSETS / f"textures/item/{name}.png",
@@ -277,7 +821,6 @@ def find_icon_png(item_id: str) -> pathlib.Path | None:
     for c in candidates:
         if c.exists():
             return c
-    # 2) Follow item model -> block model -> texture
     for base in (RES_ASSETS, GEN_ASSETS):
         im = base / f"models/item/{name}.json"
         if im.exists():
@@ -325,64 +868,16 @@ def png_to_data_uri(path: pathlib.Path | None) -> str:
         im = im.convert("RGBA")
         w, h = im.size
         if h > w:
-            im = im.crop((0, 0, w, w))  # first animation frame
+            im = im.crop((0, 0, w, w))
         buf = io.BytesIO()
         im.save(buf, format="PNG")
         return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
 
 
-# 为机器加工 / 讨伐 / 巨构探索类节点补充真实工艺与推进卡片，确保 52/52 节点 0 空白占位文
-SUPPLEMENTAL_NODE_RECIPES: dict[str, list[dict[str, Any]]] = {
-    "ueg_wire_grid": [
-        {"kind": "19 种线圈 1-to-1 独立物理导线", "inputs": ["铅/锡/铁/铜/镍/铝/金/银/钢/钴/铬", "雷纹/钨/暮影/恒星/以太/零阻超导/虚界/湮灭"], "output": "18~64m 跨距 · 8k~500M E/t · 独立色相与轻重垂度（副手直接指定，拆除原样退还）"},
-        {"kind": "纯有线中继 & 无线供能桩 & 充能底座", "inputs": ["UEG 输能中继塔(纯有线·8线)", "UEG 无线供能桩(唯一12m无线)", "UEG 通用能量充能底座", "UEG 多功能工程调试拆解器"], "output": "中继塔与接线柱纯有线输能；无线供能桩 12m 覆盖整厂用能设备"},
-    ],
-    "world_reboot_dual_ring": [
-        {"kind": "第一环：世界环境库还原终端", "inputs": ["地/水/风本征压块", "失控相位核心", "湮灭合金外壳", "以太晶块"], "output": "从破碎主世界向外逐环(6→96m)封堵虚空裂隙、修复裂沟荒土与清泉"},
-        {"kind": "第二环：世界基因库复苏终端（双环共振）", "inputs": ["32m 内同步运行两座终端", "耗能 60k + 50k E/t"], "output": "同步扩展至 96m：沃土覆绿、花草成林与和平生灵回归，复原正常主世界"},
-    ],
-    "cat_upgrades": [
-        {"kind": "算力配件阶梯", "inputs": ["Mk.I(E2·1.5×)", "Mk.II(E3·2.5×)", "Mk.III(E4·4×)", "Mk.IV(E5-6·8×)"], "output": "插入算力终端 CAT 槽不消耗并解锁高阶蓝图"},
-    ],
-    "hunt_wraith": [
-        {"kind": "核废土生态讨伐", "inputs": ["前往【核废土旧世】(E2 折跃门)", "携带抗辐装备与元素武装"], "output": "击杀辐射畸变体获取核素战利品"},
-    ],
-    "institute_monument": [
-        {"kind": "全存档 11 座唯一巨构", "inputs": ["主世界 7 座(火/冰/水/雷/风/木/生)", "核废土 2 座(地/凋)", "以太彼岸 2 座(光/空)"], "output": "169×159×90 超级分研院（中庭 85% EP 锚点 + 博物馆 + 金库）"},
-    ],
-    "sanctum_discovery": [
-        {"kind": "分研院定标获取", "inputs": ["击败分研院【圣所守卫者】(950 HP)", "或开启地下双层防爆金库展柜"], "output": "11 枚元素统御定标芯片（作模具永不消耗）"},
-    ],
-    "hunt_guardian": [
-        {"kind": "分研院 Boss 战", "inputs": ["任意 169×159 分研院中庭/地下金库", "50% 血量二阶段用双元素反应破 60% 物理减伤"], "output": "必掉对应元素统御芯片与高阶核心材"},
-    ],
-    "lore_collector": [
-        {"kind": "文明考古收藏", "inputs": ["11 座分研院公共博物馆展柜", "星港圣殿东翼黄金纪元总博物馆"], "output": "完整集齐 #01~#08 UEG 加密黑匣子（右键或终端[档案]翻阅）"},
-    ],
-    "hunt_phase_jelly": [
-        {"kind": "以太彼岸高空狩猎", "inputs": ["穿越【以太彼岸相位门】抵达浮岛星海", "推荐电磁导轨弩 44m 瞬发对空狙击"], "output": "击杀相位浮灵掉落相位引擎残片"},
-    ],
-    "deuterium_tritium": [
-        {"kind": "深冷精馏塔（副产氘）", "inputs": ["水相 1N 粗相 ×1", "空耐压钢瓶 ×1", "冷却液 200 mB"], "output": "水相精炼晶粉 ×2 + 聚变氘气瓶 ×1"},
-        {"kind": "以太相位反应塔（锂增殖氚）", "inputs": ["锂粉 ×2", "空耐压钢瓶 ×1"], "output": "聚变氚气瓶 ×1"},
-    ],
-    "liquid_aether_get": [
-        {"kind": "以太相位反应塔", "inputs": ["相位引擎残片 ×1", "冷却液 250 mB（防失超刷噬元生物）"], "output": "以太粉 ×2 + 液态以太 1000 mB"},
-    ],
-    "dual_catalysts": [
-        {"kind": "以太相位反应塔（E4 四大母材）", "inputs": ["冰+雷→超导线圈×4", "火+水→王水×4", "地+火→第一壁×4", "冰+地→约束衬套×4"], "output": "对应双元素工业高阶母材"},
-        {"kind": "以太相位反应塔（E5 两大终局母材）", "inputs": ["空压块+光压块 → 跨维折跃棱镜×2", "生压块+凋压块 → 生灭双极奇点媒质×2"], "output": "终局奇点压制与湮灭合金核心原料"},
-    ],
-    "slay_devourer": [
-        {"kind": "星港圣殿 5×5 奇点祭坛", "inputs": ["磁约束环 ×4", "奇点稳定器 ×4", "手持湮灭奇点右键祭坛核心"], "output": "召唤 4200 HP 三阶段【以太吞噬者】→ 必掉失控相位核心"},
-    ],
-}
-
-
-def build_tech_tree_data() -> dict[str, Any]:
+def build_tech_tree_data() -> tuple[dict[str, Any], list[dict[str, Any]]]:
     advs = load_advancements()
     zh = load_zh_lang()
-    recipes_by_out = extract_recipes_by_output(zh)
+    recipes_by_out, all_flat_recipes = extract_all_recipes(zh)
     reactions = parse_55_reactions()
 
     nodes = []
@@ -392,24 +887,24 @@ def build_tech_tree_data() -> dict[str, Any]:
         seen_ids.add(nid)
         if nid in advs:
             a = advs[nid]
-            title = a["title"]
-            desc = a["description"]
-            icon = a["icon"]
-            frame = a["frame"]
-            adv_id = a["adv_id"]
+            title, desc, icon, frame, adv_id = a["title"], a["description"], a["icon"], a["frame"], a["adv_id"]
             parents = parents_ovr if parents_ovr is not None else ([a["parent"]] if a["parent"] else [])
         else:
             assert extra is not None, f"Missing metadata for non-advancement node {nid}"
-            title = extra["title"]
-            desc = extra["description"]
-            icon = extra["icon"]
-            frame = extra["frame"]
-            adv_id = ""
+            title, desc, icon, frame, adv_id = extra["title"], extra["description"], extra["icon"], extra["frame"], ""
             parents = parents_ovr or []
 
         node_recipes = recipes_by_out.get(icon, [])[:3]
-        if not node_recipes and nid in SUPPLEMENTAL_NODE_RECIPES:
-            node_recipes = SUPPLEMENTAL_NODE_RECIPES[nid]
+        node_chains = NODE_CHAINS.get(nid, [])
+        if not node_recipes and node_chains:
+            node_recipes = [
+                {
+                    "kind": "逐步骤工艺链",
+                    "inputs": [ch.split("→", 1)[0].strip() if "→" in ch else ch],
+                    "output": ch.split("→", 1)[1].strip() if "→" in ch else hint,
+                }
+                for ch in node_chains
+            ]
         nodes.append({
             "id": nid,
             "advancementId": adv_id,
@@ -423,620 +918,448 @@ def build_tech_tree_data() -> dict[str, Any]:
             "unlockHint": hint,
             "icon": icon,
             "parents": parents,
+            "chains": node_chains,
             "recipes": node_recipes,
         })
 
-    # Verify all 44 advancements are included!
     missing_advs = set(advs.keys()) - seen_ids
     assert not missing_advs, f"Advancements missing from tech tree: {missing_advs}"
-    # Verify all parent refs exist!
-    for n in nodes:
-        for p in n["parents"]:
-            assert p in seen_ids, f"Node {n['id']} references unknown parent {p}"
 
-    # Collect Base64 icons for web app
-    web_icons: dict[str, str] = {}
-    for n in nodes:
-        ic = n["icon"]
-        if ic not in web_icons:
-            web_icons[ic] = png_to_data_uri(find_icon_png(ic))
-    for el in CANONICAL_ELEMENTS:
-        ic = f"annihilation:ueg_emblem_{el['id']}"
-        web_icons[ic] = png_to_data_uri(find_icon_png(ic))
-
-    return {
-        "version": "v5.8",
-        "title": "湮灭：以太纪元 · 全景科技树",
+    payload = {
+        "schemaVersion": 2,
+        "title": "湮灭：以太纪元 · 细节工艺科技树",
+        "subtitle": "Annihilation: Aether Era — E0~E6 逐步骤工艺链",
         "eras": ERAS,
         "tracks": TRACKS,
         "elements": CANONICAL_ELEMENTS,
         "reactions": reactions,
         "nodes": nodes,
-        "webIcons": web_icons,
     }
+    return payload, all_flat_recipes
 
 
-def write_web_app(data: dict[str, Any]) -> None:
-    OUT_HTML.parent.mkdir(parents=True, exist_ok=True)
-    payload_json = json.dumps(data, ensure_ascii=False)
-    html = f"""<!DOCTYPE html>
+def collect_icons(data: dict[str, Any], all_recipes: list[dict[str, Any]]) -> dict[str, str]:
+    needed: set[str] = set()
+    for n in data["nodes"]:
+        needed.add(n["icon"])
+    for sec in DEV_CHAIN_SECTIONS:
+        for ch in sec["chains"]:
+            for st in ch["steps"]:
+                needed.add(st["item"])
+    for r in all_recipes:
+        needed.add(r["output"]["id"])
+        for inp in r["inputs"]:
+            needed.add(inp["id"])
+    icons: dict[str, str] = {}
+    for iid in sorted(needed):
+        if iid.startswith("annihilation:"):
+            uri = png_to_data_uri(find_icon_png(iid))
+            if uri:
+                icons[iid] = uri
+    return icons
+
+
+def build_developer_html(data: dict[str, Any], all_recipes: list[dict[str, Any]], icons: dict[str, str]) -> str:
+    payload_js = json.dumps({
+        "title": "湮灭：以太纪元 · 开发者全量细节工艺链手册",
+        "eras": data["eras"],
+        "elements": data["elements"],
+        "reactions": data["reactions"],
+        "sections": DEV_CHAIN_SECTIONS,
+        "nodes": data["nodes"],
+        "recipes": all_recipes,
+        "icons": icons,
+    }, ensure_ascii=False)
+
+    return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>湮灭：以太纪元 — 交互式全景科技树</title>
+<title>湮灭：以太纪元 · 开发者全量工艺链手册</title>
 <style>
-:root {{
-  --bg-deep: #070C16;
-  --bg-panel: #0D1626;
-  --bg-card: #122038;
-  --border: #213A5E;
-  --border-hi: #38D4F8;
-  --text: #E6F2FF;
-  --muted: #8FA8C8;
-  --accent: #38D4F8;
-  --gold: #F5B841;
-  --emerald: #5CE89A;
-  --violet: #B57CFF;
-}}
-* {{ box-sizing: border-box; margin: 0; padding: 0; }}
-html, body {{
-  width: 100%; height: 100%; overflow: hidden;
-  background: radial-gradient(circle at 25% 18%, #10203A 0%, #070C16 70%);
-  color: var(--text);
-  font-family: 'Noto Sans SC', 'Source Han Sans SC', 'PingFang SC', system-ui, -apple-system, sans-serif;
-}}
-.topbar {{
-  height: 54px; display: flex; align-items: center; gap: 12px; padding: 0 18px;
-  background: rgba(10, 18, 32, 0.94); border-bottom: 1px solid var(--border);
-  position: relative; z-index: 30;
-}}
-.brand {{
-  font-weight: 800; font-size: 16px; letter-spacing: 0.6px; color: var(--accent);
-  display: flex; align-items: center; gap: 8px; white-space: nowrap;
-}}
-.brand small {{ font-size: 11px; color: var(--muted); font-weight: 500; }}
-.view-tabs {{ display: flex; gap: 6px; margin-left: 8px; }}
-.vtab {{
-  padding: 6px 13px; border-radius: 6px; border: 1px solid var(--border);
-  background: #0F1B30; color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 600;
-  transition: all .15s;
-}}
-.vtab:hover {{ border-color: var(--accent); color: var(--text); }}
-.vtab.active {{ background: rgba(56, 212, 248, 0.16); border-color: var(--accent); color: #fff; }}
-.toolbar {{ display: flex; align-items: center; gap: 8px; margin-left: auto; }}
-.search-box {{
-  background: #091222; border: 1px solid var(--border); border-radius: 6px;
-  padding: 6px 10px; color: var(--text); font-size: 13px; width: 210px; outline: none;
-}}
-.search-box:focus {{ border-color: var(--accent); }}
-.btn {{
-  padding: 6px 11px; border-radius: 6px; border: 1px solid var(--border);
-  background: #12213A; color: var(--text); cursor: pointer; font-size: 12px; font-weight: 600;
-}}
-.btn:hover {{ border-color: var(--accent); background: #172B4B; }}
-.stat-pill {{
-  font-size: 12px; padding: 5px 10px; border-radius: 999px;
-  background: rgba(92, 232, 154, 0.14); border: 1px solid rgba(92, 232, 154, 0.45); color: var(--emerald);
-  white-space: nowrap;
-}}
-
-.subbar {{
-  height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 18px;
-  background: rgba(9, 16, 29, 0.88); border-bottom: 1px solid rgba(33,58,94,0.65);
-  position: relative; z-index: 25; overflow-x: auto;
-}}
-.chip {{
-  padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border);
-  background: #0E192C; color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap;
-}}
-.chip.active {{ color: #fff; border-color: var(--accent); background: rgba(56,212,248,0.18); }}
-.sep {{ width: 1px; height: 18px; background: var(--border); margin: 0 4px; }}
-
-.main {{ position: relative; width: 100%; height: calc(100% - 94px); display: flex; }}
-#tree-stage {{
-  flex: 1; position: relative; overflow: hidden; cursor: grab;
-  background-image:
-    linear-gradient(rgba(56,212,248,0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(56,212,248,0.04) 1px, transparent 1px);
-  background-size: 40px 40px;
-}}
-#tree-stage:active {{ cursor: grabbing; }}
-#canvas-world {{
-  position: absolute; left: 0; top: 0; transform-origin: 0 0;
-  width: 3100px; height: 1120px;
-}}
-.era-band {{
-  position: absolute; top: 14px; bottom: 14px; border-radius: 10px;
-  background: rgba(15, 27, 48, 0.38); border: 1px dashed rgba(56, 212, 248, 0.18);
-  pointer-events: none;
-}}
-.era-header {{
-  padding: 8px 12px; font-size: 13px; font-weight: 800; letter-spacing: 0.5px;
-  border-bottom: 1px solid rgba(255,255,255,0.07);
-}}
-.era-header span {{ font-size: 11px; font-weight: 400; color: var(--muted); margin-left: 6px; }}
-#edges-svg {{ position: absolute; inset: 0; width: 3100px; height: 1120px; pointer-events: none; }}
-
-.node {{
-  position: absolute; width: 186px; min-height: 62px; padding: 8px 10px;
-  border-radius: 9px; background: linear-gradient(150deg, #13233E 0%, #0C1628 100%);
-  border: 1.5px solid var(--border); cursor: pointer; user-select: none;
-  display: flex; align-items: center; gap: 9px;
-  box-shadow: 0 6px 18px rgba(0,0,0,0.45);
-  transition: transform .12s, border-color .15s, box-shadow .15s;
-}}
-.node:hover {{ transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 0 18px rgba(56,212,248,0.32); z-index: 12; }}
-.node.selected {{ border-color: #fff; box-shadow: 0 0 24px rgba(56,212,248,0.62); z-index: 15; }}
-.node.done {{ border-color: var(--emerald); background: linear-gradient(150deg, #102D2D 0%, #0B1B24 100%); }}
-.node.frame-challenge {{ border-width: 2px; border-color: #C084FC; }}
-.node.frame-goal {{ border-color: #F5B841; }}
-.node.dimmed {{ opacity: 0.22; }}
-.node-icon {{
-  width: 34px; height: 34px; flex-shrink: 0; border-radius: 6px;
-  background: #08101E; border: 1px solid rgba(56,212,248,0.35);
-  display: flex; align-items: center; justify-content: center; position: relative;
-}}
-.node-icon img {{ width: 26px; height: 26px; image-rendering: pixelated; }}
-.node-meta {{ min-width: 0; flex: 1; }}
-.node-title {{ font-size: 12.5px; font-weight: 700; color: #F1F8FF; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
-.node-sub {{ font-size: 10.5px; color: var(--muted); margin-top: 3px; display: flex; align-items: center; gap: 5px; }}
-.era-badge {{
-  font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px;
-  background: rgba(56,212,248,0.16); color: var(--accent);
-}}
-.check-dot {{
-  position: absolute; right: -5px; top: -5px; width: 15px; height: 15px; border-radius: 50%;
-  background: var(--emerald); color: #052216; font-size: 10px; font-weight: 900;
-  display: none; align-items: center; justify-content: center;
-}}
-.node.done .check-dot {{ display: flex; }}
-
-/* Right Inspector Drawer */
-.drawer {{
-  width: 370px; background: rgba(11, 20, 36, 0.97); border-left: 1px solid var(--border);
-  padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
-  z-index: 20;
-}}
-.drawer-head {{ display: flex; align-items: center; gap: 12px; }}
-.drawer-icon {{
-  width: 52px; height: 52px; border-radius: 10px; background: #070E1A;
-  border: 1.5px solid var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-}}
-.drawer-icon img {{ width: 40px; height: 40px; image-rendering: pixelated; }}
-.drawer h2 {{ font-size: 16px; line-height: 1.3; }}
-.drawer-tags {{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }}
-.tag {{ font-size: 11px; padding: 2px 7px; border-radius: 4px; background: #162845; color: #B8D8F8; }}
-.card {{
-  background: #0F1C32; border: 1px solid rgba(56,212,248,0.18); border-radius: 8px; padding: 11px 12px;
-}}
-.card h3 {{ font-size: 12px; color: var(--accent); margin-bottom: 6px; letter-spacing: 0.4px; }}
-.card p {{ font-size: 12.5px; line-height: 1.65; color: #D4E6FA; }}
-.link-list {{ display: flex; flex-wrap: wrap; gap: 6px; }}
-.node-link {{
-  padding: 4px 9px; border-radius: 5px; background: #142642; border: 1px solid var(--border);
-  color: #E2F2FF; font-size: 12px; cursor: pointer;
-}}
-.node-link:hover {{ border-color: var(--accent); color: var(--accent); }}
-.recipe-item {{ padding: 6px 8px; background: #0A1324; border-radius: 6px; margin-top: 6px; font-size: 12px; }}
-.recipe-item .rk {{ color: var(--gold); font-weight: 700; font-size: 11px; }}
-.toggle-done {{
-  width: 100%; padding: 9px; border-radius: 7px; border: 1px solid var(--emerald);
-  background: rgba(92,232,154,0.14); color: var(--emerald); font-weight: 700; cursor: pointer; font-size: 13px;
-}}
-.toggle-done.is-done {{ background: var(--emerald); color: #052014; }}
-
-/* Secondary Views (Elements Matrix & Megastructures Guide) */
-.page-panel {{
-  display: none; width: 100%; height: calc(100% - 54px); overflow-y: auto; padding: 24px 32px;
-}}
-.page-panel.active {{ display: block; }}
-.el-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px; margin-top: 14px; }}
-.el-card {{
-  background: #0F1C32; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
-  display: flex; align-items: center; gap: 10px; cursor: pointer;
-}}
-.el-card.sel {{ border-color: var(--accent); box-shadow: 0 0 14px rgba(56,212,248,0.3); }}
-.el-card img {{ width: 32px; height: 32px; image-rendering: pixelated; }}
-.rx-table {{ width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 12px; }}
-.rx-table th, .rx-table td {{
-  border: 1px solid var(--border); padding: 6px 5px; text-align: center; background: #0D1729;
-}}
-.rx-table th {{ background: #142440; color: var(--accent); }}
-.rx-cell {{ cursor: pointer; transition: background .12s; }}
-.rx-cell:hover {{ background: #1D355C !important; }}
-.mono-grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-top: 16px; }}
-.mono-card {{ background: #0F1C32; border: 1px solid var(--border); border-radius: 12px; padding: 18px; line-height: 1.75; font-size: 13px; }}
-.mono-card h3 {{ color: var(--accent); margin-bottom: 8px; font-size: 16px; }}
+  :root {{
+    --bg: #070d16;
+    --panel: #0d1726;
+    --card: #111f33;
+    --border: #203954;
+    --accent: #38d4f8;
+    --accent2: #5ce89a;
+    --warn: #f5b841;
+    --danger: #f87171;
+    --text: #e6f1ff;
+    --muted: #8ea9c6;
+  }}
+  * {{ box-sizing: border-box; }}
+  body {{
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Noto Sans SC", "Source Han Sans SC", system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+  }}
+  header {{
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(7, 13, 22, 0.96);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  }}
+  header h1 {{ margin: 0; font-size: 18px; color: var(--accent); letter-spacing: 0.5px; }}
+  .badge {{
+    font-size: 12px; padding: 2px 8px; border-radius: 4px;
+    background: #13283f; border: 1px solid #285178; color: #9be8ff;
+  }}
+  .tabs {{ display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }}
+  .tab-btn {{
+    background: var(--card); color: var(--muted); border: 1px solid var(--border);
+    padding: 6px 14px; border-radius: 5px; cursor: pointer; font-size: 13px;
+    font-family: inherit;
+  }}
+  .tab-btn.active {{ background: #143652; color: #fff; border-color: var(--accent); font-weight: 600; }}
+  .toolbar {{
+    padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  }}
+  .toolbar input, .toolbar select {{
+    background: #08111d; color: var(--text); border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: 5px; font-size: 13px; font-family: inherit;
+  }}
+  .toolbar input {{ min-width: 280px; flex: 1; max-width: 460px; }}
+  main {{ max-width: 1520px; margin: 0 auto; padding: 18px 20px 80px; }}
+  .toc {{
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+  }}
+  .toc a {{
+    text-decoration: none; font-size: 12px; color: var(--accent);
+    background: var(--card); border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 4px;
+  }}
+  .toc a:hover {{ border-color: var(--accent); }}
+  section.chain-sec {{
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px 18px; margin-bottom: 18px;
+  }}
+  .sec-head {{ display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }}
+  .sec-head h2 {{ margin: 0; font-size: 16px; color: #fff; }}
+  .sec-desc {{ margin: 0 0 14px; font-size: 13px; color: var(--muted); }}
+  .chain-card {{
+    background: var(--card); border: 1px solid #1d354f; border-left: 3px solid var(--accent);
+    border-radius: 6px; padding: 10px 12px; margin-bottom: 10px;
+  }}
+  .chain-title {{
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #d6ecff;
+  }}
+  .chain-tag {{ font-size: 11px; color: var(--warn); background: #261e0c; border: 1px solid #664d14; padding: 1px 7px; border-radius: 3px; }}
+  .flow-row {{
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  }}
+  .step-pill {{
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #0a1624; border: 1px solid #294c6e; border-radius: 5px;
+    padding: 4px 9px; font-size: 12.5px; color: #eff8ff; cursor: pointer;
+    transition: border-color .15s;
+  }}
+  .step-pill:hover {{ border-color: var(--accent); background: #10243a; }}
+  .step-pill img, .mini-icon {{
+    width: 18px; height: 18px; image-rendering: pixelated; flex-shrink: 0;
+  }}
+  .arrow-box {{
+    display: inline-flex; flex-direction: column; align-items: center;
+    padding: 0 4px; color: var(--accent2); font-size: 11px; line-height: 1.2;
+  }}
+  .arrow-via {{ color: #7ee2ff; font-size: 11px; white-space: nowrap; }}
+  .arrow-sym {{ color: var(--accent2); font-weight: 700; font-size: 13px; }}
+  .branches {{
+    margin-top: 7px; padding-top: 6px; border-top: 1px dashed #203954;
+    display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #b7d2ec;
+  }}
+  .recipe-row {{
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    background: var(--card); border: 1px solid #1b3149; border-radius: 5px;
+    padding: 7px 10px; margin-bottom: 6px; font-size: 12.5px;
+  }}
+  .machine-tag {{
+    font-size: 11.5px; padding: 2px 8px; border-radius: 4px;
+    background: #142a40; border: 1px solid #2b5882; color: #7be2ff; min-width: 112px; text-align: center;
+  }}
+  .plus {{ color: var(--muted); font-weight: 700; }}
+  .out-pill {{ border-color: #2f7a57; background: #0c2119; }}
+  table.matrix {{ width: 100%; border-collapse: collapse; font-size: 12px; }}
+  table.matrix th, table.matrix td {{
+    border: 1px solid var(--border); padding: 6px 8px; text-align: center;
+  }}
+  table.matrix th {{ background: #102236; color: #fff; }}
+  .drawer-backdrop {{
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.62); z-index: 90;
+  }}
+  .drawer {{
+    display: none; position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 94vw);
+    background: #0a1421; border-left: 2px solid var(--accent); z-index: 100;
+    padding: 16px 18px; overflow-y: auto;
+  }}
+  .drawer.open, .drawer-backdrop.open {{ display: block; }}
+  .drawer h3 {{ margin: 0 0 8px; color: var(--accent); display: flex; align-items: center; gap: 8px; }}
+  .close-btn {{
+    margin-left: auto; background: #3b171b; color: #ffb4b4; border: 1px solid #8a3038;
+    border-radius: 4px; padding: 3px 10px; cursor: pointer;
+  }}
+  .hidden {{ display: none !important; }}
+  .stat-line {{ font-size: 12px; color: var(--muted); margin-bottom: 10px; }}
 </style>
 </head>
 <body>
-<div class="topbar">
-  <div class="brand">◈ 湮灭：以太纪元 <small>交互式全景科技树</small></div>
-  <div class="view-tabs">
-    <button class="vtab active" data-view="tree">全景科技树 (52 节点)</button>
-    <button class="vtab" data-view="elements">11 本征元素 × 55 双元素反应</button>
-    <button class="vtab" data-view="monuments">双维度 &amp; 11+1 巨构建筑图鉴</button>
+<header>
+  <h1>湮灭：以太纪元 · 开发者全量工艺链手册</h1>
+  <span class="badge" id="statBadge">加载中...</span>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="chains">① 一条一条核心工艺链（全展开）</button>
+    <button class="tab-btn" data-tab="nodes">② 54 科技节点逐条明细</button>
+    <button class="tab-btn" data-tab="recipes">③ 全部真实 JSON 配方检索</button>
+    <button class="tab-btn" data-tab="reactions">④ 11 元素 × 55 反应表</button>
   </div>
-  <div class="toolbar">
-    <input id="search" class="search-box" type="text" placeholder="搜索节点 / 机器 / 元素 / Boss..." />
-    <button class="btn" id="btn-fit">适应屏幕</button>
-    <button class="btn" id="btn-reset">重置打卡</button>
-    <div class="stat-pill" id="stat-pill">已点亮 0 / 52</div>
-  </div>
+</header>
+
+<div class="toolbar">
+  <input id="searchInput" type="search" placeholder="搜索物品名 / 英文 ID / 机台名（例如：钢板、粉碎机、uranium、雷纹）..." />
+  <select id="machineFilter" class="hidden"><option value="">全部机台与工作台</option></select>
+  <span style="font-size:12px;color:var(--muted)">提示：点击任意物品胶囊即可展开该物品的【上游来源 + 下游用途】完整关联链</span>
 </div>
 
-<div class="subbar" id="tree-subbar">
-  <span style="font-size:12px;color:#8FA8C8;">轨道筛选：</span>
-  <button class="chip active" data-track="all">全部轨道</button>
-  <button class="chip" data-track="industry">工业与合金阶梯</button>
-  <button class="chip" data-track="energy">能源、化工与核聚变</button>
-  <button class="chip" data-track="element">11 平等元素与神兵</button>
-  <button class="chip" data-track="explore">跨维折跃与巨构</button>
-  <div class="sep"></div>
-  <span style="font-size:12px;color:#8FA8C8;">快速定位：</span>
-  <div id="era-jumps" style="display:flex;gap:6px;"></div>
-</div>
+<main>
+  <div id="view-chains"></div>
+  <div id="view-nodes" class="hidden"></div>
+  <div id="view-recipes" class="hidden"></div>
+  <div id="view-reactions" class="hidden"></div>
+</main>
 
-<div class="main" id="view-tree">
-  <div id="tree-stage">
-    <div id="canvas-world">
-      <svg id="edges-svg"></svg>
-    </div>
-  </div>
-  <aside class="drawer" id="drawer">
-    <div class="drawer-head">
-      <div class="drawer-icon"><img id="d-icon" alt="" /></div>
-      <div>
-        <h2 id="d-title">点击任意节点查看详情</h2>
-        <div class="drawer-tags" id="d-tags"></div>
-      </div>
-    </div>
-    <button class="toggle-done" id="d-toggle">✓ 标记为已完成 / 已破译</button>
-    <div class="card">
-      <h3>节点说明与世界观</h3>
-      <p id="d-desc"></p>
-    </div>
-    <div class="card">
-      <h3>推进指引</h3>
-      <p id="d-hint"></p>
-    </div>
-    <div class="card">
-      <h3>前置依赖</h3>
-      <div class="link-list" id="d-parents"></div>
-    </div>
-    <div class="card">
-      <h3>后续解锁</h3>
-      <div class="link-list" id="d-children"></div>
-    </div>
-    <div class="card" id="d-recipes-card">
-      <h3>关联游戏内配方</h3>
-      <div id="d-recipes"></div>
-    </div>
-  </aside>
-</div>
-
-<section class="page-panel" id="view-elements">
-  <h2 style="color:var(--accent);font-size:20px;">11 平等本征元素（火 / 冰 / 水 / 雷 / 风 / 地 / 木 / 光 / 生 / 凋 / 空）× 55 双元素反应</h2>
-  <p style="color:var(--muted);margin-top:6px;font-size:13px;">全部 11 种元素按生物群系真实丰度由 EP 捕集塔平等抽取（水 1× / 冷却液 2× / 液态以太 4×）；点击矩阵任意格子查看反应效果。</p>
-  <div id="rx-banner" class="card" style="margin-top:14px;">
-    <h3>反应详情</h3>
-    <p id="rx-detail">点击下方 11×11 反应矩阵中的任意组合，即时查看二字中文反应名与实战效果。</p>
-  </div>
-  <div class="el-grid" id="el-grid"></div>
-  <table class="rx-table" id="rx-table"></table>
-</section>
-
-<section class="page-panel" id="view-monuments">
-  <h2 style="color:var(--accent);font-size:20px;">两大自定义维度 × 全存档唯一 11+1 座博物馆级超级巨构</h2>
-  <div class="mono-grid">
-    <div class="mono-card">
-      <h3>1. UEG 本征元素分研院超级综合体（169×159×90 · 全档 11 座唯一）</h3>
-      <p><strong>维度分布：</strong>主世界 7 座（火/冰/水/雷/风/木/生）、核废土旧世 2 座（地/凋）、能量界·以太彼岸 2 座（光/空）。<br/>
-      <strong>建筑布局：</strong>中央子午仪双拱巨穹中庭（内置对应元素悬浮雕塑与 85% EP 特富集锚点）+ 南翼公共科学博物馆（弧形接待台、11 元素徽章长廊与 8 座开放式文物展柜）+ 北翼四层分主题科研楼（1F 理化与机械臂实验室 / 2F 倒挂金铜量子超算中心与咖啡休息吧 / 3F 学术报告厅与医务室 / 4F 院长战略指挥室）+ 西翼停机坪 13×9×4 实景轨道穿梭机与可入航管塔台 + 东翼 72 格双曲冷却塔 + 地下双层防爆金库。</p>
-    </div>
-    <div class="mono-card">
-      <h3>2. 双界沙漏总控星港圣殿 · 磁极星门（249×245×171 · 全档唯一）</h3>
-      <p><strong>坐标位置：</strong>【能量界·以太彼岸】中心 `(0, 96, 0)`，跨维折跃门直达南侧接驳台 `(0, 96, 118)`。<br/>
-      <strong>建筑布局：</strong>直径 120 格天体星盘露天决战巨场（预装 5×5 奇点召唤祭坛，迎战 4200 HP 三阶段巨构 Boss【以太吞噬者】）+ 4 座裂爪分叉磁极脉冲尖塔 + 南侧蝠翼铜甲星港引桥 + 东翼黄金纪元文明总博物馆（完整收藏 #01~#08 黑匣子）+ 西翼环形步道与 12 座 2 格高蓝光休眠舱生态穹顶 + 北翼三层轨道司令舰桥。</p>
-    </div>
-    <div class="mono-card">
-      <h3>3. 136 种 UEG 科幻建筑与 3D 定制内饰方块</h3>
-      <p>游戏内独立创造标签页「<strong>UEG 建筑与内饰</strong>」，全部支持切石机低成本量产与铁镐无损回收：涵盖暗钛/微晶白瓷/航天暖铜/黑曜/氧化铜全套楼梯半砖矮墙、4 套动态发光动画纹理（超算机柜/导能管/激光光幕/裂爪磁极核心）、正统 11 元素徽章壁砖，以及 60+ 套独立 3D 模型家具仪器（量子吊灯计算机、六轴机械臂、拉曼光谱仪、休眠舱、穿梭机组件等）。</p>
-    </div>
-    <div class="mono-card">
-      <h3>4. 灾后应急重构（UEG 遗迹重构信标 · 防坏档）</h3>
-      <p>若唯一巨构因核电站爆炸等极端事故损毁，可在原遗迹坐标半径 180 格内放置《UEG 遗迹重构信标》，携齐跨维度补足物料右键即可无损重建整座超级巨构（恢复模式严格跳过文物宝箱防刷宝），且游戏内按 <strong>H</strong> 随时打开交互科技树、按 <strong>K</strong> 打开随身终端星图导航。</p>
-    </div>
-  </div>
-</section>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="itemDrawer">
+  <h3><img id="drawerIcon" class="mini-icon" alt="" /><span id="drawerTitle">物品详情</span><button class="close-btn" id="drawerClose">关闭 ×</button></h3>
+  <div class="stat-line" id="drawerId"></div>
+  <h4 style="color:var(--accent2);margin:12px 0 6px">▲ 上游来源（怎么造出来）</h4>
+  <div id="drawerSources"></div>
+  <h4 style="color:var(--warn);margin:14px 0 6px">▼ 下游用途（能用来造什么）</h4>
+  <div id="drawerUsages"></div>
+</aside>
 
 <script>
-const DATA = {payload_json};
-const STORE_KEY = "ueg_tech_tree_done_v58";
-let doneSet = new Set(JSON.parse(localStorage.getItem(STORE_KEY) || "[]"));
-let selectedId = "root";
-let activeTrack = "all";
-let searchQuery = "";
-let panX = 36, panY = 24, zoom = 0.82;
+const DATA = {payload_js};
+const ICONS = DATA.icons || {{}};
+const esc = s => String(s || "").replace(/[&<>"]/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c]));
 
-const COL_W = 216, ROW_H = 112, PAD_X = 56, PAD_Y = 74;
-const nodeById = Object.fromEntries(DATA.nodes.map(n => [n.id, n]));
-const childrenMap = Object.fromEntries(DATA.nodes.map(n => [n.id, []]));
-DATA.nodes.forEach(n => n.parents.forEach(p => {{ if (childrenMap[p]) childrenMap[p].push(n.id); }}));
-
-function nodePos(n) {{
-  return {{ x: PAD_X + n.col * COL_W, y: PAD_Y + n.row * ROW_H }};
+function iconHtml(id) {{
+  const uri = ICONS[id];
+  return uri ? `<img src="${{uri}}" alt="" />` : '';
 }}
 
-function saveDone() {{
-  localStorage.setItem(STORE_KEY, JSON.stringify([...doneSet]));
-  document.getElementById("stat-pill").textContent = `已点亮 ${{doneSet.size}} / ${{DATA.nodes.length}}`;
+function pillHtml(id, label, extraCls = '') {{
+  return `<span class="step-pill ${{extraCls}}" data-item-id="${{esc(id)}}" data-item-name="${{esc(label)}}">${{iconHtml(id)}}<span>${{esc(label)}}</span></span>`;
 }}
 
-function renderTree() {{
-  const world = document.getElementById("canvas-world");
-  world.querySelectorAll(".era-band, .node").forEach(e => e.remove());
+document.getElementById('statBadge').textContent =
+  `开发全量视图 · ${{DATA.sections.reduce((a,s)=>a+s.chains.length,0)}} 条主干工艺链 · ${{DATA.nodes.length}} 节点 · ${{DATA.recipes.length}} 条真实 JSON 配方 · ${{DATA.reactions.length}} 种双元素反应`;
 
-  // Era background columns
-  const eraBounds = {{}};
-  DATA.nodes.forEach(n => {{
-    const p = nodePos(n);
-    if (!eraBounds[n.era]) eraBounds[n.era] = {{ min: p.x, max: p.x + 190 }};
-    eraBounds[n.era].min = Math.min(eraBounds[n.era].min, p.x);
-    eraBounds[n.era].max = Math.max(eraBounds[n.era].max, p.x + 190);
-  }});
-  const jumpBox = document.getElementById("era-jumps");
-  jumpBox.innerHTML = "";
-  DATA.eras.forEach(e => {{
-    const b = eraBounds[e.era];
-    if (!b) return;
-    const band = document.createElement("div");
-    band.className = "era-band";
-    band.style.left = (b.min - 14) + "px";
-    band.style.width = (b.max - b.min + 28) + "px";
-    band.innerHTML = `<div class="era-header" style="color:${{e.color}}">${{e.code}} · ${{e.name}}<span>${{e.subtitle}}</span></div>`;
-    world.appendChild(band);
+// Populate machine filter
+const machines = [...new Set(DATA.recipes.map(r => r.machine))].sort();
+const mf = document.getElementById('machineFilter');
+machines.forEach(m => {{
+  const opt = document.createElement('option');
+  opt.value = m; opt.textContent = m;
+  mf.appendChild(opt);
+}});
 
-    const jb = document.createElement("button");
-    jb.className = "chip";
-    jb.textContent = e.code;
-    jb.onclick = () => {{
-      const st = document.getElementById("tree-stage");
-      panX = st.clientWidth * 0.14 - (b.min - 20) * zoom;
-      applyTransform();
-    }};
-    jumpBox.appendChild(jb);
-  }});
+let currentTab = 'chains';
 
-  // SVG edges
-  const svg = document.getElementById("edges-svg");
-  svg.innerHTML = "";
-  const trackColor = Object.fromEntries(DATA.tracks.map(t => [t.id, t.color]));
-  DATA.nodes.forEach(n => {{
-    const p2 = nodePos(n);
-    n.parents.forEach(pid => {{
-      const pn = nodeById[pid];
-      if (!pn) return;
-      const p1 = nodePos(pn);
-      const x1 = p1.x + 186, y1 = p1.y + 31;
-      const x2 = p2.x, y2 = p2.y + 31;
-      const mx = (x1 + x2) * 0.5;
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("d", `M ${{x1}} ${{y1}} C ${{mx}} ${{y1}}, ${{mx}} ${{y2}}, ${{x2}} ${{y2}}`);
-      path.setAttribute("fill", "none");
-      const active = doneSet.has(pid) || selectedId === n.id || selectedId === pid;
-      path.setAttribute("stroke", doneSet.has(pid) && doneSet.has(n.id) ? "#5CE89A" : (active ? trackColor[n.track] : "#2A4366"));
-      path.setAttribute("stroke-width", active ? "2.6" : "1.6");
-      path.setAttribute("opacity", active ? "0.95" : "0.55");
-      svg.appendChild(path);
+function renderChains(q) {{
+  const ql = q.trim().toLowerCase();
+  const toc = `<div class="toc">${{DATA.sections.map(s => `<a href="#sec-${{s.id}}">${{esc(s.title)}}</a>`).join('')}}</div>`;
+  let html = toc;
+  for (const sec of DATA.sections) {{
+    const matched = sec.chains.filter(ch => {{
+      if (!ql) return true;
+      const blob = (ch.label + ' ' + ch.tag + ' ' + ch.steps.map(x => x.text + ' ' + x.item + ' ' + x.via).join(' ') + ' ' + (ch.branches || []).join(' ')).toLowerCase();
+      return blob.includes(ql);
     }});
-  }});
-
-  // Nodes
-  const q = searchQuery.trim().toLowerCase();
-  DATA.nodes.forEach(n => {{
-    const pos = nodePos(n);
-    const el = document.createElement("div");
-    const matchTrack = activeTrack === "all" || n.track === activeTrack;
-    const matchSearch = !q || n.title.toLowerCase().includes(q) || n.description.toLowerCase().includes(q) || n.id.toLowerCase().includes(q);
-    el.className = "node frame-" + n.frame
-      + (doneSet.has(n.id) ? " done" : "")
-      + (selectedId === n.id ? " selected" : "")
-      + ((!matchTrack || !matchSearch) ? " dimmed" : "");
-    el.style.left = pos.x + "px";
-    el.style.top = pos.y + "px";
-    const uri = DATA.webIcons[n.icon] || "";
-    const tcol = trackColor[n.track] || "#38D4F8";
-    el.innerHTML = `
-      <div class="node-icon" style="border-color:${{tcol}}66">
-        ${{uri ? `<img src="${{uri}}" alt="" />` : `<span style="color:${{tcol}};font-weight:800;">◈</span>`}}
-        <div class="check-dot">✓</div>
-      </div>
-      <div class="node-meta">
-        <div class="node-title">${{n.title}}</div>
-        <div class="node-sub"><span class="era-badge">E${{n.era}}</span><span>${{n.track === "industry" ? "工业" : n.track === "energy" ? "能源" : n.track === "element" ? "元素" : "探索"}}</span></div>
-      </div>`;
-    el.onclick = (ev) => {{ ev.stopPropagation(); selectNode(n.id); }};
-    world.appendChild(el);
-  }});
-  saveDone();
-}}
-
-function selectNode(id, centerOn = false) {{
-  const n = nodeById[id];
-  if (!n) return;
-  selectedId = id;
-  if (centerOn) {{
-    const st = document.getElementById("tree-stage");
-    const p = nodePos(n);
-    panX = st.clientWidth * 0.45 - (p.x + 93) * zoom;
-    panY = st.clientHeight * 0.45 - (p.y + 31) * zoom;
-    applyTransform();
-  }}
-  const eraInfo = DATA.eras[n.era] || DATA.eras[0];
-  const trackInfo = DATA.tracks.find(t => t.id === n.track);
-  document.getElementById("d-icon").src = DATA.webIcons[n.icon] || "";
-  document.getElementById("d-title").textContent = n.title;
-  document.getElementById("d-tags").innerHTML = `
-    <span class="tag" style="color:${{eraInfo.color}}">${{eraInfo.code}} · ${{eraInfo.name}}</span>
-    <span class="tag">${{trackInfo ? trackInfo.name : n.track}}</span>
-    <span class="tag">${{n.icon.split(":")[1]}}</span>`;
-  document.getElementById("d-desc").textContent = n.description;
-  document.getElementById("d-hint").textContent = n.unlockHint;
-
-  const btn = document.getElementById("d-toggle");
-  const isDone = doneSet.has(n.id);
-  btn.className = "toggle-done" + (isDone ? " is-done" : "");
-  btn.textContent = isDone ? "✓ 已完成（点击取消）" : "✓ 标记为已完成 / 已破译";
-  btn.onclick = () => {{
-    if (doneSet.has(n.id)) doneSet.delete(n.id); else doneSet.add(n.id);
-    selectNode(n.id);
-    renderTree();
-  }};
-
-  const pBox = document.getElementById("d-parents");
-  pBox.innerHTML = n.parents.length ? "" : `<span style="font-size:12px;color:var(--muted)">起始节点（无前置）</span>`;
-  n.parents.forEach(pid => {{
-    const pn = nodeById[pid];
-    if (!pn) return;
-    const b = document.createElement("button");
-    b.className = "node-link";
-    b.textContent = `E${{pn.era}} · ${{pn.title}}`;
-    b.onclick = () => selectNode(pid, true);
-    pBox.appendChild(b);
-  }});
-
-  const cBox = document.getElementById("d-children");
-  const kids = childrenMap[n.id] || [];
-  cBox.innerHTML = kids.length ? "" : `<span style="font-size:12px;color:var(--muted)">终局分支末端</span>`;
-  kids.forEach(cid => {{
-    const cn = nodeById[cid];
-    if (!cn) return;
-    const b = document.createElement("button");
-    b.className = "node-link";
-    b.textContent = `E${{cn.era}} · ${{cn.title}}`;
-    b.onclick = () => selectNode(cid, true);
-    cBox.appendChild(b);
-  }});
-
-  const rBox = document.getElementById("d-recipes");
-  rBox.innerHTML = (n.recipes || []).map(r => `<div class="recipe-item"><div class="rk">${{r.kind}}</div><div>条件/输入：${{r.inputs.join(" + ")}}</div><div style="color:var(--emerald)">产物/效果：${{r.output}}</div></div>`).join("");
-  renderTree();
-}}
-
-function applyTransform() {{
-  document.getElementById("canvas-world").style.transform = `translate(${{panX}}px, ${{panY}}px) scale(${{zoom}})`;
-}}
-
-function fitView() {{
-  const st = document.getElementById("tree-stage");
-  zoom = Math.max(0.45, Math.min(1.0, Math.min(st.clientWidth / 2980, st.clientHeight / 980) * 1.15));
-  panX = 24; panY = 18;
-  applyTransform();
-}}
-
-// Pan & Zoom
-const stage = document.getElementById("tree-stage");
-let dragging = false, sx = 0, sy = 0;
-stage.addEventListener("mousedown", e => {{ dragging = true; sx = e.clientX - panX; sy = e.clientY - panY; }});
-window.addEventListener("mouseup", () => {{ dragging = false; }});
-window.addEventListener("mousemove", e => {{
-  if (!dragging) return;
-  panX = e.clientX - sx; panY = e.clientY - sy;
-  applyTransform();
-}});
-stage.addEventListener("wheel", e => {{
-  e.preventDefault();
-  const rect = stage.getBoundingClientRect();
-  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-  const oldZoom = zoom;
-  zoom = Math.max(0.35, Math.min(1.75, zoom * (e.deltaY < 0 ? 1.12 : 0.89)));
-  panX = mx - (mx - panX) * (zoom / oldZoom);
-  panY = my - (my - panY) * (zoom / oldZoom);
-  applyTransform();
-}}, {{ passive: false }});
-
-// Tabs & filters
-document.querySelectorAll(".vtab").forEach(btn => {{
-  btn.onclick = () => {{
-    document.querySelectorAll(".vtab").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    const v = btn.dataset.view;
-    document.getElementById("view-tree").style.display = v === "tree" ? "flex" : "none";
-    document.getElementById("tree-subbar").style.display = v === "tree" ? "flex" : "none";
-    document.getElementById("view-elements").classList.toggle("active", v === "elements");
-    document.getElementById("view-monuments").classList.toggle("active", v === "monuments");
-  }};
-}});
-document.querySelectorAll("[data-track]").forEach(btn => {{
-  btn.onclick = () => {{
-    document.querySelectorAll("[data-track]").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    activeTrack = btn.dataset.track;
-    renderTree();
-  }};
-}});
-document.getElementById("search").addEventListener("input", e => {{ searchQuery = e.target.value; renderTree(); }});
-document.getElementById("btn-fit").onclick = fitView;
-document.getElementById("btn-reset").onclick = () => {{ doneSet.clear(); saveDone(); selectNode(selectedId); }};
-
-// Render 11 elements & 55 reaction matrix
-function renderElementsPage() {{
-  const grid = document.getElementById("el-grid");
-  DATA.elements.forEach(el => {{
-    const uri = DATA.webIcons["annihilation:ueg_emblem_" + el.id] || "";
-    const d = document.createElement("div");
-    d.className = "el-card";
-    d.innerHTML = `<img src="${{uri}}" alt="" /><div><div style="font-weight:800;color:${{el.color}}">${{el.zh}} (${{el.en}}) · E${{el.era}}</div><div style="font-size:11px;color:var(--muted)">${{el.route}} · 分研院：${{el.dim}}</div></div>`;
-    grid.appendChild(d);
-  }});
-  const rxMap = {{}};
-  DATA.reactions.forEach(r => {{
-    rxMap[r.a + "|" + r.b] = r;
-    rxMap[r.b + "|" + r.a] = r;
-  }});
-  const tbl = document.getElementById("rx-table");
-  let html = "<tr><th>元素</th>" + DATA.elements.map(e => `<th style="color:${{e.color}}">${{e.zh}}</th>`).join("") + "</tr>";
-  DATA.elements.forEach(rEl => {{
-    html += `<tr><th style="color:${{rEl.color}}">${{rEl.zh}}</th>`;
-    DATA.elements.forEach(cEl => {{
-      if (rEl.id === cEl.id) {{
-        html += `<td style="color:#445B7A">—</td>`;
-      }} else {{
-        const rx = rxMap[rEl.id + "|" + cEl.id];
-        html += `<td class="rx-cell" data-a="${{rEl.zh}}" data-b="${{cEl.zh}}" data-name="${{rx ? rx.name : ''}}" data-desc="${{rx ? rx.desc : ''}}">${{rx ? rx.name : ''}}</td>`;
+    if (!matched.length) continue;
+    html += `<section class="chain-sec" id="sec-${{sec.id}}">
+      <div class="sec-head"><h2>${{esc(sec.title)}}</h2><span class="badge">${{matched.length}} 条</span></div>
+      <p class="sec-desc">${{esc(sec.desc)}}</p>`;
+    for (const ch of matched) {{
+      html += `<div class="chain-card">
+        <div class="chain-title"><span>${{esc(ch.label)}}</span><span class="chain-tag">${{esc(ch.tag)}}</span></div>
+        <div class="flow-row">`;
+      ch.steps.forEach((st, idx) => {{
+        html += pillHtml(st.item, st.text, idx === ch.steps.length - 1 ? 'out-pill' : '');
+        if (idx < ch.steps.length - 1) {{
+          html += `<span class="arrow-box"><span class="arrow-via">${{esc(st.via)}}</span><span class="arrow-sym">────▶</span></span>`;
+        }}
+      }});
+      html += `</div>`;
+      if (ch.branches && ch.branches.length) {{
+        html += `<div class="branches">${{ch.branches.map(b => `<div>↳ ${{esc(b)}}</div>`).join('')}}</div>`;
       }}
-    }});
-    html += "</tr>";
-  }});
-  tbl.innerHTML = html;
-  tbl.querySelectorAll(".rx-cell").forEach(td => {{
-    td.onclick = () => {{
-      document.getElementById("rx-detail").innerHTML = `<strong style="color:var(--gold);font-size:15px;">【${{td.dataset.name}}】</strong>（${{td.dataset.a}} + ${{td.dataset.b}}）：${{td.dataset.desc}}`;
-    }};
-  }});
+      html += `</div>`;
+    }}
+    html += `</section>`;
+  }}
+  document.getElementById('view-chains').innerHTML = html || '<p class="stat-line">无匹配工艺链。</p>';
 }}
 
-renderElementsPage();
-fitView();
-selectNode("root");
+function renderNodes(q) {{
+  const ql = q.trim().toLowerCase();
+  let html = '';
+  for (const era of DATA.eras) {{
+    const list = DATA.nodes.filter(n => n.era === era.era && (!ql || (n.title + ' ' + n.description + ' ' + n.icon + ' ' + (n.chains||[]).join(' ')).toLowerCase().includes(ql)));
+    if (!list.length) continue;
+    html += `<section class="chain-sec">
+      <div class="sec-head"><h2 style="color:${{era.color}}">${{era.code}} · ${{esc(era.name)}}</h2><span class="badge">${{esc(era.subtitle)}}</span></div>`;
+    for (const n of list) {{
+      html += `<div class="chain-card" style="border-left-color:${{era.color}}">
+        <div class="chain-title">
+          <span style="display:flex;align-items:center;gap:8px">${{pillHtml(n.icon, n.title)}}</span>
+          <span class="chain-tag">${{n.advancementId || '辅助节点'}}</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">${{esc(n.description)}}</div>
+        <div class="branches">
+          ${{(n.chains || []).map(c => `<div>▸ ${{esc(c)}}</div>`).join('')}}
+        </div>
+      </div>`;
+    }}
+    html += `</section>`;
+  }}
+  document.getElementById('view-nodes').innerHTML = html || '<p class="stat-line">无匹配节点。</p>';
+}}
+
+function recipeRowHtml(r) {{
+  const ins = r.inputs.map(i => pillHtml(i.id, `${{i.name}} ×${{i.count}}`)).join('<span class="plus">+</span>');
+  const out = pillHtml(r.output.id, `${{r.output.name}} ×${{r.output.count}}`, 'out-pill');
+  return `<div class="recipe-row">
+    <span class="machine-tag">${{esc(r.machine)}}</span>
+    ${{ins}}
+    <span class="arrow-sym">──▶</span>
+    ${{out}}
+  </div>`;
+}}
+
+function renderRecipes(q) {{
+  const ql = q.trim().toLowerCase();
+  const mval = mf.value;
+  const filtered = DATA.recipes.filter(r => {{
+    if (mval && r.machine !== mval) return false;
+    if (!ql) return true;
+    const blob = (r.machine + ' ' + r.id + ' ' + r.output.name + ' ' + r.output.id + ' ' + r.inputs.map(i => i.name + ' ' + i.id).join(' ')).toLowerCase();
+    return blob.includes(ql);
+  }});
+  const cap = 260;
+  let html = `<div class="stat-line">共匹配 <b>${{filtered.length}}</b> / ${{DATA.recipes.length}} 条真实 JSON 配方${{filtered.length > cap ? `（当前展示前 ${{cap}} 条，请输入关键词或选择机台进一步筛选）` : ''}}</div>`;
+  html += filtered.slice(0, cap).map(recipeRowHtml).join('');
+  document.getElementById('view-recipes').innerHTML = html;
+}}
+
+function renderReactions() {{
+  const els = DATA.elements;
+  const map = {{}};
+  DATA.reactions.forEach(r => {{
+    map[r.a + '|' + r.b] = r;
+    map[r.b + '|' + r.a] = r;
+  }});
+  let html = `<section class="chain-sec">
+    <div class="sec-head"><h2>11 平等本征元素精炼路线总览</h2></div>
+    <div class="branches" style="margin-bottom:14px">
+      ${{els.map(e => `<div><b style="color:${{e.color}}">[${{e.zh}} / ${{e.en}}]</b> 所属维度：${{esc(e.dim)}} · 精炼工艺：${{esc(e.route)}}</div>`).join('')}}
+    </div>
+    <div class="sec-head"><h2>11 × 11 双元素 55 反应速查矩阵</h2></div>
+    <div style="overflow-x:auto"><table class="matrix"><thead><tr><th>元素</th>${{els.map(e => `<th style="color:${{e.color}}">${{e.zh}}</th>`).join('')}}</tr></thead><tbody>`;
+  for (const rEl of els) {{
+    html += `<tr><th style="color:${{rEl.color}}">${{rEl.zh}}</th>`;
+    for (const cEl of els) {{
+      if (rEl.id === cEl.id) {{ html += `<td style="color:#364b63">—</td>`; continue; }}
+      const rx = map[rEl.id + '|' + cEl.id];
+      html += rx ? `<td title="${{esc(rx.desc)}}"><b>${{esc(rx.name)}}</b></td>` : `<td>—</td>`;
+    }}
+    html += `</tr>`;
+  }}
+  html += `</tbody></table></div></section>`;
+  document.getElementById('view-reactions').innerHTML = html;
+}}
+
+function openItemDrawer(itemId, itemName) {{
+  document.getElementById('drawerTitle').textContent = itemName || itemId;
+  document.getElementById('drawerId').textContent = `物品 ID: ${{itemId}}`;
+  const ic = document.getElementById('drawerIcon');
+  if (ICONS[itemId]) {{ ic.src = ICONS[itemId]; ic.style.display = 'inline'; }} else {{ ic.style.display = 'none'; }}
+
+  const sources = DATA.recipes.filter(r => r.output.id === itemId);
+  const usages = DATA.recipes.filter(r => r.inputs.some(i => i.id === itemId));
+  document.getElementById('drawerSources').innerHTML = sources.length
+    ? sources.map(recipeRowHtml).join('')
+    : '<p class="stat-line">（无直接 JSON 合成/机台配方，可能为原矿采集、化工多相流体产线或 Boss 掉落）</p>';
+  document.getElementById('drawerUsages').innerHTML = usages.length
+    ? usages.slice(0, 80).map(recipeRowHtml).join('')
+    : '<p class="stat-line">（暂未作为 JSON 配方原料，可能为终局成品或终端/多方块耗材）</p>';
+
+  document.getElementById('itemDrawer').classList.add('open');
+  document.getElementById('drawerBackdrop').classList.add('open');
+}}
+
+function closeDrawer() {{
+  document.getElementById('itemDrawer').classList.remove('open');
+  document.getElementById('drawerBackdrop').classList.remove('open');
+}}
+
+document.getElementById('drawerClose').onclick = closeDrawer;
+document.getElementById('drawerBackdrop').onclick = closeDrawer;
+document.addEventListener('click', e => {{
+  const pill = e.target.closest('.step-pill');
+  if (pill && pill.dataset.itemId) {{
+    openItemDrawer(pill.dataset.itemId, pill.dataset.itemName);
+  }}
+}});
+
+function refresh() {{
+  const q = document.getElementById('searchInput').value;
+  if (currentTab === 'chains') renderChains(q);
+  else if (currentTab === 'nodes') renderNodes(q);
+  else if (currentTab === 'recipes') renderRecipes(q);
+}}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {{
+  btn.onclick = () => {{
+    currentTab = btn.dataset.tab;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+    ['chains','nodes','recipes','reactions'].forEach(t => {{
+      document.getElementById('view-' + t).classList.toggle('hidden', t !== currentTab);
+    }});
+    mf.classList.toggle('hidden', currentTab !== 'recipes');
+    refresh();
+  }};
+}});
+
+document.getElementById('searchInput').addEventListener('input', refresh);
+mf.addEventListener('change', refresh);
+
+renderChains('');
+renderReactions();
 </script>
 </body>
 </html>
 """
-    OUT_HTML.write_text(html, encoding="utf-8")
 
 
 def main() -> None:
-    data = build_tech_tree_data()
-    # Save slim JSON for in-game Java UegTechTreeScreen (exclude base64 webIcons!)
-    game_json = {k: v for k, v in data.items() if k != "webIcons"}
+    data, all_recipes = build_tech_tree_data()
     OUT_JSON.parent.mkdir(parents=True, exist_ok=True)
-    OUT_JSON.write_text(json.dumps(game_json, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    write_web_app(data)
-    print(f"[OK] Generated {OUT_JSON.relative_to(ROOT)} ({len(data['nodes'])} nodes, {len(data['reactions'])} reactions)")
-    print(f"[OK] Generated {OUT_HTML.relative_to(ROOT)} ({OUT_HTML.stat().st_size / 1024:.1f} KB, {len(data['webIcons'])} embedded pixel icons)")
+    OUT_JSON.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    icons = collect_icons(data, all_recipes)
+    OUT_HTML.parent.mkdir(parents=True, exist_ok=True)
+    html = build_developer_html(data, all_recipes, icons)
+    OUT_HTML.write_text(html, encoding="utf-8")
+
+    print(f"[OK] Generated {OUT_JSON.relative_to(ROOT)} ({len(data['nodes'])} nodes with step-by-step chains, {len(data['reactions'])} reactions)")
+    print(f"[OK] Generated {OUT_HTML.relative_to(ROOT)} ({len(html.encode('utf-8')) / 1024:.1f} KB, {len(all_recipes)} real recipes, {len(icons)} embedded pixel icons)")
 
 
 if __name__ == "__main__":

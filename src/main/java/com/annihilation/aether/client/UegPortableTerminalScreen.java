@@ -219,10 +219,89 @@ public class UegPortableTerminalScreen extends Screen {
         }
     }
 
+    private List<MachineRecipeCatalog.MachineSummary> visibleMachines() {
+        if (ClientResearchCache.isCreativeBypass()) {
+            return machines;
+        }
+        int maxEra = ClientResearchCache.getMaxUnlockedEra();
+        List<MachineRecipeCatalog.MachineSummary> out = new ArrayList<>();
+        for (MachineRecipeCatalog.MachineSummary ms : machines) {
+            if (ms.era() <= maxEra) {
+                out.add(ms);
+            }
+        }
+        return out;
+    }
+
+    private boolean isElementUnlocked(ElementType el) {
+        if (ClientResearchCache.isCreativeBypass()) return true;
+        return (ClientResearchCache.getElementMask() & (1 << el.ordinal())) != 0;
+    }
+
+    private boolean isItemDiscovered(Item item) {
+        if (item == null || ClientResearchCache.isCreativeBypass()) return true;
+        Identifier id = Registries.ITEM.getId(item);
+        if (!Annihilation.MOD_ID.equals(id.getNamespace())) {
+            return true;
+        }
+        // 1) 背包已持有过该物品
+        if (this.client != null && this.client.player != null) {
+            var inv = this.client.player.getInventory();
+            for (int i = 0; i < inv.size(); i++) {
+                if (inv.getStack(i).isOf(item)) {
+                    return true;
+                }
+            }
+        }
+        // 2) E0 基础工具、算力终端、启动光盘与基础金属材料始终可见
+        String p = id.getPath();
+        if (p.equals("forging_hammer") || p.equals("file") || p.equals("pliers")
+                || p.equals("data_research_terminal") || p.equals("startup_disc")
+                || p.equals("steel_ingot") || p.equals("steel_block") || p.equals("steel_nugget")
+                || p.equals("steel_plate") || p.equals("steel_gear") || p.equals("steel_coil")
+                || p.equals("steel_dust") || p.equals("copper_nugget")
+                || p.endsWith("_ore")) {
+            return true;
+        }
+        for (String bm : new String[]{"iron_", "copper_", "gold_", "tin_", "silver_", "aluminium_", "lead_", "nickel_", "cobalt_", "chromium_", "tungsten_"}) {
+            if (p.startsWith(bm) && (p.endsWith("_ingot") || p.endsWith("_dust") || p.endsWith("_block")
+                    || p.endsWith("_nugget") || p.endsWith("_plate") || p.endsWith("_gear") || p.endsWith("_coil"))) {
+                return true;
+            }
+        }
+        // 3) 出现在已破译的机器工艺单中
+        for (MachineRecipeCatalog.MachineSummary ms : visibleMachines()) {
+            for (MachineRecipeCatalog.RecipeCard c : MachineRecipeCatalog.recipesFor(ms.id())) {
+                if (!ClientResearchCache.isUnlocked(c.requiredEra(), c.requiredElement())) continue;
+                for (MachineRecipeCatalog.SlotEntry se : c.inputs()) {
+                    if (se.matches(item)) return true;
+                }
+                for (MachineRecipeCatalog.SlotEntry se : c.outputs()) {
+                    if (se.matches(item)) return true;
+                }
+            }
+        }
+        // 4) 已在原版配方书中解锁了该物品的合成配方
+        if (this.client != null && this.client.player != null && this.client.world != null) {
+            var book = this.client.player.getRecipeBook();
+            var regs = this.client.world.getRegistryManager();
+            for (RecipeEntry<?> entry : this.client.world.getRecipeManager().values()) {
+                if (book.contains(entry)) {
+                    ItemStack out = entry.value().getResult(regs);
+                    if (out != null && out.isOf(item)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     private void rebuildFilteredItems(String query) {
         filteredItems.clear();
         String q = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
         for (Item item : allIndexedItems) {
+            if (!isItemDiscovered(item)) continue;
             if (q.isEmpty()) {
                 if (Annihilation.MOD_ID.equals(Registries.ITEM.getId(item).getNamespace())) {
                     filteredItems.add(item);
@@ -235,7 +314,8 @@ public class UegPortableTerminalScreen extends Screen {
                 }
             }
         }
-        if (this.selectedItem != null && !filteredItems.contains(this.selectedItem) && q.isEmpty()) {
+        if (this.selectedItem != null && isItemDiscovered(this.selectedItem)
+                && !filteredItems.contains(this.selectedItem) && q.isEmpty()) {
             filteredItems.add(0, this.selectedItem);
         }
     }
@@ -250,11 +330,14 @@ public class UegPortableTerminalScreen extends Screen {
         lookupPage = 0;
         if (target == null) return;
 
-        // 1) 扫描全部 MachineRecipeCatalog 机器工艺单（支持多变体全匹配）
+        // 1) 扫描已破译的 MachineRecipeCatalog 机器工艺单（严禁剧透未探索纪元/元素蓝图）
         Set<String> seenSrc = new LinkedHashSet<>();
         Set<String> seenUse = new LinkedHashSet<>();
-        for (MachineRecipeCatalog.MachineSummary ms : machines) {
+        for (MachineRecipeCatalog.MachineSummary ms : visibleMachines()) {
             for (MachineRecipeCatalog.RecipeCard c : MachineRecipeCatalog.recipesFor(ms.id())) {
+                if (!ClientResearchCache.isUnlocked(c.requiredEra(), c.requiredElement())) {
+                    continue;
+                }
                 boolean matchesIn = false;
                 for (MachineRecipeCatalog.SlotEntry se : c.inputs()) {
                     if (se.matches(target)) {
@@ -312,6 +395,13 @@ public class UegPortableTerminalScreen extends Screen {
                 }
                 boolean producesTarget = out.isOf(target);
                 if (!producesTarget && !usesTarget) continue;
+                // 生存模式严格防剧透：未解锁的模组配方不提前显示在查物列表中
+                if (!ClientResearchCache.isCreativeBypass() && Annihilation.MOD_ID.equals(entry.id().getNamespace())) {
+                    boolean unlockedInBook = mc.player != null && mc.player.getRecipeBook().contains(entry);
+                    if (!unlockedInBook && !isItemDiscovered(out.getItem())) {
+                        continue;
+                    }
+                }
 
                 String rTypeName = formatRecipeType(Registries.RECIPE_TYPE.getId(recipe.getType()));
                 LookupRecipe lr;
@@ -880,7 +970,7 @@ public class UegPortableTerminalScreen extends Screen {
         };
     }
 
-    /* ---------- Tab 1: 机器分槽量化配方查询 ---------- */
+    /* ---------- Tab 1: 机器分槽量化配方查询（仅显示已探索破译设备与蓝图） ---------- */
     private void renderMachinesTab(DrawContext ctx, int left, int top, int mouseX, int mouseY) {
         int listX = left + 10;
         int listY = top + 34;
@@ -888,11 +978,18 @@ public class UegPortableTerminalScreen extends Screen {
         int rowH = 16;
         int visible = 12;
 
+        List<MachineRecipeCatalog.MachineSummary> visMachines = visibleMachines();
         ctx.fill(listX, listY, listX + listW, top + PANEL_H - 12, THEME.bgSubpanel());
+        if (visMachines.isEmpty()) {
+            ctx.drawText(this.textRenderer, Text.literal("暂无已破译设备"), listX + 8, listY + 12, THEME.textSecondary(), false);
+            return;
+        }
+        selectedMachineIdx = Math.max(0, Math.min(visMachines.size() - 1, selectedMachineIdx));
+        machineScroll = Math.max(0, Math.min(Math.max(0, visMachines.size() - visible), machineScroll));
         for (int i = 0; i < visible; i++) {
             int idx = machineScroll + i;
-            if (idx >= machines.size()) break;
-            MachineRecipeCatalog.MachineSummary ms = machines.get(idx);
+            if (idx >= visMachines.size()) break;
+            MachineRecipeCatalog.MachineSummary ms = visMachines.get(idx);
             int ry = listY + 3 + i * rowH;
             boolean sel = (idx == selectedMachineIdx);
             boolean hov = UegPrimitives.isInside(mouseX, mouseY, listX + 2, ry, listW - 4, rowH - 1);
@@ -903,24 +1000,40 @@ public class UegPortableTerminalScreen extends Screen {
             ctx.drawText(this.textRenderer, Text.literal(this.textRenderer.trimToWidth(txt, listW - 8)),
                     listX + 5, ry + 4, sel ? 0xFFFFFFFF : THEME.textPrimary(), false);
         }
+        int hiddenM = machines.size() - visMachines.size();
+        if (hiddenM > 0) {
+            ctx.drawText(this.textRenderer, Text.literal("未探索设备已隐藏: " + hiddenM + "台"),
+                    listX + 5, top + PANEL_H - 22, 0xFF6B85A4, false);
+        }
 
         int rx = listX + listW + 8;
         int rw = PANEL_W - (rx - left) - 10;
         int rh = PANEL_H - 46;
         ctx.fill(rx, listY, rx + rw, listY + rh, THEME.bgSubpanel());
 
-        MachineRecipeCatalog.MachineSummary cur = machines.get(Math.min(selectedMachineIdx, machines.size() - 1));
-        List<MachineRecipeCatalog.RecipeCard> cards = MachineRecipeCatalog.recipesFor(cur.id());
+        MachineRecipeCatalog.MachineSummary cur = visMachines.get(selectedMachineIdx);
+        List<MachineRecipeCatalog.RecipeCard> allCards = MachineRecipeCatalog.recipesFor(cur.id());
+        List<MachineRecipeCatalog.RecipeCard> cards = new ArrayList<>();
+        for (MachineRecipeCatalog.RecipeCard rc : allCards) {
+            if (ClientResearchCache.isUnlocked(rc.requiredEra(), rc.requiredElement())) {
+                cards.add(rc);
+            }
+        }
         ctx.fill(rx, listY, rx + rw, listY + 16, THEME.bgPanel());
         ctx.drawText(this.textRenderer, Text.literal(cur.nameZh() + "（点图标查来源/用途）"), rx + 6, listY + 4, THEME.accentPrimary(), true);
 
-        if (cards.isEmpty()) {
+        if (allCards.isEmpty()) {
             ctx.drawText(this.textRenderer, Text.literal("该设备为多方块/自动运行终端，无需固定输入配方"), rx + 8, listY + 26, THEME.textSecondary(), false);
+            return;
+        }
+        if (cards.isEmpty()) {
+            ctx.drawText(this.textRenderer, Text.literal("[未探索] 需在算力终端破译对应纪元/元素蓝图"),
+                    rx + 10, listY + 32, 0xFFFF7878, true);
             return;
         }
         machineRecipePage = Math.max(0, Math.min(cards.size() - 1, machineRecipePage));
         MachineRecipeCatalog.RecipeCard c = cards.get(machineRecipePage);
-        boolean unlocked = ClientResearchCache.isUnlocked(c.requiredEra(), c.requiredElement());
+        boolean unlocked = true;
 
         if (!unlocked) {
             ctx.drawText(this.textRenderer, Text.literal("[加密] 需在算力终端破译 E" + c.requiredEra()),
@@ -1164,36 +1277,44 @@ public class UegPortableTerminalScreen extends Screen {
         gy += 14;
         for (int i = 0; i < ElementType.VALUES.length; i++) {
             ElementType el = ElementType.VALUES[i];
+            boolean unl = isElementUnlocked(el);
             int bx = gx + (i % 6) * 62;
             int by = gy + (i / 6) * 24;
-            boolean isA = (el == elPrimary);
-            boolean isB = (el == elSecondary);
+            boolean isA = unl && (el == elPrimary);
+            boolean isB = unl && (el == elSecondary);
             ctx.fill(bx, by, bx + 58, by + 20, (isA || isB) ? el.primaryColor() : THEME.borderDim());
-            ctx.fill(bx + 1, by + 1, bx + 57, by + 19, THEME.bgSubpanel());
-            ctx.fill(bx + 2, by + 4, bx + 5, by + 16, el.primaryColor());
-            String tag = el.nameZh() + (isA ? "[A]" : (isB ? "[B]" : ""));
-            ctx.drawText(this.textRenderer, Text.literal(tag), bx + 8, by + 6, 0xFFFFFFFF, isA || isB);
+            ctx.fill(bx + 1, by + 1, bx + 57, by + 19, unl ? THEME.bgSubpanel() : 0xFF0A111D);
+            ctx.fill(bx + 2, by + 4, bx + 5, by + 16, unl ? el.primaryColor() : 0xFF394C63);
+            String tag = unl ? (el.nameZh() + (isA ? "[A]" : (isB ? "[B]" : ""))) : "???";
+            ctx.drawText(this.textRenderer, Text.literal(tag), bx + 8, by + 6, unl ? 0xFFFFFFFF : 0xFF607690, isA || isB);
         }
 
         int cy = gy + 54;
         ctx.fill(gx, cy, left + PANEL_W - 12, cy + 48, THEME.bgSubpanel());
-        ctx.drawText(this.textRenderer, Text.literal("元素 A：" + elPrimary.nameZh() + " (" + elPrimary.nameEn() + ")  |  精炼：" + elPrimary.route().labelZh()),
-                gx + 8, cy + 7, elPrimary.primaryColor(), true);
-        drawInteractiveItem(ctx, new ItemStack(AetherItems.crude(elPrimary)), gx + 10, cy + 24, mouseX, mouseY);
-        ctx.drawText(this.textRenderer, Text.literal("→"), gx + 32, cy + 28, THEME.accentPrimary(), false);
-        drawInteractiveItem(ctx, new ItemStack(AetherItems.refined(elPrimary)), gx + 44, cy + 24, mouseX, mouseY);
-        ctx.drawText(this.textRenderer, Text.literal("→"), gx + 66, cy + 28, THEME.accentPrimary(), false);
-        drawInteractiveItem(ctx, new ItemStack(AetherItems.compact(elPrimary)), gx + 78, cy + 24, mouseX, mouseY);
-        ctx.drawText(this.textRenderer, Text.literal("神兵："), gx + 114, cy + 28, THEME.textSecondary(), false);
-        drawInteractiveItem(ctx, new ItemStack(AetherItems.ELEMENT_BLADES.get(elPrimary)), gx + 148, cy + 24, mouseX, mouseY);
-        drawInteractiveItem(ctx, new ItemStack(AetherItems.ELEMENT_RAILBOWS.get(elPrimary)), gx + 170, cy + 24, mouseX, mouseY);
-        drawInteractiveItem(ctx, new ItemStack(AetherItems.ELEMENT_ARTIFACTS.get(elPrimary)), gx + 192, cy + 24, mouseX, mouseY);
+        if (!isElementUnlocked(elPrimary)) {
+            ctx.drawText(this.textRenderer, Text.literal("🔒 尚未破译任何本征元素圣所芯片"), gx + 10, cy + 12, 0xFFFF8888, true);
+            ctx.drawText(this.textRenderer, Text.literal("请在 E3+ 探索超级分研院获取统御定标芯片并在算力终端破译"), gx + 10, cy + 28, THEME.textSecondary(), false);
+        } else {
+            ctx.drawText(this.textRenderer, Text.literal("元素 A：" + elPrimary.nameZh() + " (" + elPrimary.nameEn() + ")  |  精炼：" + elPrimary.route().labelZh()),
+                    gx + 8, cy + 7, elPrimary.primaryColor(), true);
+            drawInteractiveItem(ctx, new ItemStack(AetherItems.crude(elPrimary)), gx + 10, cy + 24, mouseX, mouseY);
+            ctx.drawText(this.textRenderer, Text.literal("→"), gx + 32, cy + 28, THEME.accentPrimary(), false);
+            drawInteractiveItem(ctx, new ItemStack(AetherItems.refined(elPrimary)), gx + 44, cy + 24, mouseX, mouseY);
+            ctx.drawText(this.textRenderer, Text.literal("→"), gx + 66, cy + 28, THEME.accentPrimary(), false);
+            drawInteractiveItem(ctx, new ItemStack(AetherItems.compact(elPrimary)), gx + 78, cy + 24, mouseX, mouseY);
+            ctx.drawText(this.textRenderer, Text.literal("神兵："), gx + 114, cy + 28, THEME.textSecondary(), false);
+            drawInteractiveItem(ctx, new ItemStack(AetherItems.ELEMENT_BLADES.get(elPrimary)), gx + 148, cy + 24, mouseX, mouseY);
+            drawInteractiveItem(ctx, new ItemStack(AetherItems.ELEMENT_RAILBOWS.get(elPrimary)), gx + 170, cy + 24, mouseX, mouseY);
+            drawInteractiveItem(ctx, new ItemStack(AetherItems.ELEMENT_ARTIFACTS.get(elPrimary)), gx + 192, cy + 24, mouseX, mouseY);
+        }
 
         int ry = cy + 56;
         ctx.fill(gx, ry, left + PANEL_W - 12, top + PANEL_H - 12, THEME.bgSubpanel());
-        ElementReaction rxn = ElementReaction.lookup(elPrimary, elSecondary);
+        ElementReaction rxn = (isElementUnlocked(elPrimary) && isElementUnlocked(elSecondary))
+                ? ElementReaction.lookup(elPrimary, elSecondary)
+                : null;
         if (rxn == null) {
-            ctx.drawText(this.textRenderer, Text.literal("请右键点击另一个不同元素，查看双元素反应"), gx + 10, ry + 18, THEME.textSecondary(), false);
+            ctx.drawText(this.textRenderer, Text.literal("需同时破译两个不同元素，再左/右键选中即可查阅双元素反应"), gx + 10, ry + 18, THEME.textSecondary(), false);
         } else {
             ctx.drawText(this.textRenderer,
                     Text.literal(elPrimary.nameZh() + " + " + elSecondary.nameZh() + "  →  " + rxn.nameZh() + " (" + rxn.nameEn() + ")"),
@@ -1226,9 +1347,25 @@ public class UegPortableTerminalScreen extends Screen {
         int lh = PANEL_H - 84;
         ctx.fill(x, ly, x + w, ly + lh, THEME.bgSubpanel());
 
-        List<MonumentSyncPayload.Entry> list = ClientMonumentCache.entries();
+        List<MonumentSyncPayload.Entry> rawList = ClientMonumentCache.entries();
+        List<MonumentSyncPayload.Entry> list = new ArrayList<>();
+        int curEra = ClientResearchCache.getMaxUnlockedEra();
+        for (MonumentSyncPayload.Entry e : rawList) {
+            if (ClientResearchCache.isCreativeBypass()) {
+                list.add(e);
+            } else {
+                String dim = e.dimensionId() == null ? "" : e.dimensionId();
+                int reqEra = dim.contains("aether") ? 4 : (dim.contains("wasteland") ? 2 : 3);
+                if (curEra >= reqEra) {
+                    list.add(e);
+                }
+            }
+        }
         if (list.isEmpty()) {
-            ctx.drawText(this.textRenderer, Text.literal("正在与服务器同步当前存档唯一遗迹星图..."), x + 10, ly + 18, THEME.textSecondary(), false);
+            ctx.drawText(this.textRenderer, Text.literal(rawList.isEmpty()
+                    ? "正在与服务器同步当前存档唯一遗迹星图..."
+                    : "🔒 当前纪元（E" + curEra + "）尚未破译跨维星图坐标（E2 起逐步解锁）"),
+                    x + 10, ly + 18, THEME.textSecondary(), false);
             return;
         }
         int visible = 8;
@@ -1381,10 +1518,11 @@ public class UegPortableTerminalScreen extends Screen {
         }
 
         if (activeTab == 1) {
+            List<MachineRecipeCatalog.MachineSummary> visMachines = visibleMachines();
             int listX = left + 10, listY = top + 34, listW = 142;
             for (int i = 0; i < 12; i++) {
                 int idx = machineScroll + i;
-                if (idx >= machines.size()) break;
+                if (idx >= visMachines.size()) break;
                 if (button == 0 && UegPrimitives.isInside(mx, my, listX + 2, listY + 3 + i * 16, listW - 4, 15)) {
                     selectedMachineIdx = idx;
                     machineRecipePage = 0;
@@ -1445,6 +1583,7 @@ public class UegPortableTerminalScreen extends Screen {
         } else if (activeTab == 3) {
             int gx = left + 12, gy = top + 48;
             for (int i = 0; i < ElementType.VALUES.length; i++) {
+                if (!isElementUnlocked(ElementType.VALUES[i])) continue;
                 int bx = gx + (i % 6) * 62;
                 int by = gy + (i / 6) * 24;
                 if (UegPrimitives.isInside(mx, my, bx, by, 58, 20)) {

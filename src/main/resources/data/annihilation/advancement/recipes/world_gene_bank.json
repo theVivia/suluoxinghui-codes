@@ -1,0 +1,65 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "annihilation:world_gene_bank"
+      }
+    },
+    "has_mat_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "annihilation:world_gene_seed"
+          }
+        ]
+      }
+    },
+    "has_mat_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "annihilation:duality_catalyst"
+          }
+        ]
+      }
+    },
+    "has_mat_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "annihilation:aether_plate"
+          }
+        ]
+      }
+    },
+    "has_mat_3": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "annihilation:annihilation_alloy_casing"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_mat_0",
+      "has_mat_1",
+      "has_mat_2",
+      "has_mat_3"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "annihilation:world_gene_bank"
+    ]
+  }
+}

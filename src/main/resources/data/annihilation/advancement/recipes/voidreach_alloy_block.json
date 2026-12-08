@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "annihilation:voidreach_alloy_block"
+      }
+    },
+    "has_mat_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "annihilation:voidreach_alloy_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_mat_0"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "annihilation:voidreach_alloy_block"
+    ]
+  }
+}

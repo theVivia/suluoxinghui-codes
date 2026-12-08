@@ -1,0 +1,54 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "annihilation:birtho_artifact"
+      }
+    },
+    "has_mat_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "annihilation:birtho_compact"
+          }
+        ]
+      }
+    },
+    "has_mat_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "annihilation:aether_ingot"
+          }
+        ]
+      }
+    },
+    "has_mat_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "annihilation:aether_coil"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_mat_0",
+      "has_mat_1",
+      "has_mat_2"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "annihilation:birtho_artifact"
+    ]
+  }
+}

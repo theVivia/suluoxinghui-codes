@@ -1,54 +1,55 @@
 {
-  "version": "v5.8",
-  "title": "湮灭：以太纪元 · 全景科技树",
+  "schemaVersion": 2,
+  "title": "湮灭：以太纪元 · 细节工艺科技树",
+  "subtitle": "Annihilation: Aether Era — E0~E6 逐步骤工艺链",
   "eras": [
     {
       "era": 0,
       "code": "E0",
       "name": "休眠苏醒",
-      "subtitle": "开局算力终端与原始冶金",
+      "subtitle": "开局算力终端与手工冶金",
       "color": "#94A3B8"
     },
     {
       "era": 1,
       "code": "E1",
       "name": "重工重启",
-      "subtitle": "星辉重工钢外壳、燃炉产能与基础加工",
+      "subtitle": "钢外壳、燃炉产能机与 Mk.I 六机",
       "color": "#38BDF8"
     },
     {
       "era": 2,
       "code": "E2",
       "name": "雷纹与核废土",
-      "subtitle": "氯碱化工、冷却循环与旧世折跃",
+      "subtitle": "雷纹外壳、氯碱制酸、冷却液与废土折跃",
       "color": "#F59E0B"
     },
     {
       "era": 3,
       "code": "E3",
       "name": "暮影与裂变",
-      "subtitle": "核裂变电站、EP 光谱捕集与分研院",
+      "subtitle": "暮影外壳、核裂变电站、EP 捕集与分研院",
       "color": "#34D399"
     },
     {
       "era": 4,
       "code": "E4",
       "name": "恒星与彼岸",
-      "subtitle": "聚变太阳、单晶硅、元素神兵与以太彼岸",
+      "subtitle": "星核外壳、托卡马克聚变、单晶硅与以太彼岸",
       "color": "#A78BFA"
     },
     {
       "era": 5,
       "code": "E5",
       "name": "虚界奇点",
-      "subtitle": "反物质对撞、奇点坍缩与双界星港决战",
+      "subtitle": "虚界外壳、反物质对撞、奇点与星港决战",
       "color": "#F472B6"
     },
     {
       "era": 6,
       "code": "E6",
       "name": "湮灭双冠",
-      "subtitle": "湮灭神兵神甲、虚空造物炉与世界基因库",
+      "subtitle": "湮灭外壳、湮灭神装、空元造物炉与双环复原",
       "color": "#FDE047"
     }
   ],
@@ -80,7 +81,7 @@
       "zh": "火",
       "en": "Pyro",
       "era": 3,
-      "route": "湿法酸浸与逆流萃取",
+      "route": "湿法酸浸 + P507 逆流萃取",
       "color": "#FF3000",
       "dim": "主世界"
     },
@@ -89,7 +90,7 @@
       "zh": "冰",
       "en": "Cryo",
       "era": 3,
-      "route": "深冷精馏",
+      "route": "林德双塔深冷精馏",
       "color": "#C8FFFD",
       "dim": "主世界"
     },
@@ -98,7 +99,7 @@
       "zh": "水",
       "en": "Hydro",
       "era": 3,
-      "route": "深冷精馏",
+      "route": "林德双塔深冷精馏",
       "color": "#3151DB",
       "dim": "主世界"
     },
@@ -107,7 +108,7 @@
       "zh": "雷",
       "en": "Electro",
       "era": 3,
-      "route": "湿法酸浸与逆流萃取",
+      "route": "湿法酸浸 + P507 逆流萃取",
       "color": "#DE00FF",
       "dim": "主世界"
     },
@@ -116,7 +117,7 @@
       "zh": "风",
       "en": "Anemo",
       "era": 4,
-      "route": "深冷精馏",
+      "route": "林德双塔深冷精馏",
       "color": "#B2FFEA",
       "dim": "主世界"
     },
@@ -125,7 +126,7 @@
       "zh": "地",
       "en": "Geo",
       "era": 4,
-      "route": "湿法酸浸与逆流萃取",
+      "route": "湿法酸浸 + P507 逆流萃取",
       "color": "#FFDE00",
       "dim": "核废土旧世"
     },
@@ -134,7 +135,7 @@
       "zh": "木",
       "en": "Dendro",
       "era": 4,
-      "route": "超临界真空冻干",
+      "route": "-80°C 超临界真空冻干（热敏严禁进电炉）",
       "color": "#416B22",
       "dim": "主世界"
     },
@@ -143,7 +144,7 @@
       "zh": "光",
       "en": "Optico",
       "era": 4,
-      "route": "单晶拉制",
+      "route": "柴氏单晶拉制炉",
       "color": "#FFFFFF",
       "dim": "以太彼岸"
     },
@@ -152,7 +153,7 @@
       "zh": "生",
       "en": "Birtho",
       "era": 5,
-      "route": "超临界真空冻干",
+      "route": "-80°C 超临界真空冻干（热敏严禁进电炉）",
       "color": "#65FF70",
       "dim": "主世界"
     },
@@ -161,7 +162,7 @@
       "zh": "凋",
       "en": "Deatho",
       "era": 5,
-      "route": "超临界真空冻干",
+      "route": "-80°C 超临界真空冻干（热敏严禁进电炉）",
       "color": "#A88A76",
       "dim": "核废土旧世"
     },
@@ -517,13 +518,18 @@
       "row": 0.5,
       "frame": "goal",
       "title": "UEG 数据衍化算力终端",
-      "description": "在沙漏裂隙灾变后的破碎主世界苏醒：放置【UEG 数据衍化算力终端】并投入【休眠舱启动光盘】，零耗能破译 E1 蓝图（附 16 份应急口粮）。",
-      "unlockHint": "在破碎废土主世界苏醒：放置算力终端并投入启动光盘零耗能解锁 E1",
+      "description": "放置【UEG 数据衍化算力终端】投入【休眠舱启动光盘】零耗能破译 E1 蓝图；用铁锭制锻造锤/锉刀/钳子手工处理全 12 种基础金属与钢。",
+      "unlockHint": "放置算力终端并投入启动光盘零耗能解锁 E1",
       "icon": "annihilation:data_research_terminal",
       "parents": [],
+      "chains": [
+        "开局休眠舱启动光盘 ─(算力终端 I1 槽 · 0耗能)→ 解锁 E1 工业蓝图",
+        "铁锭+木棍 ─(工作台)→ 锻造锤(块→板) / 锉刀(锭→齿) / 钳子(粒→圈)",
+        "全 12 种基础金属+钢：原矿 ─(熔炉)→ 金属锭 ─(9×块→锻造锤)→ 金属板 | ─(锉刀)→ 齿轮 | ─(9粒→钳子)→ 线圈"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "铁锭 ×5",
             "玻璃板 ×1",
@@ -543,17 +549,20 @@
       "row": 6.2,
       "frame": "task",
       "title": "UEG 136 种科幻建筑与内饰",
-      "description": "解锁并制造暗钛装甲、微晶白瓷、氧化铜桁架、11 元素发光徽章砖与量子吊灯/休眠舱等 136 种定制 3D 建材。",
-      "unlockHint": "使用切石机用常见建材批量加工 136 种 UEG 科幻建筑与 3D 内饰方块",
+      "description": "切石机加工暗钛装甲、微晶白瓷、氧化铜桁架、11 元素徽章砖与 3D 家具。",
+      "unlockHint": "使用切石机批量加工 136 种 UEG 科幻建筑与 3D 内饰",
       "icon": "annihilation:ueg_element_orrery",
       "parents": [
         "e0_terminal"
       ],
+      "chains": [
+        "铁锭 / 铜锭 / 石头 / 玻璃 ─(切石机)→ 136 种 UEG 科幻建筑块与 3D 定制家具"
+      ],
       "recipes": [
         {
-          "kind": "切石机加工",
+          "kind": "切石机",
           "inputs": [
-            "铜锭"
+            "铜锭 ×1"
           ],
           "output": "UEG 微缩十一元素天体仪 ×4"
         }
@@ -574,9 +583,15 @@
       "parents": [
         "e0_terminal"
       ],
+      "chains": [
+        "铁锭 ─(高炉/电炉)→ 钢锭 ─(×9)→ 钢块 ─(锻造锤)→ 钢板",
+        "钢锭 ─(锉刀)→ 钢齿轮；铜锭 ─(工作台)→ 9铜粒 ─(钳子)→ 铜线圈",
+        "红石×6 + 铜线圈×2 + 钢板×1 ─(工作台)→ 基础电路板",
+        "钢板×4 + 基础电路板×2 + 钢齿轮×2 + 钢块×1 ─(工作台)→ 钢外壳 ×2"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "钢板 ×4",
             "基础电路板 ×2",
@@ -597,14 +612,19 @@
       "frame": "task",
       "title": "第一束工业能流",
       "description": "制造燃炉产能机并搭建 E1 Mk.I 重工产线",
-      "unlockHint": "搭建燃炉产能机与导能管网，输出第一束稳定工业能流",
+      "unlockHint": "搭建燃炉产能机与导能管网，输出第一束工业能流",
       "icon": "annihilation:furnace_generator",
       "parents": [
         "root"
       ],
+      "chains": [
+        "钢外壳×2 + 钢板×1 + 铁齿轮×2 + 铜线圈×2 + 熔炉×1 + 红石×1 ─(工作台)→ 燃炉产能机 (1,200 E/t)",
+        "原矿/深板岩矿 ─(粉碎机 Mk.X: 1→X粉)→ 矿粉 ─(电炉)→ 金属锭 ─(×9)→ 金属块 ─(板材压制机)→ 金属板",
+        "金属锭 ─(齿轮加工机)→ 金属齿轮；金属锭→9粒 ─(线圈成型器)→ 金属线圈"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "钢制机器外壳 ×2",
             "钢板 ×1",
@@ -626,15 +646,20 @@
       "row": 2.8,
       "frame": "goal",
       "title": "架空输能能网与无线供能桩",
-      "description": "使用【UEG 超导拉线卷轴】消耗全部 19 种金属/合金/以太/超导线圈拉设对应材质物理悬链导线（18~64m，8k~500M E/t，副手放线圈可直接指定），配合【UEG 输能中继塔】【UEG 无线供能桩】【UEG 通用能量充能底座】与【UEG 多功能工程调试拆解器】构筑全场无管线工业园区。",
-      "unlockHint": "架设 19 种线圈独立物理导线、输能中继塔、12m 无线供能桩、通用充能底座与多功能工程拆解器",
+      "description": "拉线卷轴消耗 19 种线圈架设物理悬链导线（18~64m，8k~500M E/t），配合中继塔（纯有线）、12m 无线供能桩与充能底座供能。",
+      "unlockHint": "架设 19 种线圈物理导线、中继塔、12m 无线供能桩与充能底座",
       "icon": "annihilation:ueg_wireless_power_hub",
       "parents": [
         "e1_power"
       ],
+      "chains": [
+        "19 种金属/合金/以太/超导线圈 + UEG 拉线卷轴 ─(右键中继塔/接线柱/机器)→ 物理架空导线 (8k~500M E/t)",
+        "UEG 无线供能桩 ─(接入导线或能量管)→ 半径 12m × ±6m 自动无线供能整座厂房",
+        "UEG 通用能量充能底座 ─(站立或右键/丢入神兵)→ 高速无线/旋转充能"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "钢线圈 ×2",
             "红石块 ×1",
@@ -655,15 +680,19 @@
       "row": 1.3,
       "frame": "goal",
       "title": "算力配件 Mk.I ~ Mk.IV",
-      "description": "制造并插入算力终端 CAT 槽，逐阶破译 E2 化工与核能、E3 裂变与元素、E4 聚变与以太彼岸、E5-E6 终局科技。",
+      "description": "制造并插入算力终端 CAT 槽，逐阶破译 E2~E6 纪元蓝图。",
       "unlockHint": "在终端 CAT 槽依次安装 Mk.I~Mk.IV 算力配件以解锁 E2~E6 纪元",
       "icon": "annihilation:compute_module_t1",
       "parents": [
         "e1_power"
       ],
+      "chains": [
+        "算力配件 Mk.I (E2·1.5×) → Mk.II (E3·2.5×) → Mk.III (E4·4×) → Mk.IV (E5-6·8×)",
+        "插入算力终端 CAT 槽 (不消耗) + I1 槽投入时代外壳/样本 ─(演算)→ 全服永久破译高纪元蓝图"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "钢板 ×4",
             "红石 ×2",
@@ -690,9 +719,15 @@
         "e1_power",
         "cat_upgrades"
       ],
+      "chains": [
+        "铜锭×3 + 锡锭×3 + 红石块×1 ─(合金冶炼炉 Mk.I)→ 雷纹合金锭",
+        "雷纹合金锭 ─(×9块→压板机)→ 雷纹板 | ─(切齿机)→ 雷纹齿轮 | ─(×9粒→绕线机)→ 雷纹线圈",
+        "红石 + 雷纹板 + 雷纹线圈 ─(工作台)→ 雷纹电路板",
+        "钢外壳 + 雷纹板 + 雷纹齿轮 + 雷纹电路板 ─(工作台)→ 雷纹合金外壳 (解锁 Mk.II 与 E2 化工)"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "雷纹合金板 ×4",
             "雷纹电路板 ×2",
@@ -718,9 +753,12 @@
       "parents": [
         "e2_key"
       ],
+      "chains": [
+        "水 + 盐/矿粉 ─(工业电解槽)→ 烧碱 / 氯气 / 氢气 / 高产铝锭 (霍尔电解)"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "铜线圈 ×3",
             "钢板 ×2",
@@ -741,14 +779,17 @@
       "frame": "task",
       "title": "氟化冷却循环",
       "description": "制造冷却液加工器，为裂变核能与深冷精馏提供核心冷媒",
-      "unlockHint": "建造冷却液处理机，建立核能与高能机器的氟化冷却循环",
+      "unlockHint": "建造冷却液加工器，建立氟化冷却循环",
       "icon": "annihilation:coolant_processor",
       "parents": [
         "e2_key"
       ],
+      "chains": [
+        "萤石矿 ─(粉碎机)→ 萤石粉 + 水 ─(冷却液加工器)→ 工业冷却液 (供裂变堆/深冷塔/以太塔)"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "雷纹合金板 ×4",
             "水桶 ×1",
@@ -770,14 +811,18 @@
       "frame": "task",
       "title": "浓硫酸与氢氟酸之海",
       "description": "建造衬铅湿法酸浸与氟化釜，解锁萤石制 AHF 与酸浸工艺",
-      "unlockHint": "建造化学酸浸釜，量产浓硫酸与氢氟酸",
+      "unlockHint": "建造湿法制酸釜与酸浸反应釜，量产浓硫酸与氢氟酸",
       "icon": "annihilation:chemical_leaching_reactor",
       "parents": [
         "chlor_alkali"
       ],
+      "chains": [
+        "硫粉 + 水 ─(湿法制酸釜)→ 浓硫酸；萤石粉 + 浓硫酸 ─(湿法制酸釜)→ 氢氟酸 (AHF)",
+        "粗精矿/乏燃料棒 + 浓酸 ─(酸浸反应釜)→ 高纯浸出液 / PUREX 回收空棒与贫铀"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "铅板 ×4",
             "镍齿轮 ×1",
@@ -798,15 +843,18 @@
       "row": 6.2,
       "frame": "goal",
       "title": "旧世焦土折跃门（核废土）",
-      "description": "跨维折跃至【核废土旧世】(E2-E3)：3× 铀/钨/钴/萤石富矿带，并坐落 地/凋 两座 169×159 超级分研院。",
-      "unlockHint": "建造旧世焦土折跃门，右键前往核废土旧世采集 3× 铀/钨/钴与探索 地/凋 分研院",
+      "description": "折跃至【核废土旧世】(E2-E3)：3× 铀/钨/钴/萤石富矿带，坐落 地/凋 两座 169×159 超级分研院。",
+      "unlockHint": "建造旧世焦土折跃门，前往核废土采集 3× 富矿并探索 地/凋 分研院",
       "icon": "annihilation:wasteland_gate_controller",
       "parents": [
         "e2_key"
       ],
+      "chains": [
+        "旧世焦土折跃门 ─(右键折跃)→ 核废土旧世 (3× 铀/钨/钴/萤石富矿 + 地/凋 超级分研院)"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "雷纹合金板 ×4",
             "氟化盐粉 ×2",
@@ -827,30 +875,33 @@
       "frame": "task",
       "title": "熄灭深渊锻造傀儡",
       "description": "击杀盘踞恶地与下界的【熔核锻造傀儡】，缴获工业钨粉与硫磺",
-      "unlockHint": "在核废土或高温地带讨伐熔核锻造傀儡获取硫与矿渣",
+      "unlockHint": "在核废土讨伐熔核锻造傀儡获取硫与矿渣",
       "icon": "annihilation:sulfur_dust",
       "parents": [
         "wasteland_gate"
       ],
+      "chains": [
+        "核废土/高温区 ─(击杀熔核锻造傀儡)→ 工业硫粉与矿渣"
+      ],
       "recipes": [
         {
-          "kind": "机器配方 (centrifuge)",
+          "kind": "工业离心机",
           "inputs": [
             "煤粉 ×1"
           ],
           "output": "工业硫磺粉 (S) ×1"
         },
         {
-          "kind": "机器配方 (crusher_mk2)",
+          "kind": "粉碎机 Mk.II",
           "inputs": [
             "煤炭 ×1"
           ],
           "output": "工业硫磺粉 (S) ×1"
         },
         {
-          "kind": "机器配方 (crusher_mk3)",
+          "kind": "粉碎机 Mk.III",
           "inputs": [
-            "netherrack ×1"
+            "下界岩 ×1"
           ],
           "output": "工业硫磺粉 (S) ×2"
         }
@@ -871,9 +922,13 @@
       "parents": [
         "acid_leaching"
       ],
+      "chains": [
+        "雷纹合金×1 + 铅×3 + 镍×3 + 萤石粉×3 ─(合金冶炼炉 Mk.II)→ 暮影合金锭",
+        "暮影合金锭 ─(压板/切齿/绕线)→ 暮影板/齿/圈 ─(工作台)→ 暮影电路板 + 暮影合金外壳 (升级自雷纹外壳)"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "暮影合金板 ×4",
             "暮影电路板 ×2",
@@ -894,14 +949,17 @@
       "frame": "task",
       "title": "重子压实：物质团",
       "description": "建造重子物质压缩机，为后续正反物质对撞储备重子物质团",
-      "unlockHint": "建造重子物质压缩机，为高阶奇点压制储备物质团",
+      "unlockHint": "建造重子物质压缩机，压缩钨锭制物质团",
       "icon": "annihilation:matter_compressor",
       "parents": [
         "e3_key"
       ],
+      "chains": [
+        "钨矿 ─(粉碎机→电炉)→ 钨锭×64 ─(重子物质压缩机)→ 物质团 ×1"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "暮影合金板 ×4",
             "暮影合金齿轮 ×2",
@@ -923,15 +981,20 @@
       "frame": "goal",
       "title": "临界点火：裂变反应堆",
       "description": "制造核裂变反应堆控制器，搭建高功率裂变堆芯",
-      "unlockHint": "建造核裂变反应堆控制器与多方块电站并安全点火",
+      "unlockHint": "建造核裂变反应堆多方块电站并安全点火",
       "icon": "annihilation:fission_reactor_controller",
       "parents": [
         "e3_key",
         "coolant_loop"
       ],
+      "chains": [
+        "铀矿 ─(粉碎机)→ 铀粉 ─(工业离心机)→ 浓缩铀 + 贫铀",
+        "空燃料棒 + 浓缩铀 ─(燃料组装机)→ 单芯/六联核燃料棒",
+        "核燃料棒 + 冷却液/液态以太 ─(核裂变反应堆多方块)→ 大功率电力 (液态以太 2× 超频) + 乏燃料棒"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "反应堆外壳 ×4",
             "雷纹合金机械外壳 ×1",
@@ -953,21 +1016,24 @@
       "frame": "task",
       "title": "PUREX 乏燃料闭环再生",
       "description": "在酸浸釜溶解乏燃料棒，并在 P507 萃取箱回收浓缩铀与『凋』相精炼粉",
-      "unlockHint": "乏燃料棒酸浸 + 萃取，再生浓缩铀与高阶凋相原料",
+      "unlockHint": "乏燃料棒酸浸 + 逆流萃取，再生浓缩铀与凋相原料",
       "icon": "annihilation:enriched_uranium",
       "parents": [
         "fission_online"
       ],
+      "chains": [
+        "乏燃料棒 ─(酸浸反应釜 PUREX)→ 空燃料棒 + 贫铀 ─(逆流萃取箱)→ 再生浓缩铀 + 凋相原料"
+      ],
       "recipes": [
         {
-          "kind": "机器配方 (centrifuge)",
+          "kind": "工业离心机",
           "inputs": [
             "六氟化铀气瓶 (UF6) ×1"
           ],
           "output": "浓缩铀 ×3"
         },
         {
-          "kind": "机器配方 (centrifuge)",
+          "kind": "工业离心机",
           "inputs": [
             "铀粉 ×1"
           ],
@@ -991,14 +1057,16 @@
         "fission_online",
         "wasteland_gate"
       ],
+      "chains": [
+        "核废土辐射带 ─(讨伐衰变辐射畸变体)→ 凋相粗精矿与核素战利品"
+      ],
       "recipes": [
         {
-          "kind": "核废土生态讨伐",
+          "kind": "逐步骤工艺链",
           "inputs": [
-            "前往【核废土旧世】(E2 折跃门)",
-            "携带抗辐装备与元素武装"
+            "核废土辐射带 ─(讨伐衰变辐射畸变体)"
           ],
-          "output": "击杀辐射畸变体获取核素战利品"
+          "output": "凋相粗精矿与核素战利品"
         }
       ]
     },
@@ -1012,14 +1080,18 @@
       "frame": "task",
       "title": "EP 十一相光谱捕集",
       "description": "建造 EP 环境多相捕集塔，扫描群系 11 元素连续丰度谱",
-      "unlockHint": "建造 EP 元素捕集塔，按群系丰度平等抽取全部 11 元素（水 1×/冷却液 2×/液态以太 4×）",
+      "unlockHint": "建造 EP 环境多相捕集塔平等抽取 11 元素",
       "icon": "annihilation:element_purifier",
       "parents": [
         "e3_key"
       ],
+      "chains": [
+        "溶剂 (水 1× / 冷却液 2× / 液态以太 4×) ─(EP 环境多相捕集塔)→ 11 种平等元素粗精矿",
+        "将 EP 塔建在分研院【元素谐振核心】12m 内 ─(谐振)→ 该元素产出概率锁定 85%"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "铝板 ×2",
             "4A合成沸石分子筛 ×1",
@@ -1042,14 +1114,17 @@
       "frame": "task",
       "title": "湿法 P507 逆流萃取线",
       "description": "建造 P507 逆流串级萃取箱，精炼火/雷/地相元素并支援 PUREX 核回收",
-      "unlockHint": "搭建湿法 P507 逆流萃取线，精炼 火/雷/地 高纯金属元素",
+      "unlockHint": "搭建湿法 P507 逆流萃取线精炼 火/雷/地",
       "icon": "annihilation:mixer_settler_bank",
       "parents": [
         "ep_capture"
       ],
+      "chains": [
+        "火/雷/地粗精矿 + 酸浸液 ─(酸浸反应釜)→ 酸浸浆料 ─(逆流萃取箱 + P507)→ 火/雷/地精炼体"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "铅板 ×2",
             "玻璃 ×1",
@@ -1072,14 +1147,17 @@
       "frame": "task",
       "title": "林德双塔深冷精馏线",
       "description": "建造林德深冷精馏塔，提纯冰/水/风相并副产聚变氘气瓶",
-      "unlockHint": "建造林德双塔深冷精馏塔，分离 冰/水/风 及聚变燃料",
+      "unlockHint": "建造深冷精馏塔分离 冰/水/风 与聚变氘",
       "icon": "annihilation:cryogenic_distillation_column",
       "parents": [
         "ep_capture"
       ],
+      "chains": [
+        "冰/水/风粗精矿 + 冷却液 ─(林德双塔深冷精馏塔)→ 冰/水/风精炼体 (+ 副产聚变氘气瓶)"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "铝板 ×4",
             "冷却液桶 ×1",
@@ -1099,21 +1177,22 @@
       "row": 5.7,
       "frame": "goal",
       "title": "11 座唯一超级分研院与博物馆",
-      "description": "探索 169×159×90 博物馆级分研院综合体：公共科学博物馆、四层科研楼、停机坪穿梭机与地下金库，85% EP 特富集场！",
-      "unlockHint": "按 K 打开星图定位主世界 7 座、核废土 2 座、以太彼岸 2 座共 11 座唯一 169×159 超级分研院",
+      "description": "主世界 7 座 + 核废土 2 座 + 以太彼岸 2 座，每座风格独立且内置 85% 元素特富集锚点、博物馆与金库。",
+      "unlockHint": "探索 11 座唯一 169×159 超级分研院（85% EP 特富集场）",
       "icon": "annihilation:sanctum_core_pyro",
       "parents": [
         "ep_capture"
       ],
+      "chains": [
+        "主世界 7 座 (火/冰/水/雷/风/木/生) + 核废土 2 座 (地/凋) + 以太彼岸 2 座 (光/空) = 11 座唯一分研院"
+      ],
       "recipes": [
         {
-          "kind": "全存档 11 座唯一巨构",
+          "kind": "逐步骤工艺链",
           "inputs": [
-            "主世界 7 座(火/冰/水/雷/风/木/生)",
-            "核废土 2 座(地/凋)",
-            "以太彼岸 2 座(光/空)"
+            "主世界 7 座 (火/冰/水/雷/风/木/生) + 核废土 2 座 (地/凋) + 以太彼岸 2 座 (光/空) = 11 座唯一分研院"
           ],
-          "output": "169×159×90 超级分研院（中庭 85% EP 锚点 + 博物馆 + 金库）"
+          "output": "探索 11 座唯一 169×159 超级分研院（85% EP 特富集场）"
         }
       ]
     },
@@ -1127,19 +1206,21 @@
       "frame": "goal",
       "title": "上古圣所统御定标",
       "description": "探索主世界、核废土旧世与以太彼岸的 11 座元素超级分研院，夺取任意【统御定标芯片】",
-      "unlockHint": "攻略分研院中央守卫者，获取对应元素的统御定标芯片",
+      "unlockHint": "攻略分研院获取对应元素统御定标芯片",
       "icon": "annihilation:pyro_mastery_chip",
       "parents": [
         "institute_monument"
       ],
+      "chains": [
+        "攻略分研院中庭守卫 / 地下金库 ─(拾取)→ 对应元素统御定标芯片 (作模具永不消耗)"
+      ],
       "recipes": [
         {
-          "kind": "分研院定标获取",
+          "kind": "逐步骤工艺链",
           "inputs": [
-            "击败分研院【圣所守卫者】(950 HP)",
-            "或开启地下双层防爆金库展柜"
+            "攻略分研院中庭守卫 / 地下金库 ─(拾取)"
           ],
-          "output": "11 枚元素统御定标芯片（作模具永不消耗）"
+          "output": "对应元素统御定标芯片 (作模具永不消耗)"
         }
       ]
     },
@@ -1153,19 +1234,21 @@
       "frame": "goal",
       "title": "解构上古机甲守卫",
       "description": "击败【上古圣所守卫者】，回收失落的以太相位引擎残骸",
-      "unlockHint": "击败 950 HP 双阶段 11 技能上古圣所机甲守卫，收获相位引擎残片",
+      "unlockHint": "击败 950 HP 双阶段圣所守卫者收获相位残片",
       "icon": "annihilation:phase_engine_scrap",
       "parents": [
         "sanctum_discovery"
       ],
+      "chains": [
+        "分研院 Boss 战 (950 HP · 50% 血量需双元素反应破盾) ─(击败)→ 统御定标芯片 + 相位引擎残片"
+      ],
       "recipes": [
         {
-          "kind": "分研院 Boss 战",
+          "kind": "逐步骤工艺链",
           "inputs": [
-            "任意 169×159 分研院中庭/地下金库",
-            "50% 血量二阶段用双元素反应破 60% 物理减伤"
+            "分研院 Boss 战 (950 HP · 50% 血量需双元素反应破盾) ─(击败)"
           ],
-          "output": "必掉对应元素统御芯片与高阶核心材"
+          "output": "统御定标芯片 + 相位引擎残片"
         }
       ]
     },
@@ -1179,19 +1262,21 @@
       "frame": "task",
       "title": "上古联邦黑匣子考古",
       "description": "收集并破译 UEG 联邦加密黑匣子，拼凑黄金纪元至火种协议真相",
-      "unlockHint": "在分研院与总馆展柜中收集 #01~#08 黄金纪元黑匣子日志芯片",
+      "unlockHint": "集齐 #01~#08 黄金纪元黑匣子日志芯片",
       "icon": "annihilation:ueg_lore_chip_1",
       "parents": [
         "sanctum_discovery"
       ],
+      "chains": [
+        "探索分研院博物馆与星港总馆展柜 ─(收集)→ #01~#08 UEG 加密黑匣子日志"
+      ],
       "recipes": [
         {
-          "kind": "文明考古收藏",
+          "kind": "逐步骤工艺链",
           "inputs": [
-            "11 座分研院公共博物馆展柜",
-            "星港圣殿东翼黄金纪元总博物馆"
+            "探索分研院博物馆与星港总馆展柜 ─(收集)"
           ],
-          "output": "完整集齐 #01~#08 UEG 加密黑匣子（右键或终端[档案]翻阅）"
+          "output": "#01~#08 UEG 加密黑匣子日志"
         }
       ]
     },
@@ -1205,19 +1290,21 @@
       "frame": "task",
       "title": "高空相位猎手",
       "description": "击杀漂浮于高山云海的【相位织网水母】，采集高空风/光本征晶粉",
-      "unlockHint": "在高空/彼岸讨伐相位织网水母收集风相精矿",
+      "unlockHint": "在高空/彼岸讨伐相位织网水母收集风相与残片",
       "icon": "annihilation:anemo_crude_concentrate",
       "parents": [
         "ep_capture"
       ],
+      "chains": [
+        "高空 / 以太彼岸 ─(击杀相位织网水母)→ 风相粗精矿 + 相位引擎残片"
+      ],
       "recipes": [
         {
-          "kind": "以太彼岸高空狩猎",
+          "kind": "逐步骤工艺链",
           "inputs": [
-            "穿越【以太彼岸相位门】抵达浮岛星海",
-            "推荐电磁导轨弩 44m 瞬发对空狙击"
+            "高空 / 以太彼岸 ─(击杀相位织网水母)"
           ],
-          "output": "击杀相位浮灵掉落相位引擎残片"
+          "output": "风相粗精矿 + 相位引擎残片"
         }
       ]
     },
@@ -1231,14 +1318,18 @@
       "frame": "goal",
       "title": "E4 钥匙：恒星合金外壳",
       "description": "由暮影外壳升级出【恒星合金外壳】，进入高维芯片、以太与反物质纪元",
-      "unlockHint": "合成恒星合金外壳，解锁 E4 聚变、单晶硅与以太彼岸",
+      "unlockHint": "合成星核合金外壳，解锁 E4 聚变、单晶硅与以太彼岸",
       "icon": "annihilation:starheart_alloy_casing",
       "parents": [
         "e3_key"
       ],
+      "chains": [
+        "暮影合金×1 + 铝×3 + 金×3 + 银×3 + 下界之星×1 ─(合金冶炼炉 Mk.III)→ 星核合金锭",
+        "星核合金锭 ─(压板/切齿/绕线)→ 星核板/齿/圈 ─(工作台)→ 星核电路板 + 星核合金外壳 (升级自暮影外壳)"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "星核合金板 ×4",
             "恒星电路板 ×2",
@@ -1259,14 +1350,18 @@
       "frame": "task",
       "title": "9N 悬浮区熔单晶硅",
       "description": "建造柴氏单晶炉，拉制多晶硅晶锭与高维相位光刻晶圆",
-      "unlockHint": "建造柴氏单晶拉晶炉，制备 9N 悬浮区熔单晶硅与光相晶体",
+      "unlockHint": "建造单晶拉制炉制备 9N 单晶硅与光相晶体",
       "icon": "annihilation:czochralski_puller",
       "parents": [
         "e4_key"
       ],
+      "chains": [
+        "石英/三氯氢硅 ─(柴氏单晶拉制炉)→ 9N 单晶硅棒 ─(齿轮加工机 Mk.IV/V 切片)→ 单晶硅晶圆 ×4~6",
+        "单晶硅晶圆 ─(蚀刻/相位工艺)→ 高维相位晶圆 ─(合成)→ 高维相位集成电路"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "星核合金板 ×4",
             "玻璃 ×2",
@@ -1287,14 +1382,17 @@
       "frame": "goal",
       "title": "云端捕手：高空反物质",
       "description": "建造高空反物质捕集器（须置于 Y≥128 露天）收集反物质团",
-      "unlockHint": "在高空架设反物质捕集器，为 E5 对撞反应积累反物质",
+      "unlockHint": "在 Y≥128 高空露天架设反物质捕集器",
       "icon": "annihilation:antimatter_collector",
       "parents": [
         "e4_key"
       ],
+      "chains": [
+        "物质团×1 + 下界之星×4 ─(高空反物质捕集器 · Y≥128 露天)→ 反物质团 ×1"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "重子磁约束衬套 (冰+地) ×4",
             "恒星合金线圈 ×2",
@@ -1315,28 +1413,29 @@
       "frame": "task",
       "title": "聚变之种：氘与氚",
       "description": "从深冷精馏获得氘气瓶，迈向人工太阳的能源跃迁",
-      "unlockHint": "深冷提纯氘与氚气瓶，点亮受控核聚变之种",
+      "unlockHint": "深冷提纯氘气瓶 + 锂增殖氚气瓶",
       "icon": "annihilation:deuterium_cell",
       "parents": [
         "cryo_line"
       ],
+      "chains": [
+        "水相粗精矿 + 空耐压钢瓶 + 冷却液 ─(深冷精馏塔)→ 聚变氘气瓶",
+        "锂粉×2 + 空耐压钢瓶 ─(以太相位反应塔)→ 聚变氚气瓶"
+      ],
       "recipes": [
         {
-          "kind": "深冷精馏塔（副产氘）",
+          "kind": "逐步骤工艺链",
           "inputs": [
-            "水相 1N 粗相 ×1",
-            "空耐压钢瓶 ×1",
-            "冷却液 200 mB"
+            "水相粗精矿 + 空耐压钢瓶 + 冷却液 ─(深冷精馏塔)"
           ],
-          "output": "水相精炼晶粉 ×2 + 聚变氘气瓶 ×1"
+          "output": "聚变氘气瓶"
         },
         {
-          "kind": "以太相位反应塔（锂增殖氚）",
+          "kind": "逐步骤工艺链",
           "inputs": [
-            "锂粉 ×2",
-            "空耐压钢瓶 ×1"
+            "锂粉×2 + 空耐压钢瓶 ─(以太相位反应塔)"
           ],
-          "output": "聚变氚气瓶 ×1"
+          "output": "聚变氚气瓶"
         }
       ]
     },
@@ -1350,15 +1449,18 @@
       "frame": "challenge",
       "title": "人工太阳：托卡马克聚变堆",
       "description": "建成【托卡马克氘氚聚变产能堆】，输出 500k~1M E/t 级超核能源！",
-      "unlockHint": "启动托卡马克聚变反应堆，跨入百万瓦级清洁能源",
+      "unlockHint": "启动托卡马克聚变堆（500k ~ 1M E/t）",
       "icon": "annihilation:tokamak_fusion_reactor",
       "parents": [
         "deuterium_tritium",
         "e4_key"
       ],
+      "chains": [
+        "聚变氘气瓶 + 聚变氚气瓶 ─(托卡马克聚变堆)→ 500k E/t (注入液态以太增压至 1M E/t)"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "暮影合金板 ×4",
             "冷却液桶 ×1",
@@ -1380,14 +1482,18 @@
       "frame": "goal",
       "title": "以太相位虹吸与潘宁阱",
       "description": "建造以太相位反应塔虹吸液态以太（断冷将引发亚空间噬元入侵！）",
-      "unlockHint": "建造以太相位反应堆，虹吸并稳定高维以太能量",
+      "unlockHint": "建造以太相位反应塔虹吸稳定高维以太",
       "icon": "annihilation:aether_phase_reactor",
       "parents": [
         "e4_key"
       ],
+      "chains": [
+        "相位引擎残片 + 冷却液 ─(以太相位反应塔)→ 以太粉 + 液态以太",
+        "以太粉 ─(电炉/合金炉 Mk.IV+)→ 以太相位锭 ─(压板/切齿/绕线)→ 以太板/齿/线圈"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "星核合金板 ×4",
             "上古相位引擎残片 ×2",
@@ -1408,19 +1514,21 @@
       "frame": "task",
       "title": "星钢靛蓝：液态以太",
       "description": "装桶获取液态以太，可用于裂变堆 2× 超频、托卡马克增压与以太神装",
-      "unlockHint": "获得星钢靛蓝液态以太，可将 EP 塔捕集效率提升至 4×",
+      "unlockHint": "产出液态以太（裂变/聚变 2× 超频、EP 塔 4× 倍率）",
       "icon": "annihilation:liquid_aether_bucket",
       "parents": [
         "aether_siphon"
       ],
+      "chains": [
+        "液态以太 ─(输入裂变堆/聚变堆)→ 2× 产能超频；─(输入 EP 塔)→ 4× 元素产出"
+      ],
       "recipes": [
         {
-          "kind": "以太相位反应塔",
+          "kind": "逐步骤工艺链",
           "inputs": [
-            "相位引擎残片 ×1",
-            "冷却液 250 mB（防失超刷噬元生物）"
+            "液态以太 ─(输入裂变堆/聚变堆)"
           ],
-          "output": "以太粉 ×2 + 液态以太 1000 mB"
+          "output": "2× 产能超频；─(输入 EP 塔)→ 4× 元素产出"
         }
       ]
     },
@@ -1434,14 +1542,17 @@
       "frame": "goal",
       "title": "永动虹吸泉：无限以太",
       "description": "合成无限以太源，自动向相邻裂变堆与化工塔泵送液态以太",
-      "unlockHint": "构筑无限以太虹吸泉，彻底解放后期流体与能源供给",
+      "unlockHint": "构筑无限以太源解放后期能源与流体",
       "icon": "annihilation:infinite_aether",
       "parents": [
         "liquid_aether_get"
       ],
+      "chains": [
+        "多桶液态以太 + 星核/相位组件 ─(合成)→ 无限以太源 (自动向邻格无限泵送液态以太)"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "以太相位晶块 ×4",
             "液态以太桶 ×2",
@@ -1462,15 +1573,18 @@
       "frame": "task",
       "title": "-80°C 超临界生命冻干",
       "description": "建造超临界萃取与真空冻干机，安全提炼木/生/凋热敏相（切忌入电炉！）",
-      "unlockHint": "建造 -80°C 超临界冻干机，无损提纯 木/生/凋 生物法则元素",
+      "unlockHint": "建造 -80°C 超临界真空冻干机无损提纯 木/生/凋",
       "icon": "annihilation:supercritical_lyophilizer",
       "parents": [
         "e4_key",
         "ep_capture"
       ],
+      "chains": [
+        "木/生/凋粗精矿 ─(-80°C 超临界真空冻干机)→ 木/生/凋无损精炼体 (严禁入电炉，入炉直接碳化废灰！)"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "星核合金板 ×4",
             "冷却液桶 ×2",
@@ -1491,16 +1605,19 @@
       "frame": "task",
       "title": "EC 热等静压本征烧结",
       "description": "建造 EC 热等静压烧结机，用上古统御芯片压制 11 本征元素稳态块",
-      "unlockHint": "使用热等静压机将高纯元素烧结为本征压块",
+      "unlockHint": "使用 EC 热等静压烧结机压制本征元素压块",
       "icon": "annihilation:hip_element_compressor",
       "parents": [
         "e4_key",
         "sx_line",
         "sfe_bio"
       ],
+      "chains": [
+        "任意元素精炼体 + 任意工业金属/合金板包壳 ─(EC 热等静压烧结机)→ 对应本征元素压块"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "钨板 ×4",
             "铁砧 ×2",
@@ -1521,30 +1638,30 @@
       "frame": "task",
       "title": "六大双元素工业合晶",
       "description": "在以太反应塔合成超导线圈、星壁、重子衬套、跃迁棱镜与生灭催化剂",
-      "unlockHint": "合成六大双元素工业合晶，驱动高阶奇点配方",
+      "unlockHint": "合成六大双元素高阶工业合晶",
       "icon": "annihilation:duality_catalyst",
       "parents": [
         "aether_siphon",
         "ec_sinter"
       ],
+      "chains": [
+        "冰+雷压块 → 超导线圈；火+水 → 王水；地+火 → 第一壁；冰+地 → 约束衬套",
+        "空+光压块 → 跨维折跃棱镜；生+凋压块 → 生灭双极奇点媒质 (E5 奇点核心料)"
+      ],
       "recipes": [
         {
-          "kind": "以太相位反应塔（E4 四大母材）",
+          "kind": "逐步骤工艺链",
           "inputs": [
-            "冰+雷→超导线圈×4",
-            "火+水→王水×4",
-            "地+火→第一壁×4",
-            "冰+地→约束衬套×4"
+            "冰+雷压块"
           ],
-          "output": "对应双元素工业高阶母材"
+          "output": "超导线圈；火+水 → 王水；地+火 → 第一壁；冰+地 → 约束衬套"
         },
         {
-          "kind": "以太相位反应塔（E5 两大终局母材）",
+          "kind": "逐步骤工艺链",
           "inputs": [
-            "空压块+光压块 → 跨维折跃棱镜×2",
-            "生压块+凋压块 → 生灭双极奇点媒质×2"
+            "空+光压块"
           ],
-          "output": "终局奇点压制与湮灭合金核心原料"
+          "output": "跨维折跃棱镜；生+凋压块 → 生灭双极奇点媒质 (E5 奇点核心料)"
         }
       ]
     },
@@ -1558,14 +1675,17 @@
       "frame": "task",
       "title": "元素魔导战刃",
       "description": "铸造任意一把本征元素魔导战刃，激活 55 种双元素战斗反应",
-      "unlockHint": "锻造首把元素魔导战刃（置于通用能量充能底座或携带供能核心高速补能）",
+      "unlockHint": "锻造首把元素魔导战刃",
       "icon": "annihilation:pyro_blade",
       "parents": [
         "ec_sinter"
       ],
+      "chains": [
+        "对应元素压块 + 合金组件 ─(工作台)→ 11 元素魔导战刃 (充能底座或无线核心补能)"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "本征[火]稳态压块 ×2",
             "星核合金锭 ×1"
@@ -1584,14 +1704,17 @@
       "frame": "task",
       "title": "44m 电磁相位狙击",
       "description": "铸造任意一把本征元素电磁导轨弓弩，专克高空相位护盾",
-      "unlockHint": "制造 44m 电磁相位轨道狙击弓，远程触发 55 种元素反应",
+      "unlockHint": "制造 44m 电磁相位轨道狙击弓",
       "icon": "annihilation:optico_railbow",
       "parents": [
         "first_blade"
       ],
+      "chains": [
+        "元素压块 + 相位电路 ─(工作台)→ 11 元素 44m 电磁相位轨道狙击弓 (远程瞬发触发 55 反应)"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "虚界合金锭 ×2",
             "本征[光]稳态压块 ×3",
@@ -1611,14 +1734,17 @@
       "frame": "task",
       "title": "法器与辐射净化术",
       "description": "铸造任意一件本征元素法器（水/生法器可瞬间净化裂变核辐射中毒！）",
-      "unlockHint": "制造元素法器，支持范围元素附着与核辐射净化术",
+      "unlockHint": "制造元素法器支持范围附着与辐射净化",
       "icon": "annihilation:hydro_artifact",
       "parents": [
         "first_blade"
       ],
+      "chains": [
+        "元素压块 + 统御定标芯片 ─(工作台)→ 11 元素法器 (范围附着与辐射净化)"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "恒星合金线圈 ×2",
             "本征[水]稳态压块 ×2",
@@ -1638,14 +1764,17 @@
       "frame": "task",
       "title": "随身无线用能核",
       "description": "制作能量恢复接口/协议/传输核心，从厂区产能口抽能为全身神兵无损续航",
-      "unlockHint": "制作随身无线供能核心，放背包自动为全套神兵补能",
+      "unlockHint": "制作随身无线供能核心自动给神兵补能",
       "icon": "annihilation:energy_recovery_protocol",
       "parents": [
         "first_blade"
       ],
+      "chains": [
+        "相位电路 + 储能组件 ─(工作台)→ 随身无线供能核心 (放背包自动为全套神兵补能)"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "虚界合金板 ×4",
             "高维相位集成电路 ×2",
@@ -1665,15 +1794,18 @@
       "row": 6.2,
       "frame": "goal",
       "title": "以太彼岸相位门（能量界）",
-      "description": "跨维折跃至【能量界·以太彼岸】(E4-E6)：抵达南侧接驳台，正面仰望 249×245 双界沙漏总控星港圣殿！",
-      "unlockHint": "建造以太彼岸相位门，前往能量界探索 光/空 分研院与中心星港圣殿",
+      "description": "折跃至【能量界·以太彼岸】(E4-E6)，探索 光/空 分研院与 249×245 双界沙漏总控星港圣殿。",
+      "unlockHint": "建造以太彼岸相位门前往能量界探索星港圣殿",
       "icon": "annihilation:aether_realm_gate_controller",
       "parents": [
         "e4_key"
       ],
+      "chains": [
+        "以太彼岸相位门 ─(右键折跃)→ 能量界·以太彼岸 (光/空分研院 + 249×245 双界沙漏总控星港圣殿)"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "星核合金板 ×4",
             "以太相位锭 ×2",
@@ -1694,15 +1826,18 @@
       "frame": "task",
       "title": "驱逐厂区噬能蛭",
       "description": "击杀亚空间渗透而来的【噬元生物】，守护你的化工能网",
-      "unlockHint": "清剿以太断冷或能量界滋生的噬元生物群",
+      "unlockHint": "清剿以太彼岸或失超滋生的噬元生物",
       "icon": "annihilation:aether_dust",
       "parents": [
         "aether_siphon",
         "aether_gate"
       ],
+      "chains": [
+        "以太彼岸 / 以太塔断冷失超 ─(清剿噬元生物)→ 以太粉与相位掉落"
+      ],
       "recipes": [
         {
-          "kind": "机器配方 (crusher_mk5)",
+          "kind": "粉碎机 Mk.V",
           "inputs": [
             "以太相位锭 ×1"
           ],
@@ -1719,15 +1854,18 @@
       "row": 5.7,
       "frame": "task",
       "title": "UEG 遗迹重构信标（防坏档）",
-      "description": "当唯一巨构意外被核爆摧毁时，携跨维补足物料在原址 180 格内右键，即可无损重建整座超级巨构（不重复刷箱）。",
-      "unlockHint": "防坏档终极保险：集齐跨维物料在被毁唯一遗迹原址 180 格内应急重构",
+      "description": "在被毁唯一遗迹原址 180 格内放置并投入跨维物料，流式重建巨构（不重复刷箱）。",
+      "unlockHint": "巨构重构信标：遗迹被毁时在原址 180 格内无损重建",
       "icon": "annihilation:monument_restoration_beacon",
       "parents": [
         "aether_gate"
       ],
+      "chains": [
+        "UEG 遗迹重构信标 ─(放置在被毁遗迹原址 180m 内 + 跨维物料)→ 流式无损重建巨构"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "视界奇点稳定器 ×2",
             "以太相位锭 ×2",
@@ -1755,9 +1893,13 @@
         "antimatter_sky",
         "cz_wafer"
       ],
+      "chains": [
+        "星核合金×1 + 钨×3 + 铬×3 + 锂×3 + 钴×3 + 反物质团×1 ─(合金冶炼炉 Mk.IV)→ 虚界合金锭",
+        "虚界合金锭 ─(压板/切齿/绕线)→ 虚界板/齿/圈 ─(工作台)→ 虚界电路板 + 虚界合金外壳 (升级自星核外壳)"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "虚界合金板 ×4",
             "虚界电路板 ×2",
@@ -1778,14 +1920,17 @@
       "frame": "goal",
       "title": "磁约束正反物质对撞",
       "description": "建造湮灭反应腔并环绕 4 座磁约束环，安全合成湮灭粒",
-      "unlockHint": "在 4 座磁约束环保护下启动正反物质湮灭反应腔（0% 爆炸率）",
+      "unlockHint": "在 4 座磁约束环保护下启动正反物质湮灭反应腔（0% 爆炸）",
       "icon": "annihilation:annihilation_chamber",
       "parents": [
         "e5_key"
       ],
+      "chains": [
+        "4 座磁约束环 (5×4×5 内 0% 爆炸) + 物质团 + 反物质团 ─(正反物质湮灭反应腔)→ 湮灭粒 ─(×9)→ 湮灭物质锭"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "虚界合金板 ×4",
             "超导磁约束环 ×2",
@@ -1806,14 +1951,17 @@
       "frame": "challenge",
       "title": "亿级引擎：正反物质产能核",
       "description": "建成【正反物质湮灭产能核】，最高输出 250,000,000 E/t 驱动空元造物炉！",
-      "unlockHint": "建造亿瓦级正反物质湮灭产能核，实现终极海量供能",
+      "unlockHint": "建造正反物质湮灭发电核（10M~250M E/t）",
       "icon": "annihilation:annihilation_power_core",
       "parents": [
         "collider_online"
       ],
+      "chains": [
+        "物质团+反物质团 ─(湮灭产能核)→ 10M E/t | 湮灭锭+以太锭 → 50M E/t | 湮灭奇点 → 250M E/t"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "湮灭物质锭 ×4",
             "视界奇点稳定器 ×1",
@@ -1835,15 +1983,18 @@
       "frame": "challenge",
       "title": "视界奇点坍缩",
       "description": "建造视界奇点压制机，将湮灭锭压制为【湮灭奇点】",
-      "unlockHint": "以奇点压制机坍缩出第一颗湮灭奇点",
+      "unlockHint": "视界奇点压制机坍缩出第一颗湮灭奇点",
       "icon": "annihilation:singularity_press",
       "parents": [
         "collider_online",
         "matter_comp"
       ],
+      "chains": [
+        "物质团×8 + 反物质团×4 + 虚界合金×1 + 下界之星×1 (+ 稳定器提速) ─(视界奇点压制机)→ 湮灭奇点"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "虚界合金板 ×4",
             "视界奇点稳定器 ×2",
@@ -1863,16 +2014,19 @@
       "row": 6.2,
       "frame": "goal",
       "title": "双界沙漏总控星港圣殿 (249×245)",
-      "description": "以太彼岸中心全档唯一太空城巨构：120 格星环决战场、4 座裂爪磁极尖塔、黄金纪元总博物馆、12 舱生态休眠穹顶与三层舰桥。",
-      "unlockHint": "登上 249×245×171 双界沙漏总控星港圣殿，在 120 格天体星盘祭坛迎战最终 Boss",
+      "description": "以太彼岸中心全档唯一太空城巨构：120 格星环决战场、4 磁极尖塔、黄金纪元总博物馆与 5×5 奇点祭坛。",
+      "unlockHint": "登上 249×245 双界沙漏总控星港圣殿迎战最终 Boss",
       "icon": "annihilation:aether_altar_core",
       "parents": [
         "aether_gate",
         "singularity_forge"
       ],
+      "chains": [
+        "以太彼岸 (0, 96, 0) ─(登临星港圣殿 120m 天体星盘祭坛)→ 布置 4 磁约束环 + 4 奇点稳定器"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "以太相位板 ×4",
             "亚空间折跃棱镜 (空+光) ×1",
@@ -1894,21 +2048,22 @@
       "frame": "challenge",
       "title": "终局讨伐：以太吞噬者",
       "description": "搭建祭坛召唤并击破四环旋转巨构 Boss【以太吞噬者】的 11 相护盾！",
-      "unlockHint": "在星港祭坛投入奇点激活 4200 HP 三阶段巨构 Boss【以太吞噬者】，夺回失控相位核心",
+      "unlockHint": "星港祭坛投入湮灭奇点击败 4200 HP 以太吞噬者",
       "icon": "annihilation:rogue_phase_core",
       "parents": [
         "nexus_starport",
         "singularity_forge"
       ],
+      "chains": [
+        "手持湮灭奇点右键 5×5 祭坛核心 ─(召唤并击败 4200 HP 以太吞噬者)→ 失控相位核心 + 世界基因种"
+      ],
       "recipes": [
         {
-          "kind": "星港圣殿 5×5 奇点祭坛",
+          "kind": "逐步骤工艺链",
           "inputs": [
-            "磁约束环 ×4",
-            "奇点稳定器 ×4",
-            "手持湮灭奇点右键祭坛核心"
+            "手持湮灭奇点右键 5×5 祭坛核心 ─(召唤并击败 4200 HP 以太吞噬者)"
           ],
-          "output": "召唤 4200 HP 三阶段【以太吞噬者】→ 必掉失控相位核心"
+          "output": "失控相位核心 + 世界基因种"
         }
       ]
     },
@@ -1922,14 +2077,18 @@
       "frame": "challenge",
       "title": "E6 钥匙：湮灭合金外壳",
       "description": "升级出白金终局【湮灭合金外壳】，掌握重塑宇宙物质的终极权限",
-      "unlockHint": "合成终极湮灭合金外壳，破译 E6 黄金纪元终局科技",
+      "unlockHint": "合成终极湮灭合金外壳，破译 E6 终局科技",
       "icon": "annihilation:annihilation_alloy_casing",
       "parents": [
         "slay_devourer"
       ],
+      "chains": [
+        "湮灭物质锭×1 + 钨锭×1 + 虚界合金锭×1 ─(合金冶炼炉 Mk.V)→ 湮灭合金锭",
+        "湮灭合金锭 ─(压板/切齿/绕线)→ 湮灭板/齿/圈 ─(工作台)→ 湮灭电路板 + 湮灭合金外壳 (升级自虚界外壳)"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "湮灭合金板 ×4",
             "湮灭电路板 ×2",
@@ -1950,15 +2109,18 @@
       "frame": "challenge",
       "title": "终焉裁决：造就一个『不存在』",
       "description": "锻造至高奇点神兵【湮灭之剑】，一剑抹除 25% 最大生命并击碎相位盾！",
-      "unlockHint": "锻造冠名超模终局神剑【湮灭之剑】",
+      "unlockHint": "锻造终局神剑【湮灭之剑】",
       "icon": "annihilation:annihilation_sword",
       "parents": [
         "singularity_forge",
         "e6_key"
       ],
+      "chains": [
+        "湮灭合金 + 湮灭奇点 + 失控相位核心 ─(工作台)→ 终局冠名神兵【湮灭之剑】"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "湮灭合金锭 ×2",
             "湮灭奇点 ×1"
@@ -1977,15 +2139,18 @@
       "frame": "challenge",
       "title": "不存在之躯：湮灭四件套",
       "description": "集齐湮灭合金四件套，激活全天候创造飞行与绝境相位回溯护盾！",
-      "unlockHint": "锻造四件套星辉飞行神甲【湮灭战甲】",
+      "unlockHint": "锻造四件套飞行神甲【湮灭战甲】",
       "icon": "annihilation:annihilation_chestplate",
       "parents": [
         "singularity_forge",
         "e6_key"
       ],
+      "chains": [
+        "湮灭合金板 + 虚界组件 ─(工作台)→ 湮灭战甲四件套 (永不磨损 + 永久飞行 + 负面免疫)"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "湮灭合金板 ×8",
             "湮灭奇点 ×1"
@@ -2004,15 +2169,18 @@
       "frame": "challenge",
       "title": "火种重燃：纪元毕业",
       "description": "建造空元造物炉、世界环境库还原终端或世界基因库复苏终端，执掌重启世界之力！",
-      "unlockHint": "点亮空元造物炉与重启世界终端，封堵双界连接点！",
+      "unlockHint": "点亮空元造物炉（100M E/t 零损复制）",
       "icon": "annihilation:void_creation_furnace",
       "parents": [
         "e6_key",
         "annihilation_power"
       ],
+      "chains": [
+        "失控相位核心 + 湮灭合金外壳 + 湮灭产能核 250M E/t 供能 ─(空元造物炉 · 100M E/t)→ 零损复制任意物品"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "湮灭奇点 ×4",
             "失控以太相位引擎核心 ×2",
@@ -2033,14 +2201,18 @@
       "frame": "challenge",
       "title": "重塑蔚蓝：世界重启双环",
       "description": "集齐世界环境库还原终端与世界基因库复苏终端，将破碎荒芜的主世界逐环（最高 96m）复原为绿意盎然的正常主世界！",
-      "unlockHint": "同时运行世界环境库还原终端（逐环重建岩层沃土清泉）与世界基因库复苏终端（覆绿生林复苏生灵），将破碎主世界长回正常世界！",
+      "unlockHint": "双环共振运行世界环境库与世界基因库将主世界恢复为生机勃勃的世界",
       "icon": "annihilation:world_environment_bank",
       "parents": [
         "e6_graduation"
       ],
+      "chains": [
+        "世界环境库还原终端 (地/水/风压块 + 60k E/t) ─(逐环 6→96m)→ 封堵虚空裂隙、修复岩层沃土清泉",
+        "世界基因库复苏终端 (世界基因种 + 50k E/t · 32m 内双环共振) ─(同步 96m)→ 覆绿生林、和平生灵回归"
+      ],
       "recipes": [
         {
-          "kind": "工作台合成",
+          "kind": "工作台(有序)",
           "inputs": [
             "本征[地]稳态压块 ×2",
             "本征[水]稳态压块 ×1",

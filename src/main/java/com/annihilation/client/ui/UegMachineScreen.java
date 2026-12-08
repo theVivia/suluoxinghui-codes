@@ -247,8 +247,22 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
         return Math.min(168, this.backgroundHeight - 8);
     }
 
+    private List<MachineRecipeCatalog.RecipeCard> visibleDrawerRecipes() {
+        if (ClientResearchCache.isCreativeBypass()) {
+            return this.cachedRecipes;
+        }
+        java.util.ArrayList<MachineRecipeCatalog.RecipeCard> out = new java.util.ArrayList<>();
+        for (MachineRecipeCatalog.RecipeCard c : this.cachedRecipes) {
+            if (ClientResearchCache.isUnlocked(c.requiredEra(), c.requiredElement())) {
+                out.add(c);
+            }
+        }
+        return out;
+    }
+
     private int drawerTotalPages() {
-        return Math.max(1, (this.cachedRecipes.size() + CARDS_PER_PAGE - 1) / CARDS_PER_PAGE);
+        List<MachineRecipeCatalog.RecipeCard> vis = visibleDrawerRecipes();
+        return Math.max(1, (vis.size() + CARDS_PER_PAGE - 1) / CARDS_PER_PAGE);
     }
 
     @Override
@@ -372,10 +386,16 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
             return;
         }
 
-        // 顶栏标题 + 算力破译等级
+        // 顶栏标题 + 算力破译等级（仅展示已探索/已破译蓝图，严禁翻页剧透未探索内容）
+        List<MachineRecipeCatalog.RecipeCard> visibleCards = visibleDrawerRecipes();
+        int lockedCount = Math.max(0, this.cachedRecipes.size() - visibleCards.size());
+        if (this.drawerPage >= visibleCards.size()) {
+            this.drawerPage = Math.max(0, visibleCards.size() - 1);
+        }
         String statusStr = ClientResearchCache.isCreativeBypass()
                 ? "分槽蓝图 · 创造全解"
-                : "分槽蓝图 · E" + ClientResearchCache.getMaxUnlockedEra() + " | " + ClientResearchCache.unlockedElementCount() + "/11";
+                : ("分槽蓝图 · E" + ClientResearchCache.getMaxUnlockedEra()
+                + (lockedCount > 0 ? (" | 另有" + lockedCount + "条未探索") : (" | " + ClientResearchCache.unlockedElementCount() + "/11")));
         context.fill(dx + 2, dy + 2, dx + DRAWER_W - 2, dy + 16, this.theme.bgPanel());
         drawFittedDrawerText(context, statusStr, dx + 6, dy + 5, DRAWER_W - 12, this.theme.accentPrimary(), true);
 
@@ -383,9 +403,17 @@ public abstract class UegMachineScreen<T extends ScreenHandler> extends HandledS
         int cy = dy + 19;
         int cardH = dh - 39;
         int innerMaxW = DRAWER_W - 18;
-        if (this.drawerPage >= 0 && this.drawerPage < this.cachedRecipes.size()) {
-            MachineRecipeCatalog.RecipeCard c = this.cachedRecipes.get(this.drawerPage);
-            boolean unlocked = ClientResearchCache.isUnlocked(c.requiredEra(), c.requiredElement());
+        if (visibleCards.isEmpty()) {
+            context.fill(dx + 4, cy, dx + DRAWER_W - 4, cy + cardH, 0xFF6A2828);
+            context.fill(dx + 5, cy + 1, dx + DRAWER_W - 5, cy + cardH - 1, 0xFF1A1014);
+            context.fill(dx + 5, cy + 1, dx + DRAWER_W - 5, cy + 3, 0xFFE05252);
+            drawFittedDrawerText(context, "[未探索蓝图 · 暂不可见]", dx + 9, cy + 16, innerMaxW, 0xFFFF7070, true);
+            drawWrappedDrawerText(context, "该设备的工艺蓝图尚未破译，请先在算力终端破译对应纪元与元素芯片。", dx + 9, cy + 36, innerMaxW, 0xFFE8B4B4, 0.86f, 3);
+            drawFittedDrawerText(context, "1) 终端 CAT 槽装算力配件", dx + 9, cy + 72, innerMaxW, 0xFFB09A9E, false);
+            drawFittedDrawerText(context, "2) I1 槽投入对应时代外壳", dx + 9, cy + 86, innerMaxW, 0xFFB09A9E, false);
+        } else if (this.drawerPage >= 0 && this.drawerPage < visibleCards.size()) {
+            MachineRecipeCatalog.RecipeCard c = visibleCards.get(this.drawerPage);
+            boolean unlocked = true;
 
             context.fill(dx + 4, cy, dx + DRAWER_W - 4, cy + cardH,
                     unlocked ? this.theme.borderMid() : 0xFF6A2828);

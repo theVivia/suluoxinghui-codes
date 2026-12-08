@@ -527,6 +527,10 @@ def main():
         tic = tn.get("icon", "")
         if tic.startswith("annihilation:") and tic not in valid_full_ids:
             errors.append(f"Invalid tech_tree.json node icon '{tic}' on node '{tn.get('id')}'")
+    # 校验全部原版配方书解锁成就（防止工作台拿材料不解锁配方）
+    recipe_advs = list((RES_DATA / "advancement/recipes").rglob("*.json")) if (RES_DATA / "advancement/recipes").exists() else []
+    if len(recipe_advs) < 400:
+        errors.append(f"Too few recipe-book unlock advancements ({len(recipe_advs)} < 400)")
 
     if errors:
         print("AUDIT FAILED:")

@@ -82,6 +82,7 @@ public class UegTechTreeScreen extends Screen {
             String unlockHint,
             String iconId,
             List<String> parents,
+            List<String> chains,
             List<RecipePreview> recipes
     ) {
         float worldX() {
@@ -240,6 +241,12 @@ public class UegTechTreeScreen extends Screen {
                                     ));
                                 }
                             }
+                            List<String> chains = new ArrayList<>();
+                            if (o.has("chains")) {
+                                for (JsonElement cEl : o.getAsJsonArray("chains")) {
+                                    chains.add(cEl.getAsString());
+                                }
+                            }
                             TechNode node = new TechNode(
                                     getStr(o, "id", "node"),
                                     getStr(o, "advancementId", ""),
@@ -253,6 +260,7 @@ public class UegTechTreeScreen extends Screen {
                                     getStr(o, "unlockHint", ""),
                                     getStr(o, "icon", "annihilation:steel_casing"),
                                     parents,
+                                    chains,
                                     recipes
                             );
                             td.nodes.add(node);
@@ -330,7 +338,42 @@ public class UegTechTreeScreen extends Screen {
         if (!data.nodeMap.containsKey(selectedNodeId) && !data.nodes.isEmpty()) {
             selectedNodeId = data.nodes.get(0).id();
         }
+        TechNode selNode = data.nodeMap.get(selectedNodeId);
+        if (selNode != null && nodeVisibility(selNode) == 0) {
+            selectedNodeId = data.nodeMap.containsKey("e0_terminal") ? "e0_terminal" : data.nodes.get(0).id();
+        }
         centerOnEra(Math.min(6, ClientResearchCache.getMaxUnlockedEra()));
+    }
+
+    /**
+     * 战争迷雾可见度（仅生存模式生效；创造模式全可见）：
+     * - 2：完全可见（已完成，或当前已破译纪元中前置已达成的可推进目标）
+     * - 1：前沿未知信号轮廓（前置已完成但尚未破译该纪元，仅显示 ???，不剧透图标/名称/配方）
+     * - 0：完全隐藏（未探索到的深层科技与未来纪元，不在画布与检查器中出现）
+     */
+    private int nodeVisibility(TechNode node) {
+        if (node == null) return 0;
+        if (ClientResearchCache.isCreativeBypass()) return 2;
+        int st = nodeState(node);
+        if (st == 2) return 2;
+        int curEra = ClientResearchCache.getMaxUnlockedEra();
+        boolean rootOrParentDone = node.parents().isEmpty();
+        if (!rootOrParentDone) {
+            for (String pid : node.parents()) {
+                TechNode pn = data.nodeMap.get(pid);
+                if (pn != null && nodeState(pn) == 2) {
+                    rootOrParentDone = true;
+                    break;
+                }
+            }
+        }
+        if (st == 1 && rootOrParentDone && node.era() <= curEra) {
+            return 2;
+        }
+        if (rootOrParentDone && node.era() <= curEra + 1) {
+            return 1;
+        }
+        return 0;
     }
 
     private void centerOnEra(int era) {
@@ -517,18 +560,27 @@ public class UegTechTreeScreen extends Screen {
         renderTopBar(context, mouseX, mouseY, elapsed);
         renderBottomBar(context, mouseX, mouseY);
 
-        // 悬停节点浮窗速览（仅当鼠标在画布区且悬停到节点时）
+        // 悬停节点浮窗速览（仅当鼠标在画布区且悬停到节点时；未探索前沿仅显示 ???）
         if (hoveredNodeId != null && mouseX < canvasWidth() && mouseY > TOP_BAR_H && mouseY < this.height - BOT_BAR_H) {
             TechNode hn = data.nodeMap.get(hoveredNodeId);
             if (hn != null) {
-                int st = nodeState(hn);
-                String stLabel = st == 2 ? "§a✓ 已解锁 / 已破译" : (st == 1 ? "§e◈ 当前纪元可推进目标" : "§7🔒 需先破译 E" + hn.era() + " 纪元");
-                List<Text> tip = List.of(
-                        Text.literal("E" + hn.era() + " · " + hn.title()),
-                        Text.literal(stLabel),
-                        Text.literal("§b左键查看详情 · 双击跳转配方终端")
-                );
-                UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY, this.width, this.height, THEME, tip);
+                int vis = nodeVisibility(hn);
+                if (vis == 2) {
+                    int st = nodeState(hn);
+                    String stLabel = st == 2 ? "§a✓ 已解锁 / 已破译" : "§e◈ 当前纪元可推进目标";
+                    List<Text> tip = List.of(
+                            Text.literal("E" + hn.era() + " · " + hn.title()),
+                            Text.literal(stLabel),
+                            Text.literal("§b左键查看逐条工艺链 · 双击查配方")
+                    );
+                    UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY, this.width, this.height, THEME, tip);
+                } else if (vis == 1) {
+                    List<Text> tip = List.of(
+                            Text.literal("§7??? · 未知科技信号"),
+                            Text.literal("§8🔒 尚未探索 · 请在算力终端破译 E" + hn.era() + " 纪元")
+                    );
+                    UegPrimitives.drawUegTooltip(context, this.textRenderer, mouseX, mouseY, this.width, this.height, THEME, tip);
+                }
             }
         }
 
@@ -569,10 +621,12 @@ public class UegTechTreeScreen extends Screen {
         }
 
         x += 6;
-        // E0~E6 快速定位（仅在宽度足够时绘制，避免小分辨率挤压）
+        // E0~E6 快速定位（仅显示已探索到的纪元；创造模式全显）
         int rightReserve = 128;
-        if (x + 7 * 21 < this.width - rightReserve) {
+        int maxShownEra = ClientResearchCache.isCreativeBypass() ? 6 : ClientResearchCache.getMaxUnlockedEra();
+        if (x + (maxShownEra + 1) * 21 < this.width - rightReserve) {
             for (EraInfo era : data.eras) {
+                if (era.era() > maxShownEra) continue;
                 int bw = 19;
                 boolean cur = era.era() == ClientResearchCache.getMaxUnlockedEra();
                 boolean hov = UegPrimitives.isInside(mouseX, mouseY, x, 6, bw, 16);
@@ -629,9 +683,10 @@ public class UegTechTreeScreen extends Screen {
             ctx.fill(0, gy, cw, gy + 1, 0x1229B8E8);
         }
 
-        // 2. Era 垂直分带与顶部时代铭牌
+        // 2. Era 垂直分带与顶部时代铭牌（仅绘制包含可见节点的已探索纪元）
         Map<Integer, float[]> eraBounds = new HashMap<>();
         for (TechNode n : data.nodes) {
+            if (nodeVisibility(n) == 0) continue;
             float wx = n.worldX();
             eraBounds.compute(n.era(), (k, v) -> {
                 if (v == null) return new float[]{wx, wx + NODE_W};
@@ -640,6 +695,7 @@ public class UegTechTreeScreen extends Screen {
                 return v;
             });
         }
+        int unlockedEra = ClientResearchCache.isCreativeBypass() ? 6 : ClientResearchCache.getMaxUnlockedEra();
         for (EraInfo era : data.eras) {
             float[] b = eraBounds.get(era.era());
             if (b == null) continue;
@@ -650,21 +706,24 @@ public class UegTechTreeScreen extends Screen {
             ctx.fill(sx1, cy0, sx2, cy0 + ch, bg);
             ctx.fill(sx1, cy0, sx1 + 1, cy0 + ch, 0x2638D4F8);
 
-            // 时代顶栏标签（固定贴画布顶部）
-            String tag = era.code() + " · " + era.name();
+            // 时代顶栏标签（未破译前沿不剧透时代名）
+            String tag = era.era() <= unlockedEra ? (era.code() + " · " + era.name()) : (era.code() + " · ???");
+            int col = era.era() <= unlockedEra ? era.color() : 0xFF6B85A4;
             ctx.fill(sx1 + 2, cy0 + 4, Math.min(sx2 - 2, sx1 + this.textRenderer.getWidth(tag) + 12), cy0 + 18, 0xCC0A1526);
-            ctx.fill(sx1 + 2, cy0 + 4, sx1 + 4, cy0 + 18, era.color());
-            ctx.drawText(this.textRenderer, Text.literal(tag), sx1 + 7, cy0 + 7, era.color(), false);
+            ctx.fill(sx1 + 2, cy0 + 4, sx1 + 4, cy0 + 18, col);
+            ctx.drawText(this.textRenderer, Text.literal(tag), sx1 + 7, cy0 + 7, col, false);
         }
 
-        // 3. 节点间电路正交连线（先画普通线，再画高亮路径）
+        // 3. 节点间电路正交连线（仅连接可见节点，隐藏未探索深层）
         float pulseT = (elapsed % 1800L) / 1800.0f;
         for (TechNode n : data.nodes) {
+            int nVis = nodeVisibility(n);
+            if (nVis == 0) continue;
             boolean nMatch = matchesTrack(n);
             int nState = nodeState(n);
             for (String pid : n.parents()) {
                 TechNode pn = data.nodeMap.get(pid);
-                if (pn == null) continue;
+                if (pn == null || nodeVisibility(pn) == 0) continue;
                 boolean highlight = selectedNodeId.equals(n.id()) || selectedNodeId.equals(pid);
                 int pState = nodeState(pn);
                 int x1 = Math.round(panX + (pn.worldX() + NODE_W) * zoom);
@@ -681,7 +740,7 @@ public class UegTechTreeScreen extends Screen {
                 } else if (pState == 2 && nState == 1) {
                     col = 0xCCF5C84B;
                 } else {
-                    col = nMatch ? 0x882C4A70 : 0x33223652;
+                    col = nMatch ? 0x662C4A70 : 0x26223652;
                 }
                 int thick = highlight ? 2 : 1;
                 drawOrthoEdge(ctx, x1, y1, mx, x2, y2, thick, col);
@@ -693,8 +752,10 @@ public class UegTechTreeScreen extends Screen {
             }
         }
 
-        // 4. 节点卡片
+        // 4. 节点卡片（严格执行战争迷雾：vis=0 隐藏，vis=1 仅显示 ??? 轮廓）
         for (TechNode n : data.nodes) {
+            int vis = nodeVisibility(n);
+            if (vis == 0) continue;
             int nx = Math.round(panX + n.worldX() * zoom);
             int ny = cy0 + Math.round(panY + n.worldY() * zoom);
             int nw = Math.max(48, Math.round(NODE_W * zoom));
@@ -711,25 +772,23 @@ public class UegTechTreeScreen extends Screen {
             boolean sel = selectedNodeId.equals(n.id());
             int state = nodeState(n);
             TrackInfo ti = data.trackMap.get(n.track());
-            int trackCol = ti != null ? ti.color() : THEME.accentPrimary();
+            int trackCol = vis == 1 ? 0xFF475E7A : (ti != null ? ti.color() : THEME.accentPrimary());
 
             int borderCol;
             if (sel) {
                 borderCol = 0xFF7CEBFF;
+            } else if (vis == 1) {
+                borderCol = hov ? 0xAA6A88AC : 0x88263E5E;
             } else if (state == 2) {
                 borderCol = 0xFF4EE898;
             } else if (state == 1) {
                 float p = 0.65f + 0.35f * (float) Math.sin(elapsed / 260.0);
                 borderCol = UegTheme.withAlpha(0xFFF5C84B, p);
-            } else if ("challenge".equals(n.frame())) {
-                borderCol = 0xAA9A6CE8;
-            } else if ("goal".equals(n.frame())) {
-                borderCol = 0xAAAD8838;
             } else {
                 borderCol = hov ? THEME.borderMid() : 0x99263E5E;
             }
 
-            int fillBg = sel ? 0xEE132C4A : (state == 2 ? 0xE60C2422 : (state == 1 ? 0xE61E1D12 : 0xDD0B1526));
+            int fillBg = sel ? 0xEE132C4A : (vis == 1 ? 0xCC0A1220 : (state == 2 ? 0xE60C2422 : (state == 1 ? 0xE61E1D12 : 0xDD0B1526)));
             if (!match && !sel) {
                 fillBg = UegTheme.withAlpha(fillBg, 0.42f);
                 borderCol = UegTheme.withAlpha(borderCol, 0.35f);
@@ -745,37 +804,44 @@ public class UegTechTreeScreen extends Screen {
                         sel ? 0xFFFFFFFF : THEME.accentSecondary());
             }
 
-            // 左侧物品图标（按 zoom 平滑缩放居中）
+            // 左侧图标槽：vis==1 时仅画问号，绝不泄露天机图标
             int iconBox = Math.max(14, Math.min(nh - 6, Math.round(22 * zoom)));
             int ix = nx + 5;
             int iy = ny + (nh - iconBox) / 2;
             ctx.fill(ix, iy, ix + iconBox, iy + iconBox, 0xFF070E1A);
             ctx.fill(ix, iy, ix + iconBox, iy + 1, UegTheme.withAlpha(trackCol, 0.55f));
-            ItemStack iconStack = resolveIcon(n.iconId());
-            float itemScale = Math.max(0.65f, Math.min(1.15f, (iconBox - 2) / 16.0f));
-            ctx.getMatrices().push();
-            ctx.getMatrices().translate(ix + (iconBox - 16.0f * itemScale) * 0.5f,
-                    iy + (iconBox - 16.0f * itemScale) * 0.5f, 0.0f);
-            ctx.getMatrices().scale(itemScale, itemScale, 1.0f);
-            ctx.drawItem(iconStack, 0, 0);
-            ctx.getMatrices().pop();
+            if (vis == 1) {
+                int qw = this.textRenderer.getWidth("?");
+                ctx.drawText(this.textRenderer, Text.literal("?"), ix + (iconBox - qw) / 2, iy + (iconBox - 8) / 2, 0xFF7B93B0, true);
+            } else {
+                ItemStack iconStack = resolveIcon(n.iconId());
+                float itemScale = Math.max(0.65f, Math.min(1.15f, (iconBox - 2) / 16.0f));
+                ctx.getMatrices().push();
+                ctx.getMatrices().translate(ix + (iconBox - 16.0f * itemScale) * 0.5f,
+                        iy + (iconBox - 16.0f * itemScale) * 0.5f, 0.0f);
+                ctx.getMatrices().scale(itemScale, itemScale, 1.0f);
+                ctx.drawItem(iconStack, 0, 0);
+                ctx.getMatrices().pop();
+            }
 
             // 已完成角标绿点
-            if (state == 2) {
+            if (vis == 2 && state == 2) {
                 ctx.fill(ix + iconBox - 4, iy + iconBox - 4, ix + iconBox + 1, iy + iconBox + 1, 0xFF3CE88E);
             }
 
             // 标题与时代徽章
             int tx = ix + iconBox + 4;
             int availW = Math.max(16, (nx + nw - 3) - tx);
-            String title = trimText(n.title(), Math.round(availW / 0.78f));
-            int titleCol = !match && !sel ? 0x6694ABC6 : (state == 0 ? 0xFFB4C8DE : 0xFFF0F8FF);
+            String rawTitle = vis == 1 ? "???（未探索）" : n.title();
+            String title = trimText(rawTitle, Math.round(availW / 0.78f));
+            int titleCol = !match && !sel ? 0x6694ABC6 : (vis == 1 ? 0xFF7D95B2 : 0xFFF0F8FF);
             UegPrimitives.drawTelemetryText(ctx, this.textRenderer, title, tx, ny + 5, availW, "left", titleCol);
 
             if (nh >= 26) {
-                String sub = "E" + n.era() + " · " + (ti != null ? ti.shortName() : n.track())
-                        + (state == 2 ? " ✓" : (state == 1 ? " ◈" : ""));
-                int subCol = state == 2 ? 0xFF5CE89A : (state == 1 ? 0xFFF5C84B : 0xFF6B85A4);
+                String sub = vis == 1
+                        ? ("E" + n.era() + " · 🔒 待破译")
+                        : ("E" + n.era() + " · " + (ti != null ? ti.shortName() : n.track()) + (state == 2 ? " ✓" : " ◈"));
+                int subCol = vis == 1 ? 0xFF5D7694 : (state == 2 ? 0xFF5CE89A : 0xFFF5C84B);
                 UegPrimitives.drawTelemetryText(ctx, this.textRenderer, sub, tx, ny + nh - 12, availW, "left", subCol);
             }
         }
@@ -794,6 +860,27 @@ public class UegTechTreeScreen extends Screen {
         ctx.fill(cw, y0, cw + dw, y0 + dh, 0xFF0A1322);
         TechNode node = data.nodeMap.get(selectedNodeId);
         if (node == null) return;
+        int vis = nodeVisibility(node);
+        if (vis < 2) {
+            inspectRecipeBox = null;
+            int pad = 8;
+            int hx = cw + pad;
+            int hy = y0 + 12;
+            int contentW = dw - pad * 2;
+            ctx.fill(hx, hy, hx + 26, hy + 26, 0xFF364B63);
+            ctx.fill(hx + 1, hy + 1, hx + 25, hy + 25, 0xFF070E1A);
+            ctx.drawText(this.textRenderer, Text.literal("?"), hx + 10, hy + 9, 0xFF8AA4C0, true);
+            ctx.drawText(this.textRenderer, Text.literal("未知科技信号 ???"), hx + 32, hy + 4, 0xFFB4C8DE, true);
+            ctx.drawText(this.textRenderer, Text.literal("🔒 尚未探索 · 需破译 E" + node.era()), hx + 32, hy + 16, 0xFF7B93B0, false);
+
+            int curY = hy + 38;
+            String msg = "该科技分支尚未破译，为防止剧透已屏蔽具体蓝图、物品与工艺链。请先完成前置节点，并在【UEG 数据衍化算力终端】安装对应算力配件破译 E" + node.era() + " 纪元。";
+            for (OrderedText line : this.textRenderer.wrapLines(Text.literal(msg), contentW - 4)) {
+                ctx.drawText(this.textRenderer, line, hx + 2, curY, 0xFF9EB4CC, false);
+                curY += 10;
+            }
+            return;
+        }
 
         EraInfo eraInfo = data.eras.stream().filter(e -> e.era() == node.era()).findFirst()
                 .orElse(new EraInfo(node.era(), "E" + node.era(), "", "", THEME.accentPrimary()));
@@ -834,7 +921,20 @@ public class UegTechTreeScreen extends Screen {
         ctx.enableScissor(cw + 2, bodyTop, cw + dw - 2, bodyBot);
         int curY = bodyTop - inspectorScroll;
 
-        // 1) 节点说明
+        // 1) 逐步骤工艺链（一条一条写清 原料 ─(机器)→ 成品）
+        if (!node.chains().isEmpty()) {
+            curY = drawSectionTitle(ctx, hx, curY, contentW, "逐步骤工艺链（一条一条）");
+            for (String chain : node.chains()) {
+                for (OrderedText line : this.textRenderer.wrapLines(Text.literal("▸ " + chain), contentW - 4)) {
+                    ctx.drawText(this.textRenderer, line, hx + 2, curY, 0xFF8EE8FF, false);
+                    curY += 10;
+                }
+                curY += 3;
+            }
+            curY += 3;
+        }
+
+        // 2) 节点说明
         curY = drawSectionTitle(ctx, hx, curY, contentW, "节点档案");
         for (OrderedText line : this.textRenderer.wrapLines(Text.literal(node.description()), contentW - 4)) {
             ctx.drawText(this.textRenderer, line, hx + 2, curY, 0xFFD4E6FA, false);
@@ -842,7 +942,7 @@ public class UegTechTreeScreen extends Screen {
         }
         curY += 6;
 
-        // 2) 推进指引
+        // 3) 推进指引
         curY = drawSectionTitle(ctx, hx, curY, contentW, "推进指引");
         for (OrderedText line : this.textRenderer.wrapLines(Text.literal(node.unlockHint()), contentW - 4)) {
             ctx.drawText(this.textRenderer, line, hx + 2, curY, 0xFFF5D88A, false);
@@ -850,7 +950,7 @@ public class UegTechTreeScreen extends Screen {
         }
         curY += 6;
 
-        // 3) 前置依赖（可点击跳转）
+        // 4) 前置依赖（可点击跳转）
         curY = drawSectionTitle(ctx, hx, curY, contentW, "前置节点");
         if (node.parents().isEmpty()) {
             ctx.drawText(this.textRenderer, Text.literal("起始节点（无前置）"), hx + 2, curY, 0xFF758DA8, false);
@@ -860,7 +960,7 @@ public class UegTechTreeScreen extends Screen {
         }
         curY += 4;
 
-        // 4) 后续解锁（可点击跳转）
+        // 5) 后续解锁（隐藏深层未探索节点，前沿仅显示 ???）
         curY = drawSectionTitle(ctx, hx, curY, contentW, "后续分支");
         List<String> kids = data.childrenMap.getOrDefault(node.id(), Collections.emptyList());
         if (kids.isEmpty()) {
@@ -871,21 +971,23 @@ public class UegTechTreeScreen extends Screen {
         }
         curY += 4;
 
-        // 5) 关联游戏内工艺与推进要点
-        curY = drawSectionTitle(ctx, hx, curY, contentW, "核心工艺与要点");
-        for (RecipePreview rp : node.recipes()) {
-            ctx.drawText(this.textRenderer, Text.literal("▸ " + rp.kind()), hx + 2, curY, 0xFFF5B841, false);
-            curY += 10;
-            String inStr = "条件/输入: " + String.join(" + ", rp.inputs());
-            for (OrderedText line : this.textRenderer.wrapLines(Text.literal(inStr), contentW - 6)) {
-                ctx.drawText(this.textRenderer, line, hx + 4, curY, 0xFFB8D4EE, false);
-                curY += 9;
+        // 6) 真实合成配方明细
+        if (!node.recipes().isEmpty()) {
+            curY = drawSectionTitle(ctx, hx, curY, contentW, "核心配方明细");
+            for (RecipePreview rp : node.recipes()) {
+                ctx.drawText(this.textRenderer, Text.literal("▸ " + rp.kind()), hx + 2, curY, 0xFFF5B841, false);
+                curY += 10;
+                String inStr = "输入: " + String.join(" + ", rp.inputs());
+                for (OrderedText line : this.textRenderer.wrapLines(Text.literal(inStr), contentW - 6)) {
+                    ctx.drawText(this.textRenderer, line, hx + 4, curY, 0xFFB8D4EE, false);
+                    curY += 9;
+                }
+                for (OrderedText line : this.textRenderer.wrapLines(Text.literal("产出: " + rp.output()), contentW - 6)) {
+                    ctx.drawText(this.textRenderer, line, hx + 4, curY, 0xFF5CE89A, false);
+                    curY += 9;
+                }
+                curY += 4;
             }
-            for (OrderedText line : this.textRenderer.wrapLines(Text.literal("产物/效果: " + rp.output()), contentW - 6)) {
-                ctx.drawText(this.textRenderer, line, hx + 4, curY, 0xFF5CE89A, false);
-                curY += 9;
-            }
-            curY += 4;
         }
 
         int totalH = (curY + inspectorScroll) - bodyTop;
@@ -924,19 +1026,30 @@ public class UegTechTreeScreen extends Screen {
 
     private int drawNodeLinkChips(DrawContext ctx, int x, int y, int w, List<String> ids,
                                   int clipTop, int clipBot, int mouseX, int mouseY) {
+        int shown = 0;
         for (String id : ids) {
             TechNode target = data.nodeMap.get(id);
             if (target == null) continue;
-            String label = "▸ E" + target.era() + " " + trimText(target.title(), w - 26);
+            int tVis = nodeVisibility(target);
+            if (tVis == 0) continue;
+            shown++;
+            String label = tVis == 1
+                    ? ("▸ E" + target.era() + " ???（未探索）")
+                    : ("▸ E" + target.era() + " " + trimText(target.title(), w - 26));
             boolean visible = y + 14 >= clipTop && y <= clipBot;
             boolean hov = visible && UegPrimitives.isInside(mouseX, mouseY, x, y, w, 14);
             ctx.fill(x, y, x + w, y + 14, hov ? THEME.accentPrimary() : 0xFF1A3150);
             ctx.fill(x + 1, y + 1, x + w - 1, y + 13, hov ? 0xFF153456 : 0xFF0E1C32);
-            ctx.drawText(this.textRenderer, Text.literal(label), x + 4, y + 3, hov ? 0xFFFFFFFF : 0xFFD4EAFF, false);
+            ctx.drawText(this.textRenderer, Text.literal(label), x + 4, y + 3,
+                    tVis == 1 ? 0xFF7B93B0 : (hov ? 0xFFFFFFFF : 0xFFD4EAFF), false);
             if (visible) {
                 linkBoxes.add(new ClickBox(x, Math.max(clipTop, y), w, Math.min(clipBot, y + 14) - Math.max(clipTop, y), id));
             }
             y += 16;
+        }
+        if (shown == 0) {
+            ctx.drawText(this.textRenderer, Text.literal("后续分支待探索解锁"), x + 2, y, 0xFF758DA8, false);
+            y += 12;
         }
         return y;
     }
@@ -960,10 +1073,13 @@ public class UegTechTreeScreen extends Screen {
             int border = unlocked ? el.primaryColor() : (hov ? THEME.borderMid() : 0xFF233854);
             ctx.fill(ex, by + 3, ex + bw, by + 19, border);
             ctx.fill(ex + 1, by + 4, ex + bw - 1, by + 18, unlocked ? 0xFF132238 : 0xFF0A111D);
-            int tw = this.textRenderer.getWidth(el.nameZh());
-            ctx.drawText(this.textRenderer, Text.literal(el.nameZh()), ex + (bw - tw) / 2, by + 7,
+            String label = unlocked ? el.nameZh() : "?";
+            int tw = this.textRenderer.getWidth(label);
+            ctx.drawText(this.textRenderer, Text.literal(label), ex + (bw - tw) / 2, by + 7,
                     unlocked ? el.primaryColor() : 0xFF566B85, unlocked);
-            elementBoxes.add(new ClickBox(ex, by + 3, bw, 16, el.id()));
+            if (unlocked) {
+                elementBoxes.add(new ClickBox(ex, by + 3, bw, 16, el.id()));
+            }
             ex += bw + 3;
         }
 
@@ -1083,7 +1199,7 @@ public class UegTechTreeScreen extends Screen {
             }
             if (inspectRecipeBox != null && inspectRecipeBox.hit(mx, my)) {
                 TechNode n = data.nodeMap.get(inspectRecipeBox.payload());
-                if (n != null) {
+                if (n != null && nodeVisibility(n) == 2) {
                     playSound(AetherSounds.UI_CLICK_BLIP, 0.5f, 1.18f);
                     UegPortableTerminalScreen.openForItem(this, resolveIcon(n.iconId()));
                 }
@@ -1121,7 +1237,7 @@ public class UegTechTreeScreen extends Screen {
                 long now = Util.getMeasuringTimeMs();
                 if (hoveredNodeId.equals(lastClickNodeId) && now - lastClickMs < 360L) {
                     TechNode n = data.nodeMap.get(hoveredNodeId);
-                    if (n != null) {
+                    if (n != null && nodeVisibility(n) == 2) {
                         playSound(AetherSounds.UI_CLICK_BLIP, 0.5f, 1.2f);
                         UegPortableTerminalScreen.openForItem(this, resolveIcon(n.iconId()));
                         return true;

@@ -1,0 +1,87 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "annihilation:gear_cutter_mk1"
+      }
+    },
+    "has_mat_0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "annihilation:basic_circuit_board"
+          }
+        ]
+      }
+    },
+    "has_mat_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "annihilation:steel_gear"
+          }
+        ]
+      }
+    },
+    "has_mat_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "annihilation:chromium_plate"
+          }
+        ]
+      }
+    },
+    "has_mat_3": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "annihilation:steel_casing"
+          }
+        ]
+      }
+    },
+    "has_mat_4": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "annihilation:chromium_gear"
+          }
+        ]
+      }
+    },
+    "has_mat_5": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "annihilation:file"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_mat_0",
+      "has_mat_1",
+      "has_mat_2",
+      "has_mat_3",
+      "has_mat_4",
+      "has_mat_5"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "annihilation:gear_cutter_mk1"
+    ]
+  }
+}
