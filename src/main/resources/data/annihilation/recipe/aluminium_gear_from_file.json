@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:aluminium_ingot"
+    },
+    {
+      "item": "annihilation:file"
+    }
+  ],
+  "result": {
+    "id": "annihilation:aluminium_gear",
+    "count": 1
+  }
+}

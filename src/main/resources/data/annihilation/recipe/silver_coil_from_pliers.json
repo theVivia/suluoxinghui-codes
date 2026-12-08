@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "annihilation:silver_nugget"
+    },
+    {
+      "item": "annihilation:pliers"
+    }
+  ],
+  "result": {
+    "id": "annihilation:silver_coil",
+    "count": 1
+  }
+}

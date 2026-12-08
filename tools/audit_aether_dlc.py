@@ -495,6 +495,27 @@ def main():
     if bad_crusher:
         errors.append(f"Crusher ore yield mismatch ({len(bad_crusher)}): {bad_crusher[:8]}")
 
+    # 校验 E0 手工工具（锻造锤/锉刀/钳子）完整覆盖全部 12 种基础金属+钢，且严禁涵盖进阶金属与合金
+    e0_allowed_metals = (
+        "iron", "copper", "gold", "tin", "silver", "aluminium",
+        "lead", "nickel", "cobalt", "chromium", "tungsten", "steel",
+    )
+    e0_forbidden_metals = (
+        "aether", "annihilation", "thundervein_alloy", "duskshade_alloy",
+        "starheart_alloy", "voidreach_alloy", "annihilation_alloy",
+    )
+    e0_suffixes = ("_plate_hammering.json", "_gear_from_file.json", "_coil_from_pliers.json")
+    for m in e0_allowed_metals:
+        for suf in e0_suffixes:
+            fn = f"{m}{suf}"
+            if not ((GEN_DATA / "recipe" / fn).exists() or (RES_DATA / "recipe" / fn).exists()):
+                errors.append(f"Missing E0 handicraft recipe for basic metal/steel: {fn}")
+    for m in e0_forbidden_metals:
+        for suf in e0_suffixes:
+            fn = f"{m}{suf}"
+            if (GEN_DATA / "recipe" / fn).exists() or (RES_DATA / "recipe" / fn).exists():
+                errors.append(f"Forbidden E0 handicraft recipe for advanced metal/alloy: {fn}")
+
     # 校验模组正式命名与品牌一致性（UEG / 星辉重工仅作叙事体系，不作 Mod 名）
     fmod = json.loads((ROOT / "src/main/resources/fabric.mod.json").read_text(encoding="utf-8"))
     if fmod.get("name") != "湮灭：以太纪元":
