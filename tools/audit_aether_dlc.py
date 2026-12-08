@@ -466,6 +466,22 @@ def main():
     if missing_all_tag:
         errors.append(f"Blocks missing mineable/pickaxe tag ({len(missing_all_tag)}): {missing_all_tag[:10]}")
 
+    # 校验粉碎机 Mk.1~Mk.5 所有矿石配方严格满足 1 矿 -> X 粉
+    bad_crusher = []
+    for mk in range(1, 6):
+        for rroot in (GEN_DATA / f"recipe/crusher_mk{mk}", RES_DATA / f"recipe/crusher_mk{mk}"):
+            if not rroot.exists():
+                continue
+            for rf in rroot.glob("*.json"):
+                robj = json.loads(rf.read_text(encoding="utf-8"))
+                ings = robj.get("ingredients", [])
+                if ings and ings[0].get("item", "").endswith("_ore"):
+                    cnt = robj.get("output", {}).get("count")
+                    if cnt != mk:
+                        bad_crusher.append(f"crusher_mk{mk}/{rf.name}(got {cnt}, expected {mk})")
+    if bad_crusher:
+        errors.append(f"Crusher ore yield mismatch ({len(bad_crusher)}): {bad_crusher[:8]}")
+
     if errors:
         print("AUDIT FAILED:")
         for e in errors:

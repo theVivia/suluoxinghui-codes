@@ -161,14 +161,14 @@ def main() -> None:
         if full_ds not in tvals:
             tvals.append(full_ds)
 
-        # 5. Crusher recipes (all tiers from min_mk..5 -> 2x dust)
-        for mk in range(min_mk, 6):
+        # 5. Crusher recipes (Mk.X -> X dust per ore)
+        for mk in range(1, 6):
             write_json(
                 RES / f"data/annihilation/recipe/crusher_mk{mk}/{ds_id}.json",
                 {
                     "type": f"annihilation:crusher_mk{mk}",
                     "ingredients": [{"item": full_ds}],
-                    "output": {"id": dust_id, "count": 2},
+                    "output": {"id": dust_id, "count": mk},
                 },
             )
 

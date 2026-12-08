@@ -1,0 +1,12 @@
+{
+  "type": "annihilation:crusher_mk5",
+  "ingredients": [
+    {
+      "item": "minecraft:deepslate_copper_ore"
+    }
+  ],
+  "output": {
+    "count": 5,
+    "id": "annihilation:copper_dust"
+  }
+}

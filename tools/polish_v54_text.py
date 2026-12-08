@@ -185,9 +185,9 @@ def concise_tooltip(item_id: str, old_val: str) -> str:
     if item_id.endswith("_nugget"):
         return "9 粒合成为 1 锭"
     if item_id.endswith("_ore") or item_id.startswith("deepslate_"):
-        return "工业矿石 · 粉碎机双倍得粉"
+        return "工业矿石 · 粉碎机 Mk.X 按阶产 X 倍矿粉"
     if item_id.startswith("raw_"):
-        return "粗矿 · 粉碎机双倍得粉"
+        return "粗矿 · 粉碎机 Mk.X 按阶产 X 倍矿粉"
     if item_id.endswith("_block"):
         return "9 锭压缩存储方块"
     if item_id.endswith("_bucket"):
@@ -235,7 +235,7 @@ def main():
     # 同步补齐所有新注册的 11 种深板岩矿石 Tooltip
     for metal in ("tin", "silver", "aluminium", "lead", "nickel", "cobalt", "chromium", "tungsten", "uranium", "fluorite", "lithium"):
         key = f"tooltip.annihilation.deepslate_{metal}_ore"
-        new_zh[key] = "深层工业矿石 · 粉碎机双倍得粉"
+        new_zh[key] = "深层工业矿石 · 粉碎机 Mk.X 按阶产 X 倍矿粉"
 
     # 同步清理 en_us.json 中的全部冗余 .lore，彻底杜绝中文环境下英文回退！
     new_en = {}

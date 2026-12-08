@@ -717,10 +717,24 @@ public final class MachineRecipeCatalog {
                     ModItems.NICKEL_DUST, ModItems.COBALT_DUST, ModItems.CHROMIUM_DUST, ModItems.TUNGSTEN_DUST,
                     AetherItems.AETHER_DUST
             };
+            int mkTier = 1;
+            if (machineId.endsWith("mk2")) mkTier = 2;
+            else if (machineId.endsWith("mk3")) mkTier = 3;
+            else if (machineId.endsWith("mk4")) mkTier = 4;
+            else if (machineId.endsWith("mk5")) mkTier = 5;
+            String mkLabel = switch (mkTier) {
+                case 2 -> "Mk.II";
+                case 3 -> "Mk.III";
+                case 4 -> "Mk.IV";
+                case 5 -> "Mk.V";
+                default -> "Mk.I";
+            };
             return List.of(
-                    card("全矿石统一双倍制粉（Mk.I~V）", 1, null,
+                    card("全矿石按阶倍产制粉（" + mkLabel + " · 1 矿 → " + mkTier + " 粉）", mkTier, null,
                             List.of(inAny("I1", 1, oresIn)),
-                            List.of(outAny("O1", 2, dustsOut)), "", "", "⚡ 粉碎机 · 统一 2× 粉", "全部浅层与深层矿石统一 1 矿 → 2 粉（高阶并行提速）"),
+                            List.of(outAny("O1", mkTier, dustsOut)), "", "",
+                            "⚡ 粉碎机 " + mkLabel + " · 1 矿 → " + mkTier + " 粉",
+                            "浅层/深层矿石均按 Mk.X 阶位产出 X 倍矿粉（Mk.I~V 为 1×~5×）"),
                     card("金属锭等量粉碎（1 锭 → 1 粉）", 1, null,
                             List.of(inAny("I1", 1, ingotsIn)),
                             List.of(outAny("O1", 1, ingotsOut)), "", "", "⚡ 粉碎机 · 1× 粉", "全部金属/以太锭均可等量粉碎为对应金属粉"),
