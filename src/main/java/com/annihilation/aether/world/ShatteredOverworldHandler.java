@@ -9,6 +9,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.WorldChunk;
 
 /**
@@ -40,6 +41,7 @@ public final class ShatteredOverworldHandler {
         int bottomY = world.getBottomY();
         int topY = world.getTopY() - 1;
         BlockPos.Mutable m = new BlockPos.Mutable();
+        boolean modified = false;
 
         for (int lx = 0; lx < 16; lx++) {
             int wx = chunkStartX + lx;
@@ -67,7 +69,9 @@ public final class ShatteredOverworldHandler {
                         break;
                     }
                     if (isDeadFloraToStrip(st)) {
-                        chunk.setBlockState(m, Blocks.AIR.getDefaultState(), false);
+                        if (setBlockRaw(chunk, lx, y, lz, Blocks.AIR.getDefaultState())) {
+                            modified = true;
+                        }
                         continue;
                     }
                     if (st.isIn(BlockTags.LOGS)) {
@@ -84,11 +88,15 @@ public final class ShatteredOverworldHandler {
                     BlockState topState = chunk.getBlockState(m);
                     if (isLushSoil(topState)) {
                         BlockState barren = pickBarrenCrust(wx, wz, seed);
-                        chunk.setBlockState(m, barren, false);
+                        if (setBlockRaw(chunk, lx, solidTopY, lz, barren)) {
+                            modified = true;
+                        }
                         // 极稀疏点缀枯萎灌木增强末世荒芜质感
                         if (hash01(wx * 31 + 7, wz * 37 + 13, seed ^ 0x55AA1234L) < 0.012
                                 && chunk.getBlockState(m.set(wx, solidTopY + 1, wz)).isAir()) {
-                            chunk.setBlockState(m, Blocks.DEAD_BUSH.getDefaultState(), false);
+                            if (setBlockRaw(chunk, lx, solidTopY + 1, lz, Blocks.DEAD_BUSH.getDefaultState())) {
+                                modified = true;
+                            }
                         }
                     }
                 }
@@ -101,51 +109,98 @@ public final class ShatteredOverworldHandler {
 
                 double ridge = tectonicRidge(wx, wz, seed);
                 if (distSq > VOID_RIFT_MIN_DIST_SQ && ridge > 0.875) {
-                    // 狭长破碎虚空裂隙：直穿基岩，边缘带深板岩/黑曜石断裂唇
+                    // 狭长破碎虚空裂隙：直穿基岩（直接写 ChunkSection，严格跳过带 BlockEntity 的地牢箱/刷怪笼，绝对杜绝死锁！）
                     for (int y = solidTopY + 1; y >= bottomY; y--) {
                         m.set(wx, y, wz);
                         BlockState cur = chunk.getBlockState(m);
-                        if (cur.isAir() || !cur.getFluidState().isEmpty()) {
-                            if (!cur.getFluidState().isEmpty()) {
-                                chunk.setBlockState(m, Blocks.DEEPSLATE.getDefaultState(), false);
+                        if (cur.isAir() || cur.hasBlockEntity()) {
+                            continue;
+                        }
+                        if (!cur.getFluidState().isEmpty()) {
+                            if (setBlockRaw(chunk, lx, y, lz, Blocks.DEEPSLATE.getDefaultState())) {
+                                modified = true;
                             }
                             continue;
                         }
-                        chunk.setBlockState(m, Blocks.AIR.getDefaultState(), false);
+                        if (setBlockRaw(chunk, lx, y, lz, Blocks.AIR.getDefaultState())) {
+                            modified = true;
+                        }
                     }
                 } else if (distSq > VOID_RIFT_MIN_DIST_SQ && ridge > 0.845) {
                     // 虚空裂隙外缘碎裂深板岩断壁
                     int depth = 4 + (int) Math.round((ridge - 0.845) / 0.03 * 8.0);
                     for (int dy = 0; dy < depth && solidTopY - dy > bottomY + 3; dy++) {
-                        m.set(wx, solidTopY - dy, wz);
-                        if (!chunk.getBlockState(m).getFluidState().isEmpty()) break;
-                        chunk.setBlockState(m, Blocks.AIR.getDefaultState(), false);
+                        int ty = solidTopY - dy;
+                        m.set(wx, ty, wz);
+                        BlockState cur = chunk.getBlockState(m);
+                        if (!cur.getFluidState().isEmpty() || cur.hasBlockEntity()) break;
+                        if (setBlockRaw(chunk, lx, ty, lz, Blocks.AIR.getDefaultState())) {
+                            modified = true;
+                        }
                     }
                     int rimY = Math.max(bottomY + 3, solidTopY - depth);
                     m.set(wx, rimY, wz);
-                    if (!chunk.getBlockState(m).isAir()) {
+                    BlockState rimCur = chunk.getBlockState(m);
+                    if (!rimCur.isAir() && !rimCur.hasBlockEntity()) {
                         Block rimBlock = hash01(wx, wz, seed ^ 0x9911L) < 0.25 ? Blocks.COBBLED_DEEPSLATE : Blocks.TUFF;
-                        chunk.setBlockState(m, rimBlock.getDefaultState(), false);
+                        if (setBlockRaw(chunk, lx, rimY, lz, rimBlock.getDefaultState())) {
+                            modified = true;
+                        }
                     }
                 } else if (ridge > 0.725) {
                     // 地表蜿蜒灾变地壳裂沟（深 3~9 格，破碎地貌极具辨识度且不吞没矿脉）
                     double norm = (ridge - 0.725) / 0.12;
                     int depth = 3 + (int) Math.round(Math.min(1.0, norm) * 6.0);
                     for (int dy = 0; dy < depth && solidTopY - dy > bottomY + 6; dy++) {
-                        m.set(wx, solidTopY - dy, wz);
-                        if (!chunk.getBlockState(m).getFluidState().isEmpty()) break;
-                        chunk.setBlockState(m, Blocks.AIR.getDefaultState(), false);
+                        int ty = solidTopY - dy;
+                        m.set(wx, ty, wz);
+                        BlockState cur = chunk.getBlockState(m);
+                        if (!cur.getFluidState().isEmpty() || cur.hasBlockEntity()) break;
+                        if (setBlockRaw(chunk, lx, ty, lz, Blocks.AIR.getDefaultState())) {
+                            modified = true;
+                        }
                     }
                     int floorY = Math.max(bottomY + 6, solidTopY - depth);
                     m.set(wx, floorY, wz);
                     BlockState floorSt = chunk.getBlockState(m);
-                    if (!floorSt.isAir() && floorSt.getFluidState().isEmpty()) {
+                    if (!floorSt.isAir() && floorSt.getFluidState().isEmpty() && !floorSt.hasBlockEntity()) {
                         Block floorB = hash01(wx, wz, seed ^ 0x3377L) < 0.45 ? Blocks.GRAVEL : Blocks.COBBLESTONE;
-                        chunk.setBlockState(m, floorB.getDefaultState(), false);
+                        if (setBlockRaw(chunk, lx, floorY, lz, floorB.getDefaultState())) {
+                            modified = true;
+                        }
                     }
                 }
             }
         }
+        if (modified) {
+            chunk.setNeedsSaving(true);
+        }
+    }
+
+    /**
+     * 区块生成期零死锁直写：直接修改 ChunkSection 调色板并刷新高度图，
+     * 严禁触发 WorldChunk.setBlockState -> onStateReplaced -> world.getChunk 重入死锁！
+     */
+    private static boolean setBlockRaw(WorldChunk chunk, int lx, int y, int lz, BlockState state) {
+        int secIdx = chunk.getSectionIndex(y);
+        ChunkSection[] sections = chunk.getSectionArray();
+        if (secIdx < 0 || secIdx >= sections.length) {
+            return false;
+        }
+        ChunkSection sec = sections[secIdx];
+        if (sec == null) {
+            return false;
+        }
+        BlockState prev = sec.getBlockState(lx, y & 15, lz);
+        if (prev == state || prev.hasBlockEntity()) {
+            return false;
+        }
+        sec.setBlockState(lx, y & 15, lz, state, false);
+        chunk.getHeightmap(Heightmap.Type.WORLD_SURFACE).trackUpdate(lx, y, lz, state);
+        chunk.getHeightmap(Heightmap.Type.MOTION_BLOCKING).trackUpdate(lx, y, lz, state);
+        chunk.getHeightmap(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES).trackUpdate(lx, y, lz, state);
+        chunk.getHeightmap(Heightmap.Type.OCEAN_FLOOR).trackUpdate(lx, y, lz, state);
+        return true;
     }
 
     private static boolean isDeadFloraToStrip(BlockState st) {
